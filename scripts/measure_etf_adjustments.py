@@ -30,9 +30,7 @@ def payload(code):
     evidence = dict(
         notice_id="AN202601010000000000",
         announced_date="2026-01-01",
-        evidence_url="https://fund.eastmoney.com/gonggao/"
-        + code[:6]
-        + ",AN202601010000000000.html",
+        evidence_url="http://pdf.dfcfw.com/pdf/H2_AN202601010000000000_1.pdf",
         evidence_excerpt="容量样本：人民币每份净值和实施证据",
         document_hash="a" * 64,
     )

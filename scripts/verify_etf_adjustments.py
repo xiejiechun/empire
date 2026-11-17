@@ -154,6 +154,14 @@ async def collect(session, config, end):
                     )
             print(f"Archived source units {min(offset + 8, len(sample))}/{len(sample)}", flush=True)
 
+        # Keep the frozen 88 unchanged; add complete production PDF
+        # counterexamples rather than replacing any frozen sample.
+        await collector.execute(
+            codes=["159008.SZ", "159707.SZ", "589490.SH"], start=end[:4] + "-01-01", end=end,
+            baseline_revision=await collector.checkpoint_revision(),
+        )
+        session.report["additional_regressions"] = ["159008.SZ", "159707.SZ", "589490.SH"]
+
         async def audit():
             for (code, year), p in proofs.items():
 

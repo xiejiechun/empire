@@ -94,6 +94,7 @@ async def run(session, config):
             )
             row = await query.read(lambda conn: read_ledger(conn, code, date.fromisoformat(stamp)))
             if row["reason"]:
+                session.report.setdefault("rejected_windows", []).append(dict(code=code, date=stamp, ledger=row))
                 raise ValueError(code + " " + stamp + ": " + row["reason"])
             with localcontext() as ctx:
                 ctx.prec = 80
@@ -134,14 +135,17 @@ async def run(session, config):
                         dict(code=code, date=day.isoformat(), ledger=ledger)
                     )
 
-        # Reuse existing complete annual discovery; collect three real cash
-        # dividend windows separately rather than synthesizing an ex-date.
+        # Conversion funds need not pay cash dividends. Use three frozen
+        # source-sample securities with actual 2026 distributions instead.
+        cash_codes = ["510300.SH", "560510.SH", "560530.SH"]
+        await collect(adjustment, codes=cash_codes, start="2026-01-01", end="2026-11-16")
+
         def cash_dates(conn):
             return [
                 tuple(r)
                 for r in conn.execute(
                     text(
-                        "SELECT unified_code,effective_date FROM etf_share_adjustment_event WHERE event_type='cash_dividend' ORDER BY effective_date DESC,unified_code LIMIT 3"
+                        "SELECT unified_code,MAX(effective_date) FROM etf_share_adjustment_event WHERE event_type='cash_dividend' AND unified_code IN ('510300.SH','560510.SH','560530.SH') AND effective_date BETWEEN '2026-01-01' AND '2026-11-16' GROUP BY unified_code ORDER BY unified_code LIMIT 3"
                     )
                 )
             ]
@@ -150,8 +154,8 @@ async def run(session, config):
             print("Reading cash dividend control " + code + " " + day.isoformat(), flush=True)
             await get_window(code, day.isoformat())
             row = await query.read(lambda conn: read_ledger(conn, code, day))
-            assert not row["reason"] and not row["adjusted"]
-            assert row["baseline_shares"] == row["previous_shares"]
+            assert not row["reason"] and not row["adjusted"], row
+            assert row["baseline_shares"] == row["previous_shares"], row
             session.report["cash_controls"].append(
                 dict(code=code, date=day.isoformat(), ledger=row)
             )
@@ -179,9 +183,22 @@ async def run(session, config):
     finally:
         records = manager.registry.optional("collection.records")
         if records:
-            session.report["source_errors"] = await records.list_error_summaries(
-                "ttjj-etf-adjustments", limit=100
-            )
+            session.report["source_errors"] = {}
+            session.report["source_error_details"] = []
+            for project in ("sse-etf-shares", "ttjj-etf-nav", "ttjj-etf-adjustments"):
+                errors = await records.list_error_summaries(project, limit=100)
+                session.report["source_errors"][project] = errors
+                for item in errors["rows"]:
+                    detail = await records.get_error(project, item["id"])
+                    selected = {k: detail.get(k) for k in ("id", "request_url", "metadata", "body_sha256", "observed_bytes")}
+                    try:
+                        raw = json.loads(detail.get("body", ""))
+                        selected["page_metadata"] = {k: raw.get(k) for k in ("ErrCode", "TotalCount", "PageIndex", "PageSize", "pageHelp") if k in raw}
+                        if isinstance(selected["page_metadata"].get("pageHelp"), dict):
+                            selected["page_metadata"]["pageHelp"].pop("data", None)
+                    except (ValueError, TypeError):
+                        pass
+                    session.report["source_error_details"].append(selected)
         await manager.shutdown()
         for v, t in zip((USE_PROXY, PROXY_FALLBACK, ROUTE_COUNTS), tokens):
             v.reset(t)

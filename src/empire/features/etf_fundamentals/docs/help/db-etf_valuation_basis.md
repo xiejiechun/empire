@@ -17,10 +17,10 @@ etf_fundamentals拥有，固定来源ttjj，正式数据集etf.adjustment.range�
 | `currency` | `CHAR(3) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 已核验人民币净值CNY；外币或未核实不产生本表依据。 |
 | `nav_basis_shares` | `DECIMAL(38,18) NOT NULL` | 净值对应份额基数，当前可验证人民币每份为1。 |
 | `notice_id` | `VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 来源公告ID，现金分红发现记录可为空。 |
-| `announced_date` | `DATE NOT NULL` | 来源公告日期；索引与正文同ID相差一天时采用较晚日；无历史公布时刻。 |
-| `evidence_url` | `VARCHAR(2048) NOT NULL` | 可追溯的来源页面URL，最大2048字。 |
+| `announced_date` | `DATE NOT NULL` | 已核实证券归属的公告索引披露日；没有历史精确公布时刻，不按PDF印刷日期推断。 |
+| `evidence_url` | `VARCHAR(2048) NOT NULL` | 按同一公告ID关联的来源PDF原文URL，最大2048字；临时文件不入库。 |
 | `evidence_excerpt` | `TEXT NOT NULL` | 必要事实摘录，最多4096字；不保存完整成功响应。 |
-| `document_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整解析正文SHA-256；现金分红使用规范发现记录摘要。 |
+| `document_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整页树逐页提取且未截断的计价依据文本SHA-256，不是PDF文件字节摘要；不按声明Count截断正文。 |
 | `version_observed_at` | `DATETIME(6) NOT NULL` | 有效修订观测北京时间，相同内容不刷新业务行。 |
 
 - `PRIMARY KEY (unified_code,valid_from)`

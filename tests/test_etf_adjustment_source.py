@@ -70,22 +70,6 @@ def index_raw(rows, page=1, category=0, total=None):
     ).encode()
 
 
-def content_raw(body=BODY, pages=1, identity=NOTICE["notice_id"], code=CODE):
-    return json.dumps(
-        dict(
-            success=1,
-            data=dict(
-                art_code=identity,
-                security=[dict(stock=code[:6])],
-                page_size=pages,
-                notice_content=body,
-                notice_title=NOTICE["title"],
-                notice_date=NOTICE["announced_date"],
-            ),
-        )
-    ).encode()
-
-
 def payload(events=None):
     from empire.features.etf_fundamentals.contract import digest
 
@@ -190,52 +174,36 @@ def test_nearby_unrelated_event_cannot_be_swallowed():
     )
 
 
-def test_content_identity_pagination_and_contract_precision_rejected():
-    assert source.content_page(content_raw(), CODE, NOTICE["notice_id"])[0] == 1
-    for raw in (content_raw(pages=0), content_raw(code="510300.SH"), content_raw(body="")):
-        with pytest.raises(ValueError):
-            source.content_page(raw, CODE, NOTICE["notice_id"])
+def test_notice_file_identity_and_contract_precision_rejected():
+    assert source.notice_url(CODE, NOTICE["notice_id"]) == "http://pdf.dfcfw.com/pdf/H2_AN202208291577764682_1.pdf"
+    with pytest.raises(ValueError, match="ID无效"):
+        source.notice_url(CODE, "../unverified")
     p = copy.deepcopy(payload())
     p["basis"][0]["nav_basis_shares"] = "1.0000000000000000001"
     with pytest.raises(ValueError):
         validate(p)
 
 
-@pytest.mark.asyncio
-async def test_only_empty_content_retries_once_and_never_skips_a_page():
-    from unittest.mock import AsyncMock
-
-    from empire.features.etf_fundamentals.adjustment_download import AdjustmentDownloads
-
-    d = AdjustmentDownloads()
-    valid = (1, NOTICE["title"], NOTICE["announced_date"], BODY)
-    d.read = AsyncMock(side_effect=[source.EmptyContent("empty"), valid])
-    assert await d.body(CODE, NOTICE, None) == BODY
-    assert d.read.await_count == 2
-    d.read = AsyncMock(side_effect=source.EmptyContent("empty"))
-    with pytest.raises(source.EmptyContent):
-        await d.body(CODE, NOTICE, None)
-    assert d.read.await_count == 2
-    d.read = AsyncMock(side_effect=ValueError("wrong identity"))
-    with pytest.raises(ValueError, match="wrong identity"):
-        await d.body(CODE, NOTICE, None)
-    assert d.read.await_count == 1
+@pytest.mark.parametrize("title", [
+    "关于中证500交易型开放式指数证券投资基金实施基金份额折算及相关业务安排的第五次提示性公告",
+    "中证500交易型开放式指数证券投资基金因份额折算暂停申购赎回业务的公告",
+    "关于中证500交易型开放式指数证券投资基金实施基金份额折算及相关业务安排的公告",
+])
+def test_real_2015_plan_and_result_keep_same_fund_and_actual_date(title):
+    result = dict(title="关于中证500交易型开放式指数证券投资基金份额折算结果及恢复交易和申购赎回公告", effective_date="2015-04-14")
+    body = "份额折算日（除权日）：2015年4月14日。"
+    assert source.same_conversion(body, dict(title=title), result)
+    assert not source.same_conversion(body.replace("4月14", "4月15"), dict(title=title), result)
+    assert not source.same_conversion(body, dict(title=title.replace("中证500", "中证1000")), result)
 
 
-@pytest.mark.asyncio
-async def test_same_article_uses_later_one_day_publication_boundary():
-    from unittest.mock import AsyncMock
-
-    from empire.features.etf_fundamentals.adjustment_download import AdjustmentDownloads
-
-    d = AdjustmentDownloads()
-    n = dict(NOTICE)
-    d.read = AsyncMock(return_value=(1, NOTICE["title"], "2022-08-30", BODY))
-    assert await d.body(CODE, n, None) == BODY
-    assert n["announced_date"] == "2022-08-30"
-    d.read = AsyncMock(return_value=(1, NOTICE["title"], "2022-09-01", BODY))
-    with pytest.raises(ValueError, match="不一致"):
-        await d.body(CODE, dict(NOTICE), None)
+def test_real_suspension_notice_must_explicitly_link_conversion_and_date():
+    notice = dict(title="中证500交易型开放式指数证券投资基金因份额折算暂停申购赎回业务的公告")
+    result = dict(title="关于中证500交易型开放式指数证券投资基金份额折算结果及恢复交易和申购赎回公告", effective_date="2015-04-14")
+    body = "本基金将于2015年4月13日和2015年4月14日暂停办理申购、赎回业务，并于2015年4月15日起恢复。"
+    assert source.same_conversion(body, notice, result)
+    assert not source.same_conversion(body.replace("4月14日", "4月12日"), notice, result)
+    assert not source.same_conversion(body, dict(title=notice['title'].replace("因份额折算", "")), result)
 
 
 def test_preparation_rejects_a_gap_between_applicable_contracts():

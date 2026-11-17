@@ -1,12 +1,17 @@
 """Bounded source units on shared HTTP, proxy, backpressure and prefetch resources."""
 
-import hashlib
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from uuid import uuid4
 
+from empire.contracts.download import FilePolicy
 from empire.features.etf_fundamentals import adjustment_source as source
 from empire.features.etf_fundamentals.adjustment_contract import validate
+from empire.features.etf_fundamentals.adjustment_pdf import MAX_FILE, MAX_TEXT, PdfParser
 from empire.features.etf_fundamentals.contract import digest
 from empire.features.etf_fundamentals.download import Downloads
+from empire.plugins.collection.unit_prefetch import BorrowedReservation
+from empire.plugins.collectors.support import wait_for_capacity
 
 
 class AdjustmentDownloads(Downloads):
@@ -40,54 +45,53 @@ class AdjustmentDownloads(Downloads):
         return rows
 
     async def body(self, code, notice, reservation):
-        identity = notice["notice_id"]
-
-        async def page(n):
-            # Observed HTTP 200 with a valid identity but no text; one later
-            # request returned all pages. Retry this protocol condition once,
-            # on the same shared frequency/resource path, never skip the page.
-            for attempt in range(2):
-                try:
-                    return await self.read(
-                        source.CONTENT,
-                        dict(art_code=identity, client_source="web", page_index=n),
-                        lambda raw: source.content_page(raw, code, identity),
-                        reservation,
-                    )
-                except source.EmptyContent:
-                    if attempt:
-                        raise
-
-        pages, title, announced, body = await page(1)
-        date_gap = abs(
-            (date.fromisoformat(announced) - date.fromisoformat(notice["announced_date"])).days
-        )
-        if title != notice["title"] or date_gap > 1:
-            raise ValueError(
-                f"ETF公告索引与正文标题/日期不一致：{code} {identity} 索引={notice['title']} {notice['announced_date']} 正文={title} {announced}"
+        await wait_for_capacity(self.ingest, self.stats)
+        if not hasattr(self, "pdf_parser"):
+            self.pdf_parser = PdfParser()
+        result_lease = None
+        if reservation is not None:
+            if not reservation.retain_bytes(3 * MAX_TEXT):
+                raise ValueError("ETF PDF文本无法容纳于单元共享预算")
+        else:
+            result_lease = self.http.buffer_budget.try_reserve(3 * MAX_TEXT)
+            if result_lease is None:
+                raise ValueError("ETF PDF文本共享预算不足")
+        response, owned, identity = None, None, None
+        try:
+            policy = FilePolicy(max_body_bytes=MAX_FILE, max_wire_bytes=MAX_FILE,
+                                filename="etf-notice-" + uuid4().hex + ".pdf", signature=b"%PDF-")
+            file_reservation = BorrowedReservation(reservation, policy.reservation_bytes) if reservation is not None else None
+            response = await self.http.request(
+                "GET", source.notice_url(code, notice["notice_id"]), params={},
+                headers={"User-Agent": "Mozilla/5.0", "Referer": self.referer},
+                allowed_domains=self.domains, project_id=self.project_id,
+                policy=policy, max_retries=self.request_retries, reservation=file_reservation,
             )
-        # 510380 AN202503191644711814: fund index 03-19, central notice
-        # 03-20. Same immutable article ID, security and exact title; retain the
-        # later date as the conservative availability/valuation boundary.
-        notice["announced_date"] = max(announced, notice["announced_date"])
-        parts, seen, retained = (
-            [body],
-            {hashlib.sha256(body.encode()).hexdigest()},
-            len(body.encode()),
-        )
-        for n in range(2, pages + 1):
-            count, t, d, part = await page(n)
-            hashed = hashlib.sha256(part.encode()).hexdigest()
-            retained += len(part.encode())
-            if (
-                (count, t, d) != (pages, title, announced)
-                or hashed in seen
-                or retained > 2 * 1024 * 1024
-            ):
-                raise ValueError("ETF公告正文缺页、重复或超过2MiB")
-            seen.add(hashed)
-            parts.append(part)
-        return "\n".join(parts)
+            owned = Path(response.artifact["path"])
+            stat = owned.lstat()
+            identity = stat.st_dev, stat.st_ino
+            self.stats["requests"] += 1
+            self.stats["response_bytes"] += response.artifact["bytes"]
+            self.stats["wire_bytes"] += response.extensions.get("download", {}).get("wire_bytes", 0)
+            try:
+                parsed = await self.pdf_parser.parse(owned, response.artifact["sha256"])
+            except ValueError as exc:
+                raise ValueError(f"{code} 公告{notice['notice_id']}：{exc}") from exc
+            # The complete original is addressed by the validated announcement ID.
+            # Index publication dates remain source dates, without inferred dates.
+            return parsed["text"]
+        finally:
+            try:
+                if response is not None:
+                    response.close()
+                if owned is not None:
+                    stat = owned.lstat()
+                    if owned.is_symlink() or (stat.st_dev, stat.st_ino) != identity:
+                        raise ValueError("ETF PDF临时文件身份变化，拒绝清理")
+                    owned.unlink()
+            finally:
+                if result_lease is not None:
+                    result_lease.release()
 
     async def basis(self, code, first, last, reservation, cached):
         rows = await self.index(code, "2004-12-30", 1, reservation)

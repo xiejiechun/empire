@@ -1,7 +1,7 @@
 {
-  "run_id": "5d5d81c9c02c401b866bd3823f63dab2",
+  "run_id": "b6ec76eb782d45c0a5ea0d57f3abaebd",
   "subject": "indices",
-  "started_at": "2026-11-17T04:04:43.637343+00:00",
+  "started_at": "2026-11-17T06:43:15.788584+00:00",
   "passed": true,
   "measurements_complete": true,
   "errors": [],
@@ -16,16 +16,17 @@
   "bindings": {
     "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
     "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
-    "src/empire/features/etf_fundamentals/adjustment_collector.py": "4d56f8b69bc747fb55a87ec4385909af196fb9724783ebc06b7229c631fc59c2",
-    "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+    "src/empire/features/etf_fundamentals/adjustment_collector.py": "ea1f67abb293204e1ff129a15ff9b17575a2081e132266ae45770aaeac000ce3",
+    "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
     "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
-    "src/empire/features/etf_fundamentals/adjustment_download.py": "aafeabd0bda8331cb51c7692ade6b50fde6156d18218a8479e87643e5e112ff5",
+    "src/empire/features/etf_fundamentals/adjustment_download.py": "baa993a6c3e32683a4821b0e605ef5686bc91adccbc29213fd379febf240af3d",
     "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+    "src/empire/features/etf_fundamentals/adjustment_pdf.py": "36209b7f90bf54d8c527ef643cccd9f8ebb0b443821883b7a5ea4a6dc53acf2d",
     "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
     "src/empire/features/etf_fundamentals/adjustment_presentation.py": "193e9fcecb0ba059d1e9074fe1c01591efcab0b798af9c71f1333cf9dc118db7",
     "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
     "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
-    "src/empire/features/etf_fundamentals/adjustment_source.py": "9199e36b15cff3352862138a5f3abf3d46866b94706c95ff92c1128abcebb67f",
+    "src/empire/features/etf_fundamentals/adjustment_source.py": "50c0476bbb6f4be8f9c41d5d3c5bdd9e437124b9a8a80a9fd7f39e088f914748",
     "src/empire/features/etf_fundamentals/bundle.py": "6c6c70d862e0b0bbb55a63bb29fd97e6b86973d62e30d1581d65b3ad773c39cf",
     "src/empire/features/etf_fundamentals/collector.py": "795f16c30f1fe849ecc9f9ee46ba08f500c032c62d04eddf0298c924a56b6264",
     "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
@@ -39,7 +40,7 @@
     "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
     "src/empire/features/etf_fundamentals/xlsx.py": "a4c7e24b3a0c18b58bee81ee27fe3343a5c97fa8f615718d195f71749f83d910",
     "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
-    "scripts/measure_etf_adjustments.py": "15295102d192474b41e33ff0122a2468f542d70c4168b307dfd3d7306588f708",
+    "scripts/measure_etf_adjustments.py": "fc476d7a8b437dec5ef4fad9d39a0bc42a824e408462f679d4df8dd7f53af951",
     "scripts/capacity_session.py": "ff6839898d756dbd2686a627555a08152cc3b2b1b52222dfdcc91a953b263583"
   },
   "feature": "etf-adjustments",
@@ -405,12 +406,12 @@
     "etf_share_event_year": "460c0d6719458cdffea9804d1840130104d8a6075cc8fec2bfa1569f390faa96"
   },
   "measurements": {
-    "list_p95_ms": 23.01949996035546,
-    "detail_p95_ms": 1.121699984651059,
-    "review_traced_p95_ms": 4466.7126999702305,
-    "review_python_peak_bytes": 84538698,
-    "import_seconds": 133.57098590000533,
-    "allocated_bytes": 46333952,
+    "list_p95_ms": 24.841300037223846,
+    "detail_p95_ms": 1.1137000401504338,
+    "review_traced_p95_ms": 3565.2861000271514,
+    "review_python_peak_bytes": 83888420,
+    "import_seconds": 112.30875539995031,
+    "allocated_bytes": 44220416,
     "cursor_bytes": 15296
   },
   "limits": {
@@ -424,89 +425,89 @@
   },
   "queries": {
     "list": {
-      "first_ms": 34.354700008407235,
+      "first_ms": 24.4980999850668,
       "warm_ms": [
-        23.01949996035546,
-        17.900399980135262,
-        19.45780002279207,
-        19.101599988061935,
-        18.678099964745343,
-        20.06379998056218,
-        18.932300037704408,
-        18.77510000485927,
-        17.332700022961944,
-        17.95409998157993,
-        18.955999985337257,
-        18.934599997010082,
-        18.174600030761212,
-        17.901599989272654,
-        25.417500000912696,
-        17.89459999417886,
-        19.03850003145635,
-        20.45059995725751,
-        22.3025000304915,
-        18.781599996145815
+        18.073300016112626,
+        18.80600000731647,
+        19.1865999950096,
+        20.663399947807193,
+        19.14679998299107,
+        19.300299987662584,
+        20.76179999858141,
+        19.82390001649037,
+        22.086999961175025,
+        22.56339997984469,
+        28.21270003914833,
+        19.075100019108504,
+        19.480699964333326,
+        20.94860002398491,
+        21.420200006105006,
+        24.841300037223846,
+        21.55849995324388,
+        22.441200038883835,
+        24.570000008679926,
+        18.92030000453815
       ],
-      "encoded_bytes": 121381
+      "encoded_bytes": 118781
     },
     "detail": {
-      "first_ms": 1.1550000053830445,
+      "first_ms": 1.3464000076055527,
       "warm_ms": [
-        1.1165000032633543,
-        0.6512999534606934,
-        0.972100009676069,
-        0.6888000061735511,
-        0.8564000017940998,
-        0.8215999696403742,
-        0.7458999752998352,
-        0.7700000423938036,
-        0.8210999658331275,
-        1.101300003938377,
-        1.2491000234149396,
-        1.121699984651059,
-        1.011400017887354,
-        0.8916999795474112,
-        1.019999966956675,
-        0.8150000358000398,
-        0.8202999597415328,
-        0.6979000172577798,
-        0.7237999816425145,
-        0.7600000244565308
+        0.9406000026501715,
+        0.957300013396889,
+        0.8570000063627958,
+        1.1701000039465725,
+        1.1137000401504338,
+        0.7943999953567982,
+        0.7425999501720071,
+        0.9194000158458948,
+        0.8072999771684408,
+        0.7239000406116247,
+        0.8338000043295324,
+        0.957300013396889,
+        0.6617999752052128,
+        0.8442000253126025,
+        0.5220999591983855,
+        0.7577000069431961,
+        1.1106000165455043,
+        0.9884999599307775,
+        0.6387000321410596,
+        0.4797999863512814
       ],
-      "encoded_bytes": 773
+      "encoded_bytes": 760
     },
     "review": {
-      "first_ms": 3602.458499954082,
+      "first_ms": 3305.9465999831446,
       "warm_ms": [
-        3717.2730999882333,
-        3939.427200006321,
-        3841.724300000351,
-        3659.8855000338517,
-        4466.7126999702305
+        3565.2861000271514,
+        3391.044399992097,
+        3471.3637999957427,
+        3460.9949000296183,
+        3356.896699988283
       ],
       "heads": 5000,
       "events": 20000,
       "applicable_basis": 5000,
-      "retained_normalized_bytes": 12300006
+      "retained_normalized_bytes": 12040006
     }
   },
   "allocation": [
     {
       "table_name": "etf_share_adjustment_event",
-      "estimated_rows": 19560,
-      "data_length": 8962048,
+      "estimated_rows": 19557,
+      "data_length": 7913472,
       "index_length": 3178496
     },
     {
       "table_name": "etf_share_event_year",
-      "estimated_rows": 4874,
+      "estimated_rows": 4784,
       "data_length": 1589248,
       "index_length": 0
     },
     {
       "table_name": "etf_valuation_basis",
-      "estimated_rows": 98285,
-      "data_length": 29966336,
+      "estimated_rows": 98325,
+      "data_length": 28901376,
       "index_length": 2637824
     }
   ],
@@ -572,12 +573,12 @@
     "cursor_64_by_22_years_roundtrip": true
   },
   "message_bytes": {
-    "maximum": 11012
+    "maximum": 10700
   },
   "reviewed_tradeoffs": "计价区间关闭旧版，证据摘录只详情；5000证券年度正文读至2万条上限，超限明确失败。压力池是人为放大，30年15万头、20万事件容量仅可按单表实际分配外推，未测全历史冷盘。",
   "input_identity_verified": true,
-  "checked_at": "2026-11-17T04:07:21.708823+00:00",
-  "database": "empire_capacity_5d5d81c9c02c401b866bd3823f63dab2_test",
+  "checked_at": "2026-11-17T06:45:29.716487+00:00",
+  "database": "empire_capacity_b6ec76eb782d45c0a5ea0d57f3abaebd_test",
   "measurement_service": {
     "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
     "server_port": 13348,

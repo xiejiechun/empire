@@ -23,7 +23,7 @@ from empire.plugins.collectors.support import (
 class AdjustmentCollector(AdjustmentDownloads):
     project_id, source, dataset = PROJECT, "ttjj", DATASET
     job_key, capability = PROJECT + "-v1", "collector.ttjj_etf_adjustments"
-    url, domains = ANNOUNCEMENTS, ("eastmoney.com",)
+    url, domains = ANNOUNCEMENTS, ("eastmoney.com", "dfcfw.com")
     referer = "https://fundf10.eastmoney.com/"
     manifest = PluginManifest(
         capability,

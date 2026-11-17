@@ -1,0 +1,2434 @@
+{
+  "observed_at": "2026-11-17T06:37:13.403400+00:00",
+  "read_only": true,
+  "selected": "2026-11-16",
+  "previous": "2026-11-13",
+  "flow": {
+    "current": {
+      "amount_yuan": "12273272658.42",
+      "covered_count": 1557,
+      "candidate_count": 1652,
+      "target_count": 1741,
+      "adjusted_count": 0,
+      "missing": {
+        "missing_shares": 22,
+        "missing_nav": 41,
+        "income_only": 26,
+        "unknown_currency": 26,
+        "event_review": 71
+      },
+      "details": [],
+      "excluded": [
+        {
+          "code": "158900.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡主动ETF南方"
+        },
+        {
+          "code": "158901.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "价值优选主动ETF富国"
+        },
+        {
+          "code": "158902.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "红利智选主动ETF大成"
+        },
+        {
+          "code": "158903.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "价值主动ETF鹏华"
+        },
+        {
+          "code": "158905.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "红利主动ETF工银"
+        },
+        {
+          "code": "158906.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡主动ETF华宝"
+        },
+        {
+          "code": "158907.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "鑫汇均衡主动ETF国泰"
+        },
+        {
+          "code": "158908.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡量化主动ETF天弘"
+        },
+        {
+          "code": "158909.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡优选主动ETF建信"
+        },
+        {
+          "code": "159001.SZ",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF易方达"
+        },
+        {
+          "code": "159003.SZ",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "招商快线ETF"
+        },
+        {
+          "code": "159005.SZ",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "快钱ETF汇添富"
+        },
+        {
+          "code": "159100.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "巴西ETF华夏"
+        },
+        {
+          "code": "159123.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "光伏ETF嘉实"
+        },
+        {
+          "code": "159246.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板人工智能ETF富国"
+        },
+        {
+          "code": "159288.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "创业板综ETF银华"
+        },
+        {
+          "code": "159291.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "创业板综增强ETF招商"
+        },
+        {
+          "code": "159303.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生医疗ETF大成"
+        },
+        {
+          "code": "159305.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "储能电池ETF广发"
+        },
+        {
+          "code": "159320.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "电网设备ETF广发"
+        },
+        {
+          "code": "159325.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体ETF南方"
+        },
+        {
+          "code": "159327.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF万家"
+        },
+        {
+          "code": "159329.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "沙特ETF南方"
+        },
+        {
+          "code": "159368.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板新能源ETF华夏"
+        },
+        {
+          "code": "159375.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板50ETF国泰"
+        },
+        {
+          "code": "159381.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板人工智能ETF华夏"
+        },
+        {
+          "code": "159387.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板新能源ETF国泰"
+        },
+        {
+          "code": "159388.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板人工智能ETF国泰"
+        },
+        {
+          "code": "159396.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "信用债ETF博时"
+        },
+        {
+          "code": "159501.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指ETF嘉实"
+        },
+        {
+          "code": "159502.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "标普生物科技ETF嘉实"
+        },
+        {
+          "code": "159507.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF广发"
+        },
+        {
+          "code": "159509.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指科技ETF景顺"
+        },
+        {
+          "code": "159513.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳斯达克100ETF大成"
+        },
+        {
+          "code": "159516.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF国泰"
+        },
+        {
+          "code": "159518.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "标普油气ETF嘉实"
+        },
+        {
+          "code": "159527.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "云计算ETF广发"
+        },
+        {
+          "code": "159529.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "标普消费ETF景顺"
+        },
+        {
+          "code": "159537.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "信创ETF国泰"
+        },
+        {
+          "code": "159538.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "信创ETF富国"
+        },
+        {
+          "code": "159546.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "集成电路ETF国泰"
+        },
+        {
+          "code": "159558.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF易方达"
+        },
+        {
+          "code": "159560.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "芯片ETF景顺"
+        },
+        {
+          "code": "159561.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "德国ETF嘉实"
+        },
+        {
+          "code": "159568.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "港股互联网ETF博时"
+        },
+        {
+          "code": "159577.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "美国50ETF汇添富"
+        },
+        {
+          "code": "159582.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体ETF博时"
+        },
+        {
+          "code": "159597.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板成长ETF易方达"
+        },
+        {
+          "code": "159605.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "中概互联ETF广发"
+        },
+        {
+          "code": "159607.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "中概互联网ETF嘉实"
+        },
+        {
+          "code": "159612.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "标普500ETF国泰"
+        },
+        {
+          "code": "159632.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳斯达克ETF华安"
+        },
+        {
+          "code": "159638.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "航空航天ETF嘉实"
+        },
+        {
+          "code": "159650.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "国开债ETF博时"
+        },
+        {
+          "code": "159655.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "标普500ETF华夏"
+        },
+        {
+          "code": "159659.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳斯达克100ETF招商"
+        },
+        {
+          "code": "159660.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指ETF汇添富"
+        },
+        {
+          "code": "159663.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "机床ETF华夏"
+        },
+        {
+          "code": "159667.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "工业母机ETF国泰"
+        },
+        {
+          "code": "159687.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "亚太精选ETF南方"
+        },
+        {
+          "code": "159695.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF嘉实"
+        },
+        {
+          "code": "159696.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指ETF易方达"
+        },
+        {
+          "code": "159721.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "深证100ETF永赢"
+        },
+        {
+          "code": "159739.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "云计算ETF鹏华"
+        },
+        {
+          "code": "159740.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生科技ETF大成"
+        },
+        {
+          "code": "159742.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实、事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生科技ETF博时"
+        },
+        {
+          "code": "159813.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体ETF鹏华"
+        },
+        {
+          "code": "159822.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "新经济ETF银华"
+        },
+        {
+          "code": "159871.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实、事件覆盖未核实",
+          "adjusted": false,
+          "name": "有色ETF银华"
+        },
+        {
+          "code": "159880.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "有色ETF鹏华"
+        },
+        {
+          "code": "159881.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "有色金属ETF国泰"
+        },
+        {
+          "code": "159941.SZ",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指ETF广发"
+        },
+        {
+          "code": "159991.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "创业板大盘ETF招商"
+        },
+        {
+          "code": "159994.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF银华"
+        },
+        {
+          "code": "159995.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "芯片ETF华夏"
+        },
+        {
+          "code": "510170.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "大宗商品ETF国联安"
+        },
+        {
+          "code": "510180.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "上证180ETF华安"
+        },
+        {
+          "code": "510230.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "金融ETF国泰"
+        },
+        {
+          "code": "510880.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "红利ETF华泰柏瑞"
+        },
+        {
+          "code": "510950.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "上证50ETF广发"
+        },
+        {
+          "code": "511600.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "华安日日鑫ETF"
+        },
+        {
+          "code": "511620.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF国泰"
+        },
+        {
+          "code": "511650.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF华夏"
+        },
+        {
+          "code": "511660.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF建信"
+        },
+        {
+          "code": "511670.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "华泰天天金ETF"
+        },
+        {
+          "code": "511690.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "交易货币ETF大成"
+        },
+        {
+          "code": "511700.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF平安"
+        },
+        {
+          "code": "511770.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "金鹰增益货币ETF"
+        },
+        {
+          "code": "511800.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "易方达货币ETF"
+        },
+        {
+          "code": "511810.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF南方"
+        },
+        {
+          "code": "511820.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "鹏华添利ETF"
+        },
+        {
+          "code": "511830.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF华泰柏瑞"
+        },
+        {
+          "code": "511850.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "招商财富宝ETF"
+        },
+        {
+          "code": "511860.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF博时"
+        },
+        {
+          "code": "511900.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "富国货币ETF"
+        },
+        {
+          "code": "511910.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "融通货币ETF"
+        },
+        {
+          "code": "511920.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF广发"
+        },
+        {
+          "code": "511930.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF国联"
+        },
+        {
+          "code": "511950.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "添利货币ETF广发"
+        },
+        {
+          "code": "511960.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF嘉实"
+        },
+        {
+          "code": "511970.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "国寿货币ETF"
+        },
+        {
+          "code": "511980.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF汇添富"
+        },
+        {
+          "code": "511990.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "华宝添益ETF"
+        },
+        {
+          "code": "512760.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "芯片ETF国泰"
+        },
+        {
+          "code": "512930.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "AI人工智能ETF平安"
+        },
+        {
+          "code": "513030.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "德国ETF华安"
+        },
+        {
+          "code": "513050.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "中概互联网ETF易方达"
+        },
+        {
+          "code": "513060.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生医疗ETF博时"
+        },
+        {
+          "code": "513080.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "法国ETF华安"
+        },
+        {
+          "code": "513100.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指ETF国泰"
+        },
+        {
+          "code": "513110.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指ETF华泰柏瑞"
+        },
+        {
+          "code": "513220.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "中概互联ETF招商"
+        },
+        {
+          "code": "513290.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指生物科技ETF汇添富"
+        },
+        {
+          "code": "513300.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳斯达克ETF华夏"
+        },
+        {
+          "code": "513350.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "标普油气ETF富国"
+        },
+        {
+          "code": "513360.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "教育ETF博时"
+        },
+        {
+          "code": "513390.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指100ETF博时"
+        },
+        {
+          "code": "513400.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "道琼斯ETF鹏华"
+        },
+        {
+          "code": "513500.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "标普500ETF博时"
+        },
+        {
+          "code": "513650.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "标普500ETF南方"
+        },
+        {
+          "code": "513660.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生ETF华夏"
+        },
+        {
+          "code": "513690.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "港股红利ETF博时"
+        },
+        {
+          "code": "513730.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "东南亚科技ETF华泰柏瑞"
+        },
+        {
+          "code": "513820.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "港股通红利ETF汇添富"
+        },
+        {
+          "code": "513830.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "港股通高股息ETF嘉实"
+        },
+        {
+          "code": "513850.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "美国50ETF易方达"
+        },
+        {
+          "code": "513870.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "纳指ETF富国"
+        },
+        {
+          "code": "515050.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF华夏"
+        },
+        {
+          "code": "515070.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "人工智能ETF华夏"
+        },
+        {
+          "code": "515100.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "红利低波100ETF景顺"
+        },
+        {
+          "code": "515880.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF国泰"
+        },
+        {
+          "code": "516780.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "稀土ETF华泰柏瑞"
+        },
+        {
+          "code": "517130.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "云计算ETF嘉实"
+        },
+        {
+          "code": "518800.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "黄金ETF国泰"
+        },
+        {
+          "code": "520580.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "新兴亚洲ETF招商"
+        },
+        {
+          "code": "520620.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "恒生消费ETF嘉实"
+        },
+        {
+          "code": "520670.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "港股通科技ETF嘉实"
+        },
+        {
+          "code": "520830.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "沙特ETF华泰柏瑞"
+        },
+        {
+          "code": "520870.SH",
+          "amount_yuan": null,
+          "reason": "缺少当日单位净值",
+          "adjusted": false,
+          "name": "巴西ETF易方达"
+        },
+        {
+          "code": "520960.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "恒指港股通ETF嘉实"
+        },
+        {
+          "code": "520970.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "港股通创新药ETF嘉实"
+        },
+        {
+          "code": "551560.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "科创债ETF兴业"
+        },
+        {
+          "code": "551900.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "科创债ETF招商"
+        },
+        {
+          "code": "560660.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "云计算50ETF新华"
+        },
+        {
+          "code": "560780.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF广发"
+        },
+        {
+          "code": "561310.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "消电ETF国泰"
+        },
+        {
+          "code": "561330.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "矿业ETF国泰"
+        },
+        {
+          "code": "561380.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "电网设备ETF国泰"
+        },
+        {
+          "code": "561600.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "消费电子ETF平安"
+        },
+        {
+          "code": "561700.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "电力ETF博时"
+        },
+        {
+          "code": "561980.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF招商"
+        },
+        {
+          "code": "562590.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF华夏"
+        },
+        {
+          "code": "562710.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "上综增强"
+        },
+        {
+          "code": "562720.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "电网TH"
+        },
+        {
+          "code": "562820.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "集成电路ETF嘉实"
+        },
+        {
+          "code": "581000.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "大盘成长"
+        },
+        {
+          "code": "581010.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡智选"
+        },
+        {
+          "code": "581020.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡慧选"
+        },
+        {
+          "code": "581030.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "质量主动"
+        },
+        {
+          "code": "581050.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "品质均衡"
+        },
+        {
+          "code": "581060.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "景气主动"
+        },
+        {
+          "code": "581070.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "红利景气"
+        },
+        {
+          "code": "581080.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "价值主动"
+        },
+        {
+          "code": "581090.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "价值精选"
+        },
+        {
+          "code": "588010.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "科创新材料ETF博时"
+        },
+        {
+          "code": "588020.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创成长ETF易方达"
+        },
+        {
+          "code": "588100.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创信息ETF嘉实"
+        },
+        {
+          "code": "588110.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创成长ETF广发"
+        },
+        {
+          "code": "588120.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创100ETF国泰"
+        },
+        {
+          "code": "588170.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创半导体ETF华夏"
+        },
+        {
+          "code": "588200.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF嘉实"
+        },
+        {
+          "code": "588290.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF华安"
+        },
+        {
+          "code": "588560.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "双创智AI"
+        },
+        {
+          "code": "588710.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创半导体设备ETF华泰柏瑞"
+        },
+        {
+          "code": "588810.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF富国"
+        },
+        {
+          "code": "588890.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF南方"
+        },
+        {
+          "code": "588920.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF鹏华"
+        },
+        {
+          "code": "588940.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创50ETF富国"
+        },
+        {
+          "code": "589020.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创半导体设备ETF鹏华"
+        },
+        {
+          "code": "589100.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF国泰"
+        },
+        {
+          "code": "589210.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片设计ETF广发"
+        },
+        {
+          "code": "589270.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "科创100ETF前海开源"
+        },
+        {
+          "code": "589450.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "N科创人工智能ETF兴业"
+        },
+        {
+          "code": "589630.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创综指ETF国泰"
+        }
+      ]
+    },
+    "previous": {
+      "amount_yuan": "-25142375137.2",
+      "covered_count": 1596,
+      "candidate_count": 1693,
+      "target_count": 1741,
+      "adjusted_count": 0,
+      "missing": {
+        "missing_shares": 22,
+        "missing_nav": 0,
+        "income_only": 26,
+        "unknown_currency": 28,
+        "event_review": 71
+      },
+      "details": [],
+      "excluded": [
+        {
+          "code": "158900.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡主动ETF南方"
+        },
+        {
+          "code": "158901.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "价值优选主动ETF富国"
+        },
+        {
+          "code": "158902.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "红利智选主动ETF大成"
+        },
+        {
+          "code": "158903.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "价值主动ETF鹏华"
+        },
+        {
+          "code": "158905.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "红利主动ETF工银"
+        },
+        {
+          "code": "158906.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡主动ETF华宝"
+        },
+        {
+          "code": "158907.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "鑫汇均衡主动ETF国泰"
+        },
+        {
+          "code": "158908.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡量化主动ETF天弘"
+        },
+        {
+          "code": "158909.SZ",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡优选主动ETF建信"
+        },
+        {
+          "code": "159001.SZ",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF易方达"
+        },
+        {
+          "code": "159003.SZ",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "招商快线ETF"
+        },
+        {
+          "code": "159005.SZ",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "快钱ETF汇添富"
+        },
+        {
+          "code": "159123.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "光伏ETF嘉实"
+        },
+        {
+          "code": "159246.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板人工智能ETF富国"
+        },
+        {
+          "code": "159288.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "创业板综ETF银华"
+        },
+        {
+          "code": "159291.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "创业板综增强ETF招商"
+        },
+        {
+          "code": "159303.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生医疗ETF大成"
+        },
+        {
+          "code": "159305.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "储能电池ETF广发"
+        },
+        {
+          "code": "159320.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "电网设备ETF广发"
+        },
+        {
+          "code": "159325.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体ETF南方"
+        },
+        {
+          "code": "159327.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF万家"
+        },
+        {
+          "code": "159368.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板新能源ETF华夏"
+        },
+        {
+          "code": "159375.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板50ETF国泰"
+        },
+        {
+          "code": "159381.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板人工智能ETF华夏"
+        },
+        {
+          "code": "159387.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板新能源ETF国泰"
+        },
+        {
+          "code": "159388.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板人工智能ETF国泰"
+        },
+        {
+          "code": "159396.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "信用债ETF博时"
+        },
+        {
+          "code": "159507.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF广发"
+        },
+        {
+          "code": "159516.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF国泰"
+        },
+        {
+          "code": "159527.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "云计算ETF广发"
+        },
+        {
+          "code": "159537.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "信创ETF国泰"
+        },
+        {
+          "code": "159538.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "信创ETF富国"
+        },
+        {
+          "code": "159546.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "集成电路ETF国泰"
+        },
+        {
+          "code": "159558.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF易方达"
+        },
+        {
+          "code": "159560.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "芯片ETF景顺"
+        },
+        {
+          "code": "159568.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "港股互联网ETF博时"
+        },
+        {
+          "code": "159582.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体ETF博时"
+        },
+        {
+          "code": "159597.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "创业板成长ETF易方达"
+        },
+        {
+          "code": "159638.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "航空航天ETF嘉实"
+        },
+        {
+          "code": "159650.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "国开债ETF博时"
+        },
+        {
+          "code": "159663.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "机床ETF华夏"
+        },
+        {
+          "code": "159667.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "工业母机ETF国泰"
+        },
+        {
+          "code": "159695.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF嘉实"
+        },
+        {
+          "code": "159721.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "深证100ETF永赢"
+        },
+        {
+          "code": "159739.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "云计算ETF鹏华"
+        },
+        {
+          "code": "159740.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生科技ETF大成"
+        },
+        {
+          "code": "159742.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实、事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生科技ETF博时"
+        },
+        {
+          "code": "159813.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体ETF鹏华"
+        },
+        {
+          "code": "159871.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实、事件覆盖未核实",
+          "adjusted": false,
+          "name": "有色ETF银华"
+        },
+        {
+          "code": "159880.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "有色ETF鹏华"
+        },
+        {
+          "code": "159881.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "有色金属ETF国泰"
+        },
+        {
+          "code": "159941.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "纳指ETF广发"
+        },
+        {
+          "code": "159991.SZ",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "创业板大盘ETF招商"
+        },
+        {
+          "code": "159994.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF银华"
+        },
+        {
+          "code": "159995.SZ",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "芯片ETF华夏"
+        },
+        {
+          "code": "510170.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "大宗商品ETF国联安"
+        },
+        {
+          "code": "510180.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "上证180ETF华安"
+        },
+        {
+          "code": "510230.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "金融ETF国泰"
+        },
+        {
+          "code": "510880.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "红利ETF华泰柏瑞"
+        },
+        {
+          "code": "510950.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "上证50ETF广发"
+        },
+        {
+          "code": "511600.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "华安日日鑫ETF"
+        },
+        {
+          "code": "511620.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF国泰"
+        },
+        {
+          "code": "511650.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF华夏"
+        },
+        {
+          "code": "511660.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF建信"
+        },
+        {
+          "code": "511670.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "华泰天天金ETF"
+        },
+        {
+          "code": "511690.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "交易货币ETF大成"
+        },
+        {
+          "code": "511700.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF平安"
+        },
+        {
+          "code": "511770.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "金鹰增益货币ETF"
+        },
+        {
+          "code": "511800.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "易方达货币ETF"
+        },
+        {
+          "code": "511810.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF南方"
+        },
+        {
+          "code": "511820.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "鹏华添利ETF"
+        },
+        {
+          "code": "511830.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF华泰柏瑞"
+        },
+        {
+          "code": "511850.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "招商财富宝ETF"
+        },
+        {
+          "code": "511860.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF博时"
+        },
+        {
+          "code": "511900.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "富国货币ETF"
+        },
+        {
+          "code": "511910.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "融通货币ETF"
+        },
+        {
+          "code": "511920.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF广发"
+        },
+        {
+          "code": "511930.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF国联"
+        },
+        {
+          "code": "511950.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "添利货币ETF广发"
+        },
+        {
+          "code": "511960.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF嘉实"
+        },
+        {
+          "code": "511970.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "国寿货币ETF"
+        },
+        {
+          "code": "511980.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "货币ETF汇添富"
+        },
+        {
+          "code": "511990.SH",
+          "amount_yuan": null,
+          "reason": "收益口径，不能作为单位净值",
+          "adjusted": false,
+          "name": "华宝添益ETF"
+        },
+        {
+          "code": "512760.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "芯片ETF国泰"
+        },
+        {
+          "code": "512930.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "AI人工智能ETF平安"
+        },
+        {
+          "code": "513050.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "中概互联网ETF易方达"
+        },
+        {
+          "code": "513060.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生医疗ETF博时"
+        },
+        {
+          "code": "513660.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "恒生ETF华夏"
+        },
+        {
+          "code": "513690.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "港股红利ETF博时"
+        },
+        {
+          "code": "513820.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "港股通红利ETF汇添富"
+        },
+        {
+          "code": "513830.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "港股通高股息ETF嘉实"
+        },
+        {
+          "code": "515050.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF华夏"
+        },
+        {
+          "code": "515070.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "人工智能ETF华夏"
+        },
+        {
+          "code": "515100.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "红利低波100ETF景顺"
+        },
+        {
+          "code": "515880.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "通信ETF国泰"
+        },
+        {
+          "code": "516780.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "稀土ETF华泰柏瑞"
+        },
+        {
+          "code": "517130.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "云计算ETF嘉实"
+        },
+        {
+          "code": "518800.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "黄金ETF国泰"
+        },
+        {
+          "code": "520620.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "恒生消费ETF嘉实"
+        },
+        {
+          "code": "520670.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "港股通科技ETF嘉实"
+        },
+        {
+          "code": "520960.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "恒指港股通ETF嘉实"
+        },
+        {
+          "code": "520970.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "港股通创新药ETF嘉实"
+        },
+        {
+          "code": "551560.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "科创债ETF兴业"
+        },
+        {
+          "code": "551900.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "科创债ETF招商"
+        },
+        {
+          "code": "560660.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "云计算50ETF新华"
+        },
+        {
+          "code": "560780.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF广发"
+        },
+        {
+          "code": "561310.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "消电ETF国泰"
+        },
+        {
+          "code": "561330.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "矿业ETF国泰"
+        },
+        {
+          "code": "561380.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "电网设备ETF国泰"
+        },
+        {
+          "code": "561600.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "消费电子ETF平安"
+        },
+        {
+          "code": "561700.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "电力ETF博时"
+        },
+        {
+          "code": "561980.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF招商"
+        },
+        {
+          "code": "562590.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "半导体设备ETF华夏"
+        },
+        {
+          "code": "562710.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "上综增强"
+        },
+        {
+          "code": "562720.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "电网TH"
+        },
+        {
+          "code": "562820.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "集成电路ETF嘉实"
+        },
+        {
+          "code": "581000.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "大盘成长"
+        },
+        {
+          "code": "581010.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡智选"
+        },
+        {
+          "code": "581020.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "均衡慧选"
+        },
+        {
+          "code": "581030.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "质量主动"
+        },
+        {
+          "code": "581050.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "品质均衡"
+        },
+        {
+          "code": "581060.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "景气主动"
+        },
+        {
+          "code": "581070.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "红利景气"
+        },
+        {
+          "code": "581080.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "价值主动"
+        },
+        {
+          "code": "581090.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "价值精选"
+        },
+        {
+          "code": "588010.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "科创新材料ETF博时"
+        },
+        {
+          "code": "588020.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创成长ETF易方达"
+        },
+        {
+          "code": "588100.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创信息ETF嘉实"
+        },
+        {
+          "code": "588110.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创成长ETF广发"
+        },
+        {
+          "code": "588120.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创100ETF国泰"
+        },
+        {
+          "code": "588170.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创半导体ETF华夏"
+        },
+        {
+          "code": "588200.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF嘉实"
+        },
+        {
+          "code": "588290.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF华安"
+        },
+        {
+          "code": "588560.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "双创智AI"
+        },
+        {
+          "code": "588710.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创半导体设备ETF华泰柏瑞"
+        },
+        {
+          "code": "588810.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF富国"
+        },
+        {
+          "code": "588890.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF南方"
+        },
+        {
+          "code": "588920.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF鹏华"
+        },
+        {
+          "code": "588940.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创50ETF富国"
+        },
+        {
+          "code": "589020.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创半导体设备ETF鹏华"
+        },
+        {
+          "code": "589100.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片ETF国泰"
+        },
+        {
+          "code": "589210.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创芯片设计ETF广发"
+        },
+        {
+          "code": "589270.SH",
+          "amount_yuan": null,
+          "reason": "币种及每份单位未核实",
+          "adjusted": false,
+          "name": "科创100ETF前海开源"
+        },
+        {
+          "code": "589450.SH",
+          "amount_yuan": null,
+          "reason": "缺少连续两日份额",
+          "adjusted": false,
+          "name": "N科创人工智能ETF兴业"
+        },
+        {
+          "code": "589630.SH",
+          "amount_yuan": null,
+          "reason": "事件覆盖未核实",
+          "adjusted": false,
+          "name": "科创综指ETF国泰"
+        }
+      ]
+    },
+    "basis": "按当前ETF目录回看",
+    "catalog_hash": "74383e0f87e4ecfa102923e0b4d67282cacf69ad1d9b43602f349aa131ad71cb",
+    "issue": ""
+  },
+  "share_counts": [
+    {
+      "share_date": "2026-11-12",
+      "source": "sse",
+      "row_count": 948
+    },
+    {
+      "share_date": "2026-11-12",
+      "source": "szse",
+      "row_count": 772
+    },
+    {
+      "share_date": "2026-11-13",
+      "source": "sse",
+      "row_count": 948
+    },
+    {
+      "share_date": "2026-11-13",
+      "source": "szse",
+      "row_count": 772
+    },
+    {
+      "share_date": "2026-11-16",
+      "source": "sse",
+      "row_count": 948
+    },
+    {
+      "share_date": "2026-11-16",
+      "source": "szse",
+      "row_count": 772
+    }
+  ],
+  "nav_counts": [
+    {
+      "nav_date": "2026-11-13",
+      "value_kind": "income",
+      "row_count": 26
+    },
+    {
+      "nav_date": "2026-11-13",
+      "value_kind": "nav",
+      "row_count": 1715
+    },
+    {
+      "nav_date": "2026-11-16",
+      "value_kind": "income",
+      "row_count": 26
+    },
+    {
+      "nav_date": "2026-11-16",
+      "value_kind": "nav",
+      "row_count": 1654
+    }
+  ],
+  "recent_scope_audit": {
+    "catalog_count": 1741,
+    "catalog_keys_sha256": "ca37c99bc25c789eb9c4b2e08a03e10d38a1171b69bc99713fc6e2377786d840",
+    "proof_keys_sha256": "ca37c99bc25c789eb9c4b2e08a03e10d38a1171b69bc99713fc6e2377786d840",
+    "missing": [],
+    "extra": [],
+    "invalid_ranges": [],
+    "complete": true
+  },
+  "proof_counts": [
+    {
+      "event_year": 2026,
+      "verified_through": "2026-11-16",
+      "row_count": 1741,
+      "explained": "1670"
+    }
+  ],
+  "current_exclusions": {
+    "缺少连续两日份额": 22,
+    "收益口径，不能作为单位净值": 26,
+    "缺少当日单位净值": 41,
+    "币种及每份单位未核实": 24,
+    "事件覆盖未核实": 69,
+    "币种及每份单位未核实、事件覆盖未核实": 2
+  },
+  "previous_exclusions": {
+    "缺少连续两日份额": 22,
+    "收益口径，不能作为单位净值": 26,
+    "币种及每份单位未核实": 26,
+    "事件覆盖未核实": 69,
+    "币种及每份单位未核实、事件覆盖未核实": 2
+  }
+}

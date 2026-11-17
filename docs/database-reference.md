@@ -28,6 +28,9 @@
 | [etf_share_day](../src/empire/features/etf_fundamentals/docs/help/db-etf_share_day.md) | 完整来源日的集合与正文证明。 |
 | [etf_daily_nav](../src/empire/features/etf_fundamentals/docs/help/db-etf_daily_nav.md) | 天天基金净值/收益、申赎状态与分红明细。 |
 | [etf_nav_year](../src/empire/features/etf_fundamentals/docs/help/db-etf_nav_year.md) | 证券年度的内容绑定覆盖证明。 |
+| [etf_valuation_basis](../src/empire/features/etf_fundamentals/docs/help/db-etf_valuation_basis.md) | 证券适用日期的净值币种、每份计价基数及公告依据。 |
+| [etf_share_adjustment_event](../src/empire/features/etf_fundamentals/docs/help/db-etf_share_adjustment_event.md) | 份额变动事件、实际比例、前后总量及舍入依据。 |
+| [etf_share_event_year](../src/empire/features/etf_fundamentals/docs/help/db-etf_share_event_year.md) | 证券年度事件正文与完整来源范围绑定证明。 |
 | [graymarket_day](../src/empire/features/graymarket/docs/help/graymarket_day.md) | 东方财富完整交易日日榜的集合证明。 |
 | [graymarket_daily](../src/empire/features/graymarket/docs/help/graymarket_daily.md) | 日期×证券的明盘、暗盘及含暗盘主力净流入和行情。 |
 | [industry_margin_day](../src/empire/plugins/ui/storage_reference.md#mysql-industry_margin_day) | 行业融资融券完整自然日集合证明，含有效空日。 |

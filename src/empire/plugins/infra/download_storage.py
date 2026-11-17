@@ -120,7 +120,13 @@ class DownloadStorage:
             for path in pending.pop().iterdir():
                 if _is_link(path):
                     raise ValueError("下载目录含符号链接或目录联接，不跟随外部路径")
-                value = path.stat()
+                try:
+                    value = path.stat()
+                except FileNotFoundError:
+                    # A file owner may remove its published temporary artifact
+                    # after directory enumeration. It no longer occupies quota.
+                    # Other filesystem errors still reject admission.
+                    continue
                 if stat.S_ISDIR(value.st_mode):
                     pending.append(path)
                 elif stat.S_ISREG(value.st_mode):

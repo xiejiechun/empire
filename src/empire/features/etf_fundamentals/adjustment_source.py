@@ -10,19 +10,16 @@ from empire.features.etf_fundamentals.source import document, integer
 from empire.sources.html import Document
 
 ANNOUNCEMENTS = "https://api.fund.eastmoney.com/f10/JJGG"
-CONTENT = "https://np-cnotice-stock.eastmoney.com/api/content/ann"
 EVENT_WORDS = re.compile(r"拆分|分拆|折算|缩份|份额合并|红利再投资|份额转换|强制赎回")
 ARTICLE = re.compile(r"AN[0-9]{18}")
-
-
-class EmptyContent(ValueError):
-    """The identity is valid but the provider has not returned its text."""
 
 
 def notice_url(code, identity):
     if identity is None:
         return f"https://fundf10.eastmoney.com/fhsp_{code[:6]}.html"
-    return f"https://fund.eastmoney.com/gonggao/{code[:6]},{identity}.html"
+    if not ARTICLE.fullmatch(identity):
+        raise ValueError("ETF公告ID无效")
+    return f"http://pdf.dfcfw.com/pdf/H2_{identity}_1.pdf"
 
 
 def discovery(raw, code):
@@ -107,21 +104,6 @@ def announcements(raw, code, page, category):
     if any(a["announced_date"] < b["announced_date"] for a, b in zip(result, result[1:])):
         raise ValueError("ETF公告日期乱序")
     return total, result
-
-
-def content_page(raw, code, identity):
-    d = document(raw)
-    data = d.get("data")
-    if d.get("success") != 1 or not isinstance(data, dict) or data.get("art_code") != identity:
-        raise ValueError("ETF公告正文身份错误")
-    if not any(s.get("stock") == code[:6] for s in data.get("security", [])):
-        raise ValueError("ETF公告正文未关联请求证券")
-    if data.get("page_size") in (None, "", 0, "0") or not data.get("notice_content"):
-        raise EmptyContent("ETF公告正文分页或文本暂缺")
-    pages, body = integer(data.get("page_size"), 128), data.get("notice_content")
-    if not 1 <= pages <= 128 or not isinstance(body, str) or not body.strip() or len(body) > 32768:
-        raise ValueError("ETF公告正文分页或文本无效")
-    return pages, data["notice_title"], day(data["notice_date"][:10]), body
 
 
 def compact(body):
@@ -255,7 +237,7 @@ def same_conversion(body, notice, result):
     def subject(title):
         title = compact(title).split("关于")[-1]
         prefix = re.split(r"(?:基金)?份额(?:拆分|折算)", title, maxsplit=1)[0]
-        return re.sub(r"(?:实施|因)$", "", prefix)
+        return re.sub(r"(?:基金|实施|因)+$", "", prefix)
 
     a, b = subject(notice["title"]), subject(result["title"])
     if (
@@ -274,6 +256,8 @@ def same_conversion(body, notice, result):
             + re.escape(date_text),
             t,
         )
+        or re.search(r"因份额(?:拆分|折算)暂停(?:申购|赎回|交易)", compact(notice["title"]))
+        and re.search(re.escape(date_text) + r".{0,25}暂停(?:办理)?(?:申购|赎回|交易)", t)
     )
 
 

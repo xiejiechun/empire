@@ -4350,7 +4350,7 @@
       "incremental": "每轮结束12小时；发现表完整一份、公告索引必要页；月内复用已验证正文，按月重审",
       "recovery": "原子入队断点续跑；Redis丢失按SQL正文证明补缺及公平轮转，不全池历史重下",
       "fresh": "重新核验当前计划的有界单元，不删除范围外历史",
-      "limits": "公告日无时刻；当前修订不支持严格历史版本；深市折算快照未确认排除，空正文仅一次额外请求；同ID标题证券一致的一天日期差取较晚日",
+      "limits": "公告日取索引披露日，无精确时刻；当前修订不支持严格历史版本；深市折算快照未确认排除。PDF原文32MiB/256页、文本2MiB/单页32768字，独立解析最多2进程，各256MiB/CPU10秒/墙钟25秒；仅完整EOF且startxref指向xref前1～16字节空白可在内存精确校准，仍strict=True并核对Catalog及完整页树；页树最多1024节点/64层，全部Kids引用唯一遍历并与解析页集核对，声明Count不作截断上限；输出编码后最多6MiB，超限不输出正文；加密、扫描无文本、其他损坏、超限失败，临时文件按确切身份清理，不进Redis或SQL",
       "job_key": "ttjj-etf-adjustments-v1",
       "source_file": "src/empire/features/etf_fundamentals/adjustment_collector.py",
       "scope": "完整证券年度前缀",
@@ -4407,18 +4407,13 @@
         },
         {
           "method": "GET",
-          "url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
-          "purpose": "管理人合同与实施结果必要正文，全页收齐后留摘录和摘要",
+          "url": "http://pdf.dfcfw.com/pdf/H2_{notice_id}_1.pdf",
+          "purpose": "天天基金列表明确提供的管理人合同/实施结果原文，完整提取后仅留摘录与摘要；旧正文API已退役，不双读",
           "parameters": [
             {
-              "name": "art_code",
+              "name": "notice_id",
               "value": "AN公告ID",
-              "meaning": "索引正文同一身份"
-            },
-            {
-              "name": "client_source / page_index",
-              "value": "web / 1起",
-              "meaning": "page_size总页，最多128页；空正文额外一次仍失败则保留错误"
+              "meaning": "已核实证券归属的索引ID，按来源模板一一关联原文；共享FilePolicy完整下载及PDF签名校验"
             }
           ]
         }

@@ -52,7 +52,7 @@ def evidence(record):
     ):
         raise ValueError("ETF事件证据摘要无效")
     if not record["evidence_url"].startswith(
-        ("https://fund.eastmoney.com/", "https://fundf10.eastmoney.com/")
+        ("http://pdf.dfcfw.com/pdf/H2_", "https://fundf10.eastmoney.com/")
     ):
         raise ValueError("ETF事件证据来源无效")
     if record["announced_date"] is not None:

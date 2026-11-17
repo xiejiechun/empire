@@ -8719,10 +8719,10 @@ etf_fundamentals拥有，固定来源ttjj，正式数据集etf.adjustment.range�
 | `currency` | `CHAR(3) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 已核验人民币净值CNY；外币或未核实不产生本表依据。 |
 | `nav_basis_shares` | `DECIMAL(38,18) NOT NULL` | 净值对应份额基数，当前可验证人民币每份为1。 |
 | `notice_id` | `VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 来源公告ID，现金分红发现记录可为空。 |
-| `announced_date` | `DATE NOT NULL` | 来源公告日期；索引与正文同ID相差一天时采用较晚日；无历史公布时刻。 |
-| `evidence_url` | `VARCHAR(2048) NOT NULL` | 可追溯的来源页面URL，最大2048字。 |
+| `announced_date` | `DATE NOT NULL` | 已核实证券归属的公告索引披露日；没有历史精确公布时刻，不按PDF印刷日期推断。 |
+| `evidence_url` | `VARCHAR(2048) NOT NULL` | 按同一公告ID关联的来源PDF原文URL，最大2048字；临时文件不入库。 |
 | `evidence_excerpt` | `TEXT NOT NULL` | 必要事实摘录，最多4096字；不保存完整成功响应。 |
-| `document_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整解析正文SHA-256；现金分红使用规范发现记录摘要。 |
+| `document_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整页树逐页提取且未截断的计价依据文本SHA-256，不是PDF文件字节摘要；不按声明Count截断正文。 |
 | `version_observed_at` | `DATETIME(6) NOT NULL` | 有效修订观测北京时间，相同内容不刷新业务行。 |
 
 - `PRIMARY KEY (unified_code,valid_from)`
@@ -8769,10 +8769,10 @@ etf_fundamentals拥有，固定来源ttjj，正式数据集etf.adjustment.range�
 | `snapshot_basis` | `VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | confirmed份额快照边界已确认；unknown保留事实但排除估算。 |
 | `sequence` | `TINYINT UNSIGNED NOT NULL` | 同日严格事件次序0至31；来源不明不猜顺序。 |
 | `notice_id` | `VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL` | 来源公告ID，现金分红发现记录可为空。 |
-| `announced_date` | `DATE NULL` | 来源公告日期；索引与正文同ID相差一天时采用较晚日；无历史公布时刻。 |
-| `evidence_url` | `VARCHAR(2048) NOT NULL` | 可追溯的来源页面URL，最大2048字。 |
+| `announced_date` | `DATE NULL` | 已核实证券归属的公告索引披露日，无历史精确公布时刻；现金分红发现表未给出时为NULL。 |
+| `evidence_url` | `VARCHAR(2048) NOT NULL` | 按同一公告ID关联的PDF原文URL；现金分红为发现页面，最大2048字，临时文件不入库。 |
 | `evidence_excerpt` | `TEXT NOT NULL` | 必要事实摘录，最多4096字；不保存完整成功响应。 |
-| `document_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整解析正文SHA-256；现金分红使用规范发现记录摘要。 |
+| `document_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整页树逐页提取且未截断的实施正文SHA-256，不是PDF文件字节摘要；现金分红使用规范发现记录摘要。 |
 | `version_observed_at` | `DATETIME(6) NOT NULL` | 有效修订观测北京时间，相同内容不刷新业务行。 |
 
 - `PRIMARY KEY (unified_code,event_key)`
@@ -8850,7 +8850,7 @@ etf_fundamentals拥有，固定来源ttjj，正式数据集etf.adjustment.range�
 
 按当前ETF目录回看，历史候选起点2004年12月30日，不保证退市基金完整。每轮核验当前年度完整前缀，历史另补最多16个证券年度；缺口优先，旧核验日期公平轮转。默认每轮结束等待12小时，已有合法计划优先。显式近期初始化每批最多64只，不修改保存的日常计划。
 
-分红拆分表完整读取，公告列表按必要页取齐；正文按公告页数完整收齐，最多128页、2MiB，只留必要证据摘录与摘要。空正文最多额外请求一次，仍空则失败不推进。同ID、同证券、同标题的索引/正文日期相差一天时采用较晚日；其他冲突拒绝使用。月内复用已验证合同及实施正文，每轮仍核发现和索引，按月重审正文，不把无变化零写库称为零请求。
+分红拆分表完整读取，公告列表按必要页取齐；按公告ID取得列表所链接的PDF原文，不采用持续读取失败的旧正文接口。单文件最多32MiB、256页，完整提取文本最多2MiB，扫描无文字或加密文件不能据此生成金额。异常文字映射保留替代字符，不删除后拼接数字；关键依据无法识别时仍排除。仅交叉引用指针与标记之间1～16字节空白可在内存校准，随后严格重验目录及完整页树；原文件不改，其他损坏仍拒绝。页数以全部明确挂载的页面引用独立核对，不以可能未更新的声明页数截断；缺引用、重复页、循环及超限仍失败。文本经JSON编码后也须在结果预算内，控制字符膨胀超限不输出正文。原文仅在提取期间保留，成功、失败或取消后清理；只归档必要证据摘录与摘要。公告日期采用来源索引披露日，不推断精确时刻。月内复用已验证合同及实施正文，每轮仍核发现和索引，按月重审正文，不把无变化零写库称为零请求。
 
 完整单元校验后业务与断点原子入Redis，继续下载；整轮入队后等全部消息归档或同内容确认并清队。中断续原计划，Redis丢失则由SQL正文证明重建未完成范围，不整池重下全历史。重新采集只重核有界范围，不删范围外历史。
 

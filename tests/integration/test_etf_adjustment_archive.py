@@ -9,9 +9,14 @@ import pytest
 from sqlalchemy import event, text
 
 from empire.contracts.data import make_envelope
+from empire.contracts.download import FilePolicy
 from empire.features.etf_fundamentals import adjustment_dataset as mapping
+from empire.features.etf_fundamentals.adjustment_pdf import MAX_FILE
 from empire.features.etf_fundamentals.adjustment_read import interval_context, read_context
 from empire.features.etf_fundamentals.collector import unpack_cursor
+from empire.plugins.infra.download_storage import DownloadStorage
+from empire.plugins.infra.response_reader import ManagedResponse
+from tests.etf_pdf_fixture import pdf_bytes
 from tests.integration.test_etf_fundamentals_archive import pipeline, pytestmark  # noqa: F401
 from tests.prefetch_source import prefetch_http
 from tests.test_etf_adjustment_source import (
@@ -25,7 +30,7 @@ from tests.test_etf_adjustment_source import (
 
 
 @pytest.fixture
-async def adjusted(pipeline):  # noqa: F811
+async def adjusted(pipeline, tmp_path):  # noqa: F811
     manager, _, redis = pipeline
     await manager.start("collector.ttjj_etf_adjustments")
     q = manager.registry.get("etf.adjustments.query")
@@ -40,6 +45,8 @@ async def adjusted(pipeline):  # noqa: F811
         "announced_date": "2021-03-30",
     }
 
+    storage = DownloadStorage(tmp_path / "pdfs", quota_bytes=2 * MAX_FILE, min_free_bytes=0)
+
     def fetch(method, url, **kw):
         p = kw["params"]
         if "fhsp_" in url:
@@ -47,20 +54,15 @@ async def adjusted(pipeline):  # noqa: F811
         elif "JJGG" in url:
             raw = index_raw([basis] if p["type"] == 1 else [NOTICE], category=p["type"])
         else:
-            n = basis if p["art_code"] == basis["notice_id"] else NOTICE
-            raw = json.dumps(
-                dict(
-                    success=1,
-                    data=dict(
-                        art_code=n["notice_id"],
-                        security=[dict(stock=CODE[:6])],
-                        page_size=1,
-                        notice_content=VALUATION if n == basis else BODY,
-                        notice_title=n["title"],
-                        notice_date=n["announced_date"],
-                    ),
-                )
-            ).encode()
+            assert isinstance(kw["policy"], FilePolicy) and "pdf.dfcfw.com/pdf/H2_" in url
+            raw = pdf_bytes(VALUATION if basis["notice_id"] in url else BODY)
+            sink = storage.begin(kw["policy"])
+            try:
+                sink.write(raw)
+                artifact = sink.commit()
+            finally:
+                storage.end(sink)
+            return ManagedResponse(httpx.Response(200, request=httpx.Request(method, url)), b"", artifact=artifact)
         return httpx.Response(200, content=raw)
 
     c.http = prefetch_http(request=AsyncMock(side_effect=fetch))

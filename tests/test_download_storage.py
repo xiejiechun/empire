@@ -106,6 +106,29 @@ def test_quota_counts_nested_existing_files_and_reserves_inflight_size(tmp_path)
     assert (folder / "keep.pdf").read_bytes() == (tmp_path / ".part-old").read_bytes() == b"12345"
 
 
+def test_quota_scan_tolerates_published_file_cleanup_after_enumeration(storage, monkeypatch):
+    storage.root.mkdir()
+    previous = storage.root / "extracted.pdf"
+    previous.write_bytes(b"already parsed")
+    retained = storage.root / "retained.pdf"
+    retained.write_bytes(b"must remain")
+    original = Path.iterdir
+
+    def raced_entries(path):
+        entries = list(original(path))
+        if path == storage.root and previous in entries:
+            previous.unlink()  # Its parser owns cleanup after a successful extraction.
+        return iter(entries)
+
+    monkeypatch.setattr(Path, "iterdir", raced_entries)
+    sink = storage.begin(policy("next.pdf", size=80))
+    assert storage._occupied() + sum(storage.active.values()) == len(b"must remain") + 80
+    with pytest.raises(ValueError, match="配额"):
+        storage.begin(policy("too-large.pdf", size=10))
+    storage.end(sink)
+    assert retained.read_bytes() == b"must remain" and not storage.active
+
+
 def test_write_cannot_exceed_reserved_size(storage):
     sink = storage.begin(policy(size=3))
     sink.write(b"12")
