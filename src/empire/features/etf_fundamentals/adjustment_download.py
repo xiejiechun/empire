@@ -141,7 +141,7 @@ class AdjustmentDownloads(Downloads):
             reservation,
         )
         notices = await self.index(code, first, 0, reservation)
-        related = [r for r in notices if source.EVENT_WORDS.search(r["title"])]
+        related = [r for r in notices if source.event_notice(r["title"])]
         cached = await self.query.documents(code, int(first[:4]))
         events, matched = [], set()
         for found in discovered:
@@ -185,7 +185,7 @@ class AdjustmentDownloads(Downloads):
                 if not source.discovery_matches(item, found):
                     body = await self.body(code, notice, reservation)
                     item = source.implemented(body, code, notice, found)
-                if item["status"] == "implemented":
+                if source.known_implementation(item):
                     parsed.append(item)
             if len(parsed) > 1:
                 raise ValueError("ETF同一折算有多个实施结果，须核实修订关系")

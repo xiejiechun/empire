@@ -4,7 +4,11 @@ import hashlib
 import re
 from decimal import Decimal, localcontext
 
-from empire.features.etf_fundamentals.adjustment_math import decimal_text, precise
+from empire.features.etf_fundamentals.adjustment_math import (
+    converted_baseline,
+    decimal_text,
+    precise,
+)
 from empire.features.etf_fundamentals.contract import day
 from empire.features.etf_fundamentals.source import document, integer
 from empire.sources.html import Document
@@ -12,6 +16,13 @@ from empire.sources.html import Document
 ANNOUNCEMENTS = "https://api.fund.eastmoney.com/f10/JJGG"
 EVENT_WORDS = re.compile(r"拆分|分拆|折算|缩份|份额合并|红利再投资|份额转换|强制赎回")
 ARTICLE = re.compile(r"AN[0-9]{18}")
+
+
+def event_notice(title):
+    """Keep unknown share changes; a securities FX conversion is not one."""
+    if "代理买卖替代证券折算汇率" in title:
+        title = title.replace("代理买卖替代证券折算汇率", "")
+    return bool(EVENT_WORDS.search(title))
 
 
 def notice_url(code, identity):
@@ -123,9 +134,11 @@ def evidence(body, patterns):
 
 def valuation(body, code, notice):
     t = compact(body)
-    cny = re.search(r"(?:货币单位为|记账本位币为|记账本位币是)(?:中国法定货币)?人民币(?:元)?", t)
+    cny = re.search(
+        r"(?:货币单位为|记账本位币为|记账本位币是)(?:中国法定货币)?人民币(?:元)?|以人民币为记账本位币", t
+    )
     unit = re.search(
-        r"基金份额净值.{0,60}(?:除以|÷|/).{0,20}基金份额(?:总数|总额|余额)|基金份额净值.{0,80}(?:单位为|单位是)(?:人民币)?元",
+        r"基金份额净值.{0,60}(?:除以|÷|/).{0,20}基金份额(?:总数|总额|余额|所得数值)|基金份额净值.{0,80}(?:单位为|单位是)(?:人民币)?元",
         t,
     )
     foreign = re.search(r"(?:美元|港币|欧元)(?:基金)?份额|(?:美元|港币|欧元)(?:计价|现汇|现钞)", t)
@@ -177,12 +190,18 @@ def implemented(body, code, notice, discovered):
     date_pattern = r"(?:" + re.escape(chinese_day) + "|" + re.escape(stamp) + ")"
     date_ready = re.search(
         date_pattern + r".{0,70}(?:进行了基金份额|完成了变更登记|实施折算|日终)", t
-    ) or re.search(r"(?:拆分日|折算日|折算处理日|权益登记日)[（(]?" + date_pattern, t)
-    ratio = re.search(
+    ) or re.search(
+        r"(?:拆分日|折算日|折算处理日|权益登记日)[（(]?(?:权益登记日|拆分当日|当日|即|[，,]){0,4}"
+        + date_pattern, t
+    )
+    ratios = re.findall(
         r"(?:拆分|折算)比例(?:为|是|[:：])?([0-9]+(?:\.[0-9]+)?)(?:[:：]([0-9]+(?:\.[0-9]+)?))?", t
     )
+    ratios += re.findall(
+        r"按([0-9]+(?:\.[0-9]+)?)[:：]([0-9]+(?:\.[0-9]+)?)(?:的)?(?:拆分|折算)比例", t
+    )
     before = re.search(
-        r"(?:拆分|折算)前(?:的)?(?:本基金)?基金份额(?:总额|总数)(?:为)?([0-9]+(?:\.[0-9]+)?)份", t
+        r"(?:拆分|折算)前(?:的)?(?:本基金)?[，,]?基金份额(?:总额|总数)(?:为)?([0-9]+(?:\.[0-9]+)?)份", t
     )
     after = re.search(
         r"(?:拆分|折算)后(?:的)?(?:本基金)?[，,]?(?:基金份额(?:总额|总数))(?:为)?([0-9]+(?:\.[0-9]+)?)份",
@@ -190,17 +209,21 @@ def implemented(body, code, notice, discovered):
     )
     if (
         not date_ready
-        or not ratio
+        or not ratios or len(ratios) > 32
         or not before
         or not after
         or code[:6] not in t
         or "结果" not in notice["title"]
     ):
         return result
-    old, new = (ratio[1], ratio[2]) if ratio[2] else ("1", ratio[1])
+    old, new = ratios[0] if ratios[0][1] else ("1", ratios[0][0])
     old, new, pre, post = (precise(n, positive=True) for n in (old, new, before[1], after[1]))
     with localcontext() as context:
         context.prec = 80
+        for a, b in ratios[1:]:
+            a, b = (a, b) if b else ("1", a)
+            if precise(a, positive=True) * new != precise(b, positive=True) * old:
+                return result
         shown_old, shown_new = (Decimal(v) for v in discovered["discovery_ratio"].split(":"))
         if abs(new / old - shown_new / shown_old) > Decimal("0.000051"):
             return result
@@ -209,6 +232,7 @@ def implemented(body, code, notice, discovered):
             if "上进位" in t
             else "floor"
             if "小数部分舍去" in t or "小数部分将被舍去" in t
+            or "拆分后的基金份额采用截位法保留至整数位，不足1份部分归入基金资产" in t
             else "exact"
             if post == pre * new / old
             else "unknown"
@@ -229,6 +253,21 @@ def implemented(body, code, notice, discovered):
         event_type="split" if new >= old else "consolidation",
     )
     return result
+
+
+def known_implementation(event):
+    """A sourced result can explain an event while its daily alignment is unknown.
+
+    This does not promote it to a calculable event: its original status and
+    snapshot_basis remain unchanged, so adjusted_flow still rejects that date.
+    """
+    if any(event.get(k) is None for k in ("ratio_new", "ratio_old", "pre_shares", "post_shares")):
+        return False
+    try:
+        converted_baseline(event["pre_shares"], [{**event, "status": "implemented", "snapshot_basis": "confirmed"}])
+    except ValueError:
+        return False
+    return True
 
 
 def same_conversion(body, notice, result):

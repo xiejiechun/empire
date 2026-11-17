@@ -13,6 +13,7 @@ from empire.features.etf_fundamentals.adjustment_dataset import (
     read_events,
     record_values,
 )
+from empire.features.etf_fundamentals.adjustment_source import known_implementation
 from empire.plugins.infra.collection_state_unit import decode, unit_path
 from empire.plugins.pipeline.fingerprints import FingerprintCache, digest
 
@@ -101,6 +102,6 @@ async def documents(query, code, year):
         events={
             r["notice_id"]: r
             for r in payload["events"]
-            if r["notice_id"] and r["status"] == "implemented"
+            if r["notice_id"] and (r["status"] == "implemented" or known_implementation(r))
         },
     )

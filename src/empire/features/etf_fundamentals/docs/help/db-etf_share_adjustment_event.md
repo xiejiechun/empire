@@ -16,7 +16,7 @@ etf_fundamentals拥有，固定来源ttjj，正式数据集etf.adjustment.range�
 | `effective_date` | `DATE NOT NULL` | 折算实际生效日或现金除息日，不以公告日替代。 |
 | `record_date` | `DATE NULL` | 来源明确的权益登记日；未可靠解析为NULL。 |
 | `event_type` | `VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | split拆分、consolidation缩份、cash_dividend现金分红、unsupported未支持变动。 |
-| `status` | `VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | implemented已核实实施；unconfirmed不可纳入对应区间估算。 |
+| `status` | `VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | implemented实施及快照已核实；unconfirmed不可纳入跨该事件区间估算，可保留已验证的实际参数。 |
 | `ratio_new` | `DECIMAL(38,18) NULL` | 新份额比例分子，DECIMAL精确值；未知NULL，不用网页四位近似比率校正。 |
 | `ratio_old` | `DECIMAL(38,18) NULL` | 旧份额比例分母，DECIMAL精确值；未知NULL。 |
 | `pre_shares` | `DECIMAL(38,18) NULL` | 公告同一折算时点前总份额，不能当作前一交易日份额。 |
@@ -42,6 +42,8 @@ etf_fundamentals拥有，固定来源ttjj，正式数据集etf.adjustment.range�
 ## 读写与关联
 
 完整证券年度前缀经共享下载、Redis统一入队与归档，事实、正文证明、项目状态同事务提交。任务预览默认200最多500条；列表不投影长摘录，按需查详情。复盘批量关联份额、净值、有效计价与内容证明，无逐ETF SQL。
+
+深市结果可在比例、实际前后数量及舍入通过验证后解释同次公告，仍保存unconfirmed/unknown，折算区间继续排除；不跨该事件的普通日期不因此整年排除。月内可复用这些已验证参数，不把缓存命中提升为快照确认。
 
 ## 保留与恢复
 

@@ -3,9 +3,11 @@
 import argparse
 import asyncio
 import copy
+import hashlib
 import json
 import math
 import random
+from contextvars import ContextVar
 from datetime import date
 from pathlib import Path
 
@@ -16,6 +18,7 @@ from sqlalchemy import text
 from empire.bootstrap import build_manager
 from empire.core.config import load_config, project_root
 from empire.core.redaction import redact
+from empire.features.etf_fundamentals import adjustment_source
 from empire.features.etf_fundamentals.adjustment_contract import BASIS_FIELDS, EVENT_FIELDS, PROJECT
 from empire.features.etf_fundamentals.adjustment_dataset import record_values
 from empire.features.etf_fundamentals.adjustment_read import interval_context, read_context
@@ -23,6 +26,7 @@ from empire.features.etf_fundamentals.contract import digest
 from empire.plugins.infra.mysql_store import initialize_database
 from empire.plugins.infra.redis_store import create_client
 from empire.plugins.infra.routing import PROXY_FALLBACK, ROUTE_COUNTS, USE_PROXY
+from empire.sources.html import Document
 
 FIXED = ["510300.SH", "510500.SH", "512480.SH", "513500.SH", "159919.SZ", "511880.SH", "511990.SH"]
 SEED = 20261117
@@ -95,15 +99,19 @@ def seed(session, config):
     return cfg, catalog, calendar
 
 
-async def collect(session, config, end):
+async def collect(session, config, end, explicit_codes=None, require_ready=False):
     cfg, catalog, calendar = seed(session, config)
     codes = [r["code"] for r in catalog]
-    sample = sorted(
+    sample = sorted(explicit_codes) if explicit_codes else sorted(
         FIXED
         + random.Random(SEED).sample(
             sorted(set(codes) - set(FIXED)), math.ceil(len(codes) * 0.05) - len(FIXED)
         )
     )
+    if not sample or len(sample) != len(set(sample)) or not set(sample) <= set(codes):
+        raise ValueError("ETF实采显式证券集合无效")
+    if explicit_codes and len(sample) > 64:
+        raise ValueError("ETF显式反例验收最多64个完整证券")
     session.report.update(
         feature="etf-adjustments",
         seed=SEED,
@@ -111,6 +119,7 @@ async def collect(session, config, end):
         catalog_hash=digest(catalog),
         sample=sample,
         sample_fraction=len(sample) / len(codes),
+        sample_scope="explicit-gap-regressions" if explicit_codes else "catalog-five-percent",
         through=end,
         normalized_units=[],
     )
@@ -121,15 +130,50 @@ async def collect(session, config, end):
         collector = manager.registry.get("collector.ttjj_etf_adjustments")
         query = manager.registry.get("etf.adjustments.query")
         original = collector.fetch_unit
+        original_read, original_body = collector.read, collector.body
+        diagnostic = ContextVar("etf_source_diagnostic")
+        session.report["source_diagnostics"] = []
         proofs = {}
+
+        async def trace_read(url, params, parser, reservation):
+            def parse(raw):
+                value = parser(raw)
+                if "fhsp_" in url:
+                    root = Document(raw.decode("utf8")).root
+                    diagnostic.get().update(
+                        discovered=copy.deepcopy(value),
+                        discovery_title=[n.text() for n in root.find("title")],
+                        discovery_sha256=hashlib.sha256(raw).hexdigest(),
+                    )
+                return value
+
+            return await original_read(url, params, parse, reservation)
+
+        async def trace_body(code, notice, reservation):
+            body = await original_body(code, notice, reservation)
+            trace = diagnostic.get()
+            trace["documents"].append(dict(
+                notice_id=notice["notice_id"], document_hash=digest(body),
+                parsed=[adjustment_source.implemented(body, code, notice, found)
+                        for found in trace.get("discovered", [])
+                        if found["event_type"] == "split" and "结果" in notice["title"]],
+            ))
+            return body
+
+        collector.read, collector.body = trace_read, trace_body
 
         async def capture(unit, *, reservation):
             print(f"Reading complete unit {unit['code']} {unit['start']}", flush=True)
+            trace = dict(**unit, documents=[])
+            session.report["source_diagnostics"].append(trace)
+            token = diagnostic.set(trace)
             try:
                 payload, observed = await original(unit, reservation=reservation)
             except Exception as exc:
                 print(f"Source unit failure {unit['code']}: {redact(exc, cfg)}", flush=True)
                 raise
+            finally:
+                diagnostic.reset(token)
             proofs[(payload["code"], payload["start"][:4])] = copy.deepcopy(payload)
             return payload, observed
 
@@ -156,11 +200,12 @@ async def collect(session, config, end):
 
         # Keep the frozen 88 unchanged; add complete production PDF
         # counterexamples rather than replacing any frozen sample.
-        await collector.execute(
-            codes=["159008.SZ", "159707.SZ", "589490.SH"], start=end[:4] + "-01-01", end=end,
-            baseline_revision=await collector.checkpoint_revision(),
-        )
-        session.report["additional_regressions"] = ["159008.SZ", "159707.SZ", "589490.SH"]
+        if not explicit_codes:
+            await collector.execute(
+                codes=["159008.SZ", "159707.SZ", "589490.SH"], start=end[:4] + "-01-01", end=end,
+                baseline_revision=await collector.checkpoint_revision(),
+            )
+            session.report["additional_regressions"] = ["159008.SZ", "159707.SZ", "589490.SH"]
 
         async def audit():
             for (code, year), p in proofs.items():
@@ -236,6 +281,8 @@ async def collect(session, config, end):
             routes=routes,
             untested="未抽中证券、历史窗口另验、严格历史版本和外币份额",
         )
+        if require_ready and ready != sample:
+            raise ValueError("ETF固定用途样本尚未全部具备近期计算依据")
     finally:
         records = manager.registry.optional("collection.records")
         if records:
@@ -287,7 +334,7 @@ def main(args):
         input_paths=paths,
     ) as session:
         session.report["bindings"] = session.frozen_inputs
-        asyncio.run(collect(session, cfg, args.end))
+        asyncio.run(collect(session, cfg, args.end, args.codes, args.require_ready))
         session.measurements_complete = True
     print(
         "PASS bounded real adjustment source, content equality and whole-round queue cleanup",
@@ -301,6 +348,8 @@ if __name__ == "__main__":
     parser.add_argument("--test-mysql", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--end", required=True)
+    parser.add_argument("--codes", nargs="+", help="Frozen complete regression securities; default remains the catalog 5%% sample")
+    parser.add_argument("--require-ready", action="store_true", help="Require every selected security to have recent calculation evidence")
     args = parser.parse_args()
     try:
         main(args)

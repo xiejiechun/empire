@@ -161,6 +161,54 @@ def test_currency_requires_own_contract_and_per_share_definition():
         assert source.valuation(text, CODE, NOTICE) is None
 
 
+def test_accounting_currency_word_order_without_repairing_broken_pdf_text():
+    body = VALUATION.replace("货币单位为人民币元", "基金核算以人民币为记账本位币，以人民币元为记账单位")
+    assert source.valuation(body, CODE, NOTICE)["currency"] == "CNY"
+    assert source.valuation(body.replace("以人民币为记账本位币", "以美元为记账本位币"), CODE, NOTICE) is None
+    assert source.valuation(body + "另有美元份额", CODE, NOTICE) is None
+
+
+def test_implementation_punctuation_and_explicit_record_day_variants():
+    body = BODY.replace("份额拆分日（2022年8月26日）日终进行了基金份额拆分", "份额拆分日（权益登记日当日，即2022年8月26日）")
+    body = body.replace("前的基金份额", "前，基金份额").replace("后的基金份额", "后，基金份额")
+    item = source.implemented(body, CODE, NOTICE, DISCOVERED)
+    assert item["status"] == "implemented" and item["pre_shares"] == "5173467244"
+    assert source.known_implementation(item)
+    assert not source.known_implementation(source.implemented(body.replace("8月26日", "8月25日"), CODE, NOTICE, DISCOVERED))
+
+
+def test_szse_actual_result_preserves_unknown_daily_alignment():
+    item = source.implemented(BODY.replace("510500", "159246"), "159246.SZ", NOTICE, DISCOVERED)
+    assert source.known_implementation(item)
+    assert item["status"] == "unconfirmed" and item["snapshot_basis"] == "unknown"
+    from empire.features.etf_fundamentals.adjustment_math import adjusted_flow
+    with pytest.raises(ValueError, match="快照边界"):
+        adjusted_flow("5173467244", "5925768617", "1", [item])
+    assert not source.known_implementation({**item, "rounding_rule": "unknown"})
+    assert not source.known_implementation({**item, "post_shares": "5173467244"})
+
+
+def test_securities_fx_notice_is_not_a_share_event_but_mixed_title_is():
+    title = "大成基金关于旗下ETF调整代理买卖替代证券折算汇率并修订招募说明书的公告"
+    assert not source.event_notice(title)
+    assert source.event_notice(title + "及基金份额折算")
+    assert source.event_notice("关于基金份额合并、强制赎回的公告")
+
+
+def test_ratio_before_label_preserves_direction_and_rejects_conflicting_ratios():
+    body = BODY.replace("拆分比例为1.14539", "将按1：1.14539的拆分比例进行拆分")
+    assert source.implemented(body, CODE, NOTICE, DISCOVERED)["ratio_new"] == "1.14539"
+    assert source.implemented(body + "拆分比例为2", CODE, NOTICE, DISCOVERED)["ratio_new"] is None
+    assert source.implemented(body.replace("1：1.14539", "1.14539：1"), CODE, NOTICE, DISCOVERED)["ratio_new"] is None
+
+
+def test_nav_definition_with_explicit_division_result_still_requires_currency():
+    body = VALUATION.replace("计算日基金份额总数", "估值日基金份额所得数值")
+    assert source.valuation(body, CODE, NOTICE)["nav_basis_shares"] == "1"
+    assert source.valuation(body.replace("货币单位为人民币元", "币种未知"), CODE, NOTICE) is None
+    assert source.valuation(body + "另有美元份额", CODE, NOTICE) is None
+
+
 def test_nearby_unrelated_event_cannot_be_swallowed():
     result = {**NOTICE, "effective_date": "2022-08-26"}
     assert source.same_conversion(

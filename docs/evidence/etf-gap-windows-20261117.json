@@ -1,0 +1,692 @@
+{
+  "run_id": "51a6fa64ba14448c98d2f553e0aa12b6",
+  "subject": "indices",
+  "started_at": "2026-11-17T09:13:53.934900+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "bindings": {
+    "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+    "src/empire/features/etf_fundamentals/adjustment_cache.py": "c75a9f94868a1f444a2a6cf4f536e6bf790fab5d5932b876cac5fb499cc2ad23",
+    "src/empire/features/etf_fundamentals/adjustment_collector.py": "ea1f67abb293204e1ff129a15ff9b17575a2081e132266ae45770aaeac000ce3",
+    "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
+    "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+    "src/empire/features/etf_fundamentals/adjustment_download.py": "147abae211fe13ded2ee108ebe06e16fa9362fd2e2b727e69aa8187802f0003f",
+    "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+    "src/empire/features/etf_fundamentals/adjustment_pdf.py": "36209b7f90bf54d8c527ef643cccd9f8ebb0b443821883b7a5ea4a6dc53acf2d",
+    "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+    "src/empire/features/etf_fundamentals/adjustment_presentation.py": "193e9fcecb0ba059d1e9074fe1c01591efcab0b798af9c71f1333cf9dc118db7",
+    "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+    "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+    "src/empire/features/etf_fundamentals/adjustment_source.py": "ef6f9e6d4cf057f5f2289636453a7a0ed3afcee4831085ec575b81dea9465005",
+    "src/empire/features/etf_fundamentals/bundle.py": "6c6c70d862e0b0bbb55a63bb29fd97e6b86973d62e30d1581d65b3ad773c39cf",
+    "src/empire/features/etf_fundamentals/collector.py": "795f16c30f1fe849ecc9f9ee46ba08f500c032c62d04eddf0298c924a56b6264",
+    "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+    "src/empire/features/etf_fundamentals/download.py": "f14609b298b671e5bf00f2fa163a287f365db606d7390a22a530cea48442298d",
+    "src/empire/features/etf_fundamentals/nav_dataset.py": "0d0ce6e0f539d30dc4d6aae5a65848cbc5cd3b548e9a88b34804fab339749800",
+    "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+    "src/empire/features/etf_fundamentals/preparation.py": "8c7736419f15a4f0d9d4bbc51dd5f97cb09a958f4684e23047e496340696e756",
+    "src/empire/features/etf_fundamentals/query.py": "88b5fd60063849bbd8a2c273c573a6bcc3f7f23043d902186524d970cd361263",
+    "src/empire/features/etf_fundamentals/share_dataset.py": "5271c3dab49d9a57f11b5c2600d96cdf9b2310ca1c480fad03be751c9e14db69",
+    "src/empire/features/etf_fundamentals/source.py": "21baf47bd320d3dc4638291aa3ca73026d8b08e873fcdb338730c93f5f2681fb",
+    "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
+    "src/empire/features/etf_fundamentals/xlsx.py": "a4c7e24b3a0c18b58bee81ee27fe3343a5c97fa8f615718d195f71749f83d910",
+    "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+    "scripts/verify_etf_adjustment_windows.py": "cc5b228fe7e607cb6368d1412add80f42bc96fa05957cb8d8b4634789bc52441",
+    "scripts/verify_etf_adjustments.py": "97dac073eb489e57a48ad14b00afb7de5bea0d36968da6fc84cf804e2d8bb329",
+    "scripts/capacity_session.py": "ff6839898d756dbd2686a627555a08152cc3b2b1b52222dfdcc91a953b263583",
+    "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1"
+  },
+  "feature": "etf-adjustment-real-windows",
+  "window_results": [
+    {
+      "code": "510500.SH",
+      "date": "2015-04-14",
+      "ledger": {
+        "code": "510500.SH",
+        "amount_yuan": "-263.947756260006",
+        "reason": "",
+        "adjusted": true,
+        "previous_shares": "2966093800",
+        "baseline_shares": "831467232.50668197",
+        "current_shares": "831467200",
+        "net_shares": "-32.50668197",
+        "unit_nav": "8.1198",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN201301070005680793",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN201301070005680793_1.pdf",
+        "events": [
+          {
+            "event_key": "split:2015-04-14",
+            "effective_date": "2015-04-14",
+            "ratio_new": "0.28032483",
+            "ratio_old": "1",
+            "pre_shares": "2966093841",
+            "post_shares": "831467244",
+            "rounding_rule": "floor",
+            "notice_id": "AN201504150009203406",
+            "evidence_url": "http://pdf.dfcfw.com/pdf/H2_AN201504150009203406_1.pdf"
+          }
+        ],
+        "name": "中证500ETF南方"
+      },
+      "independent_reference_yuan": "-263.947756260006",
+      "absolute_error_yuan": "0E-12",
+      "source_100_share_rounding_bound_yuan": "519.799077731700",
+      "registration_pure_conversion_zero": "0E-12",
+      "dates": [
+        "2015-04-10",
+        "2015-04-13",
+        "2015-04-14",
+        "2015-04-15",
+        "2015-04-16"
+      ]
+    },
+    {
+      "code": "510500.SH",
+      "date": "2022-08-26",
+      "ledger": {
+        "code": "510500.SH",
+        "amount_yuan": "35345491.079994532",
+        "reason": "",
+        "adjusted": true,
+        "previous_shares": "5168567200",
+        "baseline_shares": "5920156155.60284",
+        "current_shares": "5925768600",
+        "net_shares": "5612444.39716",
+        "unit_nav": "6.2977",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202103301478558773",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202103301478558773_1.pdf",
+        "events": [
+          {
+            "event_key": "split:2022-08-26",
+            "effective_date": "2022-08-26",
+            "ratio_new": "1.14539",
+            "ratio_old": "1",
+            "pre_shares": "5173467244",
+            "post_shares": "5925768617",
+            "rounding_rule": "ceiling",
+            "notice_id": "AN202208291577764682",
+            "evidence_url": "http://pdf.dfcfw.com/pdf/H2_AN202208291577764682_1.pdf"
+          }
+        ],
+        "name": "中证500ETF南方"
+      },
+      "independent_reference_yuan": "35345491.079994532",
+      "absolute_error_yuan": "0E-9",
+      "source_100_share_rounding_bound_yuan": "675.551130150",
+      "registration_pure_conversion_zero": "0E-9",
+      "dates": [
+        "2022-08-24",
+        "2022-08-25",
+        "2022-08-26",
+        "2022-08-29",
+        "2022-08-30"
+      ]
+    },
+    {
+      "code": "512480.SH",
+      "date": "2021-03-26",
+      "ledger": {
+        "code": "512480.SH",
+        "amount_yuan": "0",
+        "reason": "",
+        "adjusted": true,
+        "previous_shares": "5382501800",
+        "baseline_shares": "10765003600",
+        "current_shares": "10765003600",
+        "net_shares": "0",
+        "unit_nav": "0.8833",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN201904171319895418",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN201904171319895418_1.pdf",
+        "events": [
+          {
+            "event_key": "split:2021-03-26",
+            "effective_date": "2021-03-26",
+            "ratio_new": "2",
+            "ratio_old": "1",
+            "pre_shares": "5382501800",
+            "post_shares": "10765003600",
+            "rounding_rule": "exact",
+            "notice_id": "AN202103291477906871",
+            "evidence_url": "http://pdf.dfcfw.com/pdf/H2_AN202103291477906871_1.pdf"
+          }
+        ],
+        "name": "半导体ETF国联安"
+      },
+      "independent_reference_yuan": "0.0000",
+      "absolute_error_yuan": "0.0000",
+      "source_100_share_rounding_bound_yuan": "132.4950",
+      "registration_pure_conversion_zero": "0.0000",
+      "dates": [
+        "2021-03-24",
+        "2021-03-25",
+        "2021-03-26",
+        "2021-03-29",
+        "2021-03-30"
+      ]
+    },
+    {
+      "code": "513500.SH",
+      "date": "2022-03-29",
+      "ledger": {
+        "code": "513500.SH",
+        "amount_yuan": "0",
+        "reason": "",
+        "adjusted": true,
+        "previous_shares": "2560819300",
+        "baseline_shares": "5121638600",
+        "current_shares": "5121638600",
+        "net_shares": "0",
+        "unit_nav": "1.3924",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202107211505142017",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202107211505142017_1.pdf",
+        "events": [
+          {
+            "event_key": "split:2022-03-29",
+            "effective_date": "2022-03-29",
+            "ratio_new": "2",
+            "ratio_old": "1",
+            "pre_shares": "2560819285",
+            "post_shares": "5121638570",
+            "rounding_rule": "exact",
+            "notice_id": "AN202203301555935458",
+            "evidence_url": "http://pdf.dfcfw.com/pdf/H2_AN202203301555935458_1.pdf"
+          }
+        ],
+        "name": "标普500ETF博时"
+      },
+      "independent_reference_yuan": "0.0000",
+      "absolute_error_yuan": "0.0000",
+      "source_100_share_rounding_bound_yuan": "208.8600",
+      "registration_pure_conversion_zero": "0.0000",
+      "dates": [
+        "2022-03-25",
+        "2022-03-28",
+        "2022-03-29",
+        "2022-03-30",
+        "2022-03-31"
+      ]
+    },
+    {
+      "code": "512480.SH",
+      "date": "2026-07-02",
+      "ledger": {
+        "code": "512480.SH",
+        "amount_yuan": "-16136400",
+        "reason": "",
+        "adjusted": true,
+        "previous_shares": "8689003600",
+        "baseline_shares": "17378007200",
+        "current_shares": "17366007200",
+        "net_shares": "-12000000",
+        "unit_nav": "1.3447",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202504031650940989",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202504031650940989_1.pdf",
+        "events": [
+          {
+            "event_key": "split:2026-07-02",
+            "effective_date": "2026-07-02",
+            "ratio_new": "2",
+            "ratio_old": "1",
+            "pre_shares": "8683003600",
+            "post_shares": "17366007200",
+            "rounding_rule": "exact",
+            "notice_id": "AN202607031826683755",
+            "evidence_url": "http://pdf.dfcfw.com/pdf/H2_AN202607031826683755_1.pdf"
+          }
+        ],
+        "name": "半导体ETF国联安"
+      },
+      "independent_reference_yuan": "-16136400.0000",
+      "absolute_error_yuan": "0.0000",
+      "source_100_share_rounding_bound_yuan": "201.7050",
+      "registration_pure_conversion_zero": "0.0000",
+      "dates": [
+        "2026-06-30",
+        "2026-07-01",
+        "2026-07-02",
+        "2026-07-03",
+        "2026-07-06"
+      ]
+    }
+  ],
+  "cash_controls": [
+    {
+      "code": "510300.SH",
+      "date": "2026-01-19",
+      "ledger": {
+        "code": "510300.SH",
+        "amount_yuan": "-8996142960",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "79760287700",
+        "baseline_shares": "79760287700",
+        "current_shares": "77863087700",
+        "net_shares": "-1897200000",
+        "unit_nav": "4.7418",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202503191644730458",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202503191644730458_1.pdf",
+        "events": [
+          {
+            "event_key": "cash_dividend:2026-01-19",
+            "effective_date": "2026-01-19",
+            "ratio_new": null,
+            "ratio_old": null,
+            "pre_shares": null,
+            "post_shares": null,
+            "rounding_rule": "exact",
+            "notice_id": null,
+            "evidence_url": "https://fundf10.eastmoney.com/fhsp_510300.html"
+          }
+        ],
+        "name": "沪深300ETF华泰柏瑞"
+      }
+    },
+    {
+      "code": "560510.SH",
+      "date": "2026-10-27",
+      "ledger": {
+        "code": "560510.SH",
+        "amount_yuan": "6103200",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "2612026900",
+        "baseline_shares": "2612026900",
+        "current_shares": "2618026900",
+        "net_shares": "6000000",
+        "unit_nav": "1.0172",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202409061639781757",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202409061639781757_1.pdf",
+        "events": [
+          {
+            "event_key": "cash_dividend:2026-10-27",
+            "effective_date": "2026-10-27",
+            "ratio_new": null,
+            "ratio_old": null,
+            "pre_shares": null,
+            "post_shares": null,
+            "rounding_rule": "exact",
+            "notice_id": null,
+            "evidence_url": "https://fundf10.eastmoney.com/fhsp_560510.html"
+          }
+        ],
+        "name": "中证A500ETF泰康"
+      }
+    },
+    {
+      "code": "560530.SH",
+      "date": "2026-10-21",
+      "ledger": {
+        "code": "560530.SH",
+        "amount_yuan": "0",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "3901623700",
+        "baseline_shares": "3901623700",
+        "current_shares": "3901623700",
+        "net_shares": "0",
+        "unit_nav": "1.0715",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202409061639778840",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202409061639778840_1.pdf",
+        "events": [
+          {
+            "event_key": "cash_dividend:2026-10-21",
+            "effective_date": "2026-10-21",
+            "ratio_new": null,
+            "ratio_old": null,
+            "pre_shares": null,
+            "post_shares": null,
+            "rounding_rule": "exact",
+            "notice_id": null,
+            "evidence_url": "https://fundf10.eastmoney.com/fhsp_560530.html"
+          }
+        ],
+        "name": "中证A500ETF摩根"
+      }
+    }
+  ],
+  "ordinary_controls": [
+    {
+      "code": "510500.SH",
+      "date": "2015-04-15",
+      "ledger": {
+        "code": "510500.SH",
+        "amount_yuan": "-129264498",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "831467200",
+        "baseline_shares": "831467200",
+        "current_shares": "814901200",
+        "net_shares": "-16566000",
+        "unit_nav": "7.803",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN201301070005680793",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN201301070005680793_1.pdf",
+        "events": [],
+        "name": "中证500ETF南方"
+      }
+    },
+    {
+      "code": "510500.SH",
+      "date": "2015-04-16",
+      "ledger": {
+        "code": "510500.SH",
+        "amount_yuan": "-39834042",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "814901200",
+        "baseline_shares": "814901200",
+        "current_shares": "809867200",
+        "net_shares": "-5034000",
+        "unit_nav": "7.913",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN201301070005680793",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN201301070005680793_1.pdf",
+        "events": [],
+        "name": "中证500ETF南方"
+      }
+    },
+    {
+      "code": "510500.SH",
+      "date": "2022-08-25",
+      "ledger": {
+        "code": "510500.SH",
+        "amount_yuan": "-438321450",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "5229117200",
+        "baseline_shares": "5229117200",
+        "current_shares": "5168567200",
+        "net_shares": "-60550000",
+        "unit_nav": "7.239",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202103301478558773",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202103301478558773_1.pdf",
+        "events": [],
+        "name": "中证500ETF南方"
+      }
+    },
+    {
+      "code": "510500.SH",
+      "date": "2022-08-29",
+      "ledger": {
+        "code": "510500.SH",
+        "amount_yuan": "701716480",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "5925768600",
+        "baseline_shares": "5925768600",
+        "current_shares": "6036968600",
+        "net_shares": "111200000",
+        "unit_nav": "6.3104",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202103301478558773",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202103301478558773_1.pdf",
+        "events": [],
+        "name": "中证500ETF南方"
+      }
+    },
+    {
+      "code": "510500.SH",
+      "date": "2022-08-30",
+      "ledger": {
+        "code": "510500.SH",
+        "amount_yuan": "-243908440",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "6036968600",
+        "baseline_shares": "6036968600",
+        "current_shares": "5998168600",
+        "net_shares": "-38800000",
+        "unit_nav": "6.2863",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202103301478558773",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202103301478558773_1.pdf",
+        "events": [],
+        "name": "中证500ETF南方"
+      }
+    },
+    {
+      "code": "512480.SH",
+      "date": "2021-03-25",
+      "ledger": {
+        "code": "512480.SH",
+        "amount_yuan": "12161100",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "5375501800",
+        "baseline_shares": "5375501800",
+        "current_shares": "5382501800",
+        "net_shares": "7000000",
+        "unit_nav": "1.7373",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN201904171319895418",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN201904171319895418_1.pdf",
+        "events": [],
+        "name": "半导体ETF国联安"
+      }
+    },
+    {
+      "code": "512480.SH",
+      "date": "2021-03-29",
+      "ledger": {
+        "code": "512480.SH",
+        "amount_yuan": "-37283400",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "10765003600",
+        "baseline_shares": "10765003600",
+        "current_shares": "10723003600",
+        "net_shares": "-42000000",
+        "unit_nav": "0.8877",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN201904171319895418",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN201904171319895418_1.pdf",
+        "events": [],
+        "name": "半导体ETF国联安"
+      }
+    },
+    {
+      "code": "512480.SH",
+      "date": "2021-03-30",
+      "ledger": {
+        "code": "512480.SH",
+        "amount_yuan": "3547200",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "10723003600",
+        "baseline_shares": "10723003600",
+        "current_shares": "10727003600",
+        "net_shares": "4000000",
+        "unit_nav": "0.8868",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN201904171319895418",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN201904171319895418_1.pdf",
+        "events": [],
+        "name": "半导体ETF国联安"
+      }
+    },
+    {
+      "code": "513500.SH",
+      "date": "2022-03-28",
+      "ledger": {
+        "code": "513500.SH",
+        "amount_yuan": "305816100",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "2449819300",
+        "baseline_shares": "2449819300",
+        "current_shares": "2560819300",
+        "net_shares": "111000000",
+        "unit_nav": "2.7551",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202107211505142017",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202107211505142017_1.pdf",
+        "events": [],
+        "name": "标普500ETF博时"
+      }
+    },
+    {
+      "code": "513500.SH",
+      "date": "2022-03-30",
+      "ledger": {
+        "code": "513500.SH",
+        "amount_yuan": "179686000",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "5121638600",
+        "baseline_shares": "5121638600",
+        "current_shares": "5251638600",
+        "net_shares": "130000000",
+        "unit_nav": "1.3822",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202107211505142017",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202107211505142017_1.pdf",
+        "events": [],
+        "name": "标普500ETF博时"
+      }
+    },
+    {
+      "code": "513500.SH",
+      "date": "2022-03-31",
+      "ledger": {
+        "code": "513500.SH",
+        "amount_yuan": "27180000",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "5251638600",
+        "baseline_shares": "5251638600",
+        "current_shares": "5271638600",
+        "net_shares": "20000000",
+        "unit_nav": "1.359",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202107211505142017",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202107211505142017_1.pdf",
+        "events": [],
+        "name": "标普500ETF博时"
+      }
+    },
+    {
+      "code": "512480.SH",
+      "date": "2026-07-01",
+      "ledger": {
+        "code": "512480.SH",
+        "amount_yuan": "539451200",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "8505003600",
+        "baseline_shares": "8505003600",
+        "current_shares": "8689003600",
+        "net_shares": "184000000",
+        "unit_nav": "2.9318",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202504031650940989",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202504031650940989_1.pdf",
+        "events": [],
+        "name": "半导体ETF国联安"
+      }
+    },
+    {
+      "code": "512480.SH",
+      "date": "2026-07-03",
+      "ledger": {
+        "code": "512480.SH",
+        "amount_yuan": "-318000000",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "17366007200",
+        "baseline_shares": "17366007200",
+        "current_shares": "17126007200",
+        "net_shares": "-240000000",
+        "unit_nav": "1.325",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202504031650940989",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202504031650940989_1.pdf",
+        "events": [],
+        "name": "半导体ETF国联安"
+      }
+    },
+    {
+      "code": "512480.SH",
+      "date": "2026-07-06",
+      "ledger": {
+        "code": "512480.SH",
+        "amount_yuan": "-196810400",
+        "reason": "",
+        "adjusted": false,
+        "previous_shares": "17126007200",
+        "baseline_shares": "17126007200",
+        "current_shares": "16978007200",
+        "net_shares": "-148000000",
+        "unit_nav": "1.3298",
+        "nav_basis_shares": "1",
+        "basis_notice_id": "AN202504031650940989",
+        "basis_url": "http://pdf.dfcfw.com/pdf/H2_AN202504031650940989_1.pdf",
+        "events": [],
+        "name": "半导体ETF国联安"
+      }
+    }
+  ],
+  "routes": {
+    "proxy_requests": 159
+  },
+  "pending": 0,
+  "absolute_reference_yuan": "51482155.027750792006",
+  "absolute_error_yuan": "0E-12",
+  "unsupported": "159919 2019深市旧窗口403仅解析；真实同日多事件/红利再投未取得，模拟边界另验。现金到账误差未验。",
+  "source_errors": {
+    "sse-etf-shares": {
+      "revision": "0",
+      "total": 0,
+      "changed": true,
+      "offset": 0,
+      "limit": 100,
+      "rows": []
+    },
+    "ttjj-etf-nav": {
+      "revision": "0",
+      "total": 0,
+      "changed": true,
+      "offset": 0,
+      "limit": 100,
+      "rows": []
+    },
+    "ttjj-etf-adjustments": {
+      "revision": "0",
+      "total": 0,
+      "changed": true,
+      "offset": 0,
+      "limit": 100,
+      "rows": []
+    }
+  },
+  "source_error_details": [],
+  "input_identity_verified": true,
+  "checked_at": "2026-11-17T09:15:59.700008+00:00",
+  "database": "empire_capacity_51a6fa64ba14448c98d2f553e0aa12b6_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

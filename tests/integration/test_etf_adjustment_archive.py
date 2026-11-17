@@ -300,3 +300,30 @@ async def test_document_cache_requires_current_month_and_content_bound_proof(adj
     with q.mysql.engine.begin() as conn:
         conn.execute(text("UPDATE etf_share_adjustment_event SET post_shares=post_shares+1"))
     assert await q.documents(CODE, 2022) == dict(basis={}, events={})
+
+
+async def test_known_result_with_unknown_snapshot_only_excludes_its_interval(adjusted, monkeypatch):
+    from empire.features.etf_fundamentals import adjustment_source as source
+    from empire.features.etf_fundamentals.adjustment_math import adjusted_flow
+
+    _, c, q, redis = adjusted
+    original = source.implemented
+
+    def unknown_snapshot(body, code, notice, discovered):
+        return original(body.replace("510500", "159246"), "159246.SZ", notice, discovered)
+
+    monkeypatch.setattr(source, "implemented", unknown_snapshot)
+    await collect(c)
+    assert await redis.client.xlen(redis.stream) == 0
+    context = await q.read(lambda conn: read_context(conn, date(2022, 8, 25), date(2022, 8, 29)))
+    during = interval_context(context, CODE, date(2022, 8, 25), date(2022, 8, 26))
+    after = interval_context(context, CODE, date(2022, 8, 26), date(2022, 8, 29))
+    assert during["ready"] and after["ready"] and after["events"] == []
+    assert during["events"][0]["snapshot_basis"] == "unknown"
+    with pytest.raises(ValueError, match="快照边界"):
+        adjusted_flow("5173467244", "5925768617", "1", during["events"])
+    assert (await q.documents(CODE, 2022))["events"][NOTICE["notice_id"]]["status"] == "unconfirmed"
+    # A content-bound result is reused this month without dropping its limits.
+    monkeypatch.setattr(source, "implemented", lambda *a: pytest.fail("cached result should be reused"))
+    await collect(c)
+    assert await redis.client.xlen(redis.stream) == 0

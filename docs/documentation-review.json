@@ -1,22 +1,9 @@
 {
   "schema": 3,
-  "reviewed_at": "2026-11-17T07:27:27.203276+00:00",
-  "note": "逐项审阅ETF唯一PDF正文、32MiB流式上限、精确文件工作区、拥有者清理、受限解析进程、UTF-16及完整页树、6MiB编码结果；xref仅有界空白校准，不改原文。同基金和实际日期关联、人民币每份有效依据、实际折算与舍入公式未放宽。同步用户说明、两表证据摘要字典、规则、下载职责、设计、数据库参考和动态状态。最终源样本原88加3固定反例共91完整单元，387代理请求、正式查询相等、清队0；5折算/3现金分红/14普通控制重跑通过，独立参考金额差0。三表及1741近期生产范围已建并归档，两个日期样本金额可算；61只单日净值核验均为合法空集。只清4个确切已修复错误ID。两容量实际重跑，2万事件压力读取3.57秒仍未达300ms；有效覆盖未达95%，全历史未齐，现金到账误差未知。19项PDF专项及71项文件HTTP回归已过，正式40文件门禁7be72ea3361f4df2a857d15b39c99918已实际通过600/5625项，其他5025未测；真实1086px窄窗、两日金额/底稿、分页、任务预览和说明、配置保留及正常重开已核对。逐功能无行为变化例外逐项核实。 首轮正式门禁595过5失败均因ETF集成夹具目录配额16MiB低于新文件预留32MiB；只修正夹具配额为两个最大文件额度，6项SQL重验69.71秒全部通过。生产实现、来源样本与容量绑定未变，不重下已验来源；随后完整40文件门禁实际重跑600通过341.36秒，不拼证据。门禁后仅更新开发验收说明，未改运行源码、测试或原门禁身份；配置路径9项另过。",
-  "unchanged_reason": "本轮逐项审阅PDF正式来源替换与受限解析；其他对象只受静态传递依赖影响，逐功能原因已登记。",
-  "exceptions": {
-    "page:etf_sse_shares": "只新增同业务内的公告PDF解析路径；上交所份额预览字段、分页、日期及请求职责未修改。",
-    "page:etf_szse_shares": "只新增同业务内的公告PDF解析路径；深交所份额预览字段、分页、日期及请求职责未修改。",
-    "page:etf_ttjj_nav": "公告PDF与净值共用业务装配导致依赖摘要变化；净值预览七列、筛选、分页和日期语义未修改。",
-    "mysql:trade_calendar": "仅ETF依赖图新增公告PDF提取模块；交易日历来源、日期字段、索引、写入与恢复完全未修改。",
-    "mysql:theme_daily": "仅市场观察依赖图纳入ETF公告PDF模块；板块行情表字段、索引、正式读写及保留未修改。",
-    "mysql:yuanhang_daily_price": "仅市场观察依赖图纳入ETF公告PDF模块；股票日线字段、索引、正式读写及保留未修改。",
-    "mysql:yuanhang_limit_pool": "仅市场观察依赖图纳入ETF公告PDF模块；涨跌停池字段、索引、正式读写及保留未修改。",
-    "mysql:yuanhang_limit_member": "仅市场观察依赖图纳入ETF公告PDF模块；涨跌停成员字段、索引、正式读写及保留未修改。",
-    "mysql:graymarket_day": "仅市场观察依赖图纳入ETF公告PDF模块；资金完整日证明字段、索引、正式读写及保留未修改。",
-    "mysql:graymarket_daily": "仅市场观察依赖图纳入ETF公告PDF模块；个股资金字段、索引、正式读写及保留未修改。",
-    "mysql:yuanhang_index_daily_price": "仅市场观察依赖图纳入ETF公告PDF模块；指数日线字段、索引、正式读写及保留未修改。",
-    "mysql:etf_share_event_year": "逐项核对年度表粒度、字段、索引及正文键集合摘要和事务绑定未变；PDF及公告关联修复仍按原年度证明准入，来源说明已更新。"
-  },
+  "reviewed_at": "2026-11-17T09:33:33.453652+00:00",
+  "note": "已逐项核对本轮ETF公告语法、计价定义、深市未知快照限制及三表说明。当前源码正式定向门禁607项、8只来源链路、5个真实折算窗口通过，生产两日覆盖和真实桌面基金底稿一致；剩余缺项及4309.75ms性能限制如实保留。最后仅更新开发验收记录，不改变已验采集查询和用户行为。",
+  "unchanged_reason": "最后仅将开发验收待办更新为已取得的正式门禁、真实窗口和桌面事实，业务源码与已审用户说明未再改变。",
+  "exceptions": {},
   "sources": {
     "config/app.example.toml": "7343f58ab250c78b37d155a0c3c95a5032384db3fe9cdc8c995a8386fba7018c",
     "desktop/package.json": "6baf14c100dcd857aeca65bb368dc1f0e79c5fb002795b42e2aae966012a5c19",
@@ -177,7 +164,7 @@
     "scripts/verify_database_design.py": "9d97c70acd2a351d3e3f41e24fbdd4c417c40c8b184b9ec7ba362f033ed4dfb8",
     "scripts/verify_documentation.py": "dfcfad48a7130aea2b2655345bd2d75bfaefae90798fd8af049a60add4cf677c",
     "scripts/verify_etf_adjustment_windows.py": "cc5b228fe7e607cb6368d1412add80f42bc96fa05957cb8d8b4634789bc52441",
-    "scripts/verify_etf_adjustments.py": "c52ee2f8346ce206853c02d012bcf4b870d58753f44dca96e68608e0a3102c4b",
+    "scripts/verify_etf_adjustments.py": "97dac073eb489e57a48ad14b00afb7de5bea0d36968da6fc84cf804e2d8bb329",
     "scripts/verify_etf_fundamentals.py": "4b5b98ce0d2b9851a08dcf8baf24bc488e18e92777308820ff0a2a6125c01b25",
     "scripts/verify_foundation_sources.py": "4420aad585994b6f97e3b02281ee44f881ab5a0f05880cff9e6ca0b62fd6cc3a",
     "scripts/verify_fx.py": "b9d22d56799dd6b4105cfc154f293449a68c7327f82d81cbd659de5fe5ec53fa",
@@ -323,18 +310,18 @@
     "src/empire/features/data_browser/contribution.py": "102c7e5c7649512dd02c0061ae3a8b46fe302990bd79aac66ecde094a9955b26",
     "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
     "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
-    "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+    "src/empire/features/etf_fundamentals/adjustment_cache.py": "c75a9f94868a1f444a2a6cf4f536e6bf790fab5d5932b876cac5fb499cc2ad23",
     "src/empire/features/etf_fundamentals/adjustment_collector.py": "ea1f67abb293204e1ff129a15ff9b17575a2081e132266ae45770aaeac000ce3",
     "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
     "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
-    "src/empire/features/etf_fundamentals/adjustment_download.py": "baa993a6c3e32683a4821b0e605ef5686bc91adccbc29213fd379febf240af3d",
+    "src/empire/features/etf_fundamentals/adjustment_download.py": "147abae211fe13ded2ee108ebe06e16fa9362fd2e2b727e69aa8187802f0003f",
     "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
     "src/empire/features/etf_fundamentals/adjustment_pdf.py": "36209b7f90bf54d8c527ef643cccd9f8ebb0b443821883b7a5ea4a6dc53acf2d",
     "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
     "src/empire/features/etf_fundamentals/adjustment_presentation.py": "193e9fcecb0ba059d1e9074fe1c01591efcab0b798af9c71f1333cf9dc118db7",
     "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
     "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
-    "src/empire/features/etf_fundamentals/adjustment_source.py": "50c0476bbb6f4be8f9c41d5d3c5bdd9e437124b9a8a80a9fd7f39e088f914748",
+    "src/empire/features/etf_fundamentals/adjustment_source.py": "ef6f9e6d4cf057f5f2289636453a7a0ed3afcee4831085ec575b81dea9465005",
     "src/empire/features/etf_fundamentals/bundle.py": "6c6c70d862e0b0bbb55a63bb29fd97e6b86973d62e30d1581d65b3ad773c39cf",
     "src/empire/features/etf_fundamentals/collector.py": "795f16c30f1fe849ecc9f9ee46ba08f500c032c62d04eddf0298c924a56b6264",
     "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
@@ -787,7 +774,7 @@
     "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
     "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
   },
-  "content_sha256": "9cf5cadc2d1367ba24fe31bafa25294054e75012a7d2f8da0c905a9411ff83c5",
+  "content_sha256": "0b93235e3e371c4d6c15d64c34c6ec55be56dd90378420080074b7ab448bdc15",
   "features": {
     "page:ths_capital": {
       "sources": {
@@ -2500,7 +2487,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "5e46ecbe4390c8d54f993e728d5974bdc5eee1152b396caa99f8bb4541fdb902",
+      "content_sha256": "cbc15564679fd08fd831e38bab0e9cf6ac875fb4062fe95cff3aefbcb2df9fa6",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -2529,7 +2516,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "5e46ecbe4390c8d54f993e728d5974bdc5eee1152b396caa99f8bb4541fdb902",
+      "content_sha256": "cbc15564679fd08fd831e38bab0e9cf6ac875fb4062fe95cff3aefbcb2df9fa6",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -2558,7 +2545,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "5e46ecbe4390c8d54f993e728d5974bdc5eee1152b396caa99f8bb4541fdb902",
+      "content_sha256": "cbc15564679fd08fd831e38bab0e9cf6ac875fb4062fe95cff3aefbcb2df9fa6",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -2587,7 +2574,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "00754b19510f1643f008ad714216b64bd0d1271e860dc69d402656747cbcb615",
+      "content_sha256": "5aca459a164f6db2c8af4a214e893952f6800e7da563aa713296d5ed21ee82f0",
       "documentation": {
         "ETF折算与计价依据": {
           "owner": "etf_fundamentals",
@@ -2632,7 +2619,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "7518c0bf0b172c0b7dc8e0df20fad7bf82a5d925e2e27a1b1aa4c39eb76b3a01",
+      "content_sha256": "0c627574085b77ad539439cc5cbd514b5cad1c54e55d214e0334dad083efe557",
       "documentation": {
         "市场复盘": {
           "owner": "market_review",
@@ -4698,7 +4685,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "39ab14351d9b2f362b8e8bee44597f5669358f1938ac17f5a95553ca365b5560",
+      "content_sha256": "5793084652da82891894c1f59a6f4f4d248b71311393675e4909b2b9e1a39dd3",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -4729,7 +4716,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "99d337f2af5c972ff77e2e290f3caf4c87ef3a06adececa5b498f259cb3e7642",
+      "content_sha256": "11e42a8dcade03ec96852dc8cc1a0c55793a3dc05136e0b3d8f2dd112c62b389",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -4760,7 +4747,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "fdb4046349c5202e049cb0d7077b1c4f3ad83deb0aa190b80f0a8dd64806a942",
+      "content_sha256": "653b43bff5e411f7416f479b14adb1442c5a749a4546aa572a41284e5509cac4",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -4781,10 +4768,10 @@
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
         "src/empire/features/etf_fundamentals/adjustment_collector.py": "ea1f67abb293204e1ff129a15ff9b17575a2081e132266ae45770aaeac000ce3",
         "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
-        "src/empire/features/etf_fundamentals/adjustment_download.py": "baa993a6c3e32683a4821b0e605ef5686bc91adccbc29213fd379febf240af3d",
+        "src/empire/features/etf_fundamentals/adjustment_download.py": "147abae211fe13ded2ee108ebe06e16fa9362fd2e2b727e69aa8187802f0003f",
         "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
         "src/empire/features/etf_fundamentals/adjustment_pdf.py": "36209b7f90bf54d8c527ef643cccd9f8ebb0b443821883b7a5ea4a6dc53acf2d",
-        "src/empire/features/etf_fundamentals/adjustment_source.py": "50c0476bbb6f4be8f9c41d5d3c5bdd9e437124b9a8a80a9fd7f39e088f914748",
+        "src/empire/features/etf_fundamentals/adjustment_source.py": "ef6f9e6d4cf057f5f2289636453a7a0ed3afcee4831085ec575b81dea9465005",
         "src/empire/features/etf_fundamentals/collector.py": "795f16c30f1fe849ecc9f9ee46ba08f500c032c62d04eddf0298c924a56b6264",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/etf_fundamentals/download.py": "f14609b298b671e5bf00f2fa163a287f365db606d7390a22a530cea48442298d",
@@ -4799,7 +4786,7 @@
         "src/empire/sources/html.py": "45a22c1cb15fca0d0c92b8c0f1660be755c0db817120669011511e4d58e9a926",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "748cd70d6dbfa0e8187382057294b9cae06cd6d8308f527c3fc1d8f292da69f0",
+      "content_sha256": "f10f675e63dd6a0ac2013f15a3fcd53e3734218a21d02090fc36dac2c70abd81",
       "documentation": {
         "ETF折算与计价依据": {
           "owner": "etf_fundamentals",
@@ -7873,20 +7860,23 @@
         "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
         "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
-        "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+        "src/empire/features/etf_fundamentals/adjustment_cache.py": "c75a9f94868a1f444a2a6cf4f536e6bf790fab5d5932b876cac5fb499cc2ad23",
         "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
         "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
         "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+        "src/empire/features/etf_fundamentals/adjustment_source.py": "ef6f9e6d4cf057f5f2289636453a7a0ed3afcee4831085ec575b81dea9465005",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+        "src/empire/features/etf_fundamentals/source.py": "21baf47bd320d3dc4638291aa3ca73026d8b08e873fcdb338730c93f5f2681fb",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
+        "src/empire/sources/html.py": "45a22c1cb15fca0d0c92b8c0f1660be755c0db817120669011511e4d58e9a926",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
         "sql/schema.sql#etf_valuation_basis": "1405f6a7b945a11f3bb42a3090733c242ece8e7872d2ddde35ca74925cf768d3",
         "sql/business-schema.json#etf_valuation_basis": "a796e2dca73b0db408b4e68359ffc424a361b4caf2aa7cda8007836504ed2da5"
       },
-      "content_sha256": "df9fa9c20cff68668017fe4ddb9e675bfaa5eff5d22bcb8d2221dcf616388674",
+      "content_sha256": "7b2441e05663001515a28101864096522c37b33dd6c0a6039211101fae36d5e0",
       "documentation": {
         "MySQL etf_valuation_basis": {
           "owner": "etf_fundamentals",
@@ -7913,20 +7903,23 @@
         "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
         "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
-        "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+        "src/empire/features/etf_fundamentals/adjustment_cache.py": "c75a9f94868a1f444a2a6cf4f536e6bf790fab5d5932b876cac5fb499cc2ad23",
         "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
         "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
         "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+        "src/empire/features/etf_fundamentals/adjustment_source.py": "ef6f9e6d4cf057f5f2289636453a7a0ed3afcee4831085ec575b81dea9465005",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+        "src/empire/features/etf_fundamentals/source.py": "21baf47bd320d3dc4638291aa3ca73026d8b08e873fcdb338730c93f5f2681fb",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
+        "src/empire/sources/html.py": "45a22c1cb15fca0d0c92b8c0f1660be755c0db817120669011511e4d58e9a926",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
         "sql/schema.sql#etf_share_adjustment_event": "26a34e97d12aaa5c6aab8f044a0724403cef7d18c5e6ab2acac5f28d08c284e3",
         "sql/business-schema.json#etf_share_adjustment_event": "77c60cdfddd3230c95ed79103d6fd123333384eb2893925ada41434e7e092237"
       },
-      "content_sha256": "8a1f416003cd179c67023acd1d854f1ab6e0cb4f30397e207298cb2aaa79089b",
+      "content_sha256": "722ce13d13ddc1ebfdbeab591cb402c8edf9d9d83a733c56e31acc3e356aefd2",
       "documentation": {
         "MySQL etf_share_adjustment_event": {
           "owner": "etf_fundamentals",
@@ -7953,20 +7946,23 @@
         "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
         "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
-        "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+        "src/empire/features/etf_fundamentals/adjustment_cache.py": "c75a9f94868a1f444a2a6cf4f536e6bf790fab5d5932b876cac5fb499cc2ad23",
         "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
         "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
         "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+        "src/empire/features/etf_fundamentals/adjustment_source.py": "ef6f9e6d4cf057f5f2289636453a7a0ed3afcee4831085ec575b81dea9465005",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+        "src/empire/features/etf_fundamentals/source.py": "21baf47bd320d3dc4638291aa3ca73026d8b08e873fcdb338730c93f5f2681fb",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
+        "src/empire/sources/html.py": "45a22c1cb15fca0d0c92b8c0f1660be755c0db817120669011511e4d58e9a926",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
         "sql/schema.sql#etf_share_event_year": "5f821db4095be35832dbf1bc88d219529629376c72545c0aaf0d8eba87800540",
         "sql/business-schema.json#etf_share_event_year": "1b12a14ccedad64b8715fa840e6fb25ef6a8ea801626fda58567f60c06abf651"
       },
-      "content_sha256": "cf6fc79c4a7d744b0f23b8f8976071cc1bb4484ec6e7a0dc982d1cb1d845dd3f",
+      "content_sha256": "d092e140855b60426440947eba924d000064534f783670e2f47570dfb8a92621",
       "documentation": {
         "MySQL etf_share_event_year": {
           "owner": "etf_fundamentals",
