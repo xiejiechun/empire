@@ -1,6 +1,6 @@
 import { Checkbox, Tag } from 'antd';
 import type { ReactNode } from 'react';
-import { orderAmount, percent, signed, type ReviewReport, type ReviewStock } from './report';
+import { percent, signed, type ReviewReport } from './report';
 
 export function Detail({ title, children, open = false }: { title: string; children: ReactNode; open?: boolean }) {
   return <details className="review-detail" open={open || undefined}><summary>{title}</summary><div>{children}</div></details>;
@@ -8,16 +8,6 @@ export function Detail({ title, children, open = false }: { title: string; child
 
 function Change({ value, suffix = '%' }: { value: number; suffix?: string }) {
   return <span className={value > 0 ? 'review-up' : value < 0 ? 'review-down' : ''}>{signed(value)}{suffix}</span>;
-}
-
-export function Ladder({ report, onStock }: { report: ReviewReport; onStock: (stock: ReviewStock) => void }) {
-  return <>
-    <div className="review-table-scroll"><table aria-label="虚拟连板梯队"><thead><tr><th>高度</th><th>证券 / 题材</th><th>首封</th><th className="review-num">收盘封单</th></tr></thead><tbody>{report.stocks.map(s => <tr key={s.name}><td><span className="review-board">{s.height}板</span></td><td><button className="review-stock" onClick={() => onStock(s)}>{s.name}</button><small>{s.topic} · {s.boardType}</small></td><td>{s.firstSealed}</td><td className="review-num">{orderAmount(s.orderWan)}</td></tr>)}</tbody></table></div>
-    <Detail title={`首板${report.market.firstBoards}家 · 按题材分组`} open>
-      <div className="review-first-themes">{report.firstThemes.map(t => <div key={t.name}><strong>{t.name}</strong><span>{t.representatives}</span><small>{t.count}家</small></div>)}</div>
-      <p className="review-muted">虚拟分类互不重叠，数量合计{report.firstThemes.reduce((a, v) => a + v.count, 0)}家；名称为代表证券。</p>
-    </Detail>
-  </>;
 }
 
 export function Promotion({ report }: { report: ReviewReport }) {

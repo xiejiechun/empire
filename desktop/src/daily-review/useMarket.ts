@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
 type Value = number | string | null;
+export type LadderStock = { unified_code: string; name: string; streak: number | null; change_rate: Value; order_amount: Value; open_num: number | null; reason_type: string | null; limit_up_type: string | null; high_days: string | null; top_concept: string | null; first_limit_up_time: string | null; last_limit_up_time: string | null };
+export type LadderData = { groups: { height: number; stocks: LadderStock[] }[] | null; first_boards: LadderStock[] | null; unverified: LadderStock[] | null; total: number | null; height: number | null; chain: number | null; observed_at: string | null; issue: string };
 export type CapitalStock = { unified_code: string; name: string; amount_yuan: Value; change_ratio: Value };
 export type SectorRow = { industry_code: string; name: string; amount_yuan: Value; member_count: number; covered_count: number };
 export type SectorData = { inflow: SectorRow[] | null; outflow: SectorRow[] | null; basis_observed_at: string | null; industry_count: number; complete_count: number; partial_count: number; uncovered_count: number; issue: string };
@@ -11,6 +13,7 @@ export type MarketData = {
   date: string; status: 'closed' | 'rest' | 'pending' | 'future' | 'unknown';
   previous_date: string | null; next_date: string | null; queried_at: string;
   limit_up: number | null; limit_down: number | null; first_boards: number | null; chain: number | null;
+  ladder: LadderData;
   amount_yuan: Value; amount_change_yuan: Value; price_count: number; previous_price_count: number;
   main_flow_yuan: Value; advance: number | null; decline: number | null; flat: number | null; fund_count: number;
   capital: { visible_flow_yuan: Value; dark_flow_yuan: Value; inflow: CapitalStock[] | null; outflow: CapitalStock[] | null; sectors: SectorData; etf?: EtfFlow | null };
