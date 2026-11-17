@@ -1,0 +1,148 @@
+{
+  "acquired_at": "2026-11-18T02:12:33.923583+08:00",
+  "implementation_commit": "db111c1",
+  "release_id": "7e4579f7680e4ae5b381c82002a344c8",
+  "kind": "local-development-launcher",
+  "portable": false,
+  "configuration_bytes_retained": true,
+  "working_directory_on_restart": "system temporary directory",
+  "desktop": {
+    "normal_run": true,
+    "normal_shutdown": true,
+    "reopened": true,
+    "connected": true,
+    "frozen_scope_recovery_rule_visible": true
+  },
+  "projects": {
+    "ths-yuanhang-prices": {
+      "before": {
+        "batch_id": "cd8f17199da840f98eca97d4841f2004",
+        "phase": "collecting",
+        "next_index": 4673,
+        "pages": 4673,
+        "through": "2026-11-17",
+        "run_date": "2026-11-17"
+      },
+      "after_restart": {
+        "batch_id": "cd8f17199da840f98eca97d4841f2004",
+        "phase": "collecting",
+        "next_index": 4895,
+        "pages": 4895,
+        "collected": 48901,
+        "through": "2026-11-17",
+        "run_date": "2026-11-17",
+        "scope_hash": "8329eeb60d587258538f08c95f63c261244abf0e1730bc681fe351dd2fa9244c"
+      },
+      "scope_count": 5583,
+      "scope_encoded_characters": 1862,
+      "proof_unchanged_across_restart": true,
+      "cursor_unchanged_after_restart": true,
+      "saved_policy_unchanged": true,
+      "run_id": "c52a1a9e0ff24491aeb73ad260531ba2",
+      "completed_units_this_segment": 222,
+      "network_costs": {
+        "native_queries": 222,
+        "retries": 15,
+        "http_attempts": 123,
+        "native_attempts": 237,
+        "observed_wire_bytes": 335818,
+        "authentication_http_attempts": 123,
+        "native_auth_exchanges": 36,
+        "observed_body_bytes": 239867,
+        "native_decoded_bytes": 87216
+      },
+      "queue": {
+        "stream_total": 0,
+        "unreadable": 0,
+        "truncated": false,
+        "exact": true,
+        "fetched_envelope_bytes": 0,
+        "scanned": 0,
+        "stream_ids": {},
+        "project_lower_bound": 0
+      },
+      "archive_progress": {
+        "batch_id": "cd8f17199da840f98eca97d4841f2004",
+        "page": 4895,
+        "status": "complete",
+        "row_count": 10,
+        "error_text": "",
+        "observed_at": "2026-11-17T18:08:49.114048+00:00"
+      },
+      "remaining_error_record_count": 7,
+      "diagnostic_files": [
+        "build\\yuanhang-frozen-prices-live-20261118.json",
+        "build\\yuanhang-frozen-prices-restarted-20261118.json",
+        "build\\yuanhang-frozen-prices-final-20261118.json"
+      ]
+    },
+    "ths-yuanhang-financial": {
+      "before": {
+        "batch_id": "565047c4d21849c2a5b975f370606209",
+        "phase": "source_gap",
+        "next_index": 5583,
+        "pages": 5578,
+        "through": "2026-11-17",
+        "run_date": "2026-11-17"
+      },
+      "after_restart": {
+        "batch_id": "848dc0656b1c4688b7ff3bb4a9b87698",
+        "phase": "collecting",
+        "next_index": 43,
+        "pages": 43,
+        "collected": 13197,
+        "through": "2026-11-17",
+        "run_date": "2026-11-18",
+        "scope_hash": "8329eeb60d587258538f08c95f63c261244abf0e1730bc681fe351dd2fa9244c"
+      },
+      "scope_count": 5583,
+      "scope_encoded_characters": 1862,
+      "proof_unchanged_across_restart": true,
+      "cursor_unchanged_after_restart": true,
+      "saved_policy_unchanged": true,
+      "run_id": "1bc0e74d3678471b9cb46b5f5fcd4082",
+      "completed_units_this_segment": 43,
+      "network_costs": {
+        "native_queries": 43,
+        "retries": 4,
+        "http_attempts": 0,
+        "native_attempts": 43,
+        "observed_wire_bytes": 97864,
+        "authentication_http_attempts": 0,
+        "native_auth_exchanges": 0,
+        "observed_body_bytes": 0,
+        "native_decoded_bytes": 185990
+      },
+      "queue": {
+        "stream_total": 0,
+        "unreadable": 0,
+        "truncated": false,
+        "exact": true,
+        "fetched_envelope_bytes": 0,
+        "scanned": 0,
+        "stream_ids": {},
+        "project_lower_bound": 0
+      },
+      "archive_progress": {
+        "batch_id": "848dc0656b1c4688b7ff3bb4a9b87698",
+        "page": 43,
+        "status": "complete",
+        "row_count": 201,
+        "error_text": "",
+        "observed_at": "2026-11-17T18:08:49.148505+00:00"
+      },
+      "remaining_error_record_count": 11,
+      "diagnostic_files": [
+        "build\\yuanhang-frozen-financial-live-20261118.json",
+        "build\\yuanhang-frozen-financial-restarted-20261118.json",
+        "build\\yuanhang-frozen-financial-final-20261118.json"
+      ]
+    }
+  },
+  "limitations": [
+    "Short production segments only; neither full batch completed.",
+    "Two listed financial source gaps and prelisting deferrals retained from prior completed scan.",
+    "Doctor overall partial/exit 1 is expected: process-local isolation unavailable to CLI and no automatic bounded preview query; only named ok sections used."
+  ],
+  "error_records_removed_this_stage": []
+}
