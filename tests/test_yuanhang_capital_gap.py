@@ -98,7 +98,7 @@ async def test_source_gap_waits_for_archive_and_new_day_uses_normal_daily_scope(
         USE_PROXY.reset(token)
 
 
-async def test_gap_scope_change_cannot_discard_pending_evidence(monkeypatch):
+async def test_gap_scope_change_keeps_original_missing_set_and_batch(monkeypatch):
     c, _ = setup(monkeypatch)
     token = USE_PROXY.set(True)
     try:
@@ -106,8 +106,12 @@ async def test_gap_scope_change_cannot_discard_pending_evidence(monkeypatch):
             await c.execute()
         before = await c.ingest.checkpoint(c.job_key)
         c.query.collection_scope.return_value = (CODES[1:], '2026-11-06')
-        with pytest.raises(ValueError, match='股票范围已改变'):
+        c.fetch.reset_mock()
+        with pytest.raises(CollectionSourceGap):
             await c.execute(baseline_revision=await c.checkpoint_revision())
-        assert await c.ingest.checkpoint(c.job_key) == before
+        after = (await c.ingest.checkpoint(c.job_key))['cursor']
+        assert [call.args[0][0] for call in c.fetch.await_args_list] == [CODES[1]]
+        for field in ('batch_id', 'scope_hash', 'scope_codes', 'deferred', 'pages'):
+            assert after[field] == before['cursor'][field]
     finally:
         USE_PROXY.reset(token)

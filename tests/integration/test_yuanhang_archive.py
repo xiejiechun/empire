@@ -183,7 +183,9 @@ async def test_persistent_financial_null_never_publishes_or_advances(native, mon
     assert all(row['response_sha256'] == 'a' * 64 for row in observations)
     assert record['metadata']['null_tables'] == [dict(row_count=1,
         descriptor=[402, 3, 0, 8], null_dates=[20230101])]
-    assert await c.ingest.checkpoint(FINANCIAL_JOB) == before
+    after = await c.ingest.checkpoint(FINANCIAL_JOB)
+    assert after['cursor']['next_index'] == after['cursor']['pages'] == 0
+    assert after['revision'] == before['revision'] + 1 and 'scope_codes' in after['cursor']
     assert not await q.has_history(CODE, financial=True)
     assert await store.client.xlen(store.stream) == 0
 
@@ -268,7 +270,9 @@ async def test_conflicting_wire_repeat_preserves_checkpoint_and_existing_formal_
     c.fetch = conflicting
     with pytest.raises(ValueError, match='duplicate'):
         await c.execute(fresh=True, baseline_revision=await c.checkpoint_revision())
-    assert await c.ingest.checkpoint(PRICE_JOB) == old
+    after = await c.ingest.checkpoint(PRICE_JOB)
+    assert after['cursor']['pages'] == after['cursor']['next_index'] == 0
+    assert after['cursor']['batch_id'] != old['cursor']['batch_id']
     assert await q.prices(CODE) == before
     assert await store.client.xlen(store.stream) == 0
 

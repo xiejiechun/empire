@@ -141,7 +141,9 @@ async def test_raw_null_rotates_archives_replays_and_exhaustion_retains_data(nat
         with pytest.raises(MissingFinancialValue):
             await c.execute(fresh=True, baseline_revision=before['revision'])
         assert len(replies) == 5
-        assert await c.ingest.checkpoint(c.job_key) == before
+        after = await c.ingest.checkpoint(c.job_key)
+        assert after['cursor']['pages'] == after['cursor']['next_index'] == 0
+        assert after['cursor']['batch_id'] != before['cursor']['batch_id']
         assert await query.capital_as_of(CODE, 'total', '2016-11-01') == total
         assert writes == [] and await store.client.xlen(store.stream) == 0
         errors = await c.records.list_error_summaries(c.project_id)

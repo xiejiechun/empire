@@ -3,6 +3,7 @@ import asyncio
 import copy
 import json
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -211,7 +212,9 @@ def test_every_registered_task_declares_its_actual_independent_download_capabili
     tasks = manager.entries['collection.control'].plugin.definitions
     serial = {'kaipanla-themes', 'eastmoney-repurchases', 'sina-news', 'ths-stocks', 'tdx-company-renames', 'tdx-security-renames', 'tdx-rights-issues', 'tdx-st-implementation', 'tdx-st-removal', 'ths-yuanhang-indices'}
     serial.add('ths-yuanhang-etfs')
-    assert len(tasks) == 62
+    rules = json.loads((Path(__file__).resolve().parents[1] /
+        'src/empire/plugins/collection/rules.json').read_text('utf-8'))['tasks']
+    assert set(tasks) == set(rules)
     assert all(tasks[p].parallel_downloads for p in ('sse-etf-shares', 'szse-etf-shares', 'ttjj-etf-nav'))
     assert tasks['ths-yuanhang-etf-prices'].parallel_downloads
     assert tasks['ths-yuanhang-etf-latest'].parallel_downloads

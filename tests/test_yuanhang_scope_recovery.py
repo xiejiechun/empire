@@ -36,6 +36,7 @@ def test_rebinding_preserves_batch_and_cutoff_but_never_reuses_old_position(job)
     {'pages': -1}, {'pages': True}, {'collected': -1}, {'next_index': -1},
     {'next_index': 15001}, {'skipped_units': 2}, {'through': '2026-02-30'},
     {'scope_hash': 'unknown'}, {'batch_id': ''},
+    {'scope_codes': 'd1:proof'},
 ])
 def test_unsafe_or_malformed_checkpoint_is_rejected_without_mutation(change):
     old = {**cursor(), **change}

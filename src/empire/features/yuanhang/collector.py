@@ -22,6 +22,7 @@ from empire.features.yuanhang.contract import (
     PRICE_PROJECT,
     SOURCE,
 )
+from empire.features.yuanhang.frozen_scope import encode_scope, resume_scope
 from empire.features.yuanhang.node_diagnostics import failure
 from empire.features.yuanhang.node_selection import NodeUnavailableError, select_node
 from empire.plugins.collection.unit_prefetch import prefetch_units
@@ -78,7 +79,7 @@ class YuanhangCollector:
         # the current in-progress plan in the bounded operational run history.
         costs = ('logical_history_requests', 'response_bytes', 'decoded_bytes',
                  'planned_requests', 'skipped_units', 'full_units', 'range_units')
-        return {**{k: v for k, v in cursor.items() if k != 'current_plan'},
+        return {**{k: v for k, v in cursor.items() if k not in ('current_plan', 'scope_codes')},
                 **{k: self.stats.get(k, 0) for k in costs}}
 
     async def fetch(self, unit, *, reservation=None):
@@ -235,7 +236,10 @@ class YuanhangCollector:
                 raise ValueError('远航日线断点需通过显式维护转换为十交易日契约')
             if state['revision'] > baseline_revision and cursor.get('phase') == 'complete' and not fresh:
                 return self.result(cursor)
-            codes, through = await self.query.collection_scope(self.selected_codes)
+            # An explicit development selection may also have left today's
+            # catalogue. Resume its proved batch before validating a new one.
+            active_frozen = ('scope_codes' in cursor and cursor.get('phase') in ('collecting', 'awaiting_archive'))
+            codes, through = await self.query.collection_scope(None if active_frozen else self.selected_codes)
             scope = digest(codes)
             today = datetime.now(CHINA).date().isoformat()
             if (not fresh and cursor.get('phase') == 'complete' and cursor.get('scope_hash') == scope
@@ -244,12 +248,16 @@ class YuanhangCollector:
                 self.stats.update(status='complete', planned_requests=0, skipped_units=len(codes),
                                   completed_units=len(codes), total_units=len(codes))
                 return self.result({**cursor, 'pages': 0, 'collected': 0})
-            if (cursor.get('phase') == 'source_gap' or cursor.get('retry_deferred')) and self.financial:
-                if cursor.get('scope_hash') != scope:
-                    raise ValueError('远航来源缺口批次的股票范围已改变；保留断点，须显式维护')
+            if cursor.get('phase') == 'source_gap' and self.financial:
+                # A source-gap round has already confirmed its valid messages.
+                # Same-day retries keep the frozen scope; a new day starts a
+                # normal daily round. An interrupted retry is still collecting
+                # and must finish its old plan, even across a date change.
+                frozen = resume_scope(cursor, codes)
                 if fresh or cursor['run_date'] != today or cursor['through'] != through:
                     cursor = {}
-                elif cursor.get('phase') == 'source_gap':
+                else:
+                    codes, scope = frozen, cursor['scope_hash']
                     pending = set(cursor['deferred'])
                     if not pending or not pending <= set(codes):
                         raise ValueError('远航来源缺口证券集合无效，保留断点')
@@ -257,14 +265,19 @@ class YuanhangCollector:
                               'next_index': min(codes.index(code) for code in pending)}
             if cursor.get('phase') == 'complete':
                 cursor = {}
-            if cursor and cursor.get('scope_hash') != scope:
-                raise ValueError('远航未完成批次的股票范围已改变；须显式维护，不能丢弃已入队批次')
             if 'plans' in cursor or 'work_codes' in cursor:
                 raise ValueError('远航旧版整池计划断点需通过显式维护入口转换，保留原断点')
+            if cursor:
+                codes = resume_scope(cursor, codes)
+                scope = cursor['scope_hash']
             if not cursor:
                 cursor = dict(phase='collecting', scope_hash=scope, through=through,
                     next_index=0, next_year=1900, snapshot_hash='', pages=0, collected=0, batch_id=uuid4().hex,
                     run_date=today, force_full=fresh, skipped_units=0, contract=2, maintenance_scope=maintenance_scope)
+            if 'scope_codes' not in cursor:
+                cursor = {**cursor, 'scope_codes': encode_scope(codes)}
+                state = await self.ingest.advance_checkpoint(job_key=self.job_key,
+                    expected_revision=state['revision'], cursor=cursor)
             if cursor.get('replan_recent'):
                 cursor = {**cursor, 'through': through, 'run_date': today}
                 cursor.pop('replan_recent')

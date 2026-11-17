@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from empire.features.yuanhang import node_selection
+from empire.features.yuanhang.frozen_scope import decode_scope
 from tests.integration.test_yuanhang_archive import native as native
 from tests.test_yuanhang_payload import CODE, bar, snapshot
 
@@ -51,7 +52,11 @@ async def test_exhausted_selection_does_not_publish_or_advance_security(native, 
         await c.execute(fresh=True)
     assert clock[0] == 250 and not c.fetch_authenticated.await_count
     cursor = (await c.ingest.checkpoint(c.job_key))['cursor']
-    assert cursor == {}  # Initial plan stays in memory until a valid unit publishes.
+    # The scope is durable before the first request; no security or business
+    # page may advance when all node-selection attempts are exhausted.
+    assert cursor['next_index'] == cursor['pages'] == cursor['collected'] == 0
+    assert cursor['phase'] == 'collecting' and 'current_plan' not in cursor
+    assert decode_scope(cursor['scope_codes'], cursor['scope_hash']) == [CODE]
     assert (await query.prices(CODE))['rows'] == []
     assert await store.client.xlen(store.stream) == 0
     errors = await c.records.list_error_summaries(c.project_id, limit=10)

@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from empire.features.yuanhang import collector as module
+from empire.features.yuanhang.frozen_scope import decode_scope
 from empire.plugins.infra.routing import USE_PROXY
 
 
@@ -76,7 +77,7 @@ def harness(monkeypatch, codes, *, financial=False, mode='full'):
 
 
 @pytest.mark.parametrize('financial', [False, True])
-async def test_maximum_15000_stock_pool_does_not_serialize_pool_or_plans(monkeypatch, financial):
+async def test_maximum_15000_stock_pool_freezes_scope_within_public_limit(monkeypatch, financial):
     codes = [f'{i:06}.SZ' for i in range(15000)]
     c = harness(monkeypatch, codes, financial=financial)
     token = USE_PROXY.set(True)
@@ -88,6 +89,8 @@ async def test_maximum_15000_stock_pool_does_not_serialize_pool_or_plans(monkeyp
     assert c.fetch.await_count == 15000
     assert result['pages'] == len(c.ingest.messages) == 15000 * (1 if financial else 2)
     assert max(c.ingest.sizes) < 1200
+    assert decode_scope(c.ingest.state['cursor']['scope_codes'], module.digest(codes)) == codes
+    assert 'scope_codes' not in result
     assert module.wait_for_archive.await_count == 1
 
 

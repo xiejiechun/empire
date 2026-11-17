@@ -55,6 +55,8 @@ def upgrade(cursor, codes):
 
 def rebind_scope(cursor, codes, job, previous_codes=None):
     """Map only a cryptographically verified completed prefix to the new pool."""
+    if 'scope_codes' in cursor:
+        raise ValueError('Frozen scope must resume its original batch; rebinding refused')
     if (job not in (PRICE_JOB, FINANCIAL_JOB) or cursor.get('contract') != 2
             or cursor.get('phase') != 'collecting' or cursor.get('maintenance_scope') != 'recent'
             or cursor.get('force_full') is not False

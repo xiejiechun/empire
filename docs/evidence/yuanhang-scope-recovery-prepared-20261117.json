@@ -1,0 +1,151 @@
+{
+  "observed_at": "2026-11-17T15:32:27.614609+00:00",
+  "status": "prepared_not_applied",
+  "project": "ths-yuanhang-financial",
+  "errors": [
+    {
+      "status_code": null,
+      "error": "远航未完成批次的股票范围已改变；须显式维护，不能丢弃已入队批次",
+      "id": "14dfae01e23f4f2b97e7f985734b70dc",
+      "project_id": "ths-yuanhang-financial",
+      "created_at": "2026-11-17T15:18:31.733687+00:00",
+      "stage": "plan"
+    },
+    {
+      "status_code": null,
+      "error": "远航未完成批次的股票范围已改变；须显式维护，不能丢弃已入队批次",
+      "id": "d2d480cc95bf40589e8140208908be92",
+      "project_id": "ths-yuanhang-financial",
+      "created_at": "2026-11-17T13:43:18.977407+00:00",
+      "stage": "plan"
+    }
+  ],
+  "previous_count": 5582,
+  "current_count": 5583,
+  "previous_sha256": "27bb85b74eac173f592c94ea6018aa7868ddd617f19f71f3c0273d25a5fefa97",
+  "current_sha256": "8329eeb60d587258538f08c95f63c261244abf0e1730bc681fe351dd2fa9244c",
+  "added": [
+    "920319.BJ"
+  ],
+  "removed": [],
+  "jobs": {
+    "ths-yuanhang-financial-v1": {
+      "before": {
+        "phase": "collecting",
+        "scope_hash": "27bb85b74eac173f592c94ea6018aa7868ddd617f19f71f3c0273d25a5fefa97",
+        "through": "2026-11-17",
+        "next_index": 1303,
+        "next_year": 1900,
+        "snapshot_hash": "",
+        "pages": 1303,
+        "collected": 283888,
+        "batch_id": "565047c4d21849c2a5b975f370606209",
+        "run_date": "2026-11-17",
+        "force_full": false,
+        "skipped_units": 0,
+        "contract": 2,
+        "maintenance_scope": "recent",
+        "deferred": {}
+      },
+      "planned_after": {
+        "phase": "collecting",
+        "scope_hash": "8329eeb60d587258538f08c95f63c261244abf0e1730bc681fe351dd2fa9244c",
+        "through": "2026-11-17",
+        "next_index": 1303,
+        "next_year": 1900,
+        "snapshot_hash": "",
+        "pages": 1303,
+        "collected": 283888,
+        "batch_id": "565047c4d21849c2a5b975f370606209",
+        "run_date": "2026-11-17",
+        "force_full": false,
+        "skipped_units": 0,
+        "contract": 2,
+        "maintenance_scope": "recent",
+        "deferred": {}
+      },
+      "checkpoint_revision": "24930",
+      "archive_snapshot": {
+        "batch_id": "565047c4d21849c2a5b975f370606209",
+        "page": 1303,
+        "status": "complete",
+        "row_count": 30,
+        "error_text": "",
+        "observed_at": "2026-11-17T11:01:57.129090+00:00"
+      },
+      "original_policy": {
+        "enabled": true,
+        "request_retries": 30,
+        "daily_time": "18:00",
+        "proxy_fallback": true,
+        "archived": false,
+        "interval_seconds": 86400,
+        "use_proxy": true,
+        "mode": "daily"
+      },
+      "next_security": "002837.SZ"
+    },
+    "ths-yuanhang-prices-v1": {
+      "before": {
+        "phase": "collecting",
+        "scope_hash": "27bb85b74eac173f592c94ea6018aa7868ddd617f19f71f3c0273d25a5fefa97",
+        "through": "2026-11-17",
+        "next_index": 4673,
+        "next_year": 1900,
+        "snapshot_hash": "",
+        "pages": 4673,
+        "collected": 46690,
+        "batch_id": "cd8f17199da840f98eca97d4841f2004",
+        "run_date": "2026-11-17",
+        "force_full": false,
+        "skipped_units": 0,
+        "contract": 2,
+        "maintenance_scope": "recent",
+        "deferred": {}
+      },
+      "planned_after": {
+        "phase": "collecting",
+        "scope_hash": "8329eeb60d587258538f08c95f63c261244abf0e1730bc681fe351dd2fa9244c",
+        "through": "2026-11-17",
+        "next_index": 4673,
+        "next_year": 1900,
+        "snapshot_hash": "",
+        "pages": 4673,
+        "collected": 46690,
+        "batch_id": "cd8f17199da840f98eca97d4841f2004",
+        "run_date": "2026-11-17",
+        "force_full": false,
+        "skipped_units": 0,
+        "contract": 2,
+        "maintenance_scope": "recent",
+        "deferred": {}
+      },
+      "checkpoint_revision": "31684",
+      "archive_snapshot": {
+        "batch_id": "cd8f17199da840f98eca97d4841f2004",
+        "page": 4673,
+        "status": "complete",
+        "row_count": 10,
+        "error_text": "",
+        "observed_at": "2026-11-17T13:24:55.904575+00:00"
+      },
+      "original_policy": {
+        "enabled": true,
+        "request_retries": 30,
+        "daily_time": "18:00",
+        "proxy_fallback": true,
+        "archived": false,
+        "interval_seconds": 86400,
+        "use_proxy": true,
+        "mode": "daily"
+      },
+      "next_security": "688079.SH"
+    }
+  },
+  "tests": {
+    "passed": 55,
+    "log": "build/yuanhang-scope-tests-20261117.log"
+  },
+  "maintenance_obstacle": "Empire restarted after normal shutdown; instance-lock refusal preserved",
+  "config_sha256": "c0a143ecda599fb761d57441ddf361bb285b7186f9a37de4ec9df66847720afc"
+}
