@@ -11,37 +11,93 @@ from empire.plugins.infra.collection_state import read_state
 
 
 def estimate(pool, current, previous, nav, *, adjustments=None):
+    from decimal import localcontext
+
+    from empire.features.etf_fundamentals.adjustment_math import adjusted_flow, decimal_text
+
     missing = Counter(
         missing_shares=0, missing_nav=0, income_only=0, unknown_currency=0, event_review=0
     )
-    amount, covered, candidates = Decimal(0), 0, 0
+    amount, covered, candidates, adjusted = Decimal(0), 0, 0, 0
+    details = []
     for code in pool:
         a, b, n = current.get(code), previous.get(code), nav.get(code)
+        row = dict(code=code, amount_yuan=None, reason="", adjusted=False)
+        details.append(row)
         if a is None or b is None:
             missing["missing_shares"] += 1
+            row["reason"] = "缺少连续两日份额"
             continue
         if n is None or n.get("value_kind") == "nav" and n.get("unit_nav") is None:
             missing["missing_nav"] += 1
+            row["reason"] = "缺少当日单位净值"
             continue
         if n.get("value_kind") != "nav":
             missing["income_only"] += 1
+            row["reason"] = "收益口径，不能作为单位净值"
             continue
         candidates += 1
-        currency_ready = n.get("currency") == "CNY"
-        event_ready = adjustments is not None and code in adjustments
+        evidence = (adjustments or {}).get(code, {})
+        basis = evidence.get("basis")
+        currency_ready = bool(
+            basis and basis["currency"] == "CNY" and n.get("currency") in (None, "CNY")
+        )
+        event_ready = bool(evidence.get("ready"))
         missing["unknown_currency"] += int(not currency_ready)
         missing["event_review"] += int(not event_ready)
-        if currency_ready and event_ready:
-            amount += (Decimal(a) - Decimal(b) - Decimal(adjustments[code])) * Decimal(
-                n["unit_nav"]
+        if not currency_ready or not event_ready:
+            row["reason"] = "、".join(
+                reason
+                for valid, reason in (
+                    (currency_ready, "币种及每份单位未核实"),
+                    (event_ready, "事件覆盖未核实"),
+                )
+                if not valid
             )
-            covered += 1
+            continue
+        try:
+            calculation = adjusted_flow(
+                b, a, n["unit_nav"], evidence["events"], nav_basis_shares=basis["nav_basis_shares"]
+            )
+        except ValueError as exc:
+            missing["event_review"] += 1
+            row["reason"] = str(exc)
+            continue
+        with localcontext() as ctx:
+            ctx.prec = 80
+            amount += Decimal(calculation["amount_yuan"])
+        row.update(
+            calculation,
+            basis_notice_id=basis["notice_id"],
+            basis_url=basis["evidence_url"],
+            events=[
+                {
+                    k: e[k]
+                    for k in (
+                        "event_key",
+                        "effective_date",
+                        "ratio_new",
+                        "ratio_old",
+                        "pre_shares",
+                        "post_shares",
+                        "rounding_rule",
+                        "notice_id",
+                        "evidence_url",
+                    )
+                }
+                for e in evidence["events"]
+            ],
+        )
+        covered += 1
+        adjusted += int(calculation["adjusted"])
     return dict(
-        amount_yuan=number(amount) if covered else None,
+        amount_yuan=decimal_text(amount) if covered else None,
         covered_count=covered,
         candidate_count=candidates,
         target_count=len(pool),
+        adjusted_count=adjusted,
         missing=dict(missing),
+        details=details,
     )
 
 
@@ -152,10 +208,25 @@ def read_etf_flows(conn, selected, previous, calendar, namespace):
     for r in records:
         nav[r["nav_date"].isoformat()][r["unified_code"]] = r
     pool = [r["code"] for r in catalog]
-    return dict(
-        current=estimate(pool, shares[dates[0]], shares[dates[1]], nav[dates[0]]),
-        previous=estimate(pool, shares[dates[1]], shares[dates[2]], nav[dates[1]]),
+    from empire.features.etf_fundamentals.adjustment_read import interval_context, read_context
+
+    context = read_context(conn, before, selected)
+    current_context = {code: interval_context(context, code, previous, selected) for code in pool}
+    previous_context = {code: interval_context(context, code, before, previous) for code in pool}
+    result = dict(
+        current=estimate(
+            pool, shares[dates[0]], shares[dates[1]], nav[dates[0]], adjustments=current_context
+        ),
+        previous=estimate(
+            pool, shares[dates[1]], shares[dates[2]], nav[dates[1]], adjustments=previous_context
+        ),
         basis=empty["basis"],
         catalog_hash=digest(catalog),
         issue=f"{invalid}个来源日期未具备完整份额证明" if invalid else "",
     )
+
+    names = {r["code"]: r["name"] for r in catalog}
+    for key in ("current", "previous"):
+        for item in result[key]["details"]:
+            item["name"] = names.get(item["code"], item["code"])
+    return result

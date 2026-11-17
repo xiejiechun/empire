@@ -2217,6 +2217,8 @@
       "collector.szse_etf_shares",
       "collector.ttjj_etf_nav",
       "ui.etf_fundamentals",
+      "data.etf_adjustments",
+      "collector.ttjj_etf_adjustments",
       "data.yuanhang_limits",
       "collector.yuanhang_limits_limit_up_pool",
       "collector.yuanhang_limits_sprint_limit_up",
@@ -3123,6 +3125,35 @@
               "ui.pages.etf_fundamentals"
             ],
             "requires": []
+          },
+          "data.etf_adjustments": {
+            "autostart": true,
+            "description": "",
+            "id": "data.etf_adjustments",
+            "name": "ETF折算与计价依据查询",
+            "provides": [
+              "etf.adjustments.query"
+            ],
+            "requires": [
+              "mysql.store",
+              "yuanhang.etfs.query"
+            ]
+          },
+          "collector.ttjj_etf_adjustments": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.ttjj_etf_adjustments",
+            "name": "ETF折算与计价依据",
+            "provides": [
+              "collector.ttjj_etf_adjustments"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "etf.adjustments.query",
+              "archive.confirmation",
+              "collection.records"
+            ]
           }
         },
         "datasets": {
@@ -3159,6 +3190,24 @@
             "projects": {
               "sse-etf-shares-v1": "sse-etf-shares",
               "szse-etf-shares-v1": "szse-etf-shares"
+            },
+            "schema_version": 1,
+            "stale_outcome": "complete"
+          },
+          "etf_adjustments_v1": {
+            "datasets": [
+              "etf.adjustment.range"
+            ],
+            "fingerprint_version": {
+              "observed_index": 0,
+              "parts": [
+                "utc"
+              ],
+              "source_indices": []
+            },
+            "mode": "incremental",
+            "projects": {
+              "ttjj-etf-adjustments-v1": "ttjj-etf-adjustments"
             },
             "schema_version": 1,
             "stale_outcome": "complete"
@@ -3251,6 +3300,36 @@
             "source": "天天基金",
             "title": "ETF历史净值明细",
             "top_level": false
+          },
+          "etf_adjustments": {
+            "cache_policy": "lru",
+            "catalogued": true,
+            "category": "基金数据",
+            "database_tables": [
+              "etf_valuation_basis",
+              "etf_share_adjustment_event",
+              "etf_share_event_year"
+            ],
+            "description": "实施结果、有效计价依据和年度覆盖分别查看",
+            "group": "数据浏览",
+            "id": "etf_adjustments",
+            "management": {
+              "context": {
+                "day": "",
+                "end": "",
+                "event_key": "",
+                "index_code": "",
+                "source": "",
+                "start": "",
+                "task_id": "ttjj-etf-adjustments",
+                "unified_code": ""
+              },
+              "page_id": "collection"
+            },
+            "order": 40403,
+            "source": "天天基金",
+            "title": "ETF折算与计价依据",
+            "top_level": false
           }
         },
         "tasks": {
@@ -3313,6 +3392,26 @@
             "rate_group": "ttjj",
             "source_name": "天天基金",
             "unit_name": "只ETF"
+          },
+          "ttjj-etf-adjustments": {
+            "capability": "collector.ttjj_etf_adjustments",
+            "category": "基金数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "每轮结束等待12小时；近期全池核验，历史有界补缺。",
+              "interval_seconds": 43200,
+              "mode": "interval"
+            },
+            "description": "管理人实施结果校正折算；计价依据和完整来源覆盖不足时排除",
+            "fresh_description": "重新核验近期与有界历史，保留其他年份事实。",
+            "id": "ttjj-etf-adjustments",
+            "interval_seconds": 86400,
+            "name": "ETF折算与计价依据",
+            "parallel_downloads": true,
+            "rate_group": "ttjj",
+            "source_name": "天天基金",
+            "unit_name": "个证券年度"
           }
         }
       },
@@ -3337,6 +3436,14 @@
           "ui.etf_fundamentals": {
             "module": "empire.features.etf_fundamentals.ui",
             "qualname": "Ui"
+          },
+          "data.etf_adjustments": {
+            "module": "empire.features.etf_fundamentals.adjustment_query",
+            "qualname": "AdjustmentQuery"
+          },
+          "collector.ttjj_etf_adjustments": {
+            "module": "empire.features.etf_fundamentals.adjustment_collector",
+            "qualname": "AdjustmentCollector"
           }
         },
         "datasets": {
@@ -3346,6 +3453,10 @@
           },
           "etf_shares_v1": {
             "module": "empire.features.etf_fundamentals.share_dataset",
+            "qualname": ""
+          },
+          "etf_adjustments_v1": {
+            "module": "empire.features.etf_fundamentals.adjustment_dataset",
             "qualname": ""
           }
         },
@@ -3361,6 +3472,10 @@
           "etf_ttjj_nav": {
             "module": "empire.features.etf_fundamentals.ui",
             "qualname": "Ui"
+          },
+          "etf_adjustments": {
+            "module": "empire.features.etf_fundamentals.ui",
+            "qualname": "Ui"
           }
         }
       },
@@ -3370,35 +3485,45 @@
           "collector.sse_etf_shares",
           "collector.szse_etf_shares",
           "collector.ttjj_etf_nav",
-          "ui.etf_fundamentals"
+          "ui.etf_fundamentals",
+          "data.etf_adjustments",
+          "collector.ttjj_etf_adjustments"
         ],
         "startup": [
           "data.etf_fundamentals",
           "collector.sse_etf_shares",
           "collector.szse_etf_shares",
           "collector.ttjj_etf_nav",
-          "ui.etf_fundamentals"
+          "ui.etf_fundamentals",
+          "data.etf_adjustments",
+          "collector.ttjj_etf_adjustments"
         ],
         "tasks": [
           "sse-etf-shares",
           "szse-etf-shares",
-          "ttjj-etf-nav"
+          "ttjj-etf-nav",
+          "ttjj-etf-adjustments"
         ],
         "datasets": [
           "etf_shares_v1",
-          "etf_nav_v1"
+          "etf_nav_v1",
+          "etf_adjustments_v1"
         ],
         "pages": [
           "etf_sse_shares",
           "etf_szse_shares",
-          "etf_ttjj_nav"
+          "etf_ttjj_nav",
+          "etf_adjustments"
         ]
       }
     },
-    "design": "docs/etf-fundamentals.md",
+    "design": "docs/etf-adjustment-storage-design.md",
     "tests": [
       "tests/test_etf_fundamentals.py",
-      "tests/integration/test_etf_fundamentals_archive.py"
+      "tests/integration/test_etf_fundamentals_archive.py",
+      "tests/test_etf_adjustment_source.py",
+      "tests/test_etf_adjustment_math.py",
+      "tests/integration/test_etf_adjustment_archive.py"
     ]
   },
   {
@@ -6675,6 +6800,37 @@
       "tests/test_etf_fundamentals.py",
       "tests/test_etf_fundamentals_lifecycle.py",
       "tests/integration/test_etf_fundamentals_archive.py"
+    ]
+  },
+  {
+    "path": "semantic.preparation.data.etf_adjustments:etf_adjustments",
+    "before": null,
+    "after": {
+      "analysis_quality_limits": false,
+      "cache_revision": 1,
+      "capability": "etf.adjustments.query",
+      "collector": "collector.ttjj_etf_adjustments",
+      "dataset": "etf.adjustment.range",
+      "job_key": "ttjj-etf-adjustments-v1",
+      "method": "check",
+      "project_id": "ttjj-etf-adjustments",
+      "requirement": "etf_adjustments",
+      "response_group": "",
+      "scoped": true,
+      "source": "ttjj",
+      "archive_tests": [
+        "tests/integration/test_etf_adjustment_archive.py"
+      ],
+      "source_tests": [
+        "tests/test_etf_adjustment_source.py",
+        "tests/test_etf_adjustment_math.py"
+      ]
+    },
+    "design": "docs/etf-adjustment-storage-design.md",
+    "tests": [
+      "tests/test_etf_adjustment_source.py",
+      "tests/test_etf_adjustment_math.py",
+      "tests/integration/test_etf_adjustment_archive.py"
     ]
   }
 ]

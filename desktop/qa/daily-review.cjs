@@ -39,6 +39,27 @@ const path = require('node:path'), fs = require('node:fs'), assert = require('no
     assert.ok((await capital.innerText()).includes('覆盖98/100只 · 部分覆盖'));
     assert.equal(await capital.getByTitle('987654321元', { exact: true }).count(), 1);
     assert.equal(await capital.locator('.review-etf .review-missing').count(), 2);
+    await app.evaluate(() => { global.etfReady = true; });
+    await p.getByRole('button', { name: /刷新行情/ }).click();
+    await capital.getByText('含折算校正', { exact: true }).waitFor();
+    assert.equal(await capital.getByTitle('12.345元', { exact: true }).count(), 1);
+    await capital.getByText('ETF数据覆盖与缺项', { exact: true }).click();
+    const searchEtf = capital.getByPlaceholder('查代码、名称或排除原因');
+    assert.equal(await capital.locator('.ant-table-tbody > tr.ant-table-row').count(), 10);
+    await searchEtf.fill('QA折算底稿');
+    assert.equal(await capital.locator('.ant-table-tbody > tr.ant-table-row').count(), 1);
+    await capital.locator('.ant-table-row-expand-icon').first().click();
+    await capital.getByText('估算金额 = 10 × 1.2345 ÷ 1 = 12.345 元。', { exact: true }).waitFor();
+    await capital.getByText('人民币每份净值依据 · QA', { exact: true }).waitFor();
+    await capital.getByText('前一交易日底稿', { exact: true }).click();
+    await capital.getByText('事件已核验', { exact: true }).waitFor();
+    await searchEtf.fill('没有这个基金');
+    await capital.locator('.ant-empty-description').filter({ hasText: '暂无数据' }).waitFor();
+    await searchEtf.clear();
+    await capital.getByText('ETF数据覆盖与缺项', { exact: true }).click();
+    await app.evaluate(() => { global.etfReady = false; });
+    await p.getByRole('button', { name: /刷新行情/ }).click();
+    checks.push('ETF合格样本与缺项、精确金额、折算基准及公告底稿、两日切换、搜索和分页；独立QA夹具非生产实采');
     await capital.getByText('个股资金排行与口径', { exact: true }).click();
     assert.ok((await capital.innerText()).includes('真实查询夹具流入'));
     assert.ok((await capital.innerText()).includes('+1.23%'));
@@ -48,7 +69,7 @@ const path = require('node:path'), fs = require('node:fs'), assert = require('no
     assert.ok((await north.innerText()).includes('缺少数据来源'));
     assert.equal(await p.locator('.review-overseas .review-missing').count(), 5);
     await app.evaluate(() => { global.marketFailNext = true; });
-    await p.getByRole('button', { name: '刷新行情', exact: true }).click();
+    await p.getByRole('button', { name: /刷新行情/ }).click();
     await p.getByText('刷新失败，保留上次读取的同日数据', { exact: true }).waitFor();
     await capital.getByText('资金刷新失败，保留上次读取的同日数据', { exact: true }).waitFor();
     assert.ok((await capital.innerText()).includes('真实查询夹具流入'));
@@ -81,7 +102,7 @@ const path = require('node:path'), fs = require('node:fs'), assert = require('no
     assert.ok(!(await capital.innerText()).includes('虚拟示例'));
     assert.ok(!(await capital.innerText()).includes('139.29'));
     await app.evaluate(() => { global.capitalEmpty = true; });
-    await p.getByRole('button', { name: '刷新行情', exact: true }).click();
+    await p.getByRole('button', { name: /刷新行情/ }).click();
     await capital.getByText('当日无净流入个股', { exact: true }).waitFor();
     await capital.getByText('当日无净流出个股', { exact: true }).waitFor();
     assert.equal(await capital.locator('.review-rank').count(), 0);
@@ -89,13 +110,13 @@ const path = require('node:path'), fs = require('node:fs'), assert = require('no
     await capital.getByText('无净流入板块（已覆盖样本）', { exact: true }).waitFor();
     await capital.getByText('无净流出板块（已覆盖样本）', { exact: true }).waitFor();
     await app.evaluate(() => { global.capitalEmpty = false; global.sectorUncovered = true; });
-    await p.getByRole('button', { name: '刷新行情', exact: true }).click();
+    await p.getByRole('button', { name: /刷新行情/ }).click();
     await capital.getByText('板块资金暂不可用：所选日资金榜未覆盖当前行业成分', { exact: true }).waitFor();
     assert.equal(await capital.locator('.review-capital-sectors .review-missing').count(), 2);
     assert.equal(await capital.locator('.review-sector-rank').count(), 0);
     assert.equal(await capital.locator('.review-rank').count(), 2);
     await app.evaluate(() => { global.sectorUncovered = false; });
-    await p.getByRole('button', { name: '刷新行情', exact: true }).click();
+    await p.getByRole('button', { name: /刷新行情/ }).click();
     await capital.getByText('真实查询夹具流入', { exact: false }).waitFor();
     await capital.scrollIntoViewIfNeeded();
     await p.screenshot({ animations: 'disabled', path: path.join(output, 'daily-review-capital.png') });
@@ -202,5 +223,11 @@ const path = require('node:path'), fs = require('node:fs'), assert = require('no
     checks.push('仅后台任务计数与整体行情正式只读查询，无写命令');
     fs.writeFileSync(path.join(output, 'daily-review.json'), JSON.stringify({ checks, errors, operations }, null, 2));
     console.log('PASS daily review: ' + checks.join('；'));
+  } catch (error) {
+    const page = await app.firstWindow();
+    console.error('Page errors:', errors);
+    console.error('Visible page:', (await page.locator('body').innerText()).slice(0, 7000));
+    await page.screenshot({ path: path.join(output, 'daily-review-failure.png') });
+    throw error;
   } finally { await app.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

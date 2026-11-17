@@ -17,6 +17,7 @@ from sqlalchemy import text
 from empire.contracts.data import make_envelope
 from empire.core.config import load_config, project_root
 from empire.features.etf_fundamentals import nav_dataset, share_dataset
+from empire.features.etf_fundamentals.adjustment_contract import TABLES as ADJUSTMENT_TABLES
 from empire.features.etf_fundamentals.contract import NAV_FIELDS, TABLES, digest
 from empire.features.etf_fundamentals.query import Query
 from empire.features.market_review.etf_flows import read_etf_flows
@@ -45,7 +46,7 @@ def run(args):
     ) as session:
         engine = session.engine
         with engine.begin() as conn:
-            for table in (*TABLES, "collection_state", "yuanhang_etf"):
+            for table in (*TABLES, *ADJUSTMENT_TABLES, "collection_state", "yuanhang_etf"):
                 conn.exec_driver_sql(ddl(table))
         observed = datetime.now(UTC)
 

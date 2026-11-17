@@ -4,7 +4,8 @@ type Value = number | string | null;
 export type CapitalStock = { unified_code: string; name: string; amount_yuan: Value; change_ratio: Value };
 export type SectorRow = { industry_code: string; name: string; amount_yuan: Value; member_count: number; covered_count: number };
 export type SectorData = { inflow: SectorRow[] | null; outflow: SectorRow[] | null; basis_observed_at: string | null; industry_count: number; complete_count: number; partial_count: number; uncovered_count: number; issue: string };
-export type EtfEstimate = { amount_yuan: Value; covered_count: number; candidate_count: number; target_count: number; missing: { missing_shares: number; missing_nav: number; income_only: number; unknown_currency: number; event_review: number } };
+export type EtfLedger = { code: string; name?: string; amount_yuan: string | null; reason: string; adjusted: boolean; previous_shares?: string; baseline_shares?: string; current_shares?: string; net_shares?: string; unit_nav?: string; nav_basis_shares?: string; basis_notice_id?: string; basis_url?: string; events?: { event_key: string; effective_date: string; ratio_new: string | null; ratio_old: string | null; pre_shares: string | null; post_shares: string | null; rounding_rule: string; notice_id: string | null; evidence_url: string }[] };
+export type EtfEstimate = { adjusted_count?: number; details?: EtfLedger[]; amount_yuan: Value; covered_count: number; candidate_count: number; target_count: number; missing: { missing_shares: number; missing_nav: number; income_only: number; unknown_currency: number; event_review: number } };
 export type EtfFlow = { current: EtfEstimate | null; previous: EtfEstimate | null; basis: string; catalog_hash: string | null; issue: string };
 export type MarketData = {
   date: string; status: 'closed' | 'rest' | 'pending' | 'future' | 'unknown';

@@ -1451,3 +1451,69 @@ CREATE TABLE IF NOT EXISTS etf_nav_year (
     CONSTRAINT ck_etf_nav_year_dates CHECK ((row_count=0 AND first_date IS NULL AND last_date IS NULL) OR (row_count>0 AND first_date IS NOT NULL AND last_date IS NOT NULL AND first_date<=last_date AND YEAR(first_date)=nav_year AND YEAR(last_date)=nav_year)),
     CONSTRAINT ck_etf_nav_year_verified CHECK (verified_through IS NULL OR YEAR(verified_through)=nav_year)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ETF source-backed valuation intervals and implemented share conversions.
+CREATE TABLE IF NOT EXISTS etf_valuation_basis (
+    unified_code VARCHAR(9) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    valid_from DATE NOT NULL,
+    valid_to DATE NULL,
+    currency CHAR(3) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    nav_basis_shares DECIMAL(38,18) NOT NULL,
+    notice_id VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    announced_date DATE NOT NULL,
+    evidence_url VARCHAR(2048) NOT NULL,
+    evidence_excerpt TEXT NOT NULL,
+    document_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (unified_code,valid_from),
+    KEY ix_etf_basis_date (valid_from,unified_code),
+    CONSTRAINT ck_etf_basis_code CHECK (unified_code REGEXP '^[0-9]{6}[.](SH|SZ)$'),
+    CONSTRAINT ck_etf_basis_values CHECK (currency='CNY' AND nav_basis_shares>0 AND (valid_to IS NULL OR valid_to>=valid_from) AND CHAR_LENGTH(evidence_excerpt) BETWEEN 1 AND 4096)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS etf_share_adjustment_event (
+    unified_code VARCHAR(9) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    event_key VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    effective_date DATE NOT NULL,
+    record_date DATE NULL,
+    event_type VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    status VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    ratio_new DECIMAL(38,18) NULL,
+    ratio_old DECIMAL(38,18) NULL,
+    pre_shares DECIMAL(38,18) NULL,
+    post_shares DECIMAL(38,18) NULL,
+    rounding_rule VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    snapshot_basis VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    sequence TINYINT UNSIGNED NOT NULL,
+    notice_id VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    announced_date DATE NULL,
+    evidence_url VARCHAR(2048) NOT NULL,
+    evidence_excerpt TEXT NOT NULL,
+    document_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (unified_code,event_key),
+    KEY ix_etf_event_security_date (unified_code,effective_date,event_key),
+    KEY ix_etf_event_date (effective_date,unified_code,event_key),
+    CONSTRAINT ck_etf_event_code CHECK (unified_code REGEXP '^[0-9]{6}[.](SH|SZ)$'),
+    CONSTRAINT ck_etf_event_kind CHECK (event_type IN ('split','consolidation','cash_dividend','unsupported') AND status IN ('implemented','unconfirmed') AND snapshot_basis IN ('confirmed','unknown') AND sequence<=31),
+    CONSTRAINT ck_etf_event_values CHECK ((ratio_new IS NULL OR ratio_new>0) AND (ratio_old IS NULL OR ratio_old>0) AND (pre_shares IS NULL OR pre_shares>0) AND (post_shares IS NULL OR post_shares>0) AND ((pre_shares IS NULL AND post_shares IS NULL) OR (pre_shares IS NOT NULL AND post_shares IS NOT NULL)) AND CHAR_LENGTH(evidence_excerpt) BETWEEN 1 AND 4096),
+    CONSTRAINT ck_etf_event_implemented CHECK (status<>'implemented' OR (snapshot_basis='confirmed' AND (event_type='cash_dividend' OR (event_type IN ('split','consolidation') AND ratio_new IS NOT NULL AND ratio_old IS NOT NULL))))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS etf_share_event_year (
+    unified_code VARCHAR(9) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    event_year SMALLINT UNSIGNED NOT NULL,
+    verified_from DATE NOT NULL,
+    verified_through DATE NOT NULL,
+    row_count SMALLINT UNSIGNED NOT NULL,
+    key_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    content_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    index_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    index_count SMALLINT UNSIGNED NOT NULL,
+    unresolved_count SMALLINT UNSIGNED NOT NULL,
+    contract_version SMALLINT UNSIGNED NOT NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (unified_code,event_year),
+    CONSTRAINT ck_etf_event_year_code CHECK (unified_code REGEXP '^[0-9]{6}[.](SH|SZ)$'),
+    CONSTRAINT ck_etf_event_year_range CHECK (event_year BETWEEN 2004 AND 2100 AND YEAR(verified_from)=event_year AND YEAR(verified_through)=event_year AND verified_from<=verified_through AND row_count<=1000 AND index_count<=10000 AND unresolved_count<=index_count AND contract_version=1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

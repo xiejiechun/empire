@@ -4342,6 +4342,87 @@
           ]
         }
       ]
+    },
+    "ttjj-etf-adjustments": {
+      "start": "2004-12-30候选历史，当前目录回看，不保证退市证券完整",
+      "end": "正式日历已结束日",
+      "initial": "近期全池完整证券年度前缀，历史每轮最多16证券年度；显式初始化每批最多64只",
+      "incremental": "每轮结束12小时；发现表完整一份、公告索引必要页；月内复用已验证正文，按月重审",
+      "recovery": "原子入队断点续跑；Redis丢失按SQL正文证明补缺及公平轮转，不全池历史重下",
+      "fresh": "重新核验当前计划的有界单元，不删除范围外历史",
+      "limits": "公告日无时刻；当前修订不支持严格历史版本；深市折算快照未确认排除，空正文仅一次额外请求；同ID标题证券一致的一天日期差取较晚日",
+      "job_key": "ttjj-etf-adjustments-v1",
+      "source_file": "src/empire/features/etf_fundamentals/adjustment_collector.py",
+      "scope": "完整证券年度前缀",
+      "source": "ttjj",
+      "fingerprint_source": "ttjj",
+      "datasets": [
+        "etf.adjustment.range"
+      ],
+      "tables": [
+        "etf_valuation_basis",
+        "etf_share_adjustment_event",
+        "etf_share_event_year"
+      ],
+      "topics": [
+        "ETF折算与计价依据"
+      ],
+      "fingerprint_namespaces": [
+        "etf_adjustments_v1"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://fundf10.eastmoney.com/fhsp_{code}.html",
+          "purpose": "完整拆分和现金分红发现，网页比例不作正式计算",
+          "parameters": [
+            {
+              "name": "code",
+              "value": "六位基金代码",
+              "meaning": "当前目录证券身份"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.fund.eastmoney.com/f10/JJGG",
+          "purpose": "完整必要公告索引，日期参数无效不使用，type2不完整不采用",
+          "parameters": [
+            {
+              "name": "fundcode",
+              "value": "六位基金代码",
+              "meaning": "证券身份"
+            },
+            {
+              "name": "pageIndex / pageSize",
+              "value": "1起，100",
+              "meaning": "按总数取必要页，完整性校验"
+            },
+            {
+              "name": "type",
+              "value": "0或1",
+              "meaning": "0所有公告，1合同；不使用漏项type2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+          "purpose": "管理人合同与实施结果必要正文，全页收齐后留摘录和摘要",
+          "parameters": [
+            {
+              "name": "art_code",
+              "value": "AN公告ID",
+              "meaning": "索引正文同一身份"
+            },
+            {
+              "name": "client_source / page_index",
+              "value": "web / 1起",
+              "meaning": "page_size总页，最多128页；空正文额外一次仍失败则保留错误"
+            }
+          ]
+        }
+      ]
     }
   }
 }

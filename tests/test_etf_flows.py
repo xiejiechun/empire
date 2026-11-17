@@ -7,9 +7,9 @@ def test_estimate_exact_zero_negative_and_adjusted_shares():
         dict(a="110", b="10", c="9"),
         dict(a="100", b="10", c="10"),
         {k: dict(value_kind="nav", unit_nav="1.25", currency="CNY") for k in "abc"},
-        adjustments=dict(a="5", b="0", c="0"),
+        adjustments={k: dict(ready=True, events=[], basis=dict(currency="CNY", nav_basis_shares="1", notice_id="proof", evidence_url="https://example.com")) for k in "abc"},
     )
-    assert result["covered_count"] == 3 and result["amount_yuan"] == "5"
+    assert result["covered_count"] == 3 and result["amount_yuan"] == "11.25"
 
 
 def test_missing_currency_or_event_never_implicitly_cny_or_zero_adjustment():

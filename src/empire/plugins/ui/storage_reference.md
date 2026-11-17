@@ -2700,6 +2700,8 @@ MySQL 持久保存，Redis 丢失不删除本表；未归档数据须按来源�
 
 MySQL 持久保存，Redis 丢失不删除本表；未归档数据须按来源生命周期重采。成功、同内容及旧版本确认后统一清队，失败保留。手工修改业务前正常关闭归档并失效相关来源摘要，不直接清空 Redis。
 
+ETF折算任务ttjj-etf-adjustments复用每项目一行：units按统一证券，years按年度保留observed、through、basis_checked公告ID核验时间映射和reset摘要失效重放标记。只存有界覆盖/版本证明，不存公告正文。证券年度事实与该单元状态同事务，跨年度共用依据修订时清该数据集指纹并保留重放标记。
+
 ## 维护与相关说明
 
 结构与约束以 `sql/schema.sql` 为现行契约；新空库用 init-db，已有库只通过对应显式维护入口升级，启动不改表。先核对队列、业务数量/集合，维护后验证正式查询。
@@ -2850,6 +2852,8 @@ revision 为递增比较交换版本；cursor 为对应来源规范 JSON，记�
 
 Empire Redis 采用纯内存模式。Redis 服务或电脑重启丢失本库内存值；只重启 Empire 且 Redis 仍运行不等于丢失。业务查询以 MySQL 为准，不能把本键当永久数据或备份。
 
+ETF折算任务复用checkpoint，冻结证券年度前缀清单、index、pages、collected及fetch/awaiting_archive/complete阶段；清单采用既有列名一次编码、zlib/Base85压缩，解压至多1MiB/10000单元，公共16KiB断点上限不变。完整单元与下一断点原子入队，继续下载，整轮才等归档。
+
 ## 维护与相关说明
 
 实现归属：`pipeline/ingest.py`、`pipeline/archive.py`、`features/capital_actions/query.py`。查询诊断有界且脱敏；维护按确切项目/来源/ID执行，不清空共享 Redis。
@@ -2902,6 +2906,8 @@ SQL 成功提交或确认同内容后才写；必须同时匹配 hash、合法�
 
 Empire Redis 采用纯内存模式。Redis 服务或电脑重启丢失本库内存值；只重启 Empire 且 Redis 仍运行不等于丢失。业务查询以 MySQL 为准，不能把本键当永久数据或备份。
 
+ETF折算证据使用etf_adjustments_v1/ttjj桶，身份为统一证券:年度，规范内容含区间、计价依据、完整事件和索引摘要，版本为带时区观测时间。月内正文复用仅在SQL内容与有效摘要/版本/到期索引一致时补充确认时间，异常回SQL；共用依据变更/撤回失效该桶，重放仍执行失效标记。
+
 ## 维护与相关说明
 
 实现归属：`pipeline/fingerprints.py`、`pipeline/archive.py`。查询诊断有界且脱敏；维护按确切项目/来源/ID执行，不清空共享 Redis。
@@ -2942,6 +2948,8 @@ get 会清理到期项；peek 只读原子核对，不续期不清理，用于�
 与摘要同容量/TTL、默认 7 天/10000 键；失效必须同时处理 Hash 和 ZSET，禁止只删一边。
 
 Empire Redis 采用纯内存模式。Redis 服务或电脑重启丢失本库内存值；只重启 Empire 且 Redis 仍运行不等于丢失。业务查询以 MySQL 为准，不能把本键当永久数据或备份。
+
+ETF折算证据etf_adjustments_v1/ttjj与对应摘要Hash配对，沿用每桶10000项、7天及原子索引；不新增物理键类型。SQL正文和摘要绑定一致才允许月内复用，过期、损坏或异常超前不能作为新核验时间。
 
 ## 维护与相关说明
 
@@ -6562,7 +6570,7 @@ close_slot为最近成功完成的当天池半小时复核窗口，带北京时�
 
 成交额是已归档沪深京个股合计，显示当日与前日样本数，未归档证券不计入。资金和涨跌家数来自东方财富完整资金榜，显示榜内证券数量；资金为含暗盘模型测算，涨跌家数不代表全市场。涨跌停沿用远航实际来源池范围，首板和连板按正式连续交易日涨停集合计算。
 
-资金流向已接入同日完整个股资金榜：显示含暗盘主力净流入、明盘和暗盘合计。展开“个股资金排行与口径”查看净流入、净流出各前5只及证券代码、当日涨幅；流入仅取正值从大到小，流出仅取负值从小到大，同金额按代码排序。完整日榜没有相应方向个股时明确显示“当日无净流入个股”或“当日无净流出个股”，不是缺值。板块主力流入、流出按同花顺当前行业成分股汇总所选日的含暗盘主力净流入，正值降序、负值升序各取前5，同金额按行业编号排序。固定标注“自行汇总 · 按当前成分股回看”和“按已覆盖成分股合计排名”；每行显示覆盖x/y只，部分覆盖只合计已有记录，缺失证券不填0，无覆盖行业不入榜；若全部行业均无覆盖，榜单显示“缺少数据来源”并解释原因。已覆盖合计为0不进入任一方向，方向无结果显示已知空榜。历史结果不代表当时行业归属，当前成分更新后可改变。展开口径可见当前成分归档核验时间及完整、部分、无覆盖行业数量。行业集合与归档证明不一致时仅板块显示“缺少数据来源”及原因；本日、前一交易日“ETF净申赎估算”读取上交所、深交所精确每日份额与天天基金净值。展开“ETF数据覆盖与缺项”查看候选覆盖、有效覆盖以及缺份额、缺净值、仅收益、币种未核实、事件校正依据缺失等原因；同一证券的币种和事件缺项可重叠。当前缺少可靠币种及折算等非申赎事件来源，不默认人民币或零校正，金额保留“缺少数据来源”。按当前ETF目录回看，部分覆盖不代表全市场，份额与净值已归档不等于估算全部输入就绪。
+资金流向已接入同日完整个股资金榜：显示含暗盘主力净流入、明盘和暗盘合计。展开“个股资金排行与口径”查看净流入、净流出各前5只及证券代码、当日涨幅；流入仅取正值从大到小，流出仅取负值从小到大，同金额按代码排序。完整日榜没有相应方向个股时明确显示“当日无净流入个股”或“当日无净流出个股”，不是缺值。板块主力流入、流出按同花顺当前行业成分股汇总所选日的含暗盘主力净流入，正值降序、负值升序各取前5，同金额按行业编号排序。固定标注“自行汇总 · 按当前成分股回看”和“按已覆盖成分股合计排名”；每行显示覆盖x/y只，部分覆盖只合计已有记录，缺失证券不填0，无覆盖行业不入榜；若全部行业均无覆盖，榜单显示“缺少数据来源”并解释原因。已覆盖合计为0不进入任一方向，方向无结果显示已知空榜。历史结果不代表当时行业归属，当前成分更新后可改变。展开口径可见当前成分归档核验时间及完整、部分、无覆盖行业数量。行业集合与归档证明不一致时仅板块显示“缺少数据来源”及原因；本日、前一交易日“ETF净申赎估算”读取上交所、深交所精确每日份额与天天基金净值。展开“ETF数据覆盖与缺项”查看候选覆盖、有效覆盖以及缺份额、缺净值、仅收益、币种未核实、事件校正依据缺失等原因；同一证券的币种和事件缺项可重叠。独立“ETF折算与计价依据”任务核验适用合同和实际实施结果，校正精确比例及逐户舍入后合计。依据缺失不默认人民币或零校正，金额保留“缺少数据来源”。展开可选两日底稿、搜索基金或原因，逐只核对上日份额、转换后基准、当日份额与净值及公告链接。按当前ETF目录回看，部分覆盖不代表全市场，份额与净值已归档不等于估算全部输入就绪。
 
 指数点位改从同花顺远航版指数日K读取，北证50使用899050；目录来自远航A股指数。尚未采到对应事实、外围缺来源，或日期、前日基准、集合完整性不足时，字段显示“缺少数据来源”。休市、未来日期与当日15:30前不展示日终统计，不将上次交易日移到当前日期。指数点位存在但前一交易日缺失时保留点位、涨幅仍显示缺值。
 
@@ -6632,7 +6640,7 @@ close_slot为最近成功完成的当天池半小时复核窗口，带北京时�
 
 成交额为归档沪深京个股合计，显示当日与前日样本数；资金和涨跌家数来自东方财富资金榜样本，资金采用含暗盘模型测算。涨跌停及连续板沿用远航池和正式日历；指数涨幅只与正式前一交易日同代码收盘比较。展开“指数点位与数据口径”查看范围。刷新失败保留同日旧结果和查询时间；切日期清除旧日值，迟到回执不覆盖新日期。
 
-资金流向读取完整个股日榜，显示明盘、暗盘合计和个股资金方向前5。板块主力流入、流出按同花顺当前行业成分股汇总所选日的含暗盘主力净流入，正值降序、负值升序各取前5，同金额按行业编号排序。固定标注“自行汇总 · 按当前成分股回看”和“按已覆盖成分股合计排名”；每行显示覆盖x/y只，部分覆盖只合计已有记录，缺失证券不填0，无覆盖行业不入榜。已覆盖合计为0不进入任一方向，方向无结果显示已知空榜。历史结果不代表当时行业归属，当前成分更新后可改变。ETF净申赎仍显示“缺少数据来源”。展开“个股资金排行与口径”查看成分核验时间和覆盖说明。
+资金流向读取完整个股日榜，显示明盘、暗盘合计和个股资金方向前5。板块主力流入、流出按同花顺当前行业成分股汇总所选日的含暗盘主力净流入，正值降序、负值升序各取前5，同金额按行业编号排序。固定标注“自行汇总 · 按当前成分股回看”和“按已覆盖成分股合计排名”；每行显示覆盖x/y只，部分覆盖只合计已有记录，缺失证券不填0，无覆盖行业不入榜。已覆盖合计为0不进入任一方向，方向无结果显示已知空榜。历史结果不代表当时行业归属，当前成分更新后可改变。ETF净申赎估算按人民币每份依据、实际折算比例和逐户舍入计算，只有输入齐全的样本纳入合计，缺失仍显示“缺少数据来源”。展开“ETF数据覆盖与缺项”选择两日底稿、搜索代码或原因，查看上日份额、折算后基准、本日净值及公告；部分覆盖不代表全市场，按当前ETF目录回看。展开“个股资金排行与口径”查看成分核验时间和覆盖说明。
 
 其他四个分支仅2026-07-31有独立标注的虚拟样例，准备2026-08-03，其他日期显示待接入。“查看虚拟样例”可返回，整体行情仍读取该日真实归档；虚拟首板分类和证券梯队不与真实统计相互推导。其他日期笔记不可编辑，样例草稿保留。
 
@@ -8525,6 +8533,8 @@ etf_fundamentals业务拥有；两所份额按来源共表，净值固定天天�
 
 采集通过Redis统一归档在事务中修改事实、完整单元键/内容摘要及项目状态。任务内只读预览和复盘使用正式SQL，证券范围走主键、跨证券日查询走日期索引；每页默认200、最多500。没有对当前目录的级联删除。
 
+复盘按日期批量关联独立折算/计价依据，正式事实保持原来源语义；不回填净值空币种、不存派生合计。依据未齐只排除估算，不删除本表已归档事实。
+
 ## 保留与恢复
 
 历史保留；相同内容零业务DML，迟到旧版本不覆盖。净值范围版本段含源端缺日期，阻止旧响应复活已撤回行。Redis摘要失效回SQL，提交后重放安全；运行记录和原始错误不入本表。
@@ -8564,6 +8574,8 @@ etf_fundamentals业务拥有；两所份额按来源共表，净值固定天天�
 ## 读写与关联
 
 采集通过Redis统一归档在事务中修改事实、完整单元键/内容摘要及项目状态。任务内只读预览和复盘使用正式SQL，证券范围走主键、跨证券日查询走日期索引；每页默认200、最多500。没有对当前目录的级联删除。
+
+复盘按日期批量关联独立折算/计价依据，正式事实保持原来源语义；不回填净值空币种、不存派生合计。依据未齐只排除估算，不删除本表已归档事实。
 
 ## 保留与恢复
 
@@ -8607,6 +8619,8 @@ etf_fundamentals业务拥有；两所份额按来源共表，净值固定天天�
 
 采集通过Redis统一归档在事务中修改事实、完整单元键/内容摘要及项目状态。任务内只读预览和复盘使用正式SQL，证券范围走主键、跨证券日查询走日期索引；每页默认200、最多500。没有对当前目录的级联删除。
 
+复盘按日期批量关联独立折算/计价依据，正式事实保持原来源语义；不回填净值空币种、不存派生合计。依据未齐只排除估算，不删除本表已归档事实。
+
 ## 保留与恢复
 
 历史保留；相同内容零业务DML，迟到旧版本不覆盖。净值范围版本段含源端缺日期，阻止旧响应复活已撤回行。Redis摘要失效回SQL，提交后重放安全；运行记录和原始错误不入本表。
@@ -8643,6 +8657,8 @@ etf_fundamentals业务拥有；两所份额按来源共表，净值固定天天�
 
 采集通过Redis统一归档在事务中修改事实、完整单元键/内容摘要及项目状态。任务内只读预览和复盘使用正式SQL，证券范围走主键、跨证券日查询走日期索引；每页默认200、最多500。没有对当前目录的级联删除。
 
+复盘按日期批量关联独立折算/计价依据，正式事实保持原来源语义；不回填净值空币种、不存派生合计。依据未齐只排除估算，不删除本表已归档事实。
+
 ## 保留与恢复
 
 历史保留；相同内容零业务DML，迟到旧版本不覆盖。净值范围版本段含源端缺日期，阻止旧响应复活已撤回行。Redis摘要失效回SQL，提交后重放安全；运行记录和原始错误不入本表。
@@ -8678,8 +8694,180 @@ etf_fundamentals业务拥有；两所份额按来源共表，净值固定天天�
 
 源端字段缺失忠实保留，不冒充漏采或填值修复。网页显示数据不是独立的日期无遗漏证明。来源分页不完整、同条数不同集合、日期/单位变更或导出与首页不一致时失败不推进断点；原始错误样本有界保留，查看成功不自动清理旧错误。
 
-每日复盘的“ETF净申赎估算”只读已有份额和净值，需两日连续份额、当日真实单位净值、确认币种以及非申赎份额变动校正依据。现在币种和折算等事件依据缺失时保留金额“缺少数据来源”，展开“ETF数据覆盖与缺项”查看候选覆盖与原因，不把缺值写成0。按当前ETF目录回看，部分覆盖不代表全市场。份额与净值成功归档不等于估算全部输入已就绪。
+每日复盘的“ETF净申赎估算”只读已有份额和净值，需两日连续份额、当日真实单位净值、确认币种以及非申赎份额变动校正依据。另由“ETF折算与计价依据”任务核验适用合同和实际实施结果，校正比例及逐户舍入后合计；依据不足保留“缺少数据来源”。展开“ETF数据覆盖与缺项”切换两日底稿、搜索基金及原因，查看上日份额、转换后基准、当日净值和公告链接。按当前ETF目录回看，部分覆盖不代表全市场。份额与净值成功归档不等于估算全部输入已就绪。
 
 ## 相关说明
 
 [市场复盘](help:市场复盘) · [执行采集与计划](help:执行采集与计划) · [查看结果](help:查看结果)
+
+<!-- topic:数据库参考|MySQL etf_valuation_basis -->
+<!-- summary:ETF计价区间、实施折算或内容绑定年度证明，明确精确参数、证据与恢复边界。 -->
+<!-- group:MySQL -->
+# MySQL etf_valuation_basis
+
+## 用途与归属
+
+etf_fundamentals拥有，固定来源ttjj，正式数据集etf.adjustment.range。保存管理人公告中的必要事实，不是运行日志；项目状态只在collection_state。
+
+## 结构与身份
+
+| 字段 | SQL 声明 | 含义 |
+| --- | --- | --- |
+| `unified_code` | `VARCHAR(9) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | ETF统一代码，六位代码加.SH或.SZ；不级联当前目录。 |
+| `valid_from` | `DATE NOT NULL` | 依据可用区间起日，采用已核验合同公告日期；不向更早历史外推。 |
+| `valid_to` | `DATE NULL` | 下版合同前一日；未知下一版时NULL，撤回或不适用新合同关闭旧区间。 |
+| `currency` | `CHAR(3) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 已核验人民币净值CNY；外币或未核实不产生本表依据。 |
+| `nav_basis_shares` | `DECIMAL(38,18) NOT NULL` | 净值对应份额基数，当前可验证人民币每份为1。 |
+| `notice_id` | `VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 来源公告ID，现金分红发现记录可为空。 |
+| `announced_date` | `DATE NOT NULL` | 来源公告日期；索引与正文同ID相差一天时采用较晚日；无历史公布时刻。 |
+| `evidence_url` | `VARCHAR(2048) NOT NULL` | 可追溯的来源页面URL，最大2048字。 |
+| `evidence_excerpt` | `TEXT NOT NULL` | 必要事实摘录，最多4096字；不保存完整成功响应。 |
+| `document_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整解析正文SHA-256；现金分红使用规范发现记录摘要。 |
+| `version_observed_at` | `DATETIME(6) NOT NULL` | 有效修订观测北京时间，相同内容不刷新业务行。 |
+
+- `PRIMARY KEY (unified_code,valid_from)`
+- `KEY ix_etf_basis_date (valid_from,unified_code)`
+- `CONSTRAINT ck_etf_basis_code CHECK (unified_code REGEXP '^[0-9]{6}[.](SH|SZ)$')`
+- `CONSTRAINT ck_etf_basis_values CHECK (currency='CNY' AND nav_basis_shares>0 AND (valid_to IS NULL OR valid_to>=valid_from) AND CHAR_LENGTH(evidence_excerpt) BETWEEN 1 AND 4096)`
+
+## 读写与关联
+
+完整证券年度前缀经共享下载、Redis统一入队与归档，事实、正文证明、项目状态同事务提交。任务预览默认200最多500条；列表不投影长摘录，按需查详情。复盘批量关联份额、净值、有效计价与内容证明，无逐ETF SQL。
+
+## 保留与恢复
+
+保留历史当前修订。相同内容零业务DML，迟到旧观察和缩短前缀不覆盖；完整单元撤回替换正文及对应计价依据。SQL提交后Redis失败安全重放并清队；缓存缺失回SQL。Redis丢失按SQL证明补缺，不重下全池历史。
+
+## 维护与相关说明
+
+已有库显式create_etf_adjustment_schema.py，仅新增三表；正常停机、队列零、实例及数据库锁、前后原业务核对。启动不迁移。修改SQL前停归档并失效受影响摘要及证明。[ETF折算与计价依据](help:ETF折算与计价依据)。
+
+<!-- topic:数据库参考|MySQL etf_share_adjustment_event -->
+<!-- summary:ETF计价区间、实施折算或内容绑定年度证明，明确精确参数、证据与恢复边界。 -->
+<!-- group:MySQL -->
+# MySQL etf_share_adjustment_event
+
+## 用途与归属
+
+etf_fundamentals拥有，固定来源ttjj，正式数据集etf.adjustment.range。保存管理人公告中的必要事实，不是运行日志；项目状态只在collection_state。
+
+## 结构与身份
+
+| 字段 | SQL 声明 | 含义 |
+| --- | --- | --- |
+| `unified_code` | `VARCHAR(9) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | ETF统一代码，六位代码加.SH或.SZ；不级联当前目录。 |
+| `event_key` | `VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 证券内稳定事件身份，类型加生效日；同日无法区分的多条拒绝自动选取。 |
+| `effective_date` | `DATE NOT NULL` | 折算实际生效日或现金除息日，不以公告日替代。 |
+| `record_date` | `DATE NULL` | 来源明确的权益登记日；未可靠解析为NULL。 |
+| `event_type` | `VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | split拆分、consolidation缩份、cash_dividend现金分红、unsupported未支持变动。 |
+| `status` | `VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | implemented已核实实施；unconfirmed不可纳入对应区间估算。 |
+| `ratio_new` | `DECIMAL(38,18) NULL` | 新份额比例分子，DECIMAL精确值；未知NULL，不用网页四位近似比率校正。 |
+| `ratio_old` | `DECIMAL(38,18) NULL` | 旧份额比例分母，DECIMAL精确值；未知NULL。 |
+| `pre_shares` | `DECIMAL(38,18) NULL` | 公告同一折算时点前总份额，不能当作前一交易日份额。 |
+| `post_shares` | `DECIMAL(38,18) NULL` | 公告同一折算时点后总份额，与前数量成对，界定逐户舍入残差。 |
+| `rounding_rule` | `VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | exact/ceiling/floor/nearest/unknown；未知规则不能用于折算。 |
+| `snapshot_basis` | `VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | confirmed份额快照边界已确认；unknown保留事实但排除估算。 |
+| `sequence` | `TINYINT UNSIGNED NOT NULL` | 同日严格事件次序0至31；来源不明不猜顺序。 |
+| `notice_id` | `VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL` | 来源公告ID，现金分红发现记录可为空。 |
+| `announced_date` | `DATE NULL` | 来源公告日期；索引与正文同ID相差一天时采用较晚日；无历史公布时刻。 |
+| `evidence_url` | `VARCHAR(2048) NOT NULL` | 可追溯的来源页面URL，最大2048字。 |
+| `evidence_excerpt` | `TEXT NOT NULL` | 必要事实摘录，最多4096字；不保存完整成功响应。 |
+| `document_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整解析正文SHA-256；现金分红使用规范发现记录摘要。 |
+| `version_observed_at` | `DATETIME(6) NOT NULL` | 有效修订观测北京时间，相同内容不刷新业务行。 |
+
+- `PRIMARY KEY (unified_code,event_key)`
+- `KEY ix_etf_event_security_date (unified_code,effective_date,event_key)`
+- `KEY ix_etf_event_date (effective_date,unified_code,event_key)`
+- `CONSTRAINT ck_etf_event_code CHECK (unified_code REGEXP '^[0-9]{6}[.](SH|SZ)$')`
+- `CONSTRAINT ck_etf_event_kind CHECK (event_type IN ('split','consolidation','cash_dividend','unsupported') AND status IN ('implemented','unconfirmed') AND snapshot_basis IN ('confirmed','unknown') AND sequence<=31)`
+- `CONSTRAINT ck_etf_event_values CHECK ((ratio_new IS NULL OR ratio_new>0) AND (ratio_old IS NULL OR ratio_old>0) AND (pre_shares IS NULL OR pre_shares>0) AND (post_shares IS NULL OR post_shares>0) AND ((pre_shares IS NULL AND post_shares IS NULL) OR (pre_shares IS NOT NULL AND post_shares IS NOT NULL)) AND CHAR_LENGTH(evidence_excerpt) BETWEEN 1 AND 4096)`
+- `CONSTRAINT ck_etf_event_implemented CHECK (status<>'implemented' OR (snapshot_basis='confirmed' AND (event_type='cash_dividend' OR (event_type IN ('split','consolidation') AND ratio_new IS NOT NULL AND ratio_old IS NOT NULL))))`
+
+## 读写与关联
+
+完整证券年度前缀经共享下载、Redis统一入队与归档，事实、正文证明、项目状态同事务提交。任务预览默认200最多500条；列表不投影长摘录，按需查详情。复盘批量关联份额、净值、有效计价与内容证明，无逐ETF SQL。
+
+## 保留与恢复
+
+保留历史当前修订。相同内容零业务DML，迟到旧观察和缩短前缀不覆盖；完整单元撤回替换正文及对应计价依据。SQL提交后Redis失败安全重放并清队；缓存缺失回SQL。Redis丢失按SQL证明补缺，不重下全池历史。
+
+## 维护与相关说明
+
+已有库显式create_etf_adjustment_schema.py，仅新增三表；正常停机、队列零、实例及数据库锁、前后原业务核对。启动不迁移。修改SQL前停归档并失效受影响摘要及证明。[ETF折算与计价依据](help:ETF折算与计价依据)。
+
+<!-- topic:数据库参考|MySQL etf_share_event_year -->
+<!-- summary:ETF计价区间、实施折算或内容绑定年度证明，明确精确参数、证据与恢复边界。 -->
+<!-- group:MySQL -->
+# MySQL etf_share_event_year
+
+## 用途与归属
+
+etf_fundamentals拥有，固定来源ttjj，正式数据集etf.adjustment.range。保存管理人公告中的必要事实，不是运行日志；项目状态只在collection_state。
+
+## 结构与身份
+
+| 字段 | SQL 声明 | 含义 |
+| --- | --- | --- |
+| `unified_code` | `VARCHAR(9) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | ETF统一代码，六位代码加.SH或.SZ；不级联当前目录。 |
+| `event_year` | `SMALLINT UNSIGNED NOT NULL` | 事件正文所属自然年，2004至2100。 |
+| `verified_from` | `DATE NOT NULL` | 已完整核验年度前缀起日，2004年从12月30日起。 |
+| `verified_through` | `DATE NOT NULL` | 已核验前缀截止日，与事件内容同事务提交。 |
+| `row_count` | `SMALLINT UNSIGNED NOT NULL` | 该证券年度当前事件数，最多1000，不是仅最大日期完成标志。 |
+| `key_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 按日期和事件身份排序后的完整键集合SHA-256。 |
+| `content_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整规范事件列表SHA-256，含证据、精确参数及状态。 |
+| `index_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整分红拆分发现表及必要公告索引规范集合SHA-256。 |
+| `index_count` | `SMALLINT UNSIGNED NOT NULL` | 本单元公告索引记录数，最多10000。 |
+| `unresolved_count` | `SMALLINT UNSIGNED NOT NULL` | 范围内尚未解释的份额变动公告数，非0则不具备无事件证明。 |
+| `contract_version` | `SMALLINT UNSIGNED NOT NULL` | 规范契约版本，当前1；变更后须显式重建覆盖证明。 |
+| `version_observed_at` | `DATETIME(6) NOT NULL` | 有效修订观测北京时间，相同内容不刷新业务行。 |
+
+- `PRIMARY KEY (unified_code,event_year)`
+- `CONSTRAINT ck_etf_event_year_code CHECK (unified_code REGEXP '^[0-9]{6}[.](SH|SZ)$')`
+- `CONSTRAINT ck_etf_event_year_range CHECK (event_year BETWEEN 2004 AND 2100 AND YEAR(verified_from)=event_year AND YEAR(verified_through)=event_year AND verified_from<=verified_through AND row_count<=1000 AND index_count<=10000 AND unresolved_count<=index_count AND contract_version=1)`
+
+## 读写与关联
+
+完整证券年度前缀经共享下载、Redis统一入队与归档，事实、正文证明、项目状态同事务提交。任务预览默认200最多500条；列表不投影长摘录，按需查详情。复盘批量关联份额、净值、有效计价与内容证明，无逐ETF SQL。
+
+## 保留与恢复
+
+保留历史当前修订。相同内容零业务DML，迟到旧观察和缩短前缀不覆盖；完整单元撤回替换正文及对应计价依据。SQL提交后Redis失败安全重放并清队；缓存缺失回SQL。Redis丢失按SQL证明补缺，不重下全池历史。
+
+## 维护与相关说明
+
+已有库显式create_etf_adjustment_schema.py，仅新增三表；正常停机、队列零、实例及数据库锁、前后原业务核对。启动不迁移。修改SQL前停归档并失效受影响摘要及证明。[ETF折算与计价依据](help:ETF折算与计价依据)。
+
+<!-- topic:数据说明|ETF折算与计价依据 -->
+<!-- summary:核验人民币每份净值依据、实际折算与逐户舍入，支持每日复盘估算及按需追溯底稿。 -->
+<!-- group:基金数据 -->
+# ETF折算与计价依据
+
+## 如何查看
+
+采集管理选择天天基金“ETF折算与计价依据”，任务内有“份额变动事件”“计价依据”“年度覆盖”三类预览。按代码和日期查询、稳定翻页，展开记录查看必要摘录与公告链接。查询只读已有数据，不触发采集。每日复盘资金流向中展开“ETF数据覆盖与缺项”，选择本日或前一交易日底稿，搜索基金或原因。
+
+## 数据范围与更新
+
+按当前ETF目录回看，历史候选起点2004年12月30日，不保证退市基金完整。每轮核验当前年度完整前缀，历史另补最多16个证券年度；缺口优先，旧核验日期公平轮转。默认每轮结束等待12小时，已有合法计划优先。显式近期初始化每批最多64只，不修改保存的日常计划。
+
+分红拆分表完整读取，公告列表按必要页取齐；正文按公告页数完整收齐，最多128页、2MiB，只留必要证据摘录与摘要。空正文最多额外请求一次，仍空则失败不推进。同ID、同证券、同标题的索引/正文日期相差一天时采用较晚日；其他冲突拒绝使用。月内复用已验证合同及实施正文，每轮仍核发现和索引，按月重审正文，不把无变化零写库称为零请求。
+
+完整单元校验后业务与断点原子入Redis，继续下载；整轮入队后等全部消息归档或同内容确认并清队。中断续原计划，Redis丢失则由SQL正文证明重建未完成范围，不整池重下全历史。重新采集只重核有界范围，不删范围外历史。
+
+## 字段与日期
+
+人民币每份净值由适用日期的基金合同或招募说明书证明，不凭名称、交易报价、投资地区默认人民币，不批量回填净值事实的空币种。单位净值与货币收益分开，收益型口径不计普通净申赎。
+
+实施结果保存精确新旧比例、同一折算时点实际前后总份额和舍入规则。上日基准先乘比例，再加“公告后总份额减公告前总份额乘比例”的逐户舍入残差；本日份额减转换后基准，再乘本日人民币每份净值。当天折算前真实申赎也转换成期末单位。网页四位比例只发现事件，不用于计算。现金分红不调整总份额。
+
+年度覆盖同时绑定事件完整键集合、正文摘要及公告索引；没有记录不等于已证明没有事件。MySQL观测时间显示北京时间，源公告只有日精度，不能当作当时可得的精确时刻。
+
+## 限制与排错
+
+深市历史折算份额快照边界尚未核实，该区间保留未确认并排除，不能套用沪市结论。同日多事件次序不明、非整数比例缺实际前后数量、未知舍入、未解释份额变动公告、币种依据断档均保留缺项，不填0。旧沪市份额网页可能只有百份精度，底稿金额受相应精度限制。
+
+当前修订不支持严格历史版本回放。部分覆盖只表示已有合格样本合计，不代表全市场；覆盖、适用数量、折算校正数量与排除原因一起展示。净申赎为份额日差估算，不等同申赎现金到账金额或场内买卖净额。
+
+## 相关说明
+
+[ETF份额与净值](help:ETF份额与净值) · [市场复盘](help:市场复盘) · [查看结果](help:查看结果)

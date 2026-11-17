@@ -9,6 +9,7 @@ from urllib.parse import unquote
 
 EXPECTED_TABLES = {
     'etf_daily_share', 'etf_share_day', 'etf_daily_nav', 'etf_nav_year',
+    'etf_valuation_basis', 'etf_share_adjustment_event', 'etf_share_event_year',
     'fx_daily_price', 'fx_price_year',
     "graymarket_day", "graymarket_daily",
     'industry_margin_day', 'industry_margin_daily',

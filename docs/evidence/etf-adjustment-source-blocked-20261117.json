@@ -1,0 +1,1964 @@
+{
+  "run_id": "a0f429291d764919a2229b05281e63a2",
+  "subject": "indices",
+  "started_at": "2026-11-17T03:53:41.240750+00:00",
+  "passed": false,
+  "measurements_complete": false,
+  "errors": [
+    {
+      "stage": "measurement",
+      "type": "ReadError"
+    }
+  ],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "bindings": {
+    "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+    "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+    "src/empire/features/etf_fundamentals/adjustment_collector.py": "4d56f8b69bc747fb55a87ec4385909af196fb9724783ebc06b7229c631fc59c2",
+    "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+    "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+    "src/empire/features/etf_fundamentals/adjustment_download.py": "aafeabd0bda8331cb51c7692ade6b50fde6156d18218a8479e87643e5e112ff5",
+    "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+    "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+    "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+    "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+    "src/empire/features/etf_fundamentals/adjustment_source.py": "9199e36b15cff3352862138a5f3abf3d46866b94706c95ff92c1128abcebb67f",
+    "scripts/verify_etf_adjustments.py": "b398e7a455afbf0aee9720e3b3c8898356c02dfd7eeffb59b37cf31778ebbb2e",
+    "scripts/capacity_session.py": "ff6839898d756dbd2686a627555a08152cc3b2b1b52222dfdcc91a953b263583",
+    "src/empire/features/etf_fundamentals/download.py": "f14609b298b671e5bf00f2fa163a287f365db606d7390a22a530cea48442298d",
+    "src/empire/features/etf_fundamentals/collector.py": "795f16c30f1fe849ecc9f9ee46ba08f500c032c62d04eddf0298c924a56b6264",
+    "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2"
+  },
+  "feature": "etf-adjustments",
+  "seed": 20261117,
+  "catalog_count": 1741,
+  "catalog_hash": "74383e0f87e4ecfa102923e0b4d67282cacf69ad1d9b43602f349aa131ad71cb",
+  "sample": [
+    "158036.SZ",
+    "158076.SZ",
+    "159071.SZ",
+    "159100.SZ",
+    "159106.SZ",
+    "159111.SZ",
+    "159116.SZ",
+    "159139.SZ",
+    "159160.SZ",
+    "159198.SZ",
+    "159209.SZ",
+    "159213.SZ",
+    "159227.SZ",
+    "159232.SZ",
+    "159241.SZ",
+    "159247.SZ",
+    "159265.SZ",
+    "159273.SZ",
+    "159323.SZ",
+    "159326.SZ",
+    "159327.SZ",
+    "159350.SZ",
+    "159357.SZ",
+    "159399.SZ",
+    "159518.SZ",
+    "159549.SZ",
+    "159552.SZ",
+    "159596.SZ",
+    "159599.SZ",
+    "159639.SZ",
+    "159721.SZ",
+    "159747.SZ",
+    "159755.SZ",
+    "159773.SZ",
+    "159776.SZ",
+    "159778.SZ",
+    "159849.SZ",
+    "159889.SZ",
+    "159891.SZ",
+    "159896.SZ",
+    "159907.SZ",
+    "159918.SZ",
+    "159919.SZ",
+    "510050.SH",
+    "510300.SH",
+    "510380.SH",
+    "510500.SH",
+    "510630.SH",
+    "511880.SH",
+    "511990.SH",
+    "512480.SH",
+    "512970.SH",
+    "513090.SH",
+    "513330.SH",
+    "513500.SH",
+    "513580.SH",
+    "515110.SH",
+    "515170.SH",
+    "515230.SH",
+    "515890.SH",
+    "515980.SH",
+    "516060.SH",
+    "516350.SH",
+    "516520.SH",
+    "516640.SH",
+    "516770.SH",
+    "517160.SH",
+    "517330.SH",
+    "520580.SH",
+    "520770.SH",
+    "520890.SH",
+    "526010.SH",
+    "551560.SH",
+    "560510.SH",
+    "560530.SH",
+    "560700.SH",
+    "561350.SH",
+    "561360.SH",
+    "561400.SH",
+    "561700.SH",
+    "561810.SH",
+    "562070.SH",
+    "562580.SH",
+    "562860.SH",
+    "563210.SH",
+    "563790.SH",
+    "589120.SH",
+    "589480.SH"
+  ],
+  "sample_fraction": 0.05054566341183228,
+  "through": "2026-11-16",
+  "normalized_units": [],
+  "source_errors": {
+    "revision": "180",
+    "total": 180,
+    "changed": true,
+    "offset": 0,
+    "limit": 100,
+    "rows": [
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "2d582e248c41478a92fceffd87fcd387",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:39.366916+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "e958f230d21748dd92a81ac24e57cb31",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:36.897520+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "46024e3c18a546f29407051d1591dba0",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:34.896109+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node037 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "5a6f6f49f1c643d79a2743eb9ac0492a",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:34.468936+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node038 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "696e1795c9434eeb9c50974b0a4f43b3",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:33.477634+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node035 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "958d5d5085824882889591fb2ae11309",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:32.571676+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node028 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "63f858607ad24d978ed3afbaa5daf464",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:31.831925+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node030 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "7e66d89f798b4ff6b743087142db9680",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:30.860901+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node029 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "a4be4100e6a3488393b42bd728f6fdf2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:29.861327+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node026 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "789dd7de14434b2cb8bc537b12814b01",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:29.073184+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node025 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "b3e40b17bc914fc691a382428ec69959",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:28.255613+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node021 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "73462913961e49caa90f028d1a35060a",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:27.499092+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node024 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "b6260ffbfa0340a096ad964df5d93c04",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:26.563251+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node015 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "ccdd59bf58304522bc783cb0e681f668",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:25.810957+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node020 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "2661f848c2604820971abaaf65c04740",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:25.011792+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node016 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "7c0ce8cc33874386b9d7891f5073b115",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:24.148050+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node012 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "fb04ed3a74ea42e2a3fe03cbba79462e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:23.264632+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node010 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "3e9434062dea4a3a898bb32b3f3e1707",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:22.325065+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node014 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "410859ba411241338eb637f632361664",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:21.520724+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node013 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "4b7cac0ca00a4859bfc71f2d324e2f6d",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:20.740333+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node004 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1db9734cc3324d45a8cb131ea186bb97",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:19.982563+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node008 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "027f3ccbcabb44e29a4ef0414150a048",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:18.764870+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node007 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "a1f919c9d78143d28465bbed2e22fce3",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:18.011666+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node005 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "f9982cc8e93344669d5aa78f94f843b2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:17.510803+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node002 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "2cc9b18ff45149848c6b425746c4c212",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:16.809502+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node003 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "8d11ffeeabfb4d2baf51b03bba6b3892",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:16.088936+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node045 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "5e02e314cf674912b3e0c54aebc1fe9b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:15.573233+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node059 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "219822725d8542a7ba5f7940ec686ecf",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:14.675708+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node057 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "b9f5cde3e6ae4b599f90b149f53d4f51",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:13.760297+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node055 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "545da0768f9b4578be1d7e81910cc65e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:12.663163+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node047 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "8a5631c9659f49e7a6f2a78cef12a56f",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:12.048133+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node041 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "628b10bccc6d48a1a92ec1bb1155b68b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:10.828565+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node052 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "358410009bae4f1780f1174faecfb9b1",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:09.684289+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node048 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "b816fb481acf430eac98b894f4e6cfd3",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:08.878713+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node051 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c0c43f5bf3bf4b15a0ceecbcc3136ec2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:08.080308+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node043 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "86dc5cdbcdeb4e868ff23c4207d3a74d",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:07.313542+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node023 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "87969e941a994eb3b95be65b4b3adfc8",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:06.399076+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node042 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1b1d8db3e4774b799713573d633c41b2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:05.273778+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node040 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "9bdf8bbe764244978e11d90c90083809",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:04.479988+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node039 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "b8d8a60325db465f80d519b746675f6e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:03.814045+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node034 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "18df6ec04bd547ee8f59a60370205f5c",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:02.943531+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node032 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "5741d0e4fa884a54957b7f578e03f3c7",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:02.038755+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node031 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "69e03db23bd64fb9a1061e2bd27af131",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:01.281400+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node050 请求失败（ProxyError），已临时隔离",
+        "id": "bbca406f22c8483086da3de0b0340e24",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:55:00.499626+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "d25f2ae81f81469c961a38b5925c5845",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:47.571407+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "8e3ce67049bc46b8ae270808c11abdb4",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:45.619803+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "bb92b04141544c2d82af9e7444d5ff78",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:43.541690+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "1accd036c5e54334be38a547e9a7ebf1",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:41.637971+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "5d523b0a6cf24f1c900383c92ca5639e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:39.506836+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "4beb84ac473a4349b56b8d5abd8f1d4f",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:37.457464+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "27870f05d16b46f1808c3ea61c338d10",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:35.492865+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "265a52d5acc74618b58732962ffe1c09",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:33.477617+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "684f6f96579945059b129cfdd535583b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:31.491025+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "dc55e16d66994b6ea4b1c8a99a6140a4",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:29.293671+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node050 请求失败（ProxyError），已临时隔离",
+        "id": "86c1a752614d43b7ad4f418cc82a3448",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:29.037150+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node037 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "75dd01f0a5a2471e829efa355fcc0cc6",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:25.356042+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node028 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "d8d0be53052f4e3ead84a1d038a68382",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:24.976237+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node038 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "872e5ac4fb964b5aa470a247b4fc0bad",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:24.898761+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node035 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "04714eaa951f40029f87d1f8746064e8",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:24.844773+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node030 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "6615900b1ef04dd19564b32b260b038c",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:24.776389+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node021 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "b0673d2e9b0941e3aa73eda4951bf243",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:24.316832+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node029 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "119a96a13b8640eca94346cbf0d6f801",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:24.310895+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node025 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "2fbdadcef1f9420c9851914047740985",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:24.212403+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node026 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "8cba0c41645246b6adde70d6ed491c0e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:23.983350+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node015 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "a196cf10aedd4f7c88e267971a5d0d95",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:23.737459+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node024 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "32d08577986d495b8281daf05d4d2da7",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:23.679517+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node020 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "95164a66b64f4687ad222c3671c68a08",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:23.410438+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node016 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "802fc2bed93e45b59d26ff754d13b09c",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:23.405001+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node012 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c00d1d949836478593e9b2aff64fff49",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:23.160809+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node010 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "d3780adc57684ca19ef78d5071243ae2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:23.133863+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node004 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1b53a933f0974be1b9117d259db62720",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:22.950423+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node014 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "78fcd19e01c747f5a0163c27d410deca",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:22.968143+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node013 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "041d564f79a14448ba0d284348b81a35",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:22.838236+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node008 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "bf87b5e722924451aa00be055e6e6929",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:22.565352+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node057 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "54653d001c4644e2881be2a32a783609",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:22.550913+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node045 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c2332bbb4ead418eaa4be28ebc567443",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:22.414110+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node059 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "2f908193f28343d79d072a932bff2dc2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:22.338554+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node005 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "e0584e7dd8ae467da3a8c719ddaed05a",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:22.085076+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node007 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c2a3dc55aaa44803a7bd2c1c1c9eadb6",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:21.832482+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node055 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "610731ed59634b5a97d3c03ddde26b39",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:21.658791+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node047 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "4a35aae1797f473dba72d1b5890ba3b5",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:21.635378+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node002 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "000fdc8dc9d3462f856d3203e5f9a21f",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:21.561735+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node041 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "df4ec33cbb77407390c49d4f7dae90c9",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:21.375576+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node003 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "ca2b98ee613c499aa8617a6588b4f805",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:21.209053+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node052 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "00b23808b39f44a1855440c8a7bfcbee",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:21.047961+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node048 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c1724e3273514a08885cac2ae4edaf32",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:20.977929+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node043 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "866452d3f5be4ec29f3d951535618f4c",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:20.843763+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node051 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "89260714fe7d4e6bb5c211067fabce38",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:20.792420+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node042 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "9633dfb7954f40c4a3881de4a43f83d0",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:20.440273+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node039 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "ee8bc99be3524df4a89a8dcc3d286930",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:20.213203+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node040 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "9b872f4e9f1549e79171b434b4d8763d",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:19.982228+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node031 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "66ec1ecf14b1468ea9f7cc535be16391",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:19.870112+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node034 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "9028b5e0246143a5a2c8b5e4ea3e3f5a",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:19.865102+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node032 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c943b899cdd54c06ac41aa49ccfd4006",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:19.731840+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "748c18fc437f44c9b9a38d4e37d2f62d",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:12.719603+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "b2bafbbca1a54221b6a918824faff03b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:10.643332+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "95968439452f4359ae853bf944588f27",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:08.675112+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "81e32c160bca4e6bacb24011264d5013",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:06.618006+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "fef6f6a135c648bdb860d0394c2cc638",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:04.611947+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node037 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "e2d829c4264046b79c64d577a7af51f7",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T03:54:04.233798+00:00",
+        "stage": "http"
+      }
+    ]
+  },
+  "source_error_details": [
+    {
+      "id": "2d582e248c41478a92fceffd87fcd387",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "e958f230d21748dd92a81ac24e57cb31",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "46024e3c18a546f29407051d1591dba0",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "5a6f6f49f1c643d79a2743eb9ac0492a",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "696e1795c9434eeb9c50974b0a4f43b3",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "958d5d5085824882889591fb2ae11309",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "63f858607ad24d978ed3afbaa5daf464",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "7e66d89f798b4ff6b743087142db9680",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "a4be4100e6a3488393b42bd728f6fdf2",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "789dd7de14434b2cb8bc537b12814b01",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "b3e40b17bc914fc691a382428ec69959",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "73462913961e49caa90f028d1a35060a",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "b6260ffbfa0340a096ad964df5d93c04",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "ccdd59bf58304522bc783cb0e681f668",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "2661f848c2604820971abaaf65c04740",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "7c0ce8cc33874386b9d7891f5073b115",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "fb04ed3a74ea42e2a3fe03cbba79462e",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "3e9434062dea4a3a898bb32b3f3e1707",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "410859ba411241338eb637f632361664",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "4b7cac0ca00a4859bfc71f2d324e2f6d",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "1db9734cc3324d45a8cb131ea186bb97",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "027f3ccbcabb44e29a4ef0414150a048",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "a1f919c9d78143d28465bbed2e22fce3",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "f9982cc8e93344669d5aa78f94f843b2",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "2cc9b18ff45149848c6b425746c4c212",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "8d11ffeeabfb4d2baf51b03bba6b3892",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "5e02e314cf674912b3e0c54aebc1fe9b",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "219822725d8542a7ba5f7940ec686ecf",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "b9f5cde3e6ae4b599f90b149f53d4f51",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "545da0768f9b4578be1d7e81910cc65e",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "8a5631c9659f49e7a6f2a78cef12a56f",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "628b10bccc6d48a1a92ec1bb1155b68b",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "358410009bae4f1780f1174faecfb9b1",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "b816fb481acf430eac98b894f4e6cfd3",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "c0c43f5bf3bf4b15a0ceecbcc3136ec2",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "86dc5cdbcdeb4e868ff23c4207d3a74d",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "87969e941a994eb3b95be65b4b3adfc8",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "1b1d8db3e4774b799713573d633c41b2",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "9bdf8bbe764244978e11d90c90083809",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "b8d8a60325db465f80d519b746675f6e",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "18df6ec04bd547ee8f59a60370205f5c",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "5741d0e4fa884a54957b7f578e03f3c7",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "69e03db23bd64fb9a1061e2bd27af131",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "bbca406f22c8483086da3de0b0340e24",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "d25f2ae81f81469c961a38b5925c5845",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "8e3ce67049bc46b8ae270808c11abdb4",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "bb92b04141544c2d82af9e7444d5ff78",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "1accd036c5e54334be38a547e9a7ebf1",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "5d523b0a6cf24f1c900383c92ca5639e",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "4beb84ac473a4349b56b8d5abd8f1d4f",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "27870f05d16b46f1808c3ea61c338d10",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "265a52d5acc74618b58732962ffe1c09",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "684f6f96579945059b129cfdd535583b",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "dc55e16d66994b6ea4b1c8a99a6140a4",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "86c1a752614d43b7ad4f418cc82a3448",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "75dd01f0a5a2471e829efa355fcc0cc6",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "d8d0be53052f4e3ead84a1d038a68382",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "872e5ac4fb964b5aa470a247b4fc0bad",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "04714eaa951f40029f87d1f8746064e8",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "6615900b1ef04dd19564b32b260b038c",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "b0673d2e9b0941e3aa73eda4951bf243",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "119a96a13b8640eca94346cbf0d6f801",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "2fbdadcef1f9420c9851914047740985",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "8cba0c41645246b6adde70d6ed491c0e",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "a196cf10aedd4f7c88e267971a5d0d95",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "32d08577986d495b8281daf05d4d2da7",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "95164a66b64f4687ad222c3671c68a08",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "802fc2bed93e45b59d26ff754d13b09c",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "c00d1d949836478593e9b2aff64fff49",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "d3780adc57684ca19ef78d5071243ae2",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "1b53a933f0974be1b9117d259db62720",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "78fcd19e01c747f5a0163c27d410deca",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "041d564f79a14448ba0d284348b81a35",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "bf87b5e722924451aa00be055e6e6929",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "54653d001c4644e2881be2a32a783609",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "c2332bbb4ead418eaa4be28ebc567443",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "2f908193f28343d79d072a932bff2dc2",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "e0584e7dd8ae467da3a8c719ddaed05a",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "c2a3dc55aaa44803a7bd2c1c1c9eadb6",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "610731ed59634b5a97d3c03ddde26b39",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "4a35aae1797f473dba72d1b5890ba3b5",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "000fdc8dc9d3462f856d3203e5f9a21f",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "df4ec33cbb77407390c49d4f7dae90c9",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "ca2b98ee613c499aa8617a6588b4f805",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "00b23808b39f44a1855440c8a7bfcbee",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "c1724e3273514a08885cac2ae4edaf32",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "866452d3f5be4ec29f3d951535618f4c",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "89260714fe7d4e6bb5c211067fabce38",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "9633dfb7954f40c4a3881de4a43f83d0",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "ee8bc99be3524df4a89a8dcc3d286930",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 3
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "9b872f4e9f1549e79171b434b4d8763d",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "66ec1ecf14b1468ea9f7cc535be16391",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "9028b5e0246143a5a2c8b5e4ea3e3f5a",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "c943b899cdd54c06ac41aa49ccfd4006",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "748c18fc437f44c9b9a38d4e37d2f62d",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "b2bafbbca1a54221b6a918824faff03b",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "95968439452f4359ae853bf944588f27",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 2
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "81e32c160bca4e6bacb24011264d5013",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "fef6f6a135c648bdb860d0394c2cc638",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    },
+    {
+      "id": "e2d829c4264046b79c64d577a7af51f7",
+      "request_url": "https://np-cnotice-stock.eastmoney.com/api/content/ann",
+      "metadata": {
+        "method": "GET",
+        "attempt": 1
+      },
+      "body_sha256": null,
+      "observed_bytes": 0
+    }
+  ],
+  "routes": {
+    "proxy_requests": 189,
+    "direct_requests": 18,
+    "fallback_requests": 18
+  },
+  "input_identity_verified": true,
+  "checked_at": "2026-11-17T03:55:47.864907+00:00",
+  "database": "empire_capacity_a0f429291d764919a2229b05281e63a2_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

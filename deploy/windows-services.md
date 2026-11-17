@@ -124,3 +124,5 @@
 汇率日线新增`fx_daily_price`（结构化OHLC）与`fx_price_year`（完整年度证明）；实时只覆盖Redis最新值。两表由`scripts/create_fx_schema.py`显式维护，正常停机、待归档清队、独占锁及其他业务核对后创建，启动不迁移。
 
 ETF份额与净值使用`etf_daily_share`、`etf_share_day`、`etf_daily_nav`、`etf_nav_year`四表；两种事实与内容证明分开，恢复时连同`collection_state`核对。通过`scripts/create_etf_fundamentals_schema.py --apply`在正常停机、待归档队列为0并持独占锁后显式追加四表，核对原业务数量及状态不变；启动不建表。字段、来源单位与用途限制见[ETF份额与净值](../docs/etf-fundamentals.md)。
+
+ETF折算与计价证据另使用`etf_valuation_basis`、`etf_share_adjustment_event`、`etf_share_event_year`三表，不保存派生每日金额。独立维护入口`scripts/create_etf_adjustment_schema.py --apply`沿用相同停机、清队、锁及原业务核对要求，启动不迁移；该入口已实现，本轮尚未在生产执行。字段与验证状态见[来源与存储设计](../docs/etf-adjustment-storage-design.md)。

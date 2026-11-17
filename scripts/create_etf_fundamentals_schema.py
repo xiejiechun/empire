@@ -18,14 +18,14 @@ from empire.plugins.infra.redis_store import create_client
 from empire.plugins.infra.schema_manifest import validate_shapes
 
 
-async def run(args):
+async def run(args, tables=TABLES):
     cfg = load_config(args.config)
     lock = acquire_instance_lock() if args.apply else None
     engine, redis = make_engine(cfg["mysql"]), create_client(cfg["redis"])
     try:
         queue = await redis.xlen(cfg["redis"].get("namespace", "empire") + ":ingest")
         with engine.connect() as conn:
-            targets = TABLES
+            targets = tables
             report = dict(
                 applied=False,
                 queue=queue,

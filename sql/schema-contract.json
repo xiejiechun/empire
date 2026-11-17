@@ -1,5 +1,5 @@
 {
-  "schema_sha256": "750b64db0b9f8586e6ca17559fdfaf584df99c2822ebc89943f1d9f44b2e24fa",
+  "schema_sha256": "0498192e13c78c13938522a245a5b7f141e94b752cae27e3d65daa1c9fb71b5e",
   "tables": {
     "additional_issue": {
       "columns": {
@@ -5977,6 +5977,285 @@
         "ck_etf_nav_year_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
         "ck_etf_nav_year_dates": "(((row_count=0)and(first_dateisnull)and(last_dateisnull))or((row_count>0)and(first_dateisnotnull)and(last_dateisnotnull)and(first_date<=last_date)and(year(first_date)=nav_year)and(year(last_date)=nav_year)))",
         "ck_etf_nav_year_verified": "((verified_throughisnull)or(year(verified_through)=nav_year))"
+      }
+    },
+    "etf_valuation_basis": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(9) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "valid_from": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "valid_to": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "currency": {
+          "type": "char(3) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "nav_basis_shares": {
+          "type": "decimal(38, 18)",
+          "nullable": false,
+          "unsigned": false
+        },
+        "notice_id": {
+          "type": "varchar(32) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "announced_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "evidence_url": {
+          "type": "varchar(2048) collate \"utf8mb4_unicode_ci\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "evidence_excerpt": {
+          "type": "text collate \"utf8mb4_unicode_ci\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "document_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "valid_from"
+      ],
+      "indexes": {
+        "ix_etf_basis_date": {
+          "columns": [
+            "valid_from",
+            "unified_code"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {
+        "ck_etf_basis_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
+        "ck_etf_basis_values": "((currency='cny')and(nav_basis_shares>0)and((valid_toisnull)or(valid_to>=valid_from))and(char_length(evidence_excerpt)between1and4096))"
+      }
+    },
+    "etf_share_adjustment_event": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(9) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "event_key": {
+          "type": "varchar(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "effective_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "record_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "event_type": {
+          "type": "varchar(24) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "status": {
+          "type": "varchar(16) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "ratio_new": {
+          "type": "decimal(38, 18)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "ratio_old": {
+          "type": "decimal(38, 18)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "pre_shares": {
+          "type": "decimal(38, 18)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "post_shares": {
+          "type": "decimal(38, 18)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "rounding_rule": {
+          "type": "varchar(16) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "snapshot_basis": {
+          "type": "varchar(16) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "sequence": {
+          "type": "tinyint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "notice_id": {
+          "type": "varchar(32) collate \"ascii_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "announced_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "evidence_url": {
+          "type": "varchar(2048) collate \"utf8mb4_unicode_ci\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "evidence_excerpt": {
+          "type": "text collate \"utf8mb4_unicode_ci\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "document_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "event_key"
+      ],
+      "indexes": {
+        "ix_etf_event_date": {
+          "columns": [
+            "effective_date",
+            "unified_code",
+            "event_key"
+          ],
+          "expressions": null,
+          "unique": false
+        },
+        "ix_etf_event_security_date": {
+          "columns": [
+            "unified_code",
+            "effective_date",
+            "event_key"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {
+        "ck_etf_event_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
+        "ck_etf_event_implemented": "((status<>'implemented')or((snapshot_basis='confirmed')and((event_type='cash_dividend')or((event_typein('split','consolidation'))and(ratio_newisnotnull)and(ratio_oldisnotnull)))))",
+        "ck_etf_event_kind": "((event_typein('split','consolidation','cash_dividend','unsupported'))and(statusin('implemented','unconfirmed'))and(snapshot_basisin('confirmed','unknown'))and(sequence<=31))",
+        "ck_etf_event_values": "(((ratio_newisnull)or(ratio_new>0))and((ratio_oldisnull)or(ratio_old>0))and((pre_sharesisnull)or(pre_shares>0))and((post_sharesisnull)or(post_shares>0))and(((pre_sharesisnull)and(post_sharesisnull))or((pre_sharesisnotnull)and(post_sharesisnotnull)))and(char_length(evidence_excerpt)between1and4096))"
+      }
+    },
+    "etf_share_event_year": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(9) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "event_year": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "verified_from": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "verified_through": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "row_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "key_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "content_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "index_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "index_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "unresolved_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "contract_version": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "event_year"
+      ],
+      "indexes": {},
+      "checks": {
+        "ck_etf_event_year_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
+        "ck_etf_event_year_range": "((event_yearbetween2004and2100)and(year(verified_from)=event_year)and(year(verified_through)=event_year)and(verified_from<=verified_through)and(row_count<=1000)and(index_count<=10000)and(unresolved_count<=index_count)and(contract_version=1))"
       }
     }
   }

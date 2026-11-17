@@ -1,9 +1,86 @@
 {
   "schema": 3,
-  "reviewed_at": "2026-11-17T02:05:59.357189+00:00",
-  "note": "实际审阅ETF折算校正增量计划：核对现有ETF与股票原生市场边界、currency和adjustments缺口；计划规定官方实际折算参数、期末单位基准、现金分红与再投区别、事件覆盖、三实体设计草案、共享采集生命周期、独立1%误差目标及覆盖验收。本轮仅新增开发计划并修正文档状态，不新增表任务、计算逻辑或生产维护；未把来源候选、目标阈值和计划能力签成已实现。",
-  "unchanged_reason": "",
-  "exceptions": {},
+  "reviewed_at": "2026-11-17T04:22:47.134153+00:00",
+  "note": "ETF折算与计价依据：逐项审阅三表粒度、Decimal实际前后量/舍入校正、年度正文证明、公开只读查询和两日底稿；权威任务/字段/覆盖/来源说明及聚合已同步。435项定向回归、2项显式维护SQL集成、独立容量和隔离Electron交互通过；2万事件压力复盘未达到300ms。真实88样本与金额窗口持续ReadError失败，生产未迁移未发布，完整阻塞及恢复顺序记录于本轮进展。追加核对三表维护清单、文档测试83表断言及精确私有测试库清理，未改变此前逐项无行为变化结论。",
+  "unchanged_reason": "最后源码变化仅为文档校验器正式三表清单补齐，测试与维护说明同步；此前已审阅业务和逐项存储行为保持一致。",
+  "exceptions": {
+    "page:ths_capital": "仅共享预览目录新增ETF独立分支；资本运作预览字段、筛选、展开和正式查询签名经相关回归核对不变",
+    "mysql:stock": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:stock_listing": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:security_listing_event": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:trade_calendar": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:suspension_event": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:suspension_source_date": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:dividend_plan": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:additional_issue": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:rights_issue": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:security_name_change": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:income_statement": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:balance_statement": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:cashflow_statement": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:industry": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:industry_member": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:security_code_alias": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:security_st_event": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:stock_repurchase_plan": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:earnings_forecast": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:earnings_quick": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:earnings_disclosure": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:earnings_report": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:shareholder_count": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:holder_report": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:holder_member": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:shareholder_change": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:restricted_share_unlock": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:restricted_share_unlock_detail": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:restricted_share_unlock_industry": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:capital_funding": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:capital_project": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:capital_transaction": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:capital_equity_summary": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:capital_equity_position": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:capital_ipo": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:capital_encumbrance": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:capital_release": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:theme_daily": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:theme_detail": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:theme_category": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:theme_stock": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:theme_stock_reason": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_daily_price": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_price_year": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_corporate_action": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_capital": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_series_proof": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_limit_pool": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_limit_member": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_limit_reason": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:hot_list_day": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:hot_list_reason": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:hot_list_seat": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:margin_security": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:margin_daily": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:industry_margin_day": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:industry_margin_daily": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:market_margin_series": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:market_margin_daily": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:graymarket_day": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:graymarket_daily": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:fx_daily_price": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:fx_price_year": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_index": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:ths_index_member_state": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:ths_index_member": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_index_daily_price": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_index_price_year": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_etf": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_etf_daily_price": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "mysql:yuanhang_etf_price_year": "已逐表核对原DDL类型、索引、约束与归属未变化；仅共享登记新增ETF三表及查询贡献，不改变该表采集、保留与恢复语义",
+    "redis:stocks-result": "仅共享数据集登记新增ETF证据贡献；股票结果键内容、原子发布、期限及清理恢复规则未变",
+    "redis:stocks-committed": "仅共享数据集登记新增ETF证据贡献；股票结果键内容、原子发布、期限及清理恢复规则未变",
+    "redis:collection-control": "新增ETF任务使用现有公共控制许可；已有任务的启停、配置保存、CAS及计划恢复格式未变化",
+    "redis:preparation-report": "新增ETF证据检查贡献；公共准备报告的物理键、JSON格式、容量、有效期和恢复语义不变"
+  },
   "sources": {
     "config/app.example.toml": "7343f58ab250c78b37d155a0c3c95a5032384db3fe9cdc8c995a8386fba7018c",
     "desktop/package.json": "6baf14c100dcd857aeca65bb368dc1f0e79c5fb002795b42e2aae966012a5c19",
@@ -35,7 +112,8 @@
     "scripts/configure_graymarket_intraday.py": "bc5847a1bc1e6f0c1d113a219665d02c060c1e4de7a2856476fa14944e7e2e46",
     "scripts/configure_stock_directory.py": "031f90027539d98de310197e9f1e00a93ded470e289a3107f20505443110d011",
     "scripts/configure_yuanhang_intraday.py": "35dd621cf0b93845a6e589a62d2378768f83e3c78a7a2f69ecb7ca8c1d584d98",
-    "scripts/create_etf_fundamentals_schema.py": "fbcc3e326916e3ef5503b5cd2b1c5ca109182897bea60e6249c30b01de76576f",
+    "scripts/create_etf_adjustment_schema.py": "6b7a94d27df2b7f0518abbc7febb61eca5567e1d99e0f746e043ebb4f421bfa1",
+    "scripts/create_etf_fundamentals_schema.py": "12adbbce41075d041bf5ba1cbb31bde7d9026c946aabaa301939e02c249f38c1",
     "scripts/create_fx_schema.py": "0d256ed70eb3594dc6b137dc26cecd028ef3ed32cecb65b522e8d3355af3a19d",
     "scripts/create_graymarket_schema.py": "cf52aa4eed1f728ab84f3cfcea24c5ff894d7eabc825c67477e3153710c32b07",
     "scripts/create_holder_schema.py": "e80b72db9e1cc173c124700c5be837570f0fb3476b0ae09f224e0d6b5b7131ca",
@@ -78,7 +156,8 @@
     "scripts/measure_bse_capacity.py": "7401e72e7a8b08bc4c54d25eb2a686905f51bda50f301bc9b86b88de008f9e30",
     "scripts/measure_capacity.py": "063a382e58f8b2cddbb04599bdf3269f8c466c727a000d7099ad67525d36bd9b",
     "scripts/measure_dividend_capacity.py": "98de0974d2320f6b64657b050d31b5c8546af4b637131bc8dd1d8462d6936904",
-    "scripts/measure_etf_fundamentals.py": "bc9151355d1efc5d132d88fe68a19502d56115c88524249504d5255bb42d2516",
+    "scripts/measure_etf_adjustments.py": "15295102d192474b41e33ff0122a2468f542d70c4168b307dfd3d7306588f708",
+    "scripts/measure_etf_fundamentals.py": "959ddc4d5b2f530298cafd1556f298d0e46b5024bcdbaec052f357a26e77188e",
     "scripts/measure_fx.py": "87fa714190b2f47051d41693aca8455445d27344214c2f875d3087e2eec81268",
     "scripts/measure_graymarket.py": "7dd9e3035a0f05f601937629f32cdc1d67ffe3ad575b7c34111185908a5c1dff",
     "scripts/measure_holders.py": "715d866901017d6584335a86aaad32bd5246975e35c479ecc10f0d6a6eaf2204",
@@ -160,7 +239,9 @@
     "scripts/verify_bse_code_mapping.py": "0e60f1f03d71d52fad1b6066f077c0357b671ecf9c944aa6d6ded691fb2c154e",
     "scripts/verify_capital_actions.py": "5bca07e5dda0d606a1f2def59e5828861592205d03a7cd092c531a752978f435",
     "scripts/verify_database_design.py": "9d97c70acd2a351d3e3f41e24fbdd4c417c40c8b184b9ec7ba362f033ed4dfb8",
-    "scripts/verify_documentation.py": "120c537c16188e67a439ef34d73ef08354b9ba4d1002adf642cbe15c937294a6",
+    "scripts/verify_documentation.py": "dfcfad48a7130aea2b2655345bd2d75bfaefae90798fd8af049a60add4cf677c",
+    "scripts/verify_etf_adjustment_windows.py": "2d9a5dbd0149a24a98e9cd81f7d38ffea74ca3d91502d58d25586dd9d57b6737",
+    "scripts/verify_etf_adjustments.py": "b398e7a455afbf0aee9720e3b3c8898356c02dfd7eeffb59b37cf31778ebbb2e",
     "scripts/verify_etf_fundamentals.py": "4b5b98ce0d2b9851a08dcf8baf24bc488e18e92777308820ff0a2a6125c01b25",
     "scripts/verify_foundation_sources.py": "4420aad585994b6f97e3b02281ee44f881ab5a0f05880cff9e6ca0b62fd6cc3a",
     "scripts/verify_fx.py": "b9d22d56799dd6b4105cfc154f293449a68c7327f82d81cbd659de5fe5ec53fa",
@@ -191,13 +272,13 @@
     "scripts/yuanhang_financial_schema.py": "d5661910c0fb9d51694c52418bc7649173e4368e99e7397523b87c30fd86e1a6",
     "scripts/yuanhang_initialization_audit.py": "3b1c0bce7900e3168f27ededd52cfebd74987083014f92cc490558e1fe941016",
     "scripts/yuanhang_node_profiles.py": "cf428575389d223edddfab592e56ce6c0f8cb0d8573b0814b6622e8f46649855",
-    "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+    "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
     "sql/changes/2026-10-06-listing-status.sql": "0b33cdb0ab6733fd1610518963f984021af46b83bd8c601d500c801fdb0eb97d",
     "sql/legacy/business-v1.sql": "2b052c6caf0e79ed0c6efe1c1f06dea5daee4f47dd086e6854fcf37d439d92a5",
     "sql/legacy/intraday-v2.sql": "c90e4b2c2716cf403bc0917a3621a4dc5f9d39bff8facc9bb7a933b8409637d2",
     "sql/legacy/market-day-v1.sql": "8c33fd5cdb741c850c0cf6d6ba5b1abae4341019ac98a80759938baf8112cd78",
-    "sql/schema-contract.json": "8557b9e0eed38b97a1fdc72f9903d5f84db3ae877be33f9d3ece2102e1615289",
-    "sql/schema.sql": "750b64db0b9f8586e6ca17559fdfaf584df99c2822ebc89943f1d9f44b2e24fa",
+    "sql/schema-contract.json": "02293b1cad5e1c4e561b2a3464e69e129c9e2de44044967aa530eadcd550fd44",
+    "sql/schema.sql": "0498192e13c78c13938522a245a5b7f141e94b752cae27e3d65daa1c9fb71b5e",
     "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
     "src/empire/__main__.py": "66ad06d34fbd4a616b371d1e02c03ba664e41ce86cc9919ea8da65158a06a667",
     "src/empire/bootstrap.py": "d441e19c31345477780417703132c0594ee872f15a87cda4da3fc813aaeb72c8",
@@ -239,9 +320,9 @@
     "src/empire/desktop_bridge/launch.py": "7212778ac7d6c0c040e9ec4aa2ecf218851eedf9b4c2bbc5a7759c4c176360c3",
     "src/empire/desktop_bridge/operations.py": "613ca9f3c7d9c4220f97ae5f8f6e5ebee0ccfda07cc0f0e60beddaf12c175d2e",
     "src/empire/desktop_bridge/preview.py": "3ba7c2d6052ca43bededb616fd778c5c1dfbb9c58e083357efd881305a571625",
-    "src/empire/desktop_bridge/preview_catalog.py": "48e6a527eec284baa4622ea196c2dd17fb16da202d58c6aad6a00f9796632e21",
+    "src/empire/desktop_bridge/preview_catalog.py": "2238c14ffead999c8c0b56953ca3769d43ffb4d5976c6041baee3904b7a6616d",
     "src/empire/desktop_bridge/preview_fields.py": "ea48d05e430bb4c6640b0f657ef7a3c0ea5bc2f7f578116e1dee568ed1d716ee",
-    "src/empire/desktop_bridge/preview_presentation.py": "4125470f9ec08b456db70afd9d1eef9e3db814c17489151780ac8c47670e64db",
+    "src/empire/desktop_bridge/preview_presentation.py": "54c597def662a07f30ca3c794e3f31faeef5c2a0bfb6eeb26d75e148bcfecb47",
     "src/empire/desktop_bridge/protocol.py": "e81200df2476cbfbec2ebe96d5d89f3a21fe2bba1fc0ed7b1a7db12a724f8aee",
     "src/empire/desktop_bridge/schemas.py": "18e27d2812543fd1b918c14a16a8ff0a320fb35b7f28953a04719399b24a79c5",
     "src/empire/desktop_bridge/server.py": "4d8e7afc746a62220eea5f64451a2126486d3ba167e519cba156cd964809bc5d",
@@ -305,7 +386,19 @@
     "src/empire/features/data_browser/bundle.py": "4138a5a8e40eeb20643eaaaf6f73cb02c3448fd860dcea94c45722d4247beb9f",
     "src/empire/features/data_browser/contribution.py": "102c7e5c7649512dd02c0061ae3a8b46fe302990bd79aac66ecde094a9955b26",
     "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
-    "src/empire/features/etf_fundamentals/bundle.py": "30f4e7fb5545fe4c5c5e7f1f7a7e506ab38c7e6de4f17c7958013c84e0df7bba",
+    "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+    "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+    "src/empire/features/etf_fundamentals/adjustment_collector.py": "4d56f8b69bc747fb55a87ec4385909af196fb9724783ebc06b7229c631fc59c2",
+    "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+    "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+    "src/empire/features/etf_fundamentals/adjustment_download.py": "aafeabd0bda8331cb51c7692ade6b50fde6156d18218a8479e87643e5e112ff5",
+    "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+    "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+    "src/empire/features/etf_fundamentals/adjustment_presentation.py": "193e9fcecb0ba059d1e9074fe1c01591efcab0b798af9c71f1333cf9dc118db7",
+    "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+    "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+    "src/empire/features/etf_fundamentals/adjustment_source.py": "9199e36b15cff3352862138a5f3abf3d46866b94706c95ff92c1128abcebb67f",
+    "src/empire/features/etf_fundamentals/bundle.py": "6c6c70d862e0b0bbb55a63bb29fd97e6b86973d62e30d1581d65b3ad773c39cf",
     "src/empire/features/etf_fundamentals/collector.py": "795f16c30f1fe849ecc9f9ee46ba08f500c032c62d04eddf0298c924a56b6264",
     "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
     "src/empire/features/etf_fundamentals/download.py": "f14609b298b671e5bf00f2fa163a287f365db606d7390a22a530cea48442298d",
@@ -315,7 +408,7 @@
     "src/empire/features/etf_fundamentals/query.py": "88b5fd60063849bbd8a2c273c573a6bcc3f7f23043d902186524d970cd361263",
     "src/empire/features/etf_fundamentals/share_dataset.py": "5271c3dab49d9a57f11b5c2600d96cdf9b2310ca1c480fad03be751c9e14db69",
     "src/empire/features/etf_fundamentals/source.py": "21baf47bd320d3dc4638291aa3ca73026d8b08e873fcdb338730c93f5f2681fb",
-    "src/empire/features/etf_fundamentals/ui.py": "ed408b2cbbe4fdd4be3a4311ccb2faf84dcd2906ded51728747d2749cdddc0b4",
+    "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
     "src/empire/features/etf_fundamentals/xlsx.py": "a4c7e24b3a0c18b58bee81ee27fe3343a5c97fa8f615718d195f71749f83d910",
     "src/empire/features/financial_statements/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "src/empire/features/financial_statements/audit.py": "66490b7f2f1e298f8af37c250d710e0c717c0da3ca2612ba957d1d090f3428c3",
@@ -424,7 +517,7 @@
     "src/empire/features/market_margin/ui.py": "5b93498c6d58019c406aefb5a6f17bc7d33a2f3ce095bc14af57567275521b19",
     "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
     "src/empire/features/market_review/bundle.py": "5bf20ebaf254fc7568cc162292d82515ae6c788a52c182acde43c3bb6de9a9ad",
-    "src/empire/features/market_review/etf_flows.py": "6b9848eaef5c9fcd53d8f75420f15aabc2f7c94b61c59c190af169feab0f1eff",
+    "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
     "src/empire/features/market_review/market.py": "c7b02d5038ab953721d0fbf495f5274569e98a99f7f2df08e4dadd71becf0f89",
     "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
     "src/empire/features/market_review/query.py": "723f4f997b890bcaeefdb707aaa35bdfdf128235f4cf75b064bd0192fb5d14ea",
@@ -471,7 +564,7 @@
     "src/empire/features/preparation/composition.py": "5cebd95ebe298c8a7c782db8b98e7e117a5c04022b47f8113bf2a9d19ec95433",
     "src/empire/features/preparation/computation.py": "b1eb464cad52c237996626581868d61ebe63bdd735af1fad5fe708a754145d19",
     "src/empire/features/preparation/definition.py": "afc240589f112c3520186b3d06341c6cdeed320f11d2d3bb664ae3631850dad1",
-    "src/empire/features/preparation/etf.py": "602d0b111884c90cee55165d2c4580441b05e8365ede6c0d65538748490eeba3",
+    "src/empire/features/preparation/etf.py": "e1e5d85213bb5cb1e1d7e5b6bd3bef46ab13a0abd9cc5eedf18938c87d6f2d8c",
     "src/empire/features/preparation/events.py": "0021c4e3be694d50727bd4eb6c4b25cea442397ec476de29100a148d8a59f175",
     "src/empire/features/preparation/evidence.py": "4c9679f0eab88571b8e025025d0387d0624cdc7780d18ea399b97f79f3716bba",
     "src/empire/features/preparation/existing.py": "d79f7fbaa3f44ccd89fd1e080935fdb0986bb2e137971f15d5183d4508a4d74c",
@@ -675,7 +768,7 @@
     "src/empire/plugins/collection/progress.py": "ed61e38e1a207a376f0c6be3a6c891f65b70fc81f91182e4fa3636a1039b07b1",
     "src/empire/plugins/collection/record_query.py": "7c1f1409c686f54968f8d78a5e3eb7c69fe73ce93a2277343c3a3dfd3f5fe85f",
     "src/empire/plugins/collection/records.py": "091de4a9b55ed63ef14a19fb662b33c3563ecddcc0bf9b506d3f0f6d006118b5",
-    "src/empire/plugins/collection/rules.json": "3bdb61675535a7850c6af762a231a912c72c1c1756f988224eb76397777ebc28",
+    "src/empire/plugins/collection/rules.json": "de13f3ea30004a2246203f34eb2e5433e60fc8451b2e23494e902707dfc562e6",
     "src/empire/plugins/collection/rules.py": "12b2d3f06522c453bb78619e553056a72be7749f9743996dcbbf66eb41d34e8f",
     "src/empire/plugins/collection/unit_prefetch.py": "7f090f72e29a2eb5a7ab4a677f66e5e02fb91130640f80390daa93d092c49005",
     "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
@@ -757,11 +850,11 @@
     "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
     "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
   },
-  "content_sha256": "3e15cc6fc90ab2f1ffa3109da4eebe5c3b98d6be11ac06ff496132ab39e73e1c",
+  "content_sha256": "b0e15aa641669b71a6c20238158416a15ebd912b6299a9b6e020357c220aa209",
   "features": {
     "page:ths_capital": {
       "sources": {
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/business_schema.py": "7004f3ad6f6c6184a88b3f510db382da876e9b3ba17ad2d50117a77bb28c47cc",
@@ -1723,7 +1816,7 @@
         "src/empire/plugins/ui/collection.py": "bbabf740c662bfe679b351120a8959454fcc9b128b39a0ed2abed4e51bc384b6",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "40b7d67d639aa5319f7d92d8aaa7eade4405bd0a3c5d600d3b8d1afdc00826ed",
+      "content_sha256": "173653a1f051d59655e3d094db55bbad259fb21359ec1aaf4495eeed60ed2c1a",
       "documentation": {
         "执行采集与计划": {
           "owner": "shared",
@@ -1767,7 +1860,7 @@
         "src/empire/plugins/ui/collection.py": "bbabf740c662bfe679b351120a8959454fcc9b128b39a0ed2abed4e51bc384b6",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "de1ef6d9420e726525c9ce7a3785ca21b5e87b2ee7d012eaea67d7dcc2535cba",
+      "content_sha256": "415cb462b9fce6450fb86a3e6f849b677b816c695a814df4e52ca082050b09e3",
       "documentation": {
         "任务归档与还原": {
           "owner": "shared",
@@ -2015,7 +2108,7 @@
         "src/empire/plugins/ui/help.py": "56312175e2b2a86725fa3bc2624f08e7b5c27b961399a715095c20aa2931d0bd",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "c6efd4bd86fd575036449cee9f8b1d0e9c4b8a81ea469165beb62fa00c8f07e0",
+      "content_sha256": "ee4ccfd0c804d7c8b9b6d66ebcaadd109ea8796727cbdc1517349fec008d5f50",
       "documentation": {
         "开始使用": {
           "owner": "shared",
@@ -2218,7 +2311,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "6e2d51dc210ac38746ed4ca8cefc7094820b36d16f11ce3fb90df6cb507306d0",
+      "content_sha256": "755a0294b91778414049f888ced9f9a3d70b7120c29324bcbfc109b14dc6f286",
       "documentation": {
         "同花顺汇率行情": {
           "owner": "fx",
@@ -2383,7 +2476,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "b5029754b711c0d14b1181c1bbbb841d4f02b6e72b7c115d36db122643995d96",
+      "content_sha256": "173fd312f41f89e900757069dfef2183ade39e722b9882874e6e41aab2033ff2",
       "documentation": {
         "同花顺远航版ETF目录": {
           "owner": "yuanhang_etf",
@@ -2410,7 +2503,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "87006341d06b7c66d53d6495dc6e4ec04bfa16a371ce90fa28dd0170ffd22110",
+      "content_sha256": "6a5e577ba170cb8ceec3127b21823a9e1594a6712e78ff989c577a7a5ba65920",
       "documentation": {
         "同花顺远航版ETF日K": {
           "owner": "yuanhang_etf",
@@ -2437,7 +2530,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "9806e2066e3ec059ffc3b2d9a743bab38f68003e684ef8a8b554080f8f534ddd",
+      "content_sha256": "88ec9408e544d5e0c8cd508d67fe0da611cbd21c317f38175d2cf5aec4627326",
       "documentation": {
         "同花顺远航版ETF最新行情": {
           "owner": "yuanhang_etf",
@@ -2458,8 +2551,10 @@
         "src/empire/contracts/ui.py": "97ed2d32336f3bd0ae32e16dc0ddad585cf905febc44ed4641884e1c5a9d52d9",
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
-        "src/empire/features/etf_fundamentals/ui.py": "ed408b2cbbe4fdd4be3a4311ccb2faf84dcd2906ded51728747d2749cdddc0b4",
+        "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
         "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
@@ -2468,7 +2563,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "b25b4a8de1a99f9e8ffd66131af66855d320bc00e750307a09f9d2202da92500",
+      "content_sha256": "5e46ecbe4390c8d54f993e728d5974bdc5eee1152b396caa99f8bb4541fdb902",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -2485,8 +2580,10 @@
         "src/empire/contracts/ui.py": "97ed2d32336f3bd0ae32e16dc0ddad585cf905febc44ed4641884e1c5a9d52d9",
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
-        "src/empire/features/etf_fundamentals/ui.py": "ed408b2cbbe4fdd4be3a4311ccb2faf84dcd2906ded51728747d2749cdddc0b4",
+        "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
         "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
@@ -2495,7 +2592,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "b25b4a8de1a99f9e8ffd66131af66855d320bc00e750307a09f9d2202da92500",
+      "content_sha256": "5e46ecbe4390c8d54f993e728d5974bdc5eee1152b396caa99f8bb4541fdb902",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -2512,8 +2609,10 @@
         "src/empire/contracts/ui.py": "97ed2d32336f3bd0ae32e16dc0ddad585cf905febc44ed4641884e1c5a9d52d9",
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
-        "src/empire/features/etf_fundamentals/ui.py": "ed408b2cbbe4fdd4be3a4311ccb2faf84dcd2906ded51728747d2749cdddc0b4",
+        "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
         "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
@@ -2522,11 +2621,40 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "b25b4a8de1a99f9e8ffd66131af66855d320bc00e750307a09f9d2202da92500",
+      "content_sha256": "5e46ecbe4390c8d54f993e728d5974bdc5eee1152b396caa99f8bb4541fdb902",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
           "path": "src/empire/features/etf_fundamentals/docs/help/overview.md"
+        }
+      }
+    },
+    "page:etf_adjustments": {
+      "sources": {
+        "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
+        "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
+        "src/empire/contracts/plugin.py": "1057f95a32c15ac1474e65453f5f2fac3ac19bac3421cb80aa94749f57ce274c",
+        "src/empire/contracts/security.py": "13caf2440c3514fb5b5e554a733b70800925147fe31f9a3dde21fb94ee982b6a",
+        "src/empire/contracts/ui.py": "97ed2d32336f3bd0ae32e16dc0ddad585cf905febc44ed4641884e1c5a9d52d9",
+        "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
+        "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+        "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
+        "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
+        "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
+        "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
+        "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
+        "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c",
+        "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
+        "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
+      },
+      "content_sha256": "67492e0c05eb50a5f57a34619898e819249eb9be8864a5976e796726b90a0205",
+      "documentation": {
+        "ETF折算与计价依据": {
+          "owner": "etf_fundamentals",
+          "path": "src/empire/features/etf_fundamentals/docs/help/adjustments.md"
         }
       }
     },
@@ -2567,7 +2695,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "6949f2c98d6f01b0be9e0b78618edba10d32847039c0ea6a521d6bb4ef260d48",
+      "content_sha256": "7518c0bf0b172c0b7dc8e0df20fad7bf82a5d925e2e27a1b1aa4c39eb76b3a01",
       "documentation": {
         "市场复盘": {
           "owner": "market_review",
@@ -2593,7 +2721,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "19795ae3a3a501f96242c8b55bbdcfda977516a450e6785fe978bac1dd948f62",
+      "content_sha256": "509bbbe5a487217825a51e4da8d7a6d28fc2cbfab78a776f0c40008970d4048c",
       "documentation": {
         "多指标观察日历": {
           "owner": "observation_calendar",
@@ -2704,7 +2832,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/tdx_unlock.py": "23589be025b6818bc49201389c5b66351923e548892247e2534a02f6bf5b8082"
       },
-      "content_sha256": "f74948253e0d460ad05d7b85d24288149907888c89d98bd9f770e952cba639d9",
+      "content_sha256": "f7560f2d755bed67983f70eb08476a03450de14efc48661d1568de6e2e9632d0",
       "documentation": {
         "大小非解禁行业": {
           "owner": "unlock_industries",
@@ -2722,7 +2850,7 @@
     },
     "task:tdx-unlocks": {
       "sources": {
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -2743,7 +2871,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/tdx_unlock.py": "23589be025b6818bc49201389c5b66351923e548892247e2534a02f6bf5b8082"
       },
-      "content_sha256": "f112073937c695f2197363b4552d6da49f2f6c3b30c4e3ee175783f93f5e9480",
+      "content_sha256": "004a8edd2ba6eca1a409e251bfeebfa702adbfea034d27209865af7fee28eee5",
       "documentation": {
         "大小非解禁个股与明细": {
           "owner": "unlocks",
@@ -2780,7 +2908,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/html.py": "45a22c1cb15fca0d0c92b8c0f1660be755c0db817120669011511e4d58e9a926"
       },
-      "content_sha256": "c032ce0f99f48a6794324ab04934d22789ba7b098574fe6a79908083fa47716f",
+      "content_sha256": "c54902fef331f822afb96566757afa8769ef16951d659520dc5e64858f9404b1",
       "documentation": {
         "同花顺前十大持有人": {
           "owner": "holders",
@@ -2794,7 +2922,7 @@
     },
     "task:ths-capital": {
       "sources": {
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/business_schema.py": "7004f3ad6f6c6184a88b3f510db382da876e9b3ba17ad2d50117a77bb28c47cc",
@@ -2817,7 +2945,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/html.py": "45a22c1cb15fca0d0c92b8c0f1660be755c0db817120669011511e4d58e9a926"
       },
-      "content_sha256": "7b3e2d880630688ede535b375d8e4f683e17d58b51ff28a020ec5d0cba8637a2",
+      "content_sha256": "fc3a75333d4e9f5331499d02ed2bfb7893ca293a107345524a3a155ae0cbc13c",
       "documentation": {
         "同花顺公司资本运作": {
           "owner": "ths_capital",
@@ -2851,7 +2979,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "23cd8671e90f428f85428cfbe9a333a27dc9ab8a8d47dd95c31bf474279aefed",
+      "content_sha256": "4aa87737e83a7b0c96bd321e1fb32a3975c7687c18a44fdf1c56bcacf87d8540",
       "documentation": {
         "通达信业绩预告": {
           "owner": "performance",
@@ -2885,7 +3013,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "bd421c3a62a2b9b9efa7739e975fcf16a207e09c0388c301bee89049545de53d",
+      "content_sha256": "f3d389a9e9a4faadd2ef4e17bd8920da8daa7d36e0805a35c71b527c391e91d9",
       "documentation": {
         "通达信业绩快报": {
           "owner": "performance",
@@ -2919,7 +3047,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "7f073c3aa675edeec611e84028195d42370c53baf95896d4ebc6f6587fd86219",
+      "content_sha256": "1dd7e1ba704895632abd97d391e61553a1956cbcbb741a829d9519777436d1e0",
       "documentation": {
         "通达信业绩披露时间": {
           "owner": "performance",
@@ -2953,7 +3081,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "233b215719c450d5414e804e38a3863c9db87f040a2138517deedd6e0331491d",
+      "content_sha256": "1edd0de86ba9222d24004e0d908d9f45b1f5cb8ef407d16ca952a3f6f5f1f180",
       "documentation": {
         "通达信业绩报告": {
           "owner": "performance",
@@ -2987,7 +3115,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "02d23449f96370e684300a2bc1662add5689ea2b5cfe9ec5f1d970fb2a2b8e39",
+      "content_sha256": "b0cc4fcf8c1d07a910116f3a544b34882b0701970dbd29998c1b076feeba4421",
       "documentation": {
         "通达信股东户数": {
           "owner": "performance",
@@ -3021,7 +3149,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "767909b055e7b76a34aa481ea69b2f299974fb1b6ce53439cf66c0edf8e180f4",
+      "content_sha256": "a06f35a33f17696287e9a6250cf0fd44d2e67c106a7ba20722db558b88f770f9",
       "documentation": {
         "通达信重要股东持股变动": {
           "owner": "performance",
@@ -3054,7 +3182,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "3a50407a39c3b2bf4ac7fcf05d51152fe5d33a48a02418de86468ad5a1846b00",
+      "content_sha256": "1a5eb03eaa8f4311c4795ff9f0edfdd2bb9669cdcba52b7976868300f04f01b1",
       "documentation": {
         "股票回购": {
           "owner": "repurchases",
@@ -3083,7 +3211,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "15ce23954091d15097d4b2e7afc9205b6c4337ac2eca156aad25cc4a962bd07b",
+      "content_sha256": "bb2c3391f9b9388754b1d6d7a16e3094e22be326c2dfed07b1d2eeba35a8f25e",
       "documentation": {
         "交易规则与税费": {
           "owner": "trading_rules",
@@ -3112,7 +3240,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "5ddfa3246883b2b4ec2be27e8034491faf37efeebcc247df3704eb72a92afb45",
+      "content_sha256": "798d506d392d02eef999c8f6ce98b5d3ac4d9ce5b35960e5fc22b09b5e6179c3",
       "documentation": {
         "交易规则与税费": {
           "owner": "trading_rules",
@@ -3141,7 +3269,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "0747bb799e335e4e5a5a76f5a5b109f3ae14c1d3edb2645747df590f02a02c3c",
+      "content_sha256": "ca261fe878b48baaf8bca9671b63af2fc439a79583290bc9df418fc3687ed806",
       "documentation": {
         "交易规则与税费": {
           "owner": "trading_rules",
@@ -3170,7 +3298,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "83371c9aaa583fd4bf8925f5085b3440c5a8f6500492cd8a78470da0e454de8c",
+      "content_sha256": "4c83c6a09275836be6c7bf92a2c145932908923c56f98205fed22c8ed20f48d1",
       "documentation": {
         "交易规则与税费": {
           "owner": "trading_rules",
@@ -3199,7 +3327,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "4277c45f6c0775766f30267dbca1a4b8f664b460dddd576c537a197c336e5107",
+      "content_sha256": "c2c89ae29467c0604affc2a6fcf9d3c706faeeaa18d35fef328f736d99951fdc",
       "documentation": {
         "交易规则与税费": {
           "owner": "trading_rules",
@@ -3228,7 +3356,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "d7badf30afdfb566937ab560b6b6ec0bc3e4555a5f2ef1cdac9543c33819b1ca",
+      "content_sha256": "9396d9d8e78f646ce2fbf91f058128c968d7950de1cf0e1deadb0c3d1fb3a2bb",
       "documentation": {
         "交易规则与税费": {
           "owner": "trading_rules",
@@ -3257,7 +3385,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "ab56e0ce5fc274e10cbfd1ce78265a63a6aa4e384b73ad9042b946caf3de3f6c",
+      "content_sha256": "5562f3f1696f5f3fa160b18b5597635ec1b5f7555744c735ad98598e07458ee0",
       "documentation": {
         "交易规则与税费": {
           "owner": "trading_rules",
@@ -3288,7 +3416,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "e190c58d3a6d73e7abfe210d6d3697a45089c488654f9b9e3957e7e7e5287973",
+      "content_sha256": "96e829f986484920bcdbb7b7b48f660a8885154871b079eac078dcee9224a9ca",
       "documentation": {
         "暂停恢复终止上市": {
           "owner": "listing_status",
@@ -3322,7 +3450,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "83f6a4bc77cc6fc5806ac4587a3a4d8df8e14f661f07ec1e701d28eb0af4dd08",
+      "content_sha256": "30e78538e515b7837b5b590e2f0e8e05774d6f5eae6497576e8e32f9ff08a1ab",
       "documentation": {
         "实施ST与撤销ST": {
           "owner": "st_events",
@@ -3352,7 +3480,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "b3f162bd4e41000f3b4e7b7abae49fe0ca2d2fcffb05ff774176f2e2ae79eb07",
+      "content_sha256": "d818e63a60032be5632f310f5ae15d8b022209f5920c0209ae5f5dc9f4761f65",
       "documentation": {
         "实施ST与撤销ST": {
           "owner": "st_events",
@@ -3382,7 +3510,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "48cdb8298a15ae903563cc037e80decd409295e9666c4c58466120187accefdb",
+      "content_sha256": "b9a10f90e7b0e8bfaecd29b4af744c978b539ba74288707f94512176e4871af9",
       "documentation": {
         "公司与股票更名": {
           "owner": "name_changes",
@@ -3416,7 +3544,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "3bfb1492218660307a35e5463d2ee5e02ccf35cb70f1813dae26fc4112c4cd75",
+      "content_sha256": "ce212c5939ea32dc13e65ab0c5650fc43c78a58dcc5dbf99e70aa282a0fc92dd",
       "documentation": {
         "公司与股票更名": {
           "owner": "name_changes",
@@ -3450,7 +3578,7 @@
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207",
         "src/empire/plugins/collectors/ths_session.py": "66b5214b14560c36977e89930b2f1e6c2860ef29d3588ae39317d58618c606ef"
       },
-      "content_sha256": "9f7d28cbfc27bce7677337255ff5f49c3bce7842518321690dec2d0a3fae9c75",
+      "content_sha256": "6507edfbdfc40612659d3c529d77a38da5aaea214c382bb5d4f9c541589dd25b",
       "documentation": {
         "上市与发行资料": {
           "owner": "listings",
@@ -3468,7 +3596,7 @@
     },
     "task:ths-industries": {
       "sources": {
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -3492,7 +3620,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/ths_catalog_html.py": "53db7913d36c2d850f0a416661a9706558f7ec3b248015699604004f4a7bae89"
       },
-      "content_sha256": "86e01da3b2dcd8f84ccba1db72c61b67334fc607a5d8db26b4510d02117c609c",
+      "content_sha256": "47330a5082822dd8550ce4805afeacdfb808ef8561f1fe4cdfa7cadba55e53e7",
       "documentation": {
         "同花顺当前行业": {
           "owner": "industries",
@@ -3525,7 +3653,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "da6e3d98516c1a0a25737f8421d3938747e5dee2d3392113f1d50f0ef61792c4",
+      "content_sha256": "0da71a6ea6f00193228b8ebc42ffc3e22bfa7d7fea8522d57ec5805e67ec7e0c",
       "documentation": {
         "同花顺三大报表": {
           "owner": "financial_statements",
@@ -3558,7 +3686,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "2e8f15bc405ea35253d7f639a52b32b0b3d46190f1f28e8a67ecfead73e07f3a",
+      "content_sha256": "acc89f75e9d331e252704a9b58670d09331815bdf005681883ead4f970b851fe",
       "documentation": {
         "同花顺三大报表": {
           "owner": "financial_statements",
@@ -3591,7 +3719,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "8e92e9896a47447679c52a487063552881daf65e00784243ba7fe3b7d5df3b69",
+      "content_sha256": "0ba76a18e02cefe35a3fca4b794cd56f05d331d2d9f360f450f786231093750f",
       "documentation": {
         "同花顺三大报表": {
           "owner": "financial_statements",
@@ -3637,7 +3765,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "5171f1cd9ddd30c9e9f803f67a4c963a743125f39bede09d08a03aafb4bf097f",
+      "content_sha256": "63546ddd213ab3d623b0d3b9b9bac75da35d3617646675855605e0522f1cf65c",
       "documentation": {
         "分红送转": {
           "owner": "capital_actions",
@@ -3691,7 +3819,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "02972dfc53935010f0160779739e4577817896a58e1df5b1cc330e7c3f0d82d8",
+      "content_sha256": "50a73087ffa6dbaf5e890301f32875fb0426ed96b6a22c6ce57949ddc7ebf8f8",
       "documentation": {
         "增发": {
           "owner": "capital_actions",
@@ -3737,7 +3865,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "f1a5d9c698b1241f6e36b05eb94e9c2ab4be5516c719d7ff40c421c87a3fa30b",
+      "content_sha256": "45e7ab987a9447a561a8abfdb9344f62119c36aa338669e2753ca69d14502f26",
       "documentation": {
         "配股": {
           "owner": "capital_actions",
@@ -3755,7 +3883,7 @@
     },
     "task:ths-stocks": {
       "sources": {
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -3780,7 +3908,7 @@
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207",
         "src/empire/plugins/collectors/ths_session.py": "66b5214b14560c36977e89930b2f1e6c2860ef29d3588ae39317d58618c606ef"
       },
-      "content_sha256": "3f59fd3f8299a827db04f165a15647948a6488a11b61b486b2b5bea43d38412d",
+      "content_sha256": "7a5c23ccfecadfa2177655804e04fc07fbb863e26ab351c5d02b9150b6385501",
       "documentation": {
         "股票列表": {
           "owner": "stocks",
@@ -3813,7 +3941,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "50ac6543370216d2ed41162a3d70fffbdb5967095220059add4b00bf57681ec9",
+      "content_sha256": "fcf8638ab720d5c48a94b816277e1cb38d9a3ffd6ae8586575fa8fd303672886",
       "documentation": {
         "股票列表": {
           "owner": "stocks",
@@ -3846,7 +3974,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "0f1de16260fd296e94fc4d0f2a37e319c8867342b643defcc7e0a0152ddd9dbd",
+      "content_sha256": "f071ab5c65e73b750f9c5dbc086e1a5dbafc835d08e43aca06ab17f0ec4ab0c2",
       "documentation": {
         "财经快讯": {
           "owner": "news",
@@ -3878,7 +4006,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "1c803094f3d0f5e7a6c157bd5679dcd1755424e04ebb5a7be4a0cbcadf6891eb",
+      "content_sha256": "aceb8e3aafc120fa529d9bf3abdb84273c466ebc7fe0eb917ac83606002caefc",
       "documentation": {
         "交易日历": {
           "owner": "calendar",
@@ -3913,7 +4041,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "1a9c4fe391e91bf77b8800bff20556599898238cab2e09433a7df11e4bfe2d34",
+      "content_sha256": "7775e358b860451334cdea93bf1a0dbbdc8f98f36816b4633276348290a565d1",
       "documentation": {
         "历史停复牌": {
           "owner": "suspensions",
@@ -3948,7 +4076,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "761db29ac4f50c995c5eba092d4d1330225d0645aff9ddee066b8b56813f5f48",
+      "content_sha256": "041f7a3b416ddb6c14ab8956942f41fa1b02e7412d97e9e8d026b3ddbdc4afe5",
       "documentation": {
         "通达信个股龙虎榜": {
           "owner": "hot_list",
@@ -3982,7 +4110,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "4a945cd26d3a6238795d87950b0fbf93aebeef0b7ffbd5bd72295cbbc6e93378",
+      "content_sha256": "830fa6845d8f945ff03ef1570a527507f8878d7be6ca1082de70112cc9f605b5",
       "documentation": {
         "通达信个股融资融券": {
           "owner": "margin",
@@ -4015,7 +4143,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "e37f938770738b599ba35216eaa4d5b0eb7659005fb28c46936cbb13c2c5d2bb",
+      "content_sha256": "16e3eac6017c6b521389bbf7946a53db174f2f2dc3437e01d0cb8c55a06123e7",
       "documentation": {
         "通达信行业融资融券": {
           "owner": "industry_margin",
@@ -4082,7 +4210,7 @@
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207"
       },
-      "content_sha256": "2aa13c1e8c590b51077323c30a005e60bad9ab6362affc65594d21ee7b3c252f",
+      "content_sha256": "739b24330835cc9f0eddcd77b5256adecb935f463d8b8592de7f8e4d7cd3eb41",
       "documentation": {
         "东方财富明盘暗盘资金榜": {
           "owner": "graymarket",
@@ -4183,7 +4311,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/security_identity.py": "aa27a0ed0d1eccfc28e24c08d900c0fd54941ad41e3724c4f2611120a0dfb4c7"
       },
-      "content_sha256": "00ab7f95671c6122b775bad2ce024f2743fd3f7f05e26105ab47b8b88a7da425",
+      "content_sha256": "53b5942fcaf4b177303233d4da88cef95def3dc50b88acdcd8c43b0803b076ac",
       "documentation": {
         "开盘啦题材库": {
           "owner": "themes",
@@ -4223,7 +4351,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/security_identity.py": "aa27a0ed0d1eccfc28e24c08d900c0fd54941ad41e3724c4f2611120a0dfb4c7"
       },
-      "content_sha256": "bde5866c8f9565ed74eb333d0bf4f8a921848d1f471b2839f0a19bd9aa5846cf",
+      "content_sha256": "e0d13c4d193958c3779a404dea264a92a933620a9c0a0c978aaa3738986c82a0",
       "documentation": {
         "开盘啦题材库": {
           "owner": "themes",
@@ -4268,7 +4396,7 @@
         "src/empire/sources/yuanhang_range_payload.py": "422a8b2051a2bb7963ec805db9219107974e919dd723423752e55e1c9e4d3e9e",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "032d0d6a5d6fa3e31f261a463cb90c920869e87d65acfaa967b1721536ddaaf7",
+      "content_sha256": "058946b86b393c4e92b46e59c1e607202c3dd2214775e12603a408c1d1e5ee0e",
       "documentation": {
         "远航版历史行情": {
           "owner": "yuanhang",
@@ -4317,7 +4445,7 @@
         "src/empire/sources/yuanhang_range_payload.py": "422a8b2051a2bb7963ec805db9219107974e919dd723423752e55e1c9e4d3e9e",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "e102037c102ba2593828a31dc4ceb03573fe2f7f1a41b47d2274142596a6c63d",
+      "content_sha256": "964bfb6516fc29e5f9a9db38e050bba7e01b035f6598e8a14ef665021790b708",
       "documentation": {
         "远航版历史行情": {
           "owner": "yuanhang",
@@ -4364,7 +4492,7 @@
         "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "b776872a68d80f15b422e8420f29e32cf2bf0114cf365a8863832f1375348225",
+      "content_sha256": "1ee9e9c036bda9a7df6a202af15943eec57364b1aa1d03a84ea48c823215457e",
       "documentation": {
         "同花顺远航版A股指数": {
           "owner": "yuanhang_indices",
@@ -4409,7 +4537,7 @@
         "src/empire/sources/yuanhang_auth.py": "bf56954dfda95c7bc4907fed6ef08429efd151586e3c3cb678f011d487ade2f8",
         "src/empire/sources/yuanhang_identity.py": "748de745f27bc5cff99a97640dd1b87bcf683717a75b30479638f1e06ddf4e79"
       },
-      "content_sha256": "7f90896fe65a669ee8424dfb85846d96c09ec6c5bbca4fff5bd3c0f0dcd1c029",
+      "content_sha256": "ef8901bd3dbb53cf951ddf411ba452dea932f0bcf40cc0a70527911e6573e9a0",
       "documentation": {
         "同花顺指数成分": {
           "owner": "yuanhang_indices",
@@ -4456,7 +4584,7 @@
         "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "878a6e8f0e1f31e508e1427083b80777562390794e694a68bfbabedc5e9be204",
+      "content_sha256": "9885e2af4e994b1418fea88f8cfbe463b4453dc1ae9b830afce4627d456f42e8",
       "documentation": {
         "同花顺远航版指数日K": {
           "owner": "yuanhang_indices",
@@ -4502,7 +4630,7 @@
         "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "3fdc1c1d29475ef4d861a01988e329949e7ff5349dc02c4ba27d71deefc8bd72",
+      "content_sha256": "fc83675bc0a4320405f8822688055d7dba4f07807ce690cf3d247798bc8d046f",
       "documentation": {
         "同花顺远航版ETF目录": {
           "owner": "yuanhang_etf",
@@ -4548,7 +4676,7 @@
         "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "f4698961788e6c2d6422eb1478789a08953c0c32d38407b4e5b03302f3e97174",
+      "content_sha256": "040b02a4270dd03af207610b345b410c973a22ad82c57e8d495ced33c256ff73",
       "documentation": {
         "同花顺远航版ETF日K": {
           "owner": "yuanhang_etf",
@@ -4594,7 +4722,7 @@
         "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "42ee02fe6c47fd557b7f7d52648a3fdc0e4966a178443179963ba81fd2431a0a",
+      "content_sha256": "bcf715a0ba3382d01e201edc0f887834edd2221db36c09c567a8dcb387acb1d2",
       "documentation": {
         "同花顺远航版ETF最新行情": {
           "owner": "yuanhang_etf",
@@ -4633,7 +4761,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "b6648f91d3134b20b24a212f31b4d1433b960506b700e028fd3e258e0599eaae",
+      "content_sha256": "39ab14351d9b2f362b8e8bee44597f5669358f1938ac17f5a95553ca365b5560",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -4664,7 +4792,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "0abb01230d89034725617572049695d80ff3964ff9f88911cd39c76eb8b835a0",
+      "content_sha256": "99d337f2af5c972ff77e2e290f3caf4c87ef3a06adececa5b498f259cb3e7642",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
@@ -4695,11 +4823,48 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
       },
-      "content_sha256": "26c849b1b84389c460da9602d5ac8f237248eca73b1281a9323dd541e227093e",
+      "content_sha256": "fdb4046349c5202e049cb0d7077b1c4f3ad83deb0aa190b80f0a8dd64806a942",
       "documentation": {
         "ETF份额与净值": {
           "owner": "etf_fundamentals",
           "path": "src/empire/features/etf_fundamentals/docs/help/overview.md"
+        }
+      }
+    },
+    "task:ttjj-etf-adjustments": {
+      "sources": {
+        "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
+        "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
+        "src/empire/contracts/collector.py": "159f40e50436d52f080a7637121441c6e1e5f3dc7cc619bf787329926b3ed330",
+        "src/empire/contracts/data.py": "0c8d9713ffa027065005b6ea337ee10ec0e4e023a84c63a1c041825100704fc2",
+        "src/empire/contracts/plugin.py": "1057f95a32c15ac1474e65453f5f2fac3ac19bac3421cb80aa94749f57ce274c",
+        "src/empire/contracts/request_cost.py": "2635fd62e00fb7ae1f92e32cb13eb1d299739a4c0e3e50de396f3b4896c04bea",
+        "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
+        "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_collector.py": "4d56f8b69bc747fb55a87ec4385909af196fb9724783ebc06b7229c631fc59c2",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_download.py": "aafeabd0bda8331cb51c7692ade6b50fde6156d18218a8479e87643e5e112ff5",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_source.py": "9199e36b15cff3352862138a5f3abf3d46866b94706c95ff92c1128abcebb67f",
+        "src/empire/features/etf_fundamentals/collector.py": "795f16c30f1fe849ecc9f9ee46ba08f500c032c62d04eddf0298c924a56b6264",
+        "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+        "src/empire/features/etf_fundamentals/download.py": "f14609b298b671e5bf00f2fa163a287f365db606d7390a22a530cea48442298d",
+        "src/empire/features/etf_fundamentals/source.py": "21baf47bd320d3dc4638291aa3ca73026d8b08e873fcdb338730c93f5f2681fb",
+        "src/empire/features/etf_fundamentals/xlsx.py": "a4c7e24b3a0c18b58bee81ee27fe3343a5c97fa8f615718d195f71749f83d910",
+        "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
+        "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
+        "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
+        "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
+        "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207",
+        "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
+        "src/empire/sources/html.py": "45a22c1cb15fca0d0c92b8c0f1660be755c0db817120669011511e4d58e9a926",
+        "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
+      },
+      "content_sha256": "d162aa8f214f3f667955421fd470df1c59247ca3bc7e30cd47db82e7f2893ced",
+      "documentation": {
+        "ETF折算与计价依据": {
+          "owner": "etf_fundamentals",
+          "path": "src/empire/features/etf_fundamentals/docs/help/adjustments.md"
         }
       }
     },
@@ -4733,7 +4898,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/security_identity.py": "aa27a0ed0d1eccfc28e24c08d900c0fd54941ad41e3724c4f2611120a0dfb4c7"
       },
-      "content_sha256": "570960fc108fc74eac6dc0ac234963878bfd0dc7d52c4c4c852c5e669107c8f2",
+      "content_sha256": "9adc250eee84c2a2e8e65ea5370c7fcf77ae35a158d9b8f4d39149db1aa6bd1e",
       "documentation": {
         "远航版涨跌停分析": {
           "owner": "yuanhang_limits",
@@ -4779,7 +4944,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/security_identity.py": "aa27a0ed0d1eccfc28e24c08d900c0fd54941ad41e3724c4f2611120a0dfb4c7"
       },
-      "content_sha256": "d779c49f78c9d7e251aa6e235302171887c1d9c37aba235013089c7dcddca3f9",
+      "content_sha256": "bb36148396459b3a6bf4eb8d29c02d0f072a0c4490f9328fc6427d336b2fc3d8",
       "documentation": {
         "远航版涨跌停分析": {
           "owner": "yuanhang_limits",
@@ -4825,7 +4990,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/security_identity.py": "aa27a0ed0d1eccfc28e24c08d900c0fd54941ad41e3724c4f2611120a0dfb4c7"
       },
-      "content_sha256": "190aea516fa6d1fbf81e3189fba5cb141109cb35f14b20cfd2db8ee075e56fe5",
+      "content_sha256": "3beebf32123e9deefdf0b74ac21b9a5ca81b0dffa00555bdc9c11671138b9b49",
       "documentation": {
         "远航版涨跌停分析": {
           "owner": "yuanhang_limits",
@@ -4871,7 +5036,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/security_identity.py": "aa27a0ed0d1eccfc28e24c08d900c0fd54941ad41e3724c4f2611120a0dfb4c7"
       },
-      "content_sha256": "4f06c072baf6a8f92fa5023bc535aac56dca98f261ffbc40214d3a2a29d1f83b",
+      "content_sha256": "c820ca2867c2221bf804f21251ed60684921a984c9dc01aec4c7409299bc4622",
       "documentation": {
         "远航版涨跌停分析": {
           "owner": "yuanhang_limits",
@@ -4917,7 +5082,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/security_identity.py": "aa27a0ed0d1eccfc28e24c08d900c0fd54941ad41e3724c4f2611120a0dfb4c7"
       },
-      "content_sha256": "c56be238d7f27efb203de53968fd4063be08ddbdab8dfe65fa1d0f1a1e06429a",
+      "content_sha256": "3f538bdcfdc5da032f4d20e42a748b5a5ab0ef63e12fe7b78e7a79a42b1b1404",
       "documentation": {
         "远航版涨跌停分析": {
           "owner": "yuanhang_limits",
@@ -4963,7 +5128,7 @@
         "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
         "src/empire/sources/security_identity.py": "aa27a0ed0d1eccfc28e24c08d900c0fd54941ad41e3724c4f2611120a0dfb4c7"
       },
-      "content_sha256": "9fb52b1cd86dfa18ab1e6018c53ee5a5f4e11a836d1bd43bf611bbaba7fab9fa",
+      "content_sha256": "c15ef6c863ae05b36cecb09ac0187a11daf0c58a17c9afbd027898f763cfde8b",
       "documentation": {
         "远航版涨跌停分析": {
           "owner": "yuanhang_limits",
@@ -4984,7 +5149,7 @@
         "src/empire/features/stocks/dataset.py": "7d07c0f805cef4fb7e5fd600c1862b4f63c1b464f35829ee73d85fb5f5d17a99",
         "src/empire/features/stocks/query.py": "1c51e5d1996c09f14511b38dd2114121212a1a0e4a4fdcc5dcada78158e6ac93",
         "src/empire/features/holders/planning.py": "86307e1b792661c4fcb9ad7c90c5b0ad803ce1be52f5cd19c1af4c931724accf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5022,7 +5187,7 @@
       "sources": {
         "src/empire/features/listings/dataset.py": "c6cd69120db1ffcf4da63706424774a0f2cbe2b9dc1f27cf8e606a22ee7137d6",
         "src/empire/features/listings/query.py": "cbd20b36ae91c16b944beaec2e1f4aab6abef3e07b03a8ec848d272f24b5beb1",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5049,7 +5214,7 @@
       "sources": {
         "src/empire/features/listing_status/dataset.py": "aad79d06c42618f933176bfaddb738846cd76478a9b1e665017a33cdd6981453",
         "src/empire/features/listing_status/query.py": "5f407fc4fb013f586c222b1e0e2b096344e32398b1a5bac6303b49dda3390550",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5101,7 +5266,7 @@
         "src/empire/features/calendar/query.py": "f0361bf0479c8fc55a8d99642bf2277fdc23cca1a3cd97c21ef716a65ea6484c",
         "src/empire/features/market_review/query.py": "723f4f997b890bcaeefdb707aaa35bdfdf128235f4cf75b064bd0192fb5d14ea",
         "src/empire/features/market_review/market.py": "c7b02d5038ab953721d0fbf495f5274569e98a99f7f2df08e4dadd71becf0f89",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5116,13 +5281,17 @@
         "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
         "src/empire/features/calendar/snapshot.py": "57076036019d0ca81747b8bea9c948c4308e07d88d4297d36efe3de23beb70a7",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/industries/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "src/empire/features/industries/api.py": "bfc11ad9ede5e5ecfb92b2149b65a2c50fc725131fd1400773ccc842b3b2e641",
         "src/empire/features/industries/contract.py": "00c40a8e31fe2639bc139a26b9acce92651db829b2ab4d66e46667e7a52e777f",
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
-        "src/empire/features/market_review/etf_flows.py": "6b9848eaef5c9fcd53d8f75420f15aabc2f7c94b61c59c190af169feab0f1eff",
+        "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
         "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
@@ -5147,7 +5316,7 @@
       "sources": {
         "src/empire/features/suspensions/dataset.py": "9fa0882d6b76eadefc8ab2477ea4a42c85a10ae8537affa250b9ca6a9f42e9b1",
         "src/empire/features/suspensions/query.py": "fb5f5b42e718a49082a09d5568224f2cfb9de01700f55dae1406d5153b439946",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5181,7 +5350,7 @@
       "sources": {
         "src/empire/features/suspensions/dataset.py": "9fa0882d6b76eadefc8ab2477ea4a42c85a10ae8537affa250b9ca6a9f42e9b1",
         "src/empire/features/suspensions/query.py": "fb5f5b42e718a49082a09d5568224f2cfb9de01700f55dae1406d5153b439946",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5215,7 +5384,7 @@
       "sources": {
         "src/empire/features/capital_actions/dataset.py": "4768c69726c449430c45cef42cf77a95b6021d8d652944899615cc793bfde0a4",
         "src/empire/features/capital_actions/query.py": "4dcddb21d58bec763d3c3f26470fd5325d83ad327d0208f4793e4c544ced59f2",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5253,7 +5422,7 @@
       "sources": {
         "src/empire/features/capital_actions/dataset.py": "4768c69726c449430c45cef42cf77a95b6021d8d652944899615cc793bfde0a4",
         "src/empire/features/capital_actions/query.py": "4dcddb21d58bec763d3c3f26470fd5325d83ad327d0208f4793e4c544ced59f2",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5291,7 +5460,7 @@
       "sources": {
         "src/empire/features/capital_actions/dataset.py": "4768c69726c449430c45cef42cf77a95b6021d8d652944899615cc793bfde0a4",
         "src/empire/features/capital_actions/query.py": "4dcddb21d58bec763d3c3f26470fd5325d83ad327d0208f4793e4c544ced59f2",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5329,7 +5498,7 @@
       "sources": {
         "src/empire/features/name_changes/dataset.py": "1f64fc222121f20e0e1858f7f8885ead42e99a7aa739a9e35dc52870175e9c55",
         "src/empire/features/name_changes/query.py": "25ceac3909fd631cad5739b02207a904717a1814fda81919138d3f6b3122fbbe",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5356,7 +5525,7 @@
       "sources": {
         "src/empire/features/financial_statements/dataset.py": "b1effc236323627c3e0c69756f1dcddc64fec935b043ef26d322f82e89816430",
         "src/empire/features/financial_statements/query.py": "851b776128c1bc52dfd113e116374b72b9114fcd7951661816923d683f7080e8",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5386,7 +5555,7 @@
       "sources": {
         "src/empire/features/financial_statements/dataset.py": "b1effc236323627c3e0c69756f1dcddc64fec935b043ef26d322f82e89816430",
         "src/empire/features/financial_statements/query.py": "851b776128c1bc52dfd113e116374b72b9114fcd7951661816923d683f7080e8",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5416,7 +5585,7 @@
       "sources": {
         "src/empire/features/financial_statements/dataset.py": "b1effc236323627c3e0c69756f1dcddc64fec935b043ef26d322f82e89816430",
         "src/empire/features/financial_statements/query.py": "851b776128c1bc52dfd113e116374b72b9114fcd7951661816923d683f7080e8",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5447,7 +5616,7 @@
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/industries/query.py": "c2cabb7992ab586c57a8f538e288a1ef67973afae37cee82458044a84b3a2b0f",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5477,7 +5646,7 @@
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/industries/query.py": "c2cabb7992ab586c57a8f538e288a1ef67973afae37cee82458044a84b3a2b0f",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5510,7 +5679,7 @@
         "src/empire/diagnostics/project.py": "b8c6b9f6778989836fd2a70d9a6ca47277d5b6c3b3a54369a6ecea7f17f31f7c",
         "src/empire/features/holders/planning.py": "86307e1b792661c4fcb9ad7c90c5b0ad803ce1be52f5cd19c1af4c931724accf",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5534,7 +5703,7 @@
         "sql/schema.sql#collection_state": "e20b950eaaf7454b95cc6d30f7c796b759965182d215c84d5ce9678d90aeb552",
         "sql/business-schema.json#collection_state": "455dfc775db089d1b74d22110b56fc4c5aec9cbbede5785694740eee016c206b"
       },
-      "content_sha256": "79b943ff5ed2e8d462f8df80449db902bbad2e278f1105cc611678ba312478f9",
+      "content_sha256": "651f515c4955dce45e63216d3eb904d6efc3b1a8aa9567529738d3a46b9aa50d",
       "documentation": {
         "MySQL collection_state": {
           "owner": "shared",
@@ -5591,7 +5760,7 @@
         "src/empire/features/security_aliases/dataset.py": "3906b26df3a431d39db2a9890009f65ef75d135bafab38da9a6b72e6cf451328",
         "scripts/import_bse_code_mapping.py": "51de306f7aeefced16632d186adceb8148c038e7604d458a47dfd74184a86576",
         "scripts/create_security_alias_schema.py": "ed81ec12351989d8a4152a3c2b33564771bc3db454674c074c68466e7bb0a045",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5615,7 +5784,7 @@
         "src/empire/features/st_events/contract.py": "75f54f4071005a3c37d0eb1d7ba2958d77df53eb6f52947ff674734e40740df9",
         "src/empire/features/st_events/dataset.py": "78dbbbed7d61a325ee7781b3df2844226ab399bef43645a8ae2f395bfccc04be",
         "src/empire/features/st_events/query.py": "2bcc738535046d8079314c87b29b52917ac3e9559efdf15ea8f371b503428c76",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5694,7 +5863,7 @@
         "src/empire/features/repurchases/contract.py": "83fd184e9d089c53e38c2b109e196a6ee6901d7ae400fe1d38eb041c3feed6f2",
         "src/empire/features/repurchases/dataset.py": "be98c83ab1d91ce67f5daacb44259e4f7d41106a8dfad95cc3f8e6011ad9b6c2",
         "src/empire/features/repurchases/query.py": "49f3d5be73f75450d607f8ac0a8fc2694a593dcffd7103164524f880762cc639",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5722,7 +5891,7 @@
         "src/empire/features/performance/contract.py": "da2c755cc8b00820522818a4b85a54fd5287b9abc63f8acfc5030e20237aa00e",
         "src/empire/features/performance/dataset.py": "d2fbc2623147390f215f00db44dadd60fa49454faeab2c4ea038eeb6e3af9420",
         "src/empire/features/performance/query.py": "6f0dcf0943b24737735543044d91cfac051a016b490bd89887d49fbe0460c2e6",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5749,7 +5918,7 @@
         "src/empire/features/performance/contract.py": "da2c755cc8b00820522818a4b85a54fd5287b9abc63f8acfc5030e20237aa00e",
         "src/empire/features/performance/dataset.py": "d2fbc2623147390f215f00db44dadd60fa49454faeab2c4ea038eeb6e3af9420",
         "src/empire/features/performance/query.py": "6f0dcf0943b24737735543044d91cfac051a016b490bd89887d49fbe0460c2e6",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5776,7 +5945,7 @@
         "src/empire/features/performance/contract.py": "da2c755cc8b00820522818a4b85a54fd5287b9abc63f8acfc5030e20237aa00e",
         "src/empire/features/performance/dataset.py": "d2fbc2623147390f215f00db44dadd60fa49454faeab2c4ea038eeb6e3af9420",
         "src/empire/features/performance/query.py": "6f0dcf0943b24737735543044d91cfac051a016b490bd89887d49fbe0460c2e6",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5803,7 +5972,7 @@
         "src/empire/features/performance/contract.py": "da2c755cc8b00820522818a4b85a54fd5287b9abc63f8acfc5030e20237aa00e",
         "src/empire/features/performance/dataset.py": "d2fbc2623147390f215f00db44dadd60fa49454faeab2c4ea038eeb6e3af9420",
         "src/empire/features/performance/query.py": "6f0dcf0943b24737735543044d91cfac051a016b490bd89887d49fbe0460c2e6",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5830,7 +5999,7 @@
         "src/empire/features/performance/contract.py": "da2c755cc8b00820522818a4b85a54fd5287b9abc63f8acfc5030e20237aa00e",
         "src/empire/features/performance/dataset.py": "d2fbc2623147390f215f00db44dadd60fa49454faeab2c4ea038eeb6e3af9420",
         "src/empire/features/performance/query.py": "6f0dcf0943b24737735543044d91cfac051a016b490bd89887d49fbe0460c2e6",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5858,7 +6027,7 @@
         "src/empire/features/holders/query.py": "493c1437ae11cb871c3fdbebbc3831f7a51318aaa23dc4f9555f5f9bf9a2be4a",
         "src/empire/features/holders/contract.py": "bc896bcc5b92d1fcea7edbcd52b3c85c6574cc5a9b5b293274d4e6bc6518a835",
         "src/empire/features/holders/audit.py": "5f8a2294a3398f0a61a71a6218fc7823e4fbf341bf42d406476fa8ebb0e908c5",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5888,7 +6057,7 @@
         "src/empire/features/holders/query.py": "493c1437ae11cb871c3fdbebbc3831f7a51318aaa23dc4f9555f5f9bf9a2be4a",
         "src/empire/features/holders/contract.py": "bc896bcc5b92d1fcea7edbcd52b3c85c6574cc5a9b5b293274d4e6bc6518a835",
         "src/empire/features/holders/audit.py": "5f8a2294a3398f0a61a71a6218fc7823e4fbf341bf42d406476fa8ebb0e908c5",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5919,7 +6088,7 @@
         "src/empire/features/performance/source.py": "22dc55a278eed30a5496af88e6294660abdfcdd8e100094a5efe3377da63cd5e",
         "src/empire/features/performance/dataset.py": "d2fbc2623147390f215f00db44dadd60fa49454faeab2c4ea038eeb6e3af9420",
         "src/empire/features/performance/query.py": "6f0dcf0943b24737735543044d91cfac051a016b490bd89887d49fbe0460c2e6",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5955,7 +6124,7 @@
         "src/empire/features/unlocks/dataset.py": "5c77f1def2d83a88770f6a4a4515ab3d663c0741caa275f4cd17e160eff083e9",
         "src/empire/features/unlocks/query.py": "407f66cb878b2f6690599ff22e13d8cda9d599636e57769a2e689afddafc057d",
         "src/empire/features/unlocks/ui.py": "48236ca106c7dc6540b31c9c3d0d8406ce848a0b2ede06810a7fb9faa8d215bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -5996,7 +6165,7 @@
         "src/empire/features/unlocks/dataset.py": "5c77f1def2d83a88770f6a4a4515ab3d663c0741caa275f4cd17e160eff083e9",
         "src/empire/features/unlocks/query.py": "407f66cb878b2f6690599ff22e13d8cda9d599636e57769a2e689afddafc057d",
         "src/empire/features/unlocks/ui.py": "48236ca106c7dc6540b31c9c3d0d8406ce848a0b2ede06810a7fb9faa8d215bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6037,7 +6206,7 @@
         "src/empire/features/unlock_industries/dataset.py": "85fd3747f7755d36c4104711f7b65786328152e4b95537a27b8325e7d0b250cf",
         "src/empire/features/unlock_industries/query.py": "1675a62236121f89d426611f42c2203210bfdc4bded01a266c0a96b50ffec0ed",
         "src/empire/features/unlock_industries/ui.py": "622370e667c34fcbd39178c770a4d206c8b9b6c3617828d4f598c1c336167ff8",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6077,7 +6246,7 @@
         "src/empire/features/ths_capital/contract.py": "328b2f9361dca8c2e621efd7db619d20ecce2f47edbbf73c92f1c813132ec5c6",
         "src/empire/features/ths_capital/dataset.py": "b1873a5f5b2d51ff2c003f19a472857ee33f0256051745d177b3ec9255fe5328",
         "src/empire/features/ths_capital/query.py": "fca385f2605873688280af0d3bb83bbc5a515200e1ca3b130137ac04a48881bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6104,7 +6273,7 @@
         "src/empire/features/ths_capital/contract.py": "328b2f9361dca8c2e621efd7db619d20ecce2f47edbbf73c92f1c813132ec5c6",
         "src/empire/features/ths_capital/dataset.py": "b1873a5f5b2d51ff2c003f19a472857ee33f0256051745d177b3ec9255fe5328",
         "src/empire/features/ths_capital/query.py": "fca385f2605873688280af0d3bb83bbc5a515200e1ca3b130137ac04a48881bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6131,7 +6300,7 @@
         "src/empire/features/ths_capital/contract.py": "328b2f9361dca8c2e621efd7db619d20ecce2f47edbbf73c92f1c813132ec5c6",
         "src/empire/features/ths_capital/dataset.py": "b1873a5f5b2d51ff2c003f19a472857ee33f0256051745d177b3ec9255fe5328",
         "src/empire/features/ths_capital/query.py": "fca385f2605873688280af0d3bb83bbc5a515200e1ca3b130137ac04a48881bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6158,7 +6327,7 @@
         "src/empire/features/ths_capital/contract.py": "328b2f9361dca8c2e621efd7db619d20ecce2f47edbbf73c92f1c813132ec5c6",
         "src/empire/features/ths_capital/dataset.py": "b1873a5f5b2d51ff2c003f19a472857ee33f0256051745d177b3ec9255fe5328",
         "src/empire/features/ths_capital/query.py": "fca385f2605873688280af0d3bb83bbc5a515200e1ca3b130137ac04a48881bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6185,7 +6354,7 @@
         "src/empire/features/ths_capital/contract.py": "328b2f9361dca8c2e621efd7db619d20ecce2f47edbbf73c92f1c813132ec5c6",
         "src/empire/features/ths_capital/dataset.py": "b1873a5f5b2d51ff2c003f19a472857ee33f0256051745d177b3ec9255fe5328",
         "src/empire/features/ths_capital/query.py": "fca385f2605873688280af0d3bb83bbc5a515200e1ca3b130137ac04a48881bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6212,7 +6381,7 @@
         "src/empire/features/ths_capital/contract.py": "328b2f9361dca8c2e621efd7db619d20ecce2f47edbbf73c92f1c813132ec5c6",
         "src/empire/features/ths_capital/dataset.py": "b1873a5f5b2d51ff2c003f19a472857ee33f0256051745d177b3ec9255fe5328",
         "src/empire/features/ths_capital/query.py": "fca385f2605873688280af0d3bb83bbc5a515200e1ca3b130137ac04a48881bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6239,7 +6408,7 @@
         "src/empire/features/ths_capital/contract.py": "328b2f9361dca8c2e621efd7db619d20ecce2f47edbbf73c92f1c813132ec5c6",
         "src/empire/features/ths_capital/dataset.py": "b1873a5f5b2d51ff2c003f19a472857ee33f0256051745d177b3ec9255fe5328",
         "src/empire/features/ths_capital/query.py": "fca385f2605873688280af0d3bb83bbc5a515200e1ca3b130137ac04a48881bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6266,7 +6435,7 @@
         "src/empire/features/ths_capital/contract.py": "328b2f9361dca8c2e621efd7db619d20ecce2f47edbbf73c92f1c813132ec5c6",
         "src/empire/features/ths_capital/dataset.py": "b1873a5f5b2d51ff2c003f19a472857ee33f0256051745d177b3ec9255fe5328",
         "src/empire/features/ths_capital/query.py": "fca385f2605873688280af0d3bb83bbc5a515200e1ca3b130137ac04a48881bf",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6297,7 +6466,7 @@
         "src/empire/features/themes/collector.py": "d357c51bf79f7dc3b9658ef70d0094a16033b0f82e3bf0d8ce6ee8a0e78db576",
         "src/empire/features/themes/ui.py": "7d188bac024552afc49bfa8d3a3cfab128f283e1f4a883ccf45649fb2ad6758d",
         "src/empire/features/market_review/query.py": "723f4f997b890bcaeefdb707aaa35bdfdf128235f4cf75b064bd0192fb5d14ea",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6309,13 +6478,17 @@
         "src/empire/contracts/ui.py": "97ed2d32336f3bd0ae32e16dc0ddad585cf905febc44ed4641884e1c5a9d52d9",
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/industries/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "src/empire/features/industries/api.py": "bfc11ad9ede5e5ecfb92b2149b65a2c50fc725131fd1400773ccc842b3b2e641",
         "src/empire/features/industries/contract.py": "00c40a8e31fe2639bc139a26b9acce92651db829b2ab4d66e46667e7a52e777f",
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
-        "src/empire/features/market_review/etf_flows.py": "6b9848eaef5c9fcd53d8f75420f15aabc2f7c94b61c59c190af169feab0f1eff",
+        "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/market.py": "c7b02d5038ab953721d0fbf495f5274569e98a99f7f2df08e4dadd71becf0f89",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
         "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
@@ -6361,7 +6534,7 @@
         "src/empire/features/themes/query.py": "37a7952f4cd03f424796f3eb2962ae52918a90bd571d1d33e5bd584c191285db",
         "src/empire/features/themes/collector.py": "d357c51bf79f7dc3b9658ef70d0094a16033b0f82e3bf0d8ce6ee8a0e78db576",
         "src/empire/features/themes/ui.py": "7d188bac024552afc49bfa8d3a3cfab128f283e1f4a883ccf45649fb2ad6758d",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6410,7 +6583,7 @@
         "src/empire/features/themes/query.py": "37a7952f4cd03f424796f3eb2962ae52918a90bd571d1d33e5bd584c191285db",
         "src/empire/features/themes/collector.py": "d357c51bf79f7dc3b9658ef70d0094a16033b0f82e3bf0d8ce6ee8a0e78db576",
         "src/empire/features/themes/ui.py": "7d188bac024552afc49bfa8d3a3cfab128f283e1f4a883ccf45649fb2ad6758d",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6459,7 +6632,7 @@
         "src/empire/features/themes/query.py": "37a7952f4cd03f424796f3eb2962ae52918a90bd571d1d33e5bd584c191285db",
         "src/empire/features/themes/collector.py": "d357c51bf79f7dc3b9658ef70d0094a16033b0f82e3bf0d8ce6ee8a0e78db576",
         "src/empire/features/themes/ui.py": "7d188bac024552afc49bfa8d3a3cfab128f283e1f4a883ccf45649fb2ad6758d",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6508,7 +6681,7 @@
         "src/empire/features/themes/query.py": "37a7952f4cd03f424796f3eb2962ae52918a90bd571d1d33e5bd584c191285db",
         "src/empire/features/themes/collector.py": "d357c51bf79f7dc3b9658ef70d0094a16033b0f82e3bf0d8ce6ee8a0e78db576",
         "src/empire/features/themes/ui.py": "7d188bac024552afc49bfa8d3a3cfab128f283e1f4a883ccf45649fb2ad6758d",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6560,7 +6733,7 @@
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
         "scripts/migrate_yuanhang_ranges.py": "3018ea7eaf7deabb8ef80b9b833dbd9d8c2112033bcbe744e01f3ed2b49251bb",
         "src/empire/features/market_review/market.py": "c7b02d5038ab953721d0fbf495f5274569e98a99f7f2df08e4dadd71becf0f89",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6572,13 +6745,17 @@
         "src/empire/features/calendar/api.py": "e1bec20831a31d5fb10a8c7f0ea33c839213a6bab24c173238902af1f2d52ba4",
         "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/industries/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "src/empire/features/industries/api.py": "bfc11ad9ede5e5ecfb92b2149b65a2c50fc725131fd1400773ccc842b3b2e641",
         "src/empire/features/industries/contract.py": "00c40a8e31fe2639bc139a26b9acce92651db829b2ab4d66e46667e7a52e777f",
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
-        "src/empire/features/market_review/etf_flows.py": "6b9848eaef5c9fcd53d8f75420f15aabc2f7c94b61c59c190af169feab0f1eff",
+        "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
         "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
@@ -6613,7 +6790,7 @@
         "src/empire/sources/yuanhang_range_payload.py": "422a8b2051a2bb7963ec805db9219107974e919dd723423752e55e1c9e4d3e9e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
         "scripts/migrate_yuanhang_ranges.py": "3018ea7eaf7deabb8ef80b9b833dbd9d8c2112033bcbe744e01f3ed2b49251bb",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6648,7 +6825,7 @@
         "src/empire/features/yuanhang/dataset.py": "8ee9a9ddfb7152d43e0ede288a8197d76733e97f42ad770073554df21343c50b",
         "src/empire/features/yuanhang/query.py": "80378a650bbea8a380045d00d13eacb41c62730afa206c2542a8b16b85a9e356",
         "scripts/yuanhang_financial_schema.py": "d5661910c0fb9d51694c52418bc7649173e4368e99e7397523b87c30fd86e1a6",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6687,7 +6864,7 @@
         "src/empire/features/yuanhang/dataset.py": "8ee9a9ddfb7152d43e0ede288a8197d76733e97f42ad770073554df21343c50b",
         "src/empire/features/yuanhang/query.py": "80378a650bbea8a380045d00d13eacb41c62730afa206c2542a8b16b85a9e356",
         "scripts/yuanhang_financial_schema.py": "d5661910c0fb9d51694c52418bc7649173e4368e99e7397523b87c30fd86e1a6",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6725,7 +6902,7 @@
         "src/empire/features/yuanhang/repository.py": "77c4fbc854d01fd7874fcabc92f0163486a2b2dacb56589b551862ff6d52783a",
         "src/empire/features/yuanhang/dataset.py": "8ee9a9ddfb7152d43e0ede288a8197d76733e97f42ad770073554df21343c50b",
         "src/empire/features/yuanhang/query.py": "80378a650bbea8a380045d00d13eacb41c62730afa206c2542a8b16b85a9e356",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6766,7 +6943,7 @@
         "scripts/create_yuanhang_limits_schema.py": "ccc5cfd72911d48c4d9f02b0f7a9c4b2583b3629bda2fa23ac7fc353b5cdebac",
         "src/empire/features/market_review/query.py": "723f4f997b890bcaeefdb707aaa35bdfdf128235f4cf75b064bd0192fb5d14ea",
         "src/empire/features/market_review/market.py": "c7b02d5038ab953721d0fbf495f5274569e98a99f7f2df08e4dadd71becf0f89",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6780,13 +6957,17 @@
         "src/empire/features/calendar/api.py": "e1bec20831a31d5fb10a8c7f0ea33c839213a6bab24c173238902af1f2d52ba4",
         "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/industries/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "src/empire/features/industries/api.py": "bfc11ad9ede5e5ecfb92b2149b65a2c50fc725131fd1400773ccc842b3b2e641",
         "src/empire/features/industries/contract.py": "00c40a8e31fe2639bc139a26b9acce92651db829b2ab4d66e46667e7a52e777f",
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
-        "src/empire/features/market_review/etf_flows.py": "6b9848eaef5c9fcd53d8f75420f15aabc2f7c94b61c59c190af169feab0f1eff",
+        "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
         "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
@@ -6826,7 +7007,7 @@
         "scripts/create_yuanhang_limits_schema.py": "ccc5cfd72911d48c4d9f02b0f7a9c4b2583b3629bda2fa23ac7fc353b5cdebac",
         "src/empire/features/market_review/query.py": "723f4f997b890bcaeefdb707aaa35bdfdf128235f4cf75b064bd0192fb5d14ea",
         "src/empire/features/market_review/market.py": "c7b02d5038ab953721d0fbf495f5274569e98a99f7f2df08e4dadd71becf0f89",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6840,13 +7021,17 @@
         "src/empire/features/calendar/api.py": "e1bec20831a31d5fb10a8c7f0ea33c839213a6bab24c173238902af1f2d52ba4",
         "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/industries/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "src/empire/features/industries/api.py": "bfc11ad9ede5e5ecfb92b2149b65a2c50fc725131fd1400773ccc842b3b2e641",
         "src/empire/features/industries/contract.py": "00c40a8e31fe2639bc139a26b9acce92651db829b2ab4d66e46667e7a52e777f",
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
-        "src/empire/features/market_review/etf_flows.py": "6b9848eaef5c9fcd53d8f75420f15aabc2f7c94b61c59c190af169feab0f1eff",
+        "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
         "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
@@ -6884,7 +7069,7 @@
         "src/empire/features/yuanhang_limits/dataset.py": "dfd92f4dc51be835dc43b4803f20b345f70997d605e9205eae2ddbbcb44f2e95",
         "src/empire/features/yuanhang_limits/query.py": "d6816d0122b899dce026d2416894337c03108aaac75d670a28b106bbb7e087b5",
         "scripts/create_yuanhang_limits_schema.py": "ccc5cfd72911d48c4d9f02b0f7a9c4b2583b3629bda2fa23ac7fc353b5cdebac",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6926,7 +7111,7 @@
         "src/empire/features/hot_list/contract.py": "581052c7cb0bc0fcf57dae611542545a0185345108bd29d9da0da659ed4f26c2",
         "src/empire/features/hot_list/dataset.py": "958204b040a00dbdab57aac16dd63712f86cd88bf5fe7140a076e49430a28d98",
         "src/empire/features/hot_list/query.py": "9d3cd7d8b8f5dc6041f15eab71e041a826dff05f60c0143e2f84da0fde8914d9",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6953,7 +7138,7 @@
         "src/empire/features/hot_list/contract.py": "581052c7cb0bc0fcf57dae611542545a0185345108bd29d9da0da659ed4f26c2",
         "src/empire/features/hot_list/dataset.py": "958204b040a00dbdab57aac16dd63712f86cd88bf5fe7140a076e49430a28d98",
         "src/empire/features/hot_list/query.py": "9d3cd7d8b8f5dc6041f15eab71e041a826dff05f60c0143e2f84da0fde8914d9",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -6980,7 +7165,7 @@
         "src/empire/features/hot_list/contract.py": "581052c7cb0bc0fcf57dae611542545a0185345108bd29d9da0da659ed4f26c2",
         "src/empire/features/hot_list/dataset.py": "958204b040a00dbdab57aac16dd63712f86cd88bf5fe7140a076e49430a28d98",
         "src/empire/features/hot_list/query.py": "9d3cd7d8b8f5dc6041f15eab71e041a826dff05f60c0143e2f84da0fde8914d9",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7007,7 +7192,7 @@
         "src/empire/features/margin/contract.py": "63fd4e7ce66947e5ffeaac30565529f50b954646745f6bf71165e6dcae4c656a",
         "src/empire/features/margin/dataset.py": "767a7bf7410ace672ca584d61292eb65e3269cc80eaf03eb1a9ebfba86b891da",
         "src/empire/features/margin/query.py": "7a313f8884ae79ca90f9e517dce06d3ff6cf56f2c51ad5dd152a7293afa89269",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7035,7 +7220,7 @@
         "src/empire/features/margin/contract.py": "63fd4e7ce66947e5ffeaac30565529f50b954646745f6bf71165e6dcae4c656a",
         "src/empire/features/margin/dataset.py": "767a7bf7410ace672ca584d61292eb65e3269cc80eaf03eb1a9ebfba86b891da",
         "src/empire/features/margin/query.py": "7a313f8884ae79ca90f9e517dce06d3ff6cf56f2c51ad5dd152a7293afa89269",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7063,7 +7248,7 @@
         "src/empire/features/industry_margin/contract.py": "7698ac401b13faf71fbc08b31e19068c923044a0fe421d7d2b0a0c3adf3271ba",
         "src/empire/features/industry_margin/dataset.py": "13fab2d4800de3ce699352a07c220a393877f30770917ef425a508f599acdef3",
         "src/empire/features/industry_margin/query.py": "075ecb85001c33013c45b30adc4394a69cde9863988659f074a67c309663d932",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7089,7 +7274,7 @@
         "src/empire/features/industry_margin/contract.py": "7698ac401b13faf71fbc08b31e19068c923044a0fe421d7d2b0a0c3adf3271ba",
         "src/empire/features/industry_margin/dataset.py": "13fab2d4800de3ce699352a07c220a393877f30770917ef425a508f599acdef3",
         "src/empire/features/industry_margin/query.py": "075ecb85001c33013c45b30adc4394a69cde9863988659f074a67c309663d932",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7115,7 +7300,7 @@
         "src/empire/features/market_margin/contract.py": "7426457362317f25b0905b80c0e75c8c7ad438106addc728338d2705425da8a6",
         "src/empire/features/market_margin/dataset.py": "ee221142eddbb122b0850061ec086cf3863535ba184ba7fc731d142b4e76b785",
         "src/empire/features/market_margin/query.py": "007f107e13bb5ced92e94b99719f239639e2902ac0f9921dc7e4a9f0253ee2b9",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7141,7 +7326,7 @@
         "src/empire/features/market_margin/contract.py": "7426457362317f25b0905b80c0e75c8c7ad438106addc728338d2705425da8a6",
         "src/empire/features/market_margin/dataset.py": "ee221142eddbb122b0850061ec086cf3863535ba184ba7fc731d142b4e76b785",
         "src/empire/features/market_margin/query.py": "007f107e13bb5ced92e94b99719f239639e2902ac0f9921dc7e4a9f0253ee2b9",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7168,7 +7353,7 @@
         "src/empire/features/graymarket/dataset.py": "4fc3a2a913c56fcf2f6fcc54583f8055a5d0862d77fa99e4646e001429068335",
         "src/empire/features/graymarket/query.py": "d989dfe9dd05f5e7bcc6d3768fe96918834c9f428ce49b81481fc16ac37ce2bc",
         "src/empire/features/market_review/market.py": "c7b02d5038ab953721d0fbf495f5274569e98a99f7f2df08e4dadd71becf0f89",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7179,6 +7364,10 @@
         "src/empire/contracts/security.py": "13caf2440c3514fb5b5e554a733b70800925147fe31f9a3dde21fb94ee982b6a",
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/graymarket/__init__.py": "8915eaa530340b6ed02f8e60d993ce774338772ecb39df096b6686a81cffdf41",
         "src/empire/features/graymarket/codec.py": "72f37d8e9d2988ce71c4e541b21c833df2282c3ba299227e7fc2419f1f7a903b",
@@ -7189,7 +7378,7 @@
         "src/empire/features/industries/contract.py": "00c40a8e31fe2639bc139a26b9acce92651db829b2ab4d66e46667e7a52e777f",
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
-        "src/empire/features/market_review/etf_flows.py": "6b9848eaef5c9fcd53d8f75420f15aabc2f7c94b61c59c190af169feab0f1eff",
+        "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
         "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
@@ -7214,7 +7403,7 @@
         "src/empire/features/graymarket/dataset.py": "4fc3a2a913c56fcf2f6fcc54583f8055a5d0862d77fa99e4646e001429068335",
         "src/empire/features/graymarket/query.py": "d989dfe9dd05f5e7bcc6d3768fe96918834c9f428ce49b81481fc16ac37ce2bc",
         "src/empire/features/market_review/market.py": "c7b02d5038ab953721d0fbf495f5274569e98a99f7f2df08e4dadd71becf0f89",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7225,6 +7414,10 @@
         "src/empire/contracts/security.py": "13caf2440c3514fb5b5e554a733b70800925147fe31f9a3dde21fb94ee982b6a",
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/graymarket/__init__.py": "8915eaa530340b6ed02f8e60d993ce774338772ecb39df096b6686a81cffdf41",
         "src/empire/features/graymarket/codec.py": "72f37d8e9d2988ce71c4e541b21c833df2282c3ba299227e7fc2419f1f7a903b",
@@ -7235,7 +7428,7 @@
         "src/empire/features/industries/contract.py": "00c40a8e31fe2639bc139a26b9acce92651db829b2ab4d66e46667e7a52e777f",
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
-        "src/empire/features/market_review/etf_flows.py": "6b9848eaef5c9fcd53d8f75420f15aabc2f7c94b61c59c190af169feab0f1eff",
+        "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
         "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
@@ -7259,7 +7452,7 @@
         "src/empire/features/fx/contract.py": "b4de943404c66580a8cb98ecbba2087d4429f613486db70494b6c940611b7821",
         "src/empire/features/fx/dataset.py": "dfde8d0ba869c26ffda40c34fbc21e59301791040cba661e23964d97173e4b31",
         "src/empire/features/fx/query.py": "561c272cea111ad314a71c84e936d8d58402f3640d04584eb4a5fe2169a40812",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7284,7 +7477,7 @@
         "src/empire/features/fx/contract.py": "b4de943404c66580a8cb98ecbba2087d4429f613486db70494b6c940611b7821",
         "src/empire/features/fx/dataset.py": "dfde8d0ba869c26ffda40c34fbc21e59301791040cba661e23964d97173e4b31",
         "src/empire/features/fx/query.py": "561c272cea111ad314a71c84e936d8d58402f3640d04584eb4a5fe2169a40812",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7309,7 +7502,7 @@
         "src/empire/features/yuanhang_indices/catalog_dataset.py": "b622f042cbe0a95cf27017834ff23a75d2713e4c111a4796a8e70508ecb99e68",
         "src/empire/features/yuanhang_indices/query.py": "c6806e6a3e8bc056230dc8b20c71715e101742806d3c68d22851b7274c2344cb",
         "src/empire/features/yuanhang_indices/price_reads.py": "f808c5d083c9fb4ae97debb48893fd7d527392da2e69a71852ce6ca0ca50cb29",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7340,7 +7533,7 @@
         "src/empire/features/yuanhang_indices/member_dataset.py": "b6336c2a34d67a5e0d959a6bc303b6f3b15c24da533b55623857d990b46ed47f",
         "src/empire/features/yuanhang_indices/query.py": "c6806e6a3e8bc056230dc8b20c71715e101742806d3c68d22851b7274c2344cb",
         "src/empire/features/yuanhang_indices/audits.py": "9fe7b5551bbd5c72b59d8da5fd72aff11a9e471504b8afe1fe61e0a1c5a38c4d",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7369,7 +7562,7 @@
         "src/empire/features/yuanhang_indices/member_dataset.py": "b6336c2a34d67a5e0d959a6bc303b6f3b15c24da533b55623857d990b46ed47f",
         "src/empire/features/yuanhang_indices/query.py": "c6806e6a3e8bc056230dc8b20c71715e101742806d3c68d22851b7274c2344cb",
         "src/empire/features/yuanhang_indices/audits.py": "9fe7b5551bbd5c72b59d8da5fd72aff11a9e471504b8afe1fe61e0a1c5a38c4d",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7399,7 +7592,7 @@
         "src/empire/features/yuanhang_indices/price_reads.py": "f808c5d083c9fb4ae97debb48893fd7d527392da2e69a71852ce6ca0ca50cb29",
         "src/empire/features/yuanhang_indices/price_audit.py": "0d489000639d9760c9542a6514d5efdfc6c3af8e92c18ac6ec380a016e6ab959",
         "src/empire/features/market_review/market.py": "c7b02d5038ab953721d0fbf495f5274569e98a99f7f2df08e4dadd71becf0f89",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7408,13 +7601,17 @@
         "src/empire/contracts/security.py": "13caf2440c3514fb5b5e554a733b70800925147fe31f9a3dde21fb94ee982b6a",
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
         "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
         "src/empire/features/industries/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "src/empire/features/industries/api.py": "bfc11ad9ede5e5ecfb92b2149b65a2c50fc725131fd1400773ccc842b3b2e641",
         "src/empire/features/industries/contract.py": "00c40a8e31fe2639bc139a26b9acce92651db829b2ab4d66e46667e7a52e777f",
         "src/empire/features/industries/dataset.py": "7b410397dfc30fcacf947f2e7646c9f33ca1b3043551e5b3748a10e3392c92ca",
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
-        "src/empire/features/market_review/etf_flows.py": "6b9848eaef5c9fcd53d8f75420f15aabc2f7c94b61c59c190af169feab0f1eff",
+        "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
         "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
@@ -7444,7 +7641,7 @@
         "src/empire/features/yuanhang_indices/price_dataset.py": "63516c791d669b7397b201356cd08bba49e49d0a6309c58f2ea7281dc8a2d959",
         "src/empire/features/yuanhang_indices/price_query.py": "29b1438a62304407cd7768111fdd19727ed2389035b0548ff598134b517be5de",
         "src/empire/features/yuanhang_indices/price_audit.py": "0d489000639d9760c9542a6514d5efdfc6c3af8e92c18ac6ec380a016e6ab959",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7483,7 +7680,7 @@
         "src/empire/features/yuanhang_etf/catalog_dataset.py": "db916276ece87df87cc126283cd9c3cbe7b558fb367cf9dc6d4ca5cf9f07d914",
         "src/empire/features/yuanhang_etf/query.py": "deef04bb19f773f1267efd855fdbba7106d513545ab75c9f076d902ce2dba2e0",
         "src/empire/features/yuanhang_etf/price_reads.py": "e197af63b0a09ef2c43aa65afe50dd80f5b5597dfc0663d3faf05086b8ed02f8",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7512,7 +7709,7 @@
         "src/empire/features/yuanhang_etf/price_dataset.py": "9e6ca6db31385a2ffc09937e4557662fa93d91e598cd05971a63d2d978d4fc48",
         "src/empire/features/yuanhang_etf/price_reads.py": "e197af63b0a09ef2c43aa65afe50dd80f5b5597dfc0663d3faf05086b8ed02f8",
         "src/empire/features/yuanhang_etf/price_audit.py": "42035573ad195dea4a7321813c344447b1b6ece315ec5776e25944b52605f434",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7542,7 +7739,7 @@
         "src/empire/features/yuanhang_etf/price_dataset.py": "9e6ca6db31385a2ffc09937e4557662fa93d91e598cd05971a63d2d978d4fc48",
         "src/empire/features/yuanhang_etf/price_query.py": "51f4010db02619086e8d4fae08278d8f1ad858b83a5cf90d359d750d12c511a1",
         "src/empire/features/yuanhang_etf/price_audit.py": "42035573ad195dea4a7321813c344447b1b6ece315ec5776e25944b52605f434",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7578,7 +7775,7 @@
       "sources": {
         "src/empire/features/etf_fundamentals/share_dataset.py": "5271c3dab49d9a57f11b5c2600d96cdf9b2310ca1c480fad03be751c9e14db69",
         "src/empire/features/etf_fundamentals/query.py": "88b5fd60063849bbd8a2c273c573a6bcc3f7f23043d902186524d970cd361263",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7602,7 +7799,7 @@
         "sql/schema.sql#etf_daily_share": "8237a39119e535fe44036ab8a5ce15921dab3dc742464942b2b89f8451f7d043",
         "sql/business-schema.json#etf_daily_share": "603eeecc4a94d2ca75bcddced2261962db1fa8704ab17a4f1527bb583a9085e3"
       },
-      "content_sha256": "87ce2340b46916438a5b9214680afb79350d4878c9ca6bede83e77d4c01c76e1",
+      "content_sha256": "02bb38652e1c3cbe4cd510830a8d665edc0927d68822b1abf949841aad79c944",
       "documentation": {
         "MySQL etf_daily_share": {
           "owner": "etf_fundamentals",
@@ -7614,7 +7811,7 @@
       "sources": {
         "src/empire/features/etf_fundamentals/share_dataset.py": "5271c3dab49d9a57f11b5c2600d96cdf9b2310ca1c480fad03be751c9e14db69",
         "src/empire/features/etf_fundamentals/query.py": "88b5fd60063849bbd8a2c273c573a6bcc3f7f23043d902186524d970cd361263",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7638,7 +7835,7 @@
         "sql/schema.sql#etf_share_day": "53d08cb5d55c855423996975989aaeb905eb7c0f9465ae08f3b69c6cb4e7bf4a",
         "sql/business-schema.json#etf_share_day": "df93f023cc8ee3502ae7846e4da7a0664ff5efbafddcdd643a295f5d817987e7"
       },
-      "content_sha256": "176341c1e4d4335d6a86aa1ad0478a0cf73027eb36d5ad9edf72af24d9859cf9",
+      "content_sha256": "737beb2b10329e97296f58f7502cfb6a4e7cf1e102cbba7fbf555b74eb026baf",
       "documentation": {
         "MySQL etf_share_day": {
           "owner": "etf_fundamentals",
@@ -7650,7 +7847,7 @@
       "sources": {
         "src/empire/features/etf_fundamentals/nav_dataset.py": "0d0ce6e0f539d30dc4d6aae5a65848cbc5cd3b548e9a88b34804fab339749800",
         "src/empire/features/etf_fundamentals/query.py": "88b5fd60063849bbd8a2c273c573a6bcc3f7f23043d902186524d970cd361263",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7674,7 +7871,7 @@
         "sql/schema.sql#etf_daily_nav": "1c169efa74d3a4d8fcea339349c736eb65fb9f8407c6d88e35cbd0306e76b72a",
         "sql/business-schema.json#etf_daily_nav": "7c20168c035573eedbcc4ea3621046ace45158cc98d59ee7a64f86faa2a90d18"
       },
-      "content_sha256": "8ebed59145f84f8561b6dede4e6aa20b60996588c47ec4d8cd8ae1a5f8528cea",
+      "content_sha256": "9a9061238b13adf42ef5f06ff5216c2baa6b2dad5767d9748ef26e75a6862518",
       "documentation": {
         "MySQL etf_daily_nav": {
           "owner": "etf_fundamentals",
@@ -7686,7 +7883,7 @@
       "sources": {
         "src/empire/features/etf_fundamentals/nav_dataset.py": "0d0ce6e0f539d30dc4d6aae5a65848cbc5cd3b548e9a88b34804fab339749800",
         "src/empire/features/etf_fundamentals/query.py": "88b5fd60063849bbd8a2c273c573a6bcc3f7f23043d902186524d970cd361263",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7710,11 +7907,131 @@
         "sql/schema.sql#etf_nav_year": "4e62a41f3de8b5c4b66146575f53fbe156605855e25a816198ff06f72d92a88a",
         "sql/business-schema.json#etf_nav_year": "e5e3b59439245682550f88a4992eeca39c280d2d13adb741263c830bb7327d08"
       },
-      "content_sha256": "ababc3ddba87ba2c12c37858b79df23c473eff2302e27fc2dd3019a0ecfc85d7",
+      "content_sha256": "06b08e7523ce9ab8ec45afc7590136ce91c93d1af4893e8d698db1999fa99c21",
       "documentation": {
         "MySQL etf_nav_year": {
           "owner": "etf_fundamentals",
           "path": "src/empire/features/etf_fundamentals/docs/help/db-etf_nav_year.md"
+        }
+      }
+    },
+    "mysql:etf_valuation_basis": {
+      "sources": {
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+        "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
+        "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
+        "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
+        "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
+        "src/empire/contracts/business_schema.py": "7004f3ad6f6c6184a88b3f510db382da876e9b3ba17ad2d50117a77bb28c47cc",
+        "src/empire/contracts/plugin.py": "1057f95a32c15ac1474e65453f5f2fac3ac19bac3421cb80aa94749f57ce274c",
+        "src/empire/contracts/preparation.py": "c8ddc2082251547a04976f800fc5fcbc285607ff1116faaccf974e1ff5cac4b0",
+        "src/empire/contracts/preparation_scope.py": "e2ac28262e5f9784c07438d77a6fddf286857fee7c8e41d209b8ec124dc8b35c",
+        "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
+        "src/empire/features/calendar/__init__.py": "18dc263c87a8af06b933250d82de9de35a00cf5d8c8de5eed34eb5cea055fcbe",
+        "src/empire/features/calendar/api.py": "e1bec20831a31d5fb10a8c7f0ea33c839213a6bab24c173238902af1f2d52ba4",
+        "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
+        "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+        "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+        "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+        "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+        "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
+        "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
+        "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
+        "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
+        "sql/schema.sql#etf_valuation_basis": "1405f6a7b945a11f3bb42a3090733c242ece8e7872d2ddde35ca74925cf768d3",
+        "sql/business-schema.json#etf_valuation_basis": "a796e2dca73b0db408b4e68359ffc424a361b4caf2aa7cda8007836504ed2da5"
+      },
+      "content_sha256": "a75f07bdade0238ffa0f16220574c18a4a0d4fe4f6ccc380d9c93d8f4267429c",
+      "documentation": {
+        "MySQL etf_valuation_basis": {
+          "owner": "etf_fundamentals",
+          "path": "src/empire/features/etf_fundamentals/docs/help/db-etf_valuation_basis.md"
+        }
+      }
+    },
+    "mysql:etf_share_adjustment_event": {
+      "sources": {
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+        "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
+        "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
+        "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
+        "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
+        "src/empire/contracts/business_schema.py": "7004f3ad6f6c6184a88b3f510db382da876e9b3ba17ad2d50117a77bb28c47cc",
+        "src/empire/contracts/plugin.py": "1057f95a32c15ac1474e65453f5f2fac3ac19bac3421cb80aa94749f57ce274c",
+        "src/empire/contracts/preparation.py": "c8ddc2082251547a04976f800fc5fcbc285607ff1116faaccf974e1ff5cac4b0",
+        "src/empire/contracts/preparation_scope.py": "e2ac28262e5f9784c07438d77a6fddf286857fee7c8e41d209b8ec124dc8b35c",
+        "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
+        "src/empire/features/calendar/__init__.py": "18dc263c87a8af06b933250d82de9de35a00cf5d8c8de5eed34eb5cea055fcbe",
+        "src/empire/features/calendar/api.py": "e1bec20831a31d5fb10a8c7f0ea33c839213a6bab24c173238902af1f2d52ba4",
+        "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
+        "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+        "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+        "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+        "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+        "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
+        "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
+        "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
+        "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
+        "sql/schema.sql#etf_share_adjustment_event": "26a34e97d12aaa5c6aab8f044a0724403cef7d18c5e6ab2acac5f28d08c284e3",
+        "sql/business-schema.json#etf_share_adjustment_event": "77c60cdfddd3230c95ed79103d6fd123333384eb2893925ada41434e7e092237"
+      },
+      "content_sha256": "f0d65e7c4d00486ce7e80cbc793cb3c0292a9179c620c072952204d80c59cba7",
+      "documentation": {
+        "MySQL etf_share_adjustment_event": {
+          "owner": "etf_fundamentals",
+          "path": "src/empire/features/etf_fundamentals/docs/help/db-etf_share_adjustment_event.md"
+        }
+      }
+    },
+    "mysql:etf_share_event_year": {
+      "sources": {
+        "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+        "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+        "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
+        "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
+        "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
+        "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
+        "src/empire/contracts/business_schema.py": "7004f3ad6f6c6184a88b3f510db382da876e9b3ba17ad2d50117a77bb28c47cc",
+        "src/empire/contracts/plugin.py": "1057f95a32c15ac1474e65453f5f2fac3ac19bac3421cb80aa94749f57ce274c",
+        "src/empire/contracts/preparation.py": "c8ddc2082251547a04976f800fc5fcbc285607ff1116faaccf974e1ff5cac4b0",
+        "src/empire/contracts/preparation_scope.py": "e2ac28262e5f9784c07438d77a6fddf286857fee7c8e41d209b8ec124dc8b35c",
+        "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
+        "src/empire/features/calendar/__init__.py": "18dc263c87a8af06b933250d82de9de35a00cf5d8c8de5eed34eb5cea055fcbe",
+        "src/empire/features/calendar/api.py": "e1bec20831a31d5fb10a8c7f0ea33c839213a6bab24c173238902af1f2d52ba4",
+        "src/empire/features/calendar/contract.py": "316ddc5998838b52185d9f38e69c9271ba9d689aa95a9dc305f8a1794332e382",
+        "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+        "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+        "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+        "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+        "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+        "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+        "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+        "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+        "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
+        "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
+        "src/empire/sources/__init__.py": "0b5d8ac7c7f3b2423a003040476e948fd5d02ea64d18ee62c9c525270969d95e",
+        "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
+        "sql/schema.sql#etf_share_event_year": "5f821db4095be35832dbf1bc88d219529629376c72545c0aaf0d8eba87800540",
+        "sql/business-schema.json#etf_share_event_year": "1b12a14ccedad64b8715fa840e6fb25ef6a8ea801626fda58567f60c06abf651"
+      },
+      "content_sha256": "cf6fc79c4a7d744b0f23b8f8976071cc1bb4484ec6e7a0dc982d1cb1d845dd3f",
+      "documentation": {
+        "MySQL etf_share_event_year": {
+          "owner": "etf_fundamentals",
+          "path": "src/empire/features/etf_fundamentals/docs/help/db-etf_share_event_year.md"
         }
       }
     },
@@ -7749,7 +8066,7 @@
         "src/empire/features/capital_actions/query.py": "4dcddb21d58bec763d3c3f26470fd5325d83ad327d0208f4793e4c544ced59f2",
         "src/empire/diagnostics/redis_evidence.py": "471787ef0c3edeec73b168920dbe46144503715cfd4d7690ce74c1459270caba",
         "src/empire/features/capital_actions/preparation.py": "51fd84b330b0262425238151d7ea614ef567acdb5c1e73e97328f20a4c31b3ba",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7777,7 +8094,7 @@
         "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
         "src/empire/plugins/pipeline/__init__.py": "5bc21e78444728cd50b6ddaf95ef5a50416f7ca8f0e1caf8bf84c939b96bb22b"
       },
-      "content_sha256": "d9751eaf8b6eadebdb845fd07ecee48eeffc468cd150d836fd522dd867a47101",
+      "content_sha256": "07cab6bb2c033c504daff0317bafbdf6d9d660c8764d7670543a5f7b50869677",
       "documentation": {
         "Redis checkpoint": {
           "owner": "shared",
@@ -7791,7 +8108,7 @@
         "src/empire/plugins/pipeline/archive.py": "2f4c163b5d6c4d3be5a5b4bf480451e2ad43164d82549bda3ab452b771416cd8",
         "src/empire/features/capital_actions/preparation.py": "51fd84b330b0262425238151d7ea614ef567acdb5c1e73e97328f20a4c31b3ba",
         "src/empire/features/suspensions/coverage.py": "ca97243c66f07344d632f350c161d1641be76ad81ee6b0a2cf91de624ab68887",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7814,7 +8131,7 @@
         "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
         "src/empire/plugins/pipeline/__init__.py": "5bc21e78444728cd50b6ddaf95ef5a50416f7ca8f0e1caf8bf84c939b96bb22b"
       },
-      "content_sha256": "9c7fffc593fa33778097fbedc9edc30f00b4d12c5917bbf5f2c4af0ff16b3f70",
+      "content_sha256": "29e1cf2dd3b1145adf4b6ead5135b2373ca527fa227a1f0aa942742473319d57",
       "documentation": {
         "Redis fingerprints": {
           "owner": "shared",
@@ -7827,7 +8144,7 @@
         "src/empire/plugins/pipeline/fingerprints.py": "80a671107f6588059708c9f742d42ecd368efdda6a641cf99c68d9520f7b8c82",
         "src/empire/features/capital_actions/preparation.py": "51fd84b330b0262425238151d7ea614ef567acdb5c1e73e97328f20a4c31b3ba",
         "src/empire/features/suspensions/coverage.py": "ca97243c66f07344d632f350c161d1641be76ad81ee6b0a2cf91de624ab68887",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7848,7 +8165,7 @@
         "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
         "src/empire/plugins/pipeline/__init__.py": "5bc21e78444728cd50b6ddaf95ef5a50416f7ca8f0e1caf8bf84c939b96bb22b"
       },
-      "content_sha256": "cdc3b6c8310735866bfa6bf7da5a5d77c95e655a66834e59c0dd098346fc44c8",
+      "content_sha256": "f0abcc51cc5b2a81651b24d94030c24c7c20e3f6d5babdbe8487aa77430d101b",
       "documentation": {
         "Redis fingerprint-expiry": {
           "owner": "shared",
@@ -7861,7 +8178,7 @@
         "src/empire/features/stocks/dataset.py": "7d07c0f805cef4fb7e5fd600c1862b4f63c1b464f35829ee73d85fb5f5d17a99",
         "src/empire/plugins/pipeline/archive.py": "2f4c163b5d6c4d3be5a5b4bf480451e2ad43164d82549bda3ab452b771416cd8",
         "src/empire/features/stocks/confirmation.py": "6bf02e3cc873cb3a4e09b729a1a1d0a75e19b20b1b3a272fa202d76aa0c7a268",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7890,7 +8207,7 @@
         "src/empire/features/stocks/dataset.py": "7d07c0f805cef4fb7e5fd600c1862b4f63c1b464f35829ee73d85fb5f5d17a99",
         "src/empire/plugins/pipeline/archive.py": "2f4c163b5d6c4d3be5a5b4bf480451e2ad43164d82549bda3ab452b771416cd8",
         "src/empire/features/stocks/confirmation.py": "6bf02e3cc873cb3a4e09b729a1a1d0a75e19b20b1b3a272fa202d76aa0c7a268",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -7941,7 +8258,7 @@
         "src/empire/plugins/collection/control.py": "82fa874bdf14c073156d24ec6dde3daefe4929bedd2fd233030f0c6aad8c470c",
         "src/empire/features/financial_statements/query.py": "851b776128c1bc52dfd113e116374b72b9114fcd7951661816923d683f7080e8",
         "src/empire/diagnostics/redis_evidence.py": "471787ef0c3edeec73b168920dbe46144503715cfd4d7690ce74c1459270caba",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/archive_version.py": "e472a6abd410311590d5433f4ddec7b0170053dd96f103e45665adc90b71cf85",
@@ -8115,7 +8432,7 @@
       "sources": {
         "src/empire/features/preparation/cache.py": "9f3032bb978eb577a07674091e4c52766a05c8709aeac46b06239c70bdc8bbb8",
         "src/empire/features/preparation/query.py": "6b413df71c7e963209dc188b5206f033d9c0973ef1d06c2fd8acb5e007a20db5",
-        "sql/business-schema.json": "f2e6609cb99a640080ccf8d373c627a540870a1b8c88939dc06e3a2c5621f466",
+        "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
         "src/empire/contracts/business_schema.py": "7004f3ad6f6c6184a88b3f510db382da876e9b3ba17ad2d50117a77bb28c47cc",
@@ -8130,7 +8447,7 @@
         "src/empire/features/preparation/catalog.py": "ecc7f05074d02f1bd1722c7ce2a0c682bef9d72f31864c8368f8011f2b74a2c1",
         "src/empire/features/preparation/computation.py": "b1eb464cad52c237996626581868d61ebe63bdd735af1fad5fe708a754145d19",
         "src/empire/features/preparation/definition.py": "afc240589f112c3520186b3d06341c6cdeed320f11d2d3bb664ae3631850dad1",
-        "src/empire/features/preparation/etf.py": "602d0b111884c90cee55165d2c4580441b05e8365ede6c0d65538748490eeba3",
+        "src/empire/features/preparation/etf.py": "e1e5d85213bb5cb1e1d7e5b6bd3bef46ab13a0abd9cc5eedf18938c87d6f2d8c",
         "src/empire/features/preparation/events.py": "0021c4e3be694d50727bd4eb6c4b25cea442397ec476de29100a148d8a59f175",
         "src/empire/features/preparation/existing.py": "d79f7fbaa3f44ccd89fd1e080935fdb0986bb2e137971f15d5183d4508a4d74c",
         "src/empire/features/preparation/foundation.py": "2d94bce89d362bc15331db4527238eb85890b27bb7d73abebfd6695ffeafdccb",

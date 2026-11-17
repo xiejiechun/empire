@@ -1,5 +1,6 @@
 import { Alert, Tag } from 'antd';
 import { Detail } from './ReviewSections';
+import EtfDetails from './EtfDetails';
 import { signed } from './report';
 import type { CapitalStock, EtfEstimate, MarketData, SectorRow } from './useMarket';
 
@@ -40,13 +41,8 @@ export default function Capital({ data, loading, error }: { data?: MarketData; l
       {sectors?.issue && <p className="review-muted">板块资金暂不可用：{sectors.issue}</p>}
       <div className="review-grid-two"><SectorRanking items={sectors?.inflow} inflow /><SectorRanking items={sectors?.outflow} inflow={false} /></div>
     </div>
-    <div className="review-etf"><strong>ETF净申赎估算</strong><EtfValue title="本日" value={data?.capital?.etf?.current} /><EtfValue title={`前一交易日${data?.previous_date ? `（${data.previous_date}）` : ''}`} value={data?.capital?.etf?.previous} /></div>
-    <Detail title="ETF数据覆盖与缺项">
-      <p className="review-muted">{data?.capital?.etf?.basis || '按当前ETF目录回看'}。估算为连续两日总份额之差，扣除已证实的非申赎变动，再乘当日单位净值；不等同现金到账额。收益值不作为单位净值。</p>
-      {data?.capital?.etf?.issue && <p className="review-muted">{data.capital.etf.issue}</p>}
-      {(['current', 'previous'] as const).map(key => { const item = data?.capital?.etf?.[key]; return item && <p className="review-muted" key={key}>{key === 'current' ? '本日' : '前一交易日'}：两日份额和单位净值已具备 {item.candidate_count}/{item.target_count} 只；缺份额 {item.missing.missing_shares}、缺净值 {item.missing.missing_nav}、收益口径 {item.missing.income_only}、币种未核实 {item.missing.unknown_currency}、非申赎变动待核实 {item.missing.event_review}。后两项可能重叠。</p>; })}
-      <p className="review-muted">缺少币种或折算等事件依据的ETF暂不计入金额；缺失不填0，未收盘、休市不套用上日值。</p>
-    </Detail>
+    <div className="review-etf"><strong>ETF净申赎估算</strong>{(data?.capital?.etf?.current?.covered_count ?? 0) > 0 && <Tag color="green">含折算校正</Tag>}<EtfValue title="本日" value={data?.capital?.etf?.current} /><EtfValue title={`前一交易日${data?.previous_date ? `（${data.previous_date}）` : ''}`} value={data?.capital?.etf?.previous} /></div>
+    <Detail title="ETF数据覆盖与缺项"><EtfDetails flow={data?.capital?.etf} /></Detail>
     <Detail title="个股资金排行与口径">
       <div className="review-grid-two"><Ranking items={data?.capital?.inflow} inflow /><Ranking items={data?.capital?.outflow} inflow={false} /></div>
       <p className="review-muted">按所选日完整资金榜的含暗盘主力净流入排序，同金额按证券代码排序；榜单仅含正值或负值，最多各5只。明盘加暗盘等于含暗盘主力净流入，均为来源模型测算，不是实际暗盘成交。个股资金不等于板块资金或ETF净申赎。</p>

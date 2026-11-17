@@ -1120,6 +1120,18 @@
         "replace_range",
         "versions_on"
       ]
+    },
+    {
+      "owner": "etf_fundamentals",
+      "role": "query",
+      "modules": [
+        "empire.features.etf_fundamentals.adjustment_read"
+      ],
+      "public_symbols": [
+        "read_context",
+        "interval_context"
+      ],
+      "reason": "对复盘公开的有界批量只读证据接口；核验完整年度正文摘要和适用计价区间，其他实现仍为业务私有，不包含采集或写入"
     }
   ],
   "feature_layouts": [
@@ -1789,7 +1801,7 @@
     {
       "prefix": "empire.features.etf_fundamentals",
       "owner": "etf_fundamentals",
-      "reason": "三来源下载复用公共设施；事实与证明归档、范围查询独立",
+      "reason": "ETF份额净值及折算证据共用公共下载归档，正式范围查询及底稿独立",
       "roles": {
         "__init__": "contract",
         "bundle": "composition",
@@ -1803,7 +1815,19 @@
         "share_dataset": "dataset",
         "source": "parser",
         "ui": "ui",
-        "xlsx": "parser"
+        "xlsx": "parser",
+        "adjustment_browse": "query",
+        "adjustment_cache": "query",
+        "adjustment_collector": "collector",
+        "adjustment_contract": "contract",
+        "adjustment_dataset": "dataset",
+        "adjustment_download": "source_adapter",
+        "adjustment_math": "contract",
+        "adjustment_preparation": "query",
+        "adjustment_presentation": "ui",
+        "adjustment_query": "query",
+        "adjustment_read": "query",
+        "adjustment_source": "parser"
       }
     }
   ],

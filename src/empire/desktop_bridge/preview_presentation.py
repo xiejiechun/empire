@@ -134,7 +134,9 @@ def _filter(task, view, key):
 
 def _navigation(task, view, result):
     target, mapping = "", {}
-    if task == "tdx-hot-list":
+    if task == 'ttjj-etf-adjustments':
+        target, mapping = view.id + ':detail', dict(record_key='record_key')
+    elif task == "tdx-hot-list":
         target, mapping = view.id + ":detail", dict(security="unified_code", day="list_date")
     elif task == "ths-holders":
         target, mapping = view.id + ":detail", dict(record_key="report_key")
@@ -159,6 +161,9 @@ def _navigation(task, view, result):
 
 
 def _identity(task, view):
+    if task == 'ttjj-etf-adjustments':
+        return ['unified_code', {'events': 'event_key', 'basis': 'valid_from', 'coverage': 'event_year'}[view.fixed['kind']]]
+
     if task in ('sse-etf-shares', 'szse-etf-shares', 'ttjj-etf-nav'):
         return ['unified_code', 'nav_date' if task == 'ttjj-etf-nav' else 'share_date']
     if task in ('ths-yuanhang-etfs', 'ths-yuanhang-etf-latest'):
@@ -207,6 +212,10 @@ def _identity(task, view):
 
 
 def _content(task, view):
+    if task == 'ttjj-etf-adjustments':
+        from empire.features.etf_fundamentals.adjustment_presentation import content
+        return content(view)
+
     if task in ('sse-etf-shares', 'szse-etf-shares'):
         return 'directory', 'ETF每日总份额', '精确份额，单位份；深市次日复核。空白不填零，未采集不代表没有ETF。', 'unified_code:证券代码|name:名称|share_date:份额日期:date|total_shares:总份额:decimal:份|source_group:来源分组|source_type:来源类型|version_observed_at:有效版本观测时间'
     if task == 'ttjj-etf-nav':

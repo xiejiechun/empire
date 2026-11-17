@@ -2,6 +2,8 @@
 
 from empire.contracts.plugin import PluginManifest
 from empire.contracts.ui import NavigationContext, NavigationTarget, PageContribution
+from empire.features.etf_fundamentals.adjustment_contract import PROJECT as ADJUSTMENT_PROJECT
+from empire.features.etf_fundamentals.adjustment_contract import TABLES as ADJUSTMENT_TABLES
 from empire.features.etf_fundamentals.contract import PROJECTS
 from empire.plugins.ui.plugin import UiPlugin
 
@@ -24,7 +26,7 @@ class Ui(UiPlugin):
                 category="基金数据",
                 source=source,
                 cache_policy="lru",
-                management=NavigationTarget("collection", NavigationContext(task_id=PROJECTS[i])),
+                management=NavigationTarget("collection", NavigationContext(task_id=(*PROJECTS, ADJUSTMENT_PROJECT)[i])),
             )
             for i, (page, title, description, source, tables) in enumerate(
                 (
@@ -49,6 +51,7 @@ class Ui(UiPlugin):
                         "天天基金",
                         ("etf_daily_nav", "etf_nav_year"),
                     ),
+                    ("etf_adjustments", "ETF折算与计价依据", "实施结果、有效计价依据和年度覆盖分别查看", "天天基金", ADJUSTMENT_TABLES),
                 )
             )
         )

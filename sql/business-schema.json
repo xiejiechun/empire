@@ -74,7 +74,10 @@
     "yuanhang_etf_daily_price": "ths_yuanhang",
     "yuanhang_etf_price_year": "ths_yuanhang",
     "etf_daily_nav": "ttjj",
-    "etf_nav_year": "ttjj"
+    "etf_nav_year": "ttjj",
+    "etf_valuation_basis": "ttjj",
+    "etf_share_adjustment_event": "ttjj",
+    "etf_share_event_year": "ttjj"
   },
   "tables": [
     "capital_funding",
@@ -155,7 +158,10 @@
     "etf_daily_share",
     "etf_share_day",
     "etf_daily_nav",
-    "etf_nav_year"
+    "etf_nav_year",
+    "etf_valuation_basis",
+    "etf_share_adjustment_event",
+    "etf_share_event_year"
   ],
   "dataset_tables": {
     "ths.capital.security": "capital_funding",
@@ -218,7 +224,8 @@
     "yuanhang.etf.catalog": "yuanhang_etf",
     "yuanhang.etf.price.range": "yuanhang_etf_daily_price",
     "etf.share.day": "etf_daily_share",
-    "etf.nav.range": "etf_daily_nav"
+    "etf.nav.range": "etf_daily_nav",
+    "etf.adjustment.range": "etf_valuation_basis"
   },
   "dataset_table_groups": {
     "ths.capital.security": [
@@ -444,6 +451,11 @@
     "etf.nav.range": [
       "etf_daily_nav",
       "etf_nav_year"
+    ],
+    "etf.adjustment.range": [
+      "etf_valuation_basis",
+      "etf_share_adjustment_event",
+      "etf_share_event_year"
     ]
   },
   "primary_keys": {
@@ -733,6 +745,18 @@
     "etf_nav_year": [
       "unified_code",
       "nav_year"
+    ],
+    "etf_valuation_basis": [
+      "unified_code",
+      "valid_from"
+    ],
+    "etf_share_adjustment_event": [
+      "unified_code",
+      "event_key"
+    ],
+    "etf_share_event_year": [
+      "unified_code",
+      "event_year"
     ]
   },
   "source_overrides": {

@@ -2037,13 +2037,13 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/etf-fundamentals-capacity-20261117-r2.json"
+        "evidence": "docs/evidence/etf-fundamentals-capacity-adjustments-20261117.json"
       },
       "integrity": [
         "完整日/年度键集合与正文摘要同事务绑定；同数异集、撤回与旧区间防复活；热冷重复零业务DML；SQL失败留队、提交后安全重放；成功清队"
       ],
       "lifecycle": "docs/etf-fundamentals.md：份额近5交易日+20历史日；净值近10交易日窗口+32证券补缺；月度有界轮转，不因历史缺口反复全历史下载；未完断点优先恢复，Redis丢失按SQL事实/证明/collection_state恢复。",
-      "delivery": "新空库schema.sql；已有库显式scripts/create_etf_fundamentals_schema.py仅建四表，持锁及队列0并核对旧业务；三个任务共享下载/Redis/统一归档，启动不迁移；金额用途缺币种/事件仍显示缺项。",
+      "delivery": "新空库schema.sql；已有库显式create_etf_fundamentals_schema.py仅建四表，持锁及队列0并核对旧业务；份额/净值与独立折算计价任务统一归档，复盘只合计依据齐全样本。",
       "tests": [
         "tests/test_etf_fundamentals.py",
         "tests/test_etf_fundamentals_planning.py",
@@ -2064,18 +2064,45 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/etf-fundamentals-capacity-20261117-r2.json"
+        "evidence": "docs/evidence/etf-fundamentals-capacity-adjustments-20261117.json"
       },
       "integrity": [
         "完整日/年度键集合与正文摘要同事务绑定；同数异集、撤回与旧区间防复活；热冷重复零业务DML；SQL失败留队、提交后安全重放；成功清队"
       ],
       "lifecycle": "docs/etf-fundamentals.md：份额近5交易日+20历史日；净值近10交易日窗口+32证券补缺；月度有界轮转，不因历史缺口反复全历史下载；未完断点优先恢复，Redis丢失按SQL事实/证明/collection_state恢复。",
-      "delivery": "新空库schema.sql；已有库显式scripts/create_etf_fundamentals_schema.py仅建四表，持锁及队列0并核对旧业务；三个任务共享下载/Redis/统一归档，启动不迁移；金额用途缺币种/事件仍显示缺项。",
+      "delivery": "新空库schema.sql；已有库显式create_etf_fundamentals_schema.py仅建四表，持锁及队列0并核对旧业务；份额/净值与独立折算计价任务统一归档，复盘只合计依据齐全样本。",
       "tests": [
         "tests/test_etf_fundamentals.py",
         "tests/test_etf_fundamentals_planning.py",
         "tests/test_etf_fundamentals_lifecycle.py",
         "tests/integration/test_etf_fundamentals_archive.py"
+      ]
+    },
+    "etf.adjustment.range": {
+      "tables": [
+        "etf_valuation_basis",
+        "etf_share_adjustment_event",
+        "etf_share_event_year"
+      ],
+      "grain": "证券有效计价区间；证券事件身份；证券完整年度前缀内容证明",
+      "identity": "(unified_code,valid_from)/(unified_code,event_key)/(unified_code,event_year)；固定ttjj来源",
+      "dictionary": "docs/etf-adjustment-storage-design.md",
+      "queries": [
+        "任务列表200最多500稳定分页、按需证据；日期反查索引；复盘最多5000证券两年度，批量读至多10000头/10000依据/20000事件、16MiB事件正文"
+      ],
+      "capacity": {
+        "status": "measured",
+        "evidence": "docs/evidence/etf-adjustment-capacity-20261117.json"
+      },
+      "integrity": [
+        "精确Decimal比例和逐户舍入；正文及键摘要同事务；重复零DML、迟到旧版本、撤回同数异集、SQL失败及提交后重放、整轮清队"
+      ],
+      "lifecycle": "docs/etf-adjustment-storage-design.md：近期全池、历史16年度公平补缺/月度重核；完整单元独立入队，整轮后等待归档。",
+      "delivery": "新空库schema.sql；旧库显式create_etf_adjustment_schema.py；启动不迁移，停机清队持锁并核对原业务。",
+      "tests": [
+        "tests/test_etf_adjustment_math.py",
+        "tests/test_etf_adjustment_source.py",
+        "tests/integration/test_etf_adjustment_archive.py"
       ]
     }
   },

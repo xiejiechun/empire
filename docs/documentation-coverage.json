@@ -290,6 +290,9 @@
     ],
     "etf_ttjj_nav": [
       "ETF份额与净值"
+    ],
+    "etf_adjustments": [
+      "ETF折算与计价依据"
     ]
   },
   "guides": [
@@ -634,6 +637,9 @@
     ],
     "ttjj-etf-nav": [
       "ETF份额与净值"
+    ],
+    "ttjj-etf-adjustments": [
+      "ETF折算与计价依据"
     ]
   },
   "storage": {
@@ -1320,6 +1326,30 @@
         "sources": [
           "src/empire/features/etf_fundamentals/nav_dataset.py",
           "src/empire/features/etf_fundamentals/query.py"
+        ]
+      },
+      "etf_valuation_basis": {
+        "topic": "MySQL etf_valuation_basis",
+        "sources": [
+          "src/empire/features/etf_fundamentals/adjustment_dataset.py",
+          "src/empire/features/etf_fundamentals/adjustment_read.py",
+          "src/empire/features/etf_fundamentals/adjustment_query.py"
+        ]
+      },
+      "etf_share_adjustment_event": {
+        "topic": "MySQL etf_share_adjustment_event",
+        "sources": [
+          "src/empire/features/etf_fundamentals/adjustment_dataset.py",
+          "src/empire/features/etf_fundamentals/adjustment_read.py",
+          "src/empire/features/etf_fundamentals/adjustment_query.py"
+        ]
+      },
+      "etf_share_event_year": {
+        "topic": "MySQL etf_share_event_year",
+        "sources": [
+          "src/empire/features/etf_fundamentals/adjustment_dataset.py",
+          "src/empire/features/etf_fundamentals/adjustment_read.py",
+          "src/empire/features/etf_fundamentals/adjustment_query.py"
         ]
       }
     },

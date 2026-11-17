@@ -115,3 +115,8 @@ ETF独立于stock。目录yuanhang_etf主键unified_code；日K yuanhang_etf_dai
 两类事实分别保存：etf_daily_share主键(unified_code,share_date,source)，etf_daily_nav主键(unified_code,nav_date)，均有日期反查索引。份额合并上交所普通ETF、交易货币基金与深交所ETF精确份额，来源参与身份；净值固定天天基金，在数据集登记来源，不保存常量source列。净值与货币收益分列、源端NULL保留，七列及来源附加标记结构化，数值DECIMAL(28,10)。
 
 etf_share_day按来源×日期、etf_nav_year按证券×年度绑定键集合、内容摘要及规范版本；年度范围版本属于collection_state每项目一行中的有界证明，不新增运行表或物理Redis键。事实与覆盖同事务，相同内容不写业务DML，迟到旧响应不能复活已撤回内容。逐字段、查询预算、生命周期和限制见[ETF份额与净值](etf-fundamentals.md)及数据库参考中的四表字典。新库用schema.sql，现有库仅显式scripts/create_etf_fundamentals_schema.py建四表，启动不迁移。
+
+
+## ETF折算与计价依据
+
+etf_valuation_basis保存证券有效计价区间，etf_share_adjustment_event保存证券实际事件，etf_share_event_year保存证券年度完整正文、键集合与索引证明；固定来源ttjj。比例及前后份额DECIMAL(38,18)，不以网页四位比例计算；证据摘录最多4096字。复盘一次批量读最多两年度事件及有效依据，不新增每日合计表。完整单元修订和撤回同事务，重复不写业务DML；现有库显式scripts/create_etf_adjustment_schema.py仅建三表，停机清队持锁核对，启动不迁移。逐字段见数据库参考三表字典及[存储设计](etf-adjustment-storage-design.md)。

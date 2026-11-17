@@ -1,0 +1,49 @@
+{
+  "recorded_at": "2026-11-17T04:20:04.443653+00:00",
+  "production_changed": false,
+  "targets": [
+    {
+      "database": "empire_970fff3bb00341d0ab9a3a16e089162e_test",
+      "namespace": "empire:test:9c66310f58bd483c81e9ca8b8614a21e",
+      "before": {
+        "etf_valuation_basis": 1,
+        "etf_share_adjustment_event": 1,
+        "etf_share_event_year": 1,
+        "yuanhang_etf": 0,
+        "trade_calendar": 7993,
+        "collection_state": 1
+      },
+      "sql_removed": true,
+      "private_redis_keys_removed": 7
+    },
+    {
+      "database": "empire_9d04c5cf6704437daf1a7974ef417777_test",
+      "namespace": "empire:test:c39924479d0b412b87c956c9c5ff706a",
+      "before": {
+        "etf_valuation_basis": 1,
+        "etf_share_adjustment_event": 1,
+        "etf_share_event_year": 1,
+        "yuanhang_etf": 0,
+        "trade_calendar": 7993,
+        "collection_state": 1
+      },
+      "sql_removed": true,
+      "private_redis_keys_removed": 7
+    },
+    {
+      "database": "empire_capacity_ea624c72e7ea475aa029ae0fa98c97be_test",
+      "namespace": "empire:test:ea624c72e7ea475aa029ae0fa98c97be",
+      "before": {
+        "etf_valuation_basis": 2,
+        "etf_share_adjustment_event": 0,
+        "etf_share_event_year": 2,
+        "yuanhang_etf": 1741,
+        "trade_calendar": 13527,
+        "collection_state": 2
+      },
+      "sql_removed": true,
+      "private_redis_keys_removed": 0
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,882 @@
+{
+  "run_id": "a3c97a169e604e40a255982d33efd095",
+  "subject": "indices",
+  "started_at": "2026-11-17T03:59:12.197166+00:00",
+  "passed": false,
+  "measurements_complete": false,
+  "errors": [
+    {
+      "stage": "measurement",
+      "type": "ReadError"
+    }
+  ],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "bindings": {
+    "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+    "src/empire/features/etf_fundamentals/adjustment_cache.py": "f02079c96b6e24b3bb8a854bd8fd291a38dac31740e819f5f7cba06f9a7a11d6",
+    "src/empire/features/etf_fundamentals/adjustment_collector.py": "4d56f8b69bc747fb55a87ec4385909af196fb9724783ebc06b7229c631fc59c2",
+    "src/empire/features/etf_fundamentals/adjustment_contract.py": "6eddb763e4477fcdc3cbc9caba6539821872c61b097da182095dde5089e51738",
+    "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+    "src/empire/features/etf_fundamentals/adjustment_download.py": "aafeabd0bda8331cb51c7692ade6b50fde6156d18218a8479e87643e5e112ff5",
+    "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+    "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+    "src/empire/features/etf_fundamentals/adjustment_presentation.py": "193e9fcecb0ba059d1e9074fe1c01591efcab0b798af9c71f1333cf9dc118db7",
+    "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+    "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+    "src/empire/features/etf_fundamentals/adjustment_source.py": "9199e36b15cff3352862138a5f3abf3d46866b94706c95ff92c1128abcebb67f",
+    "src/empire/features/etf_fundamentals/bundle.py": "6c6c70d862e0b0bbb55a63bb29fd97e6b86973d62e30d1581d65b3ad773c39cf",
+    "src/empire/features/etf_fundamentals/collector.py": "795f16c30f1fe849ecc9f9ee46ba08f500c032c62d04eddf0298c924a56b6264",
+    "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+    "src/empire/features/etf_fundamentals/download.py": "f14609b298b671e5bf00f2fa163a287f365db606d7390a22a530cea48442298d",
+    "src/empire/features/etf_fundamentals/nav_dataset.py": "0d0ce6e0f539d30dc4d6aae5a65848cbc5cd3b548e9a88b34804fab339749800",
+    "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+    "src/empire/features/etf_fundamentals/preparation.py": "8c7736419f15a4f0d9d4bbc51dd5f97cb09a958f4684e23047e496340696e756",
+    "src/empire/features/etf_fundamentals/query.py": "88b5fd60063849bbd8a2c273c573a6bcc3f7f23043d902186524d970cd361263",
+    "src/empire/features/etf_fundamentals/share_dataset.py": "5271c3dab49d9a57f11b5c2600d96cdf9b2310ca1c480fad03be751c9e14db69",
+    "src/empire/features/etf_fundamentals/source.py": "21baf47bd320d3dc4638291aa3ca73026d8b08e873fcdb338730c93f5f2681fb",
+    "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
+    "src/empire/features/etf_fundamentals/xlsx.py": "a4c7e24b3a0c18b58bee81ee27fe3343a5c97fa8f615718d195f71749f83d910",
+    "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+    "scripts/verify_etf_adjustment_windows.py": "2d9a5dbd0149a24a98e9cd81f7d38ffea74ca3d91502d58d25586dd9d57b6737",
+    "scripts/verify_etf_adjustments.py": "b398e7a455afbf0aee9720e3b3c8898356c02dfd7eeffb59b37cf31778ebbb2e",
+    "scripts/capacity_session.py": "ff6839898d756dbd2686a627555a08152cc3b2b1b52222dfdcc91a953b263583",
+    "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1"
+  },
+  "feature": "etf-adjustment-real-windows",
+  "window_results": [],
+  "cash_controls": [],
+  "ordinary_controls": [],
+  "routes": {
+    "proxy_requests": 182,
+    "direct_requests": 6,
+    "fallback_requests": 6
+  },
+  "source_errors": {
+    "revision": "153",
+    "total": 153,
+    "changed": true,
+    "offset": 0,
+    "limit": 100,
+    "rows": [
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "28571127b32c4805ae9ece20ea21fe1c",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:45.832849+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "f15239dd318440e8a89121aa7b1ab9e7",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:43.404080+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "50a191409da54d2886b8adbdb9ae939b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:41.360608+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node028 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "eabf453aea8b402a9c1052f08acd06f9",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:40.893457+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node026 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "3c9a2cf9d0a0427993b34cf800f0cfe2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:39.927833+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node025 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "a2cdf207ed4b49b086c25fd74e207744",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:39.086539+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node024 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "99e2fd8de7bf4580b6b757664ca9386a",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:38.040711+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node021 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "798d5dbfd1864156aa13cd5919f06617",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:37.279773+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node020 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "0f9174705373420ebf7cda9f841f037f",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:36.086676+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node016 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "d6cecb7303dd4242a3930092168f2d01",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:35.005511+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node015 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "80754a428c264a149e6743d3df8b5f41",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:34.282242+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node014 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "2ca543966c3f4344aa727132d6f60425",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:33.409989+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node013 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "76d40a711d6d4bd092215b8484901b57",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:32.643016+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node012 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1876c8ca4a644e39bb820977a471c285",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:31.808777+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node010 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "dc705a80ba4241d796aeaf8a247b7d7b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:30.782319+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node008 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "95bedaedcd5c4b25b3453051b8e2b2f5",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:29.686419+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node007 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "0e68fbcc4a834c608e14f468dc28a6c0",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:28.815978+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node005 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1a9e937ccfa34f67aa717a5dc0edca56",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:28.238559+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node004 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "29114746f3504f3999f3d24f3664ebc3",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:27.525796+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node003 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "a4f4cc65142d45138bc4f181320f17b0",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:26.489585+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node002 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "312234b919d34abdbe3e236e287212ec",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:25.535146+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node059 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c15fc76ad3e64a6eaa8780277b0ee25c",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:24.671441+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node057 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "4eb988d822704dc5afb96bebde65bb39",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:23.769538+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node055 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "2497da0f949d4a75b180bc8e5a92555f",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:22.736328+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node052 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "26fe22db2f16466da374c20701eecab2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:21.918887+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node051 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "af4ed6ce73e848ea85174adcf4f9a579",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:20.988658+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node023 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "7085b6d4aa524e828f30ad3ecb9898f1",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:20.139997+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node050 请求失败（ProxyError），已临时隔离",
+        "id": "a7a0b8d3fa1d42348faee6446e02d223",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:02:19.023530+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node048 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "7e8f5c6e0b0b4a0c9ebf4a7e7003847c",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:58.646741+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node047 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "f9f9929fb7fa41ce96826516d5d989ef",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:57.914863+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node045 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "9b5b1c94b0414129ac8514a222868405",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:57.055030+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node043 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "0b9f4b0a10164167a1e7a56d4bd83a24",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:56.239352+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node042 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "36724ea8086e4acba776b62044a1195e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:54.664567+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node041 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "e0278cdba6cd49ab95de791536bd96c3",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:53.498589+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node040 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "21f73c52f7e140daaa7e8874c2d484b1",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:52.459703+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node039 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "54a8bd284c544fa196817c5920f07ed2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:51.612759+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node038 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "b32d891b52bb417ea98e41e741ced0ef",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:50.737128+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node037 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "23a6eebca8294f77a72eb56cf29ce23e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:49.732781+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node035 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "2326ebeb2054439e9e036e6c90b3bb1b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:48.547471+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node034 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "7eadec214d834e068e44c7addb4d6cf5",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:47.860942+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node032 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "008fc9678155451697556ba0d40d1c9e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:46.959826+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node031 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "e151b1df748d483ab4eb0cbebd471d2d",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:46.020587+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node030 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "dde06092854d450cb5415a48fdc5a8d4",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:45.169447+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node029 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "75f3b7f8a11d4658ae1f9e211ca8269b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:44.136069+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "4c348a220af24efab3c7db042cc0e237",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:35.784625+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "dec7a661840f4b59a629f553efe3fe48",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:33.463730+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "ReadError",
+        "id": "0d10bd68dc014446856324d06cf13268",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:31.283249+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node012 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "096a8563ad474f33b9cf90a91aaa5597",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:30.948401+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node010 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "a2ed00cdb65f4996823b18fceb4779e9",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:29.975614+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node008 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "8491ec9ca4af41faa88bbbf6619c9466",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:29.238694+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node007 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "b052f32786bb459d8340f9bb0ce32b5b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:28.436504+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node005 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1f055b36d32c481f968697cc36afdc7e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:27.881240+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node004 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "0b3e4b2b9185409ebd58131c66f90a0e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:27.096474+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node003 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "02a263a770164c08b03de25572250d61",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:26.127464+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node002 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "23f8dc4208e848c590ad2c20c7f7ff13",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:25.596884+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node059 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "01ae89ac03674c25a63b8c68f012eea0",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:24.769263+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node057 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "5a565a0d2cef4af1af1d45af02cbdac7",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:23.791474+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node055 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1a8f1e09fe3c4186b2318217a9f56c0f",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:22.695695+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node052 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "0245165545324e1ba6abaf9e5c526f76",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:21.855865+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node051 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "d820b922f1664bcfa7bbe9958955be83",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:20.959816+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node050 请求失败（ProxyError），已临时隔离",
+        "id": "2c76c608750346e4bbb6b866f952ff7b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:01:20.138454+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node048 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "4637876806c64a63bedc34be1b170fa9",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:59.702396+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node047 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1768674eb0604c28a87842b489d0b1ef",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:58.926365+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node045 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "80f95ca7052e46589e25fd698817fb22",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:57.751401+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node043 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1cc39e250325421aa90d5fe965793577",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:56.601545+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node042 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c3bfd93a2d124ad9837dc0c35cebc8d7",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:55.519006+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node041 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "4764e2e1ec6a4f579aae46676b86883e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:54.848550+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node040 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "8967a8cb1e584996894dfb74a038c4c2",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:53.433758+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node039 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "7b7edab8e2964812bf922d89b1718bfc",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:52.725781+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node038 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "9b42023124904a34a926d9eb0964f8b5",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:51.899901+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node037 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "964f3d36b9484fd78ca8894e39eee7df",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:51.161286+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node035 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "2af008d33daa4f4fa728e109b48da683",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:49.943767+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node034 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "3ec2f2eff2c64a68b4618615fccf9769",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:49.267505+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node032 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "8ea2325968534d139268080937e4f04f",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:48.457340+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node031 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "a77ec0bc79184f8c8a6be956547c1061",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:47.680538+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node030 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1fa5d3c30e62409abb987a12bd5301e5",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:46.839069+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node029 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "b85498f84feb45cb85ce2acd586e124f",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:46.019747+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node028 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "ce0465987f9e4ece9e28b83d94227c7e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:45.384772+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node026 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "87b09457c2444d9db16d959ec441bfcc",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:44.431287+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node025 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "09f5231eee0248189e0b9d34c6c74c79",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:43.701504+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node024 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "952b75f1abd64680afffa97a267de9ad",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:42.862138+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node023 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "fa287994645c4a8aafa9b75eb61a3016",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:42.126957+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node021 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "e76767988a0447cca96bee5c37c5096f",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:41.033533+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node020 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "7a307749255f472a8124757c2158ec17",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:40.089715+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node016 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "0daa9c9f8c2c4b968df80b11079df2fd",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:39.211125+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node015 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "25383e292c69464882635d78a8ae4ef9",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:38.335738+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node014 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "985b8320f1e7432995aee2a1f4af91dc",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:37.502246+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node013 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "a173ad40af2243a8879af985751fcb4e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:36.706989+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node008 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "162582ea04ac43199994c16e18af43dc",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:33.575676+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node007 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c8cf7bf873c4440b9d468c0e189fcb32",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:32.805032+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node005 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1fbc1c02d0934e03a3b50a6c53ba363b",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:32.127645+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node004 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "25c8cb6a41fb4410884f723043d683d0",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:31.455181+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node003 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "488b061359e341a0a7bd183a1c310130",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:30.181710+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node002 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "22f6aa2ceb064515895187d0b238dc4e",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:29.546134+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node059 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "356524ae7a9d4d308c815564dffdd140",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:28.692881+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node057 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "15554328a2364f02a461f8a15d3f4216",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:27.889924+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node055 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "cac0987cc9b04721af18bfd447cecebd",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:26.928128+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node052 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "6170fbd6ff2e4b80b4fd08ef8d71bc96",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:26.039634+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node051 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "1314c2e942004db59e6f3bd89b2d2ab0",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:25.217329+00:00",
+        "stage": "http"
+      },
+      {
+        "status_code": null,
+        "error": "代理设备 node048 请求失败（RemoteProtocolError），已临时隔离",
+        "id": "c9bcae735ddd4f0b8b906084590eb3f5",
+        "project_id": "ttjj-etf-adjustments",
+        "created_at": "2026-11-17T04:00:23.774496+00:00",
+        "stage": "http"
+      }
+    ]
+  },
+  "input_identity_verified": true,
+  "checked_at": "2026-11-17T04:02:54.550180+00:00",
+  "database": "empire_capacity_a3c97a169e604e40a255982d33efd095_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

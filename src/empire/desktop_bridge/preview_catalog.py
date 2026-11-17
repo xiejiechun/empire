@@ -17,6 +17,10 @@ class View:
 
 
 def _views(task):
+    if task == 'ttjj-etf-adjustments':
+        return [View(kind, title, 'etf.adjustments.query', 'browse', fixed={'kind': kind})
+                for kind, title in (('events', '折算与分红'), ('basis', '计价依据'), ('coverage', '事件覆盖'))]
+
     if task in ('sse-etf-shares', 'szse-etf-shares', 'ttjj-etf-nav'):
         return [View('records', '历史净值明细' if task == 'ttjj-etf-nav' else '每日总份额',
                      'etf.fundamentals.query', 'browse', fixed={'source': task.split('-')[0]})]
@@ -278,7 +282,9 @@ def views(task):
                                "directory", filters=("search",)))
     for entry in tuple(entries):
         method, mode, filters, fixed = "", "detail", (), {}
-        if task == "tdx-hot-list":
+        if task == 'ttjj-etf-adjustments':
+            method, filters, fixed = 'detail', ('record_key',), {'kind': entry.fixed['kind']}
+        elif task == "tdx-hot-list":
             method, filters = "detail", ("security", "day")
         elif task == "ths-holders":
             method, filters = "detail", ("record_key",)
