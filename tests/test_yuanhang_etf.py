@@ -36,6 +36,7 @@ def configured():
         return {code: dict(start='2026-01-01', through=through, full=kwargs.get('scope') == 'backfill', history_start=None) for code in codes}
     c.query = SimpleNamespace(catalog=AsyncMock(return_value=CATALOG), scope=AsyncMock(return_value=(
         '2026-11-13', ['2026-11-13'])), plans=AsyncMock(side_effect=plans))
+    c.query.scope_names = AsyncMock(return_value={r['code']: r['name'] for r in CATALOG})
     c.fetch = AsyncMock(return_value=(ROWS, datetime.now(UTC)))
     return c
 
@@ -169,18 +170,17 @@ async def test_etf_5000_pool_cursor_bounded_and_backfill_limited_to_64():
     assert c.fetch.await_count == 5000 and max(observed) < 16384
 
 
-async def test_etf_changed_pool_never_resumes_old_scope_and_fresh_replans():
+async def test_etf_changed_pool_resumes_frozen_scope_before_fresh_replans():
     c = configured()
     c.fetch.side_effect = ValueError('stop')
     with pytest.raises(ValueError):
         await c._round('backfill')
     c.query.catalog.return_value = CATALOG[:1]
-    with pytest.raises(ValueError, match='目录或选择范围'):
-        await c._round('backfill')
     c.fetch.side_effect = None
     c.fetch.return_value = (ROWS, datetime.now(UTC))
     await c._round('backfill', force=True)
-    assert len(c.ingest.events) == 1
+    assert len(c.ingest.events) == 2
+    assert {e.raw_payload['code'] for e in c.ingest.events} == {r['code'] for r in CATALOG}
 
 
 async def test_live_schedule_trade_calendar_manual_and_no_partial_publish():

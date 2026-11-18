@@ -1,0 +1,224 @@
+{
+  "run_id": "44b14921a3ef4137a55634183492fe30",
+  "subject": "preview",
+  "started_at": "2026-11-18T16:54:35.390404+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "bindings": {
+    "src/empire/features/yuanhang_etf/audits.py": "e1a05659eb5baf963934379d3e8d1190f8ce7a1c880b8ca991f0c4aa266576f4",
+    "src/empire/features/yuanhang_etf/bundle.py": "400770d1abcb1556c5a0e05e75c7afa94d77d5aa20f7b3deee7a6cc501e9497d",
+    "src/empire/features/yuanhang_etf/catalog_collector.py": "952d7cf104bcdea41025c34f73ee45c201a03b6fc96f0db594e8d569f33dc69c",
+    "src/empire/features/yuanhang_etf/catalog_dataset.py": "db916276ece87df87cc126283cd9c3cbe7b558fb367cf9dc6d4ca5cf9f07d914",
+    "src/empire/features/yuanhang_etf/collector_support.py": "d0e4ff7475c5e0a34b589127a0ce686d3e356b37fb350442e019467bd380805a",
+    "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
+    "src/empire/features/yuanhang_etf/latest.py": "27667fe8770cdec5ab9f2fff11a46c1a01e92e289ff4077e6b61a74b7f7e36c2",
+    "src/empire/features/yuanhang_etf/live.py": "53e34fe18386fdae3798858b72a0156df8e065ffa915d6a9a2f664841b9b50b4",
+    "src/empire/features/yuanhang_etf/native.py": "120d872cc8355d6a8fbd22867fd0ba63000621a1925e5d3277983d427d1eb4a6",
+    "src/empire/features/yuanhang_etf/price_audit.py": "42035573ad195dea4a7321813c344447b1b6ece315ec5776e25944b52605f434",
+    "src/empire/features/yuanhang_etf/price_collector.py": "64182292efe68ffe895ea6dc093fdd23c6d4101ebb5ee30bfa310fbb1d6cafa6",
+    "src/empire/features/yuanhang_etf/price_dataset.py": "9e6ca6db31385a2ffc09937e4557662fa93d91e598cd05971a63d2d978d4fc48",
+    "src/empire/features/yuanhang_etf/price_query.py": "b37deb55b801ea446634e5b89a88bb6c8593485c75bc324681420db09c743fae",
+    "src/empire/features/yuanhang_etf/price_reads.py": "e197af63b0a09ef2c43aa65afe50dd80f5b5597dfc0663d3faf05086b8ed02f8",
+    "src/empire/features/yuanhang_etf/price_scope.py": "50c5819e69fd57b74b743e080db4d4093839e4e4f14e2cae2c6582a843fc0d2d",
+    "src/empire/features/yuanhang_etf/quality.py": "079451e3bdd638b4e38180451152a43a4928161b987c670086a950a8002ecdfd",
+    "src/empire/features/yuanhang_etf/query.py": "deef04bb19f773f1267efd855fdbba7106d513545ab75c9f076d902ce2dba2e0",
+    "src/empire/features/yuanhang_etf/ui.py": "d23bf3cbaee7b31cdff68213baee04895a3da569f10dd8a3a213bbe331bcf3b4",
+    "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
+    "src/empire/features/yuanhang/frozen_scope.py": "783986c58c3c0f7dbcae04a5a6bf0d399a69ab013d4a24d20aa971bc5149e9c1",
+    "scripts/verify_yuanhang_etf.py": "71afc824ddb62d3a9b49b43da3ca048a98e55249bed211aba8deb93fe5456ffc",
+    "build/verify-etf-frozen-source-20261119.py": "d1712e58e701dbd8ceebccc07e4d376686acf0cff895476ef9f849171de4efc6"
+  },
+  "scope": "One fixed complete security; prior 88-security source acceptance reused; catalogue revisions covered by isolated integration",
+  "network_policy": {
+    "use_proxy": true,
+    "proxy_fallback": true
+  },
+  "prior_evidence": "docs/evidence/yuanhang-etf-real-20261116.json",
+  "catalog_count": 1742,
+  "catalog_hash": "5ba811a857bb077a79bf01d5a6d947857162f79c91b933e0596b81cc5cee9fd3",
+  "sample": [
+    "510050.SH"
+  ],
+  "fixed": [
+    "510050.SH"
+  ],
+  "seed": 20261116,
+  "sample_fraction": 0.000574052812858783,
+  "initial_price_proofs": {
+    "510050.SH": {
+      "count": 5282,
+      "hash": "0dae2c81a04720d6c0ee9458e4df5dd5b8f7deb4ea36caf7a8437ae0c659cac5",
+      "first": "2005-02-23",
+      "last": "2026-11-17",
+      "plan": {
+        "start": "1900-01-01",
+        "through": "2026-11-17",
+        "full": true,
+        "history_start": null
+      }
+    }
+  },
+  "incremental": {
+    "prior": "2026-11-17",
+    "through": "2026-11-18",
+    "proofs": {
+      "510050.SH": {
+        "start": "2026-11-05",
+        "through": "2026-11-18",
+        "count": 10,
+        "hash": "2924a4c8dd6fe575507e560e6d2b591c85dcca7b968f7a6e71642319200ce18c",
+        "first": "2026-11-05",
+        "last": "2026-11-18",
+        "plan": {
+          "start": "2026-11-05",
+          "through": "2026-11-18",
+          "full": false,
+          "history_start": "2005-02-23"
+        }
+      }
+    },
+    "routes": {
+      "proxy_requests": 1
+    }
+  },
+  "repeated_confirmed_history_requests": 0,
+  "redis_checkpoint_loss_confirmed_history_requests": 0,
+  "source_gap_codes": [],
+  "source_gap_recheck_routes": {
+    "proxy_requests": 0
+  },
+  "pending": 0,
+  "source_quality": [
+    {
+      "criterion": "fields",
+      "status": "pass"
+    },
+    {
+      "criterion": "keys",
+      "status": "pass"
+    },
+    {
+      "criterion": "coverage",
+      "status": "pass"
+    },
+    {
+      "criterion": "quality",
+      "status": "pass"
+    },
+    {
+      "criterion": "freshness",
+      "status": "pass"
+    },
+    {
+      "criterion": "temporal",
+      "status": "pass"
+    }
+  ],
+  "error_records": {
+    "ths-yuanhang-etfs": {
+      "revision": "0",
+      "total": 0,
+      "changed": true,
+      "offset": 0,
+      "limit": 100,
+      "rows": []
+    },
+    "ths-yuanhang-etf-prices": {
+      "revision": "0",
+      "total": 0,
+      "changed": true,
+      "offset": 0,
+      "limit": 100,
+      "rows": []
+    },
+    "ths-yuanhang-etf-latest": {
+      "revision": "0",
+      "total": 0,
+      "changed": true,
+      "offset": 0,
+      "limit": 100,
+      "rows": []
+    }
+  },
+  "routes": {
+    "proxy_requests": 6
+  },
+  "registration_requests": 0,
+  "statuses": {
+    "collector.yuanhang_etfs": {
+      "status": "complete",
+      "collected": 1742,
+      "network_costs": {
+        "http_attempts": 3,
+        "native_attempts": 1,
+        "native_queries": 1,
+        "authentication_http_attempts": 3,
+        "native_auth_exchanges": 1,
+        "retries": 0,
+        "observed_wire_bytes": 44463,
+        "observed_body_bytes": 5844,
+        "native_decoded_bytes": 0
+      },
+      "total_units": 1,
+      "completed_units": 1,
+      "error": "",
+      "pages": 1
+    },
+    "collector.yuanhang_etf_prices": {
+      "status": "complete",
+      "collected": 10,
+      "network_costs": {
+        "http_attempts": 0,
+        "native_attempts": 0,
+        "native_queries": 0,
+        "authentication_http_attempts": 0,
+        "native_auth_exchanges": 0,
+        "retries": 0,
+        "observed_wire_bytes": 0,
+        "observed_body_bytes": 0,
+        "native_decoded_bytes": 0
+      },
+      "total_units": 0,
+      "completed_units": 0,
+      "planned_requests": 0,
+      "maintenance_scope": "backfill",
+      "download_item_name": "个ETF",
+      "download_window_limit": 1,
+      "download_buffer_capacity": 2048,
+      "download_concurrency": 0,
+      "download_pending_pages": 0,
+      "download_ready_pages": 0,
+      "download_failed_pages": 0,
+      "download_buffer_limited": false,
+      "download_wait_reason": "idle",
+      "error": "",
+      "current_security": "510050.SH",
+      "pages": 1
+    },
+    "collector.yuanhang_etf_latest": {
+      "status": "stopped",
+      "collected": 0
+    }
+  },
+  "input_identity_verified": true,
+  "checked_at": "2026-11-18T16:55:00.338527+00:00",
+  "database": "empire_capacity_44b14921a3ef4137a55634183492fe30_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 2,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

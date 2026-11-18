@@ -28,7 +28,7 @@ SEED = 20261116
 FIXED = ['510010.SH', '510050.SH', '511010.SH', '511980.SH', '513100.SH', '518880.SH', '159653.SZ', '159915.SZ']
 
 
-async def collect(session, cfg, profiles):
+async def collect(session, cfg, profiles, *, sample_codes=None, verify_latest=True):
     original_ns = cfg['redis']['namespace']
     cfg = copy.deepcopy(cfg)
     cfg['mysql'] = session.settings
@@ -69,12 +69,13 @@ async def collect(session, cfg, profiles):
         await catalog.execute(fresh=True)
         entries = await catalog.query.catalog()
         codes = sorted(r['code'] for r in entries)
-        if not set(FIXED) <= set(codes):
+        fixed = FIXED if sample_codes is None else sample_codes
+        if not fixed or len(fixed) != len(set(fixed)) or not set(fixed) <= set(codes):
             raise ValueError('固定反例不在当前目录，需明确调整样本')
-        size = max(len(FIXED), math.ceil(len(codes)*0.05))
-        sample = sorted(FIXED + random.Random(SEED).sample(sorted(set(codes)-set(FIXED)), size-len(FIXED)))
+        size = max(len(fixed), math.ceil(len(codes)*0.05)) if sample_codes is None else len(fixed)
+        sample = sorted(fixed + random.Random(SEED).sample(sorted(set(codes)-set(fixed)), size-len(fixed)))
         session.report.update(catalog_count=len(entries), catalog_hash=digest(entries), sample=sample,
-            fixed=FIXED, seed=SEED, sample_fraction=len(sample)/len(entries))
+            fixed=fixed, seed=SEED, sample_fraction=len(sample)/len(entries))
         await manager.start('collector.yuanhang_etf_prices')
         prices = manager.registry.get('collector.yuanhang_etf_prices')
         prices.selected_codes = sample
@@ -159,6 +160,14 @@ async def collect(session, cfg, profiles):
         pending = await redis.client.xlen(redis.stream)
         if pending or routes.get('direct_requests',0) or routes.get('direct_fallbacks',0):
             raise ValueError('代理/归档清队验收失败')
+        session.report.update(initial_price_proofs=initial_proofs,
+            incremental=dict(prior=prior, through=through, proofs=incremental,
+                routes={k:after.get(k,0)-before.get(k,0) for k in after}),
+            repeated_confirmed_history_requests=0, redis_checkpoint_loss_confirmed_history_requests=0,
+            source_gap_codes=sorted(unavailable), source_gap_recheck_routes={k:routes.get(k,0)-after.get(k,0) for k in routes},
+            pending=pending, source_quality=[dict(criterion=c.criterion,status=c.status) for c in checks])
+        if not verify_latest:
+            return
         await manager.start('collector.yuanhang_etf_latest')
         live = manager.registry.get('collector.yuanhang_etf_latest')
         from sqlalchemy import event
@@ -183,12 +192,6 @@ async def collect(session, cfg, profiles):
             session.report['latest'] = dict(result=latest_result, rows=latest_count, sql_writes=len(writes))
         finally:
             event.remove(Engine,'before_cursor_execute',capture)
-        session.report.update(initial_price_proofs=initial_proofs,
-            incremental=dict(prior=prior, through=through, proofs=incremental,
-                routes={k:after.get(k,0)-before.get(k,0) for k in after}),
-            repeated_confirmed_history_requests=0, redis_checkpoint_loss_confirmed_history_requests=0,
-            source_gap_codes=sorted(unavailable), source_gap_recheck_routes={k:routes.get(k,0)-after.get(k,0) for k in routes},
-            pending=pending, source_quality=[dict(criterion=c.criterion,status=c.status) for c in checks])
     finally:
         records = manager.registry.optional('collection.records')
         if records:

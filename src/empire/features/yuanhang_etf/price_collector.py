@@ -9,6 +9,7 @@ from empire.contracts.request_cost import measured_run
 from empire.features.yuanhang_etf.collector_support import Publisher
 from empire.features.yuanhang_etf.contract import PRICE_DATASET, digest
 from empire.features.yuanhang_etf.native import fetch_daily, fetch_latest
+from empire.features.yuanhang_etf.price_scope import freeze, work_scope
 from empire.plugins.collection.unit_prefetch import prefetch_units
 from empire.sources.yuanhang_wire import EmptyHistoryResponse
 
@@ -40,7 +41,7 @@ class PriceCollector(Publisher):
             async def current(session, **kwargs):
                 return await fetch_latest(self.http, session, market, [code], project_id=self.project_id, **kwargs)
             quote = (await self.authenticated(current, reservation=reservation))[0]
-            if quote['name'] != self.catalog_names[code] or any(quote[k] is not None for k in (
+            if quote['name'] != self.catalog_names.get(code) or any(quote[k] is not None for k in (
                     'previous_close', 'open', 'high', 'low', 'latest', 'volume', 'amount')):
                 raise ValueError(code + '日K空响应与当前有值行情或目录矛盾，不能记为来源暂无') from None
             return None, observed
@@ -48,23 +49,21 @@ class PriceCollector(Publisher):
     async def _round(self, scope, *, force=False):
         state = await self.ingest.checkpoint(self.job_key)
         cursor = state['cursor']
-        catalog = await self.query.catalog(self.selected_codes)
-        self.catalog_names = {r['code']: r['name'] for r in catalog}
-        pool_hash, selection_hash = digest(catalog), digest(self.selected_codes)
-        if force and cursor.get('phase') in ('collecting', 'awaiting_archive'):
-            await self.finish(state, cursor)
-            state = await self.ingest.checkpoint(self.job_key)
-            cursor = state['cursor']
-        if cursor.get('phase') in ('collecting', 'awaiting_archive') and (
-                cursor.get('pool_hash') != pool_hash or cursor.get('selection_hash') != selection_hash):
-            if not force:
-                raise ValueError('ETF目录或选择范围已变化；请重新开始，原批次已入队消息会先确认完成')
-            await self.finish(state, cursor)
-            state = await self.ingest.checkpoint(self.job_key)
-            cursor = state['cursor']
+        active = cursor.get('phase') in ('collecting', 'awaiting_archive')
+        if active and 'scope_codes' not in cursor:
+            catalog = await self.query.catalog(self.selected_codes)
+            if (cursor.get('pool_hash') != digest(catalog)
+                    or cursor.get('selection_hash') != digest(self.selected_codes)):
+                raise ValueError('ETF旧断点缺少冻结名单且目录或选择已变化；须显式维护，保留原批次')
+            cursor = freeze(cursor, catalog)
+            state = await self.ingest.advance_checkpoint(job_key=self.job_key, expected_revision=state['revision'], cursor=cursor)
+        if active:
+            codes, work = work_scope(cursor)
         if cursor.get('phase') == 'awaiting_archive':
             return await self.finish(state, cursor)
         if cursor.get('phase') not in ('collecting', 'awaiting_archive'):
+            catalog = await self.query.catalog(self.selected_codes)
+            pool_hash, selection_hash = digest(catalog), digest(self.selected_codes)
             through, trades = await self.query.scope()
             if int(through[:4]) > 2049:
                 raise ValueError('ETF日K截止日超出已声明年度范围')
@@ -75,15 +74,16 @@ class PriceCollector(Publisher):
             work = [[r['code'], r['native_market']] for r in catalog if self.plans[r['code']]['start'] and r['code'] not in self.unavailable_codes]
             if scope == 'backfill' and not force:
                 work = work[:64]
-            cursor = dict(phase='collecting', batch_id=uuid4().hex, observed_at=datetime.now(UTC).isoformat(),
+            cursor = freeze(dict(phase='collecting', batch_id=uuid4().hex, observed_at=datetime.now(UTC).isoformat(),
                 through=through, trades=trades, scope=scope, force=force,
                 pool_hash=pool_hash, selection_hash=selection_hash,
                 work=work if scope == 'backfill' and not force else None, next_index=0,
                 next_year=1900, pages=0, collected=0,
-                source_gap_count=len(self.unavailable_codes), source_gap_examples=sorted(self.unavailable_codes)[:20])
+                source_gap_count=len(self.unavailable_codes), source_gap_examples=sorted(self.unavailable_codes)[:20]), catalog)
             state = await self.ingest.advance_checkpoint(job_key=self.job_key, expected_revision=state['revision'], cursor=cursor)
         if cursor['phase'] == 'collecting':
-            work = cursor['work'] if cursor['work'] is not None else [[r['code'], r['native_market']] for r in catalog]
+            codes, work = work_scope(cursor)
+            self.catalog_names = await self.query.scope_names(codes)
             self.plans = {}
             remaining = [c for c, _ in work[cursor['next_index']:]]
             for first in range(0, len(remaining), 64):
@@ -152,6 +152,8 @@ class PriceCollector(Publisher):
                 self.raise_gaps(state['cursor'])
                 return self.result(state['cursor'])
             first = await self._round('backfill' if fresh else 'recent', force=fresh)
+            if fresh and not first['force']:
+                first = await self._round('backfill', force=True)
             if not fresh:
                 if first['scope'] == 'backfill':
                     first = await self._round('recent')
@@ -178,4 +180,4 @@ class PriceCollector(Publisher):
 
     @staticmethod
     def result(cursor):
-        return {k: v for k, v in cursor.items() if k not in ('work', 'trades', 'current_plan')}
+        return {k: v for k, v in cursor.items() if k not in ('work', 'trades', 'current_plan', 'scope_codes')}

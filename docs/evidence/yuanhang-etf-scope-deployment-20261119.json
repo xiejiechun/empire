@@ -1,0 +1,151 @@
+{
+  "release_id": "668bf54efa334507bc1c345e2de5b0a0",
+  "kind": "local-development-launcher",
+  "portable": false,
+  "test_scope": {
+    "mode": "explicit_sample",
+    "files": [
+      "tests/integration/test_etf_frozen_scope_pipeline.py",
+      "tests/integration/test_yuanhang_etf_archive.py",
+      "tests/test_all_collector_prefetch.py",
+      "tests/test_archive_filter_audit.py",
+      "tests/test_archive_queue.py",
+      "tests/test_ingest_reservations.py",
+      "tests/test_prefetch_budget.py",
+      "tests/test_unit_prefetch.py",
+      "tests/test_yuanhang_etf.py",
+      "tests/test_yuanhang_etf_scope.py",
+      "tests/test_yuanhang_frozen_scope.py"
+    ],
+    "total_count": 5727,
+    "selected_count": 217,
+    "fraction": 0.03789069320761306,
+    "whole_files": true,
+    "untested_count": 5510
+  },
+  "before": {
+    "batch_id": "7749887842c74c6db7fd2d2e54895ebe",
+    "through": "2026-11-18",
+    "next_index": 1594,
+    "pages": 1573,
+    "collected": 15725,
+    "source_gap_count": 21
+  },
+  "after_restart": {
+    "batch_id": "7749887842c74c6db7fd2d2e54895ebe",
+    "phase": "collecting",
+    "through": "2026-11-18",
+    "next_index": 1637,
+    "next_year": 1900,
+    "pages": 1616,
+    "collected": 16155,
+    "source_gap_count": 21,
+    "source_gap_examples": [
+      "158900.SZ",
+      "158901.SZ",
+      "158902.SZ",
+      "158903.SZ",
+      "158905.SZ",
+      "158906.SZ",
+      "158907.SZ",
+      "158908.SZ",
+      "158909.SZ",
+      "526080.SH",
+      "562710.SH",
+      "562720.SH",
+      "581000.SH",
+      "581010.SH",
+      "581020.SH",
+      "581030.SH",
+      "581050.SH",
+      "581060.SH",
+      "581070.SH",
+      "581080.SH"
+    ],
+    "scope_hash": "9ee869cd1b85f5d508d66f89ed8353a2f53b5132a3e451202818f3025b04b5e9"
+  },
+  "frozen_scope_count": 1742,
+  "frozen_scope_encoded_characters": 697,
+  "checkpoint_retained_across_normal_restart": true,
+  "configuration_retained": true,
+  "saved_policy_retained": true,
+  "policy": {
+    "mode": "daily",
+    "enabled": true,
+    "archived": false,
+    "use_proxy": true,
+    "daily_time": "18:30",
+    "proxy_fallback": true,
+    "request_retries": 30,
+    "interval_seconds": 86400
+  },
+  "normal_desktop": {
+    "launched_from_system_temporary_directory": true,
+    "normal_manual_resume": true,
+    "fresh": false,
+    "normal_shutdown": true,
+    "reopened": true,
+    "connected": true
+  },
+  "production_run": {
+    "run_id": "1ea518249f0d46b68583d5c214b308a6",
+    "status": "paused",
+    "error": "",
+    "network": {
+      "proxy_requests": 107
+    },
+    "network_costs": {
+      "native_queries": 104,
+      "retries": 0,
+      "http_attempts": 3,
+      "native_attempts": 104,
+      "observed_wire_bytes": 34920,
+      "authentication_http_attempts": 3,
+      "native_auth_exchanges": 1,
+      "observed_body_bytes": 5851,
+      "native_decoded_bytes": 0
+    }
+  },
+  "queue": {
+    "stream_total": 0,
+    "unreadable": 0,
+    "truncated": false,
+    "exact": true,
+    "fetched_envelope_bytes": 0,
+    "scanned": 0,
+    "stream_ids": {},
+    "project_lower_bound": 0
+  },
+  "archive_progress": {
+    "batch_id": "7749887842c74c6db7fd2d2e54895ebe",
+    "page": 1616,
+    "status": "complete",
+    "row_count": 10,
+    "error_text": "",
+    "observed_at": "2026-11-18T17:10:24.596425+00:00"
+  },
+  "formal_query_status": "ok",
+  "doctor_limitations": "Overall partial because CLI cannot inspect process-local schema isolation; named checkpoints/queue/policy/query sections are independently ok.",
+  "original_scope_error_cleanup": {
+    "project": "ths-yuanhang-etf-prices",
+    "processed_ids": [
+      "5197aef900d64f9092c66ed310519e21",
+      "39ae4a180e1c49c191b8f77485ab40a4"
+    ],
+    "removed": 2,
+    "before_total": 4,
+    "after_total": 2,
+    "remaining_ids": [
+      "5e807bdc725e44f987cd3ce5edb60a32",
+      "e3d6dbaf7b334e54819bfe815bb08ba8"
+    ],
+    "concurrent_and_unresolved_retained": true,
+    "verified": "217 release tests, real full-security source and production original-batch resume/restart with exact queue0",
+    "at": "2026-11-19T01:12:29.538003+08:00"
+  },
+  "limitations": [
+    "Production recent round remains collecting; not full-history or full-pool completion.",
+    "21 source-unavailable ETFs retained and not treated as empty history.",
+    "Two unrelated network/node errors retained."
+  ]
+}

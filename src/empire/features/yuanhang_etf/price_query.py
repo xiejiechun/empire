@@ -34,6 +34,20 @@ class PriceQuery(CatalogQuery, PriceReads):
     async def catalog(self, codes=None):
         return await self.directory.catalog(codes)
 
+    async def scope_names(self, codes):
+        # Departed identities remain in the authoritative catalogue table. Names
+        # support empty-response checks only; they never reinterpret positions.
+        from empire.features.yuanhang_etf.contract import ETF_LIMIT, security
+        if not 1 <= len(codes) <= ETF_LIMIT or len(set(codes)) != len(codes):
+            raise ValueError('ETF冻结名称查询范围无效')
+        for code in codes:
+            security(code)
+        def read(conn):
+            statement = text('SELECT unified_code,name FROM yuanhang_etf '
+                'WHERE unified_code IN :codes ORDER BY unified_code LIMIT 5001').bindparams(bindparam('codes', expanding=True))
+            return dict(conn.execute(statement, dict(codes=codes)).all())
+        return await self.read(read)
+
     async def scope(self):
         def read(conn):
             through, message = read_trade_day_cutoff(conn, datetime.now(CHINA))
