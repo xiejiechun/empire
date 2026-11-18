@@ -1,18 +1,9 @@
 {
   "schema": 3,
-  "reviewed_at": "2026-11-18T06:26:03.453963+00:00",
-  "note": "审阅核心判断收盘规则v1及精确元值：三项真实事实归纳、精确群体和严格多数、未取整资金方向、原始证据与缺项、日期生命周期；不把行业流入领先当主线，不推断盘中资金迁移与周期，全部日期退役虚拟判断。仅含本任务，保留独立ETF修复。",
+  "reviewed_at": "2026-11-18T07:18:39.225513+00:00",
+  "note": "审阅次日观察的收盘基准、目标交易日、行业覆盖及历史预案边界。",
   "unchanged_reason": "",
-  "exceptions": {
-    "mysql:trade_calendar": "本次仅归纳已返回的收盘事实和日历状态，没有新增或改变交易日历读写与来源契约。",
-    "mysql:theme_daily": "本次核心判断未读取题材表，不从单日行业榜推断题材主线；原题材读取与展示行为保持不变。",
-    "mysql:yuanhang_daily_price": "仅在已有查询完成后归纳，不新增日线读取或改变价格与成交额字段，也不据未复权价格推断涨幅。",
-    "mysql:graymarket_day": "仅消费已核实资金榜结果，不新增SQL、不改变日榜完整性核对与归档契约。",
-    "mysql:graymarket_daily": "核心判断只消费已经返回的个股资金聚合与样本数，原资金明细查询、单位和存储不变。",
-    "mysql:yuanhang_index_daily_price": "本次核心判断没有使用指数生成趋势判断，原指数查询及点位涨幅展示契约不变。",
-    "mysql:yuanhang_limit_pool": "只使用既有完整池校验后的聚合结果归纳，不新增SQL或改变池头完整性与来源范围。",
-    "mysql:yuanhang_limit_member": "仅消费已有连续板和晋级结果，不改变涨停成员读取、身份、连续板算法或详情契约。"
-  },
+  "exceptions": {},
   "sources": {
     "config/app.example.toml": "7343f58ab250c78b37d155a0c3c95a5032384db3fe9cdc8c995a8386fba7018c",
     "desktop/package.json": "6baf14c100dcd857aeca65bb368dc1f0e79c5fb002795b42e2aae966012a5c19",
@@ -787,7 +778,7 @@
     "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
     "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
   },
-  "content_sha256": "5353401d11edf41ea66be03cee4a5edd7cd03fa9ad0619de47ae29772e082cfd",
+  "content_sha256": "582a76aa3dd25b12eace4567dc02c5001f24cdafea47b45d5398735b7cc3dced",
   "features": {
     "page:ths_capital": {
       "sources": {
@@ -2632,7 +2623,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "9e9d213969709fe7c03e717eba8bde5b3f6b29830d944e06c471e8d6bf406913",
+      "content_sha256": "cf48fd2ba6c76ea85f11cf52a7e6bf392c6a77c52d1ecf02fbd05949c9ebbd31",
       "documentation": {
         "市场复盘": {
           "owner": "market_review",

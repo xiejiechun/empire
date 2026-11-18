@@ -7,6 +7,7 @@ import Ladder from './Ladder';
 import Promotion from './Promotion';
 import Judgments from './Judgments';
 import Market from './Market';
+import NextSession from './NextSession';
 import { useMarket } from './useMarket';
 import { demoReport } from './report';
 import { loadDraft, loadReview, reading, rememberDraft, reviewToday, saveReview } from './localState';
@@ -64,13 +65,13 @@ export default function DailyReview() {
     const open = !collapsed.includes(id);
     return <section className={`review-branch review-branch-${id}`} key={id} aria-label={title}>
       <div className="review-branch-side"><button onClick={() => toggleBranch(id)} aria-expanded={open} aria-controls={`review-branch-${id}`}><strong>{title}</strong><span>{hint} {open ? <DownOutlined /> : <PlusOutlined />}</span></button></div>
-      <div id={`review-branch-${id}`} className="review-branch-content" hidden={!open}>{!['market', 'capital', 'ladder', 'promotion', 'judgment'].includes(id) && <div className="review-section-kind"><Tag color="orange">{hasReport ? `虚拟示例 · ${report.reviewDate}` : '待接入'}</Tag></div>}{children}</div>
+      <div id={`review-branch-${id}`} className="review-branch-content" hidden={!open}>{children}</div>
     </section>;
   }
   return <div className="daily-review-page" style={colors}>
     <div className="daily-review-heading"><div><div className="review-breadcrumb">市场观察 / 每日复盘</div><h1>每日复盘 <Tag color="blue">收盘数据与规则判断已接入</Tag></h1><p>梳理收盘结构，准备下一交易日</p></div><Button icon={<EditOutlined />} disabled={!hasReport} onClick={() => setNoteOpen(true)}>复盘笔记{hasReport && draft !== saved.note ? ' · 未保存' : ''}</Button></div>
     <div className="daily-review-scroll" ref={scroll} onScroll={e => { reading.scrollTop = e.currentTarget.scrollTop; }}>
-      <Alert className="review-demo-notice" type="info" showIcon title="行情、资金、连板及晋级读取真实归档 · 核心判断按收盘规则生成" description="缺失字段显示“缺少数据来源”。次日观察仅在2026-07-31保留虚拟样例，均单独标注；笔记及预案仍属于该虚拟样例。" />
+      <Alert className="review-demo-notice" type="info" showIcon title="行情、资金、连板及晋级读取真实归档 · 核心判断按收盘规则生成" description="缺失字段显示“缺少数据来源”。次日观察按所选日收盘数据生成，供下一交易日核对。" />
       <div className="daily-review-toolbar"><label className="review-date review-date-picker"><span>复盘日期</span><Input type="date" aria-label="复盘日期" value={selectedDate} min="0001-01-01" max="9999-12-31" onChange={e => { if (e.target.value && e.target.validity.valid) selectDate(e.target.value); }} /><strong>{new Date(`${selectedDate}T12:00:00`).toLocaleDateString('zh-CN', { weekday: 'short' })}</strong></label><Button aria-label="今天" onClick={() => selectDate(reviewToday())}>今天</Button><Button onClick={market.refresh} loading={market.loading}>刷新行情</Button>{market.data?.next_date && <><span className="review-date-arrow">→</span><span className="review-date"><span>准备交易日</span><strong>{market.data.next_date}</strong></span></>}{!hasReport && <Button type="link" onClick={() => selectDate(report.reviewDate)}>查看虚拟样例</Button>}</div>
       {hasReport && notice && <Alert className="review-save-notice" type={noticeType} title={notice} closable onClose={() => setNotice('')} />}
       <div className="daily-review-paper">
@@ -81,10 +82,13 @@ export default function DailyReview() {
           {branch('ladder', '连板梯队', '连续涨停 · 自行计算', <Ladder data={market.data} loading={market.loading} error={market.error} />)}
           {branch('promotion', '晋级断板', '同批次跟踪', <Promotion data={market.data} loading={market.loading} error={market.error} />)}
           {branch('judgment', '核心判断', '收盘规则 · 可核对依据', <Judgments data={market.data} loading={market.loading} error={market.error} />)}
-          {branch('plan', '次日观察', hasReport ? report.nextDate : '待接入', hasReport ? <Plans report={report} selected={plans} onChange={choosePlan} /> : <span className="review-missing">缺少数据来源</span>)}
+          {branch('plan', '次日观察', market.data?.next_date || '下一交易日', <>
+            <NextSession data={market.data} loading={market.loading} error={market.error} />
+            {hasReport && <details className="review-detail"><summary>虚拟示例 · 历史预案</summary><Plans report={report} selected={plans} onChange={choosePlan} /></details>}
+          </>)}
         </div>
       </div>
-      <footer className="daily-review-footer"><span>真实收盘数据与规则判断 · 次日观察逐步接入</span><span>{hasReport ? '虚拟样例的笔记及预案仅保存在本机' : '缺值保留，按所选日期读取'}</span></footer>
+      <footer className="daily-review-footer"><span>真实收盘数据与规则判断 · 次日观察按收盘数据生成</span><span>{hasReport ? '虚拟样例的笔记及预案仅保存在本机' : '缺值保留，按所选日期读取'}</span></footer>
     </div>
     <Modal open={noteOpen} onCancel={() => setNoteOpen(false)} title={<span>{report.reviewDate}复盘笔记 <Tag color="orange">虚拟复盘</Tag></span>} className="daily-review-note-modal" width={640} footer={<><Button onClick={() => setNoteOpen(false)}>关闭并保留草稿</Button><Button type="primary" onClick={() => { if (persist(draft, plans, '虚拟复盘笔记及当前预案已保存在本机。')) setNoteOpen(false); }}>保存到本机</Button></>}>
       <p className="review-modal-caption">为{report.nextDate}交易前准备。保存后可跨启动保留；未保存草稿仅在本次客户端会话保留。</p>

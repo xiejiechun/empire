@@ -24,6 +24,10 @@ const path = require('node:path'), fs = require('node:fs'), assert = require('no
     assert.ok(await p.locator('#review-branch-market').getByText('缺少数据来源', { exact: true }).count() > 0);
     await p.getByLabel('复盘日期', { exact: true }).fill('2026-11-13');
     await p.getByText('所选日已收盘', { exact: true }).waitFor();
+    const watch = p.locator('#review-branch-plan');
+    assert.match(await watch.innerText(), /能否收盘晋级6板/);
+    assert.match(await watch.innerText(), /51只首板/);
+    assert.match(await watch.innerText(), /按当前成分股回看/);
     const market = p.locator('#review-branch-market');
     assert.ok((await market.innerText()).includes('58 / 0'));
     assert.ok((await market.innerText()).includes('51首板 · 7连板'));
@@ -294,10 +298,12 @@ const path = require('node:path'), fs = require('node:fs'), assert = require('no
     await p.getByRole('button', { name: /复盘笔记/ }).click();
     assert.equal(await p.getByLabel('复盘笔记内容').inputValue(), '未保存草稿：次日验证中位承接。');
     await p.getByRole('button', { name: '保存到本机', exact: true }).click();
+    await watch.getByText('虚拟示例 · 历史预案').click();
     await p.getByLabel('将科技轮动列入预案').check();
     await p.reload(); await p.clock.setFixedTime(new Date('2026-11-14T18:00:00Z')); await enter();
     assert.equal(await p.getByLabel('复盘日期', { exact: true }).inputValue(), '2026-11-15');
     await p.getByRole('button', { name: '查看虚拟样例', exact: true }).click();
+    await watch.getByText('虚拟示例 · 历史预案').click();
     await p.getByLabel('将科技轮动列入预案').waitFor();
     assert.equal(await p.getByLabel('将科技轮动列入预案').isChecked(), true);
     await p.getByRole('button', { name: /复盘笔记/ }).click();
