@@ -1,6 +1,6 @@
 """Current membership, complete-day funding and explicit partial coverage."""
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -146,3 +146,23 @@ def test_no_current_members_covered_is_unknown_not_known_empty(market_engine):
         assert sector['inflow'] is None and sector['outflow'] is None
         assert sector['industry_count'] == sector['uncovered_count'] == 1
         assert sector['basis_observed_at'] and '未覆盖' in sector['issue']
+
+
+def test_next_session_checks_same_industry_and_keeps_board_results_independent(sectors_engine):
+    following = DAY + timedelta(days=1)
+    with sectors_engine.begin() as conn:
+        conn.execute(text('INSERT INTO graymarket_day VALUES(:day,:hash,2,1)'),
+                     dict(day=following, hash='1' * 64))
+        conn.execute(text('INSERT INTO graymarket_daily VALUES '
+            '(:day,:code,:name,:main,0,:main,1,10,0,:at,:rank)'),
+            [dict(day=following, code='600000.SH', name='A', main=0, at='153000', rank=1),
+             dict(day=following, code='600001.SH', name='B', main=100, at='153000', rank=2)])
+    with sectors_engine.connect() as conn:
+        outcome = read_market(conn, str(DAY), namespace=NAMESPACE)['next_session']
+        assert outcome['sector'] == dict(industry_code='881001', member_count=1, covered_count=1, amount_yuan=0)
+        assert outcome['limit_up'] == 0 and outcome['first'] == dict(total=0, promoted=0)
+    with sectors_engine.begin() as conn:
+        conn.execute(text('UPDATE graymarket_day SET row_count=3 WHERE trade_date=:day'), dict(day=following))
+    with sectors_engine.connect() as conn:
+        outcome = read_market(conn, str(DAY), namespace=NAMESPACE)['next_session']
+        assert outcome['sector'] is None and outcome['limit_up'] == 0

@@ -8,6 +8,7 @@ from empire.core.time import CHINA
 
 from .judgments import build_judgments
 from .ladder import empty_ladder, read_ladder
+from .next_session import read_next_session
 from .promotion import empty_promotion, read_promotion
 from .reading import read_review
 from .sectors import empty_sectors, read_sectors
@@ -49,7 +50,7 @@ def read_market(conn, selected, *, now=None, namespace='empire'):
     status = ('future' if day > now.date() else 'unknown' if day not in days else
               'rest' if not days[day] else 'pending' if day == now.date() and now.time() < time(15, 30) else 'closed')
     result = dict(date=selected, status=status, previous_date=previous, next_date=following,
-                  queried_at=now.isoformat(), limit_up=None, limit_down=None, first_boards=None,
+                  queried_at=now.isoformat(), next_session=None, limit_up=None, limit_down=None, first_boards=None,
                   chain=None, ladder=empty_ladder(), promotion=empty_promotion(), amount_yuan=None, amount_change_yuan=None, price_count=0,
                   previous_price_count=0, main_flow_yuan=None, advance=None, decline=None,
                   flat=None, fund_count=0, issues=[],
@@ -141,4 +142,5 @@ def read_market(conn, selected, *, now=None, namespace='empire'):
                 item['change'] = (quotes[day] / quotes[previous] - 1) * Decimal(100)
             break
     result['judgments'] = build_judgments(result)
+    result['next_session'] = read_next_session(rows, day, following, now, result)
     return result

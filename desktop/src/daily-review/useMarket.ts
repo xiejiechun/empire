@@ -13,6 +13,12 @@ export type SectorData = { inflow: SectorRow[] | null; outflow: SectorRow[] | nu
 export type EtfLedger = { code: string; name?: string; amount_yuan: string | null; reason: string; adjusted: boolean; previous_shares?: string; baseline_shares?: string; current_shares?: string; net_shares?: string; unit_nav?: string; nav_basis_shares?: string; basis_notice_id?: string; basis_url?: string; events?: { event_key: string; effective_date: string; ratio_new: string | null; ratio_old: string | null; pre_shares: string | null; post_shares: string | null; rounding_rule: string; notice_id: string | null; evidence_url: string }[] };
 export type EtfEstimate = { adjusted_count?: number; details?: EtfLedger[]; amount_yuan: Value; covered_count: number; candidate_count: number; target_count: number; missing: { missing_shares: number; missing_nav: number; income_only: number; unknown_currency: number; event_review: number } };
 export type EtfFlow = { current: EtfEstimate | null; previous: EtfEstimate | null; basis: string; catalog_hash: string | null; issue: string };
+export type WatchCohort = { total: number; promoted: number };
+export type NextSessionData = {
+  date: string; status: 'pending' | 'closed';
+  limit_up: number | null; leaders: WatchCohort | null; first: WatchCohort | null;
+  sector: Omit<SectorRow, 'name'> | null;
+};
 export type MarketData = {
   date: string; status: 'closed' | 'rest' | 'pending' | 'future' | 'unknown';
   previous_date: string | null; next_date: string | null; queried_at: string;
@@ -20,6 +26,7 @@ export type MarketData = {
   ladder: LadderData;
   promotion: PromotionData;
   judgments: JudgmentData;
+  next_session: NextSessionData | null;
   amount_yuan: Value; amount_change_yuan: Value; price_count: number; previous_price_count: number;
   main_flow_yuan: Value; advance: number | null; decline: number | null; flat: number | null; fund_count: number;
   capital: { visible_flow_yuan: Value; dark_flow_yuan: Value; inflow: CapitalStock[] | null; outflow: CapitalStock[] | null; sectors: SectorData; etf?: EtfFlow | null };

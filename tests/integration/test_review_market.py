@@ -23,7 +23,7 @@ PREVIOUS = date(2026, 10, 23)
 def market_engine(private_business_database):
     engine = make_engine(load_config()['mysql'])
     with engine.begin() as conn:
-        days = [DAY + timedelta(days=i) for i in range(-30, 31)]
+        days = [DAY + timedelta(days=i) for i in range(-35, 31)]
         conn.execute(text('INSERT INTO trade_calendar VALUES(:day,:trade,:at)'),
                      [dict(day=d, trade=d.weekday() < 5, at=datetime(2026, 10, 26)) for d in days])
         conn.execute(text('INSERT INTO yuanhang_limit_pool VALUES(:day,:pool,0,:filter,:hash,:hash,1,:at)'),
@@ -227,11 +227,24 @@ def test_promotion_friday_to_monday_exact_cohorts_and_independent_quote_gaps(mar
         assert value['first']['stocks'][0]['close'] == 10
         assert value['leaders'][0] == value['broken'][0]
         assert '昨日连板多数未续板' in read_market(conn, str(DAY))['judgments']['items'][1]['title']
+        replay = read_market(conn, str(PREVIOUS), now=datetime(2026, 10, 26, 15, 30, tzinfo=CHINA))
+        outcome = replay['next_session']
+        assert outcome['date'] == DAY and outcome['status'] == 'closed'
+        assert outcome['leaders'] == dict(total=1, promoted=0)
+        assert outcome['first'] == dict(total=2, promoted=1)
+        pending = read_market(conn, str(PREVIOUS), now=datetime(2026, 10, 26, 15, 29, tzinfo=CHINA))
+        assert pending['next_session']['status'] == 'pending' and pending['next_session']['first'] is None
     with market_engine.begin() as conn:
         conn.execute(text("DELETE FROM graymarket_daily WHERE unified_code='600001.SH'"))
     with market_engine.connect() as conn:
         value = read_market(conn, str(DAY))['promotion']
         assert value['broken'][0]['close'] == 10 and value['broken'][0]['change_rate'] is None
+    with market_engine.begin() as conn:
+        conn.execute(text("UPDATE yuanhang_limit_pool SET source_total=2 WHERE trade_date=:day AND pool_type='limit_up_pool'"), dict(day=DAY))
+    with market_engine.connect() as conn:
+        replay = read_market(conn, str(PREVIOUS))
+        assert replay['ladder']['height'] == 2
+        assert replay['next_session']['first'] is None and replay['next_session']['leaders'] is None
 
 
 @pytest.mark.parametrize('amount', [0, -7])

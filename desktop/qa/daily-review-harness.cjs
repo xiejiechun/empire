@@ -56,6 +56,11 @@ ipcMain.handle('read', async (_event, operation, params) => {
     const ready = ['2026-11-13', '2026-11-12', '2026-07-31'].includes(params.date);
     return { date: params.date, status: ready ? 'closed' : params.date === '2026-11-15' ? 'rest' : 'unknown',
       queried_at: '2026-11-15T18:00:00+08:00', previous_date: ready ? (params.date === '2026-07-31' ? '2026-07-30' : '2026-11-12') : null, next_date: ready ? (params.date === '2026-07-31' ? '2026-08-03' : '2026-11-16') : null,
+      next_session: params.date === '2026-11-13'
+        ? { date: '2026-11-16', status: global.watchClosed ? 'closed' : 'pending', limit_up: 15,
+            leaders: { total: 1, promoted: 0 }, first: { total: 51, promoted: 7 },
+            sector: { industry_code: '881001', member_count: 42, covered_count: 39, amount_yuan: '-150000000' } }
+        : null,
       ladder: ladderFixture(ready, params.date),
       promotion: promotionFixture(ready, params.date),
       judgments: judgmentFixture(ready, params.date),
