@@ -67,6 +67,11 @@ async def test_overview_snapshot_decimal_zero_scope_and_no_writes(market_engine)
     assert result['promotion']['first']['total'] == result['promotion']['second']['total'] == 0
     assert result['promotion']['first']['rate'] is None
     assert result['promotion']['broken'] == []
+    judgments = result['judgments']
+    assert len(judgments['items']) == 3 and judgments['version'] == '收盘规则 v1'
+    assert judgments['items'][0]['title'] == '资金榜样本：涨跌家数持平'
+    assert '当日无涨停证券' in judgments['items'][1]['title']
+    assert judgments['items'][2]['title'] == '模型测算资金净流量为零'
     assert result['amount_yuan'] == Decimal('123456789.25')
     assert result['amount_change_yuan'] == Decimal('100000000')
     assert result['price_count'] == 2 and result['previous_price_count'] == 1
@@ -113,6 +118,7 @@ def test_gaps_integrity_calendar_and_no_previous_day_substitution(market_engine)
             assert row['capital']['inflow'] is None and row['capital']['dark_flow_yuan'] is None
             assert row['ladder']['groups'] is None
             assert row['promotion']['first'] is None
+            assert row['judgments']['items'] == []
     with market_engine.begin() as conn:
         conn.execute(text('DELETE FROM trade_calendar WHERE trade_date=:day'), {'day': date(2026, 10, 25)})
     with market_engine.connect() as conn:
@@ -220,6 +226,7 @@ def test_promotion_friday_to_monday_exact_cohorts_and_independent_quote_gaps(mar
         assert value['first']['stocks'][0]['change_rate'] == Decimal('10.02')
         assert value['first']['stocks'][0]['close'] == 10
         assert value['leaders'][0] == value['broken'][0]
+        assert '昨日连板多数未续板' in read_market(conn, str(DAY))['judgments']['items'][1]['title']
     with market_engine.begin() as conn:
         conn.execute(text("DELETE FROM graymarket_daily WHERE unified_code='600001.SH'"))
     with market_engine.connect() as conn:

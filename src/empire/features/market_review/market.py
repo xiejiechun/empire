@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from empire.core.time import CHINA
 
+from .judgments import build_judgments
 from .ladder import empty_ladder, read_ladder
 from .promotion import empty_promotion, read_promotion
 from .reading import read_review
@@ -57,6 +58,7 @@ def read_market(conn, selected, *, now=None, namespace='empire'):
                   indices=[dict(name=name, code=None, close=None, change=None) for name, _ in INDICES],
                   overseas=[dict(name=name, close=None, change=None) for name in OVERSEAS])
     if status != 'closed':
+        result['judgments'] = build_judgments(result)
         return result
     from .etf_flows import read_etf_flows
     result['capital']['etf'] = read_etf_flows(conn, day, previous, days, namespace)
@@ -138,4 +140,5 @@ def read_market(conn, selected, *, now=None, namespace='empire'):
             if previous in quotes and quotes[previous] is not None and quotes[previous] > 0:
                 item['change'] = (quotes[day] / quotes[previous] - 1) * Decimal(100)
             break
+    result['judgments'] = build_judgments(result)
     return result

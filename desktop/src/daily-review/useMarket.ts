@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 type Value = number | string | null;
+export type JudgmentData = { version: string; items: { id: string; label: string; title: string; evidence: string[]; missing: string[]; rule: string }[]; limits: string[]; issue: string };
 export type PromotionStock = { unified_code: string; name: string; previous_height: number; current_height: number; change_rate: Value; close: Value };
 type PromotionCohort = { total: number; promoted: number; rate: number | null; stocks: PromotionStock[] };
 export type PromotionData = { previous_date: string | null; first: PromotionCohort | null; second: PromotionCohort | null; broken: PromotionStock[] | null; leaders: PromotionStock[] | null; previous_height: number | null; issue: string };
@@ -18,6 +19,7 @@ export type MarketData = {
   limit_up: number | null; limit_down: number | null; first_boards: number | null; chain: number | null;
   ladder: LadderData;
   promotion: PromotionData;
+  judgments: JudgmentData;
   amount_yuan: Value; amount_change_yuan: Value; price_count: number; previous_price_count: number;
   main_flow_yuan: Value; advance: number | null; decline: number | null; flat: number | null; fund_count: number;
   capital: { visible_flow_yuan: Value; dark_flow_yuan: Value; inflow: CapitalStock[] | null; outflow: CapitalStock[] | null; sectors: SectorData; etf?: EtfFlow | null };

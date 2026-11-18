@@ -31,6 +31,19 @@ function promotionFixture(ready, day) {
   const broken = Array.from({ length: 52 }, (_, i) => stock(i, i === 0 ? 4 : 2, false));
   return { ...base, previous_date, first: { total: 10, promoted: 5, rate: 50, stocks: [100, 101, 102, 103, 104].map(i => stock(i, 1, true)) }, second: { total: 53, promoted: 2, rate: 200 / 53, stocks: [200, 201].map(i => stock(i, 2, true)) }, broken, leaders: [broken[0]], previous_height: 4 };
 }
+global.judgmentMode = 'ready';
+function judgmentFixture(ready, day) {
+  const limits = ['资金榜样本不代表全市场。', '行业按当前成分股回看，部分覆盖不确认题材主线。', '无盘中资金证据时不推断板块间资金转移或市场周期。'];
+  const base = { version: '收盘规则 v1', items: [], limits, issue: ready ? '' : '所选日尚无可用收盘判断' };
+  if (!ready) return base;
+  if (global.judgmentMode === 'unknown') return { ...base, items: ['结构', '接力', '资金'].map((label, i) => ({ id: String(i), label, title: '数据待核实', evidence: [], missing: ['QA必要依据未归档'], rule: '缺少必要字段不生成方向结论。' })) };
+  const zero = global.judgmentMode === 'zero';
+  return { ...base, items: [
+    { id: 'structure', label: '结构', title: zero ? '资金榜样本：涨跌家数持平' : '资金榜样本：下跌多于上涨', evidence: [`QA归纳日 ${day}`, zero ? '来源池涨停0只、跌停0只。' : '资金榜样本5378只，不外推全市场。'], missing: [], rule: '比较同一资金榜样本上涨与下跌家数。' },
+    { id: 'relay', label: '接力', title: zero ? '当日无涨停证券，高度持平' : '连板高度抬升，昨日连板多数未续板', evidence: [zero ? '最高连续板0→0板。' : '最高连续板4→5板。', zero ? '一进二0/0（无适用样本）。' : '昨日连板未续板52只。'], missing: [], rule: '未续板严格超过完整昨日连板群体一半才称多数。' },
+    { id: 'capital', label: '资金', title: zero ? '模型测算资金净流量为零' : '含暗盘主力资金净流出', evidence: [zero ? '资金榜净流量+0.00亿（来源模型测算）。' : '资金榜净流量-1368.25亿（来源模型测算）。', '按当前成分股回看：QA行业覆盖98/100只（部分覆盖）。'], missing: [], rule: '按未四舍五入的含暗盘模型净流量判断正、负或零。' },
+  ] };
+}
 const etfLedger = { code: '510500.SH', name: 'QA折算底稿', previous_shares: '100', baseline_shares: '200', current_shares: '210', net_shares: '10', unit_nav: '1.2345', nav_basis_shares: '1', amount_yuan: '12.345', adjusted: true, reason: '', basis_notice_id: 'QA', basis_url: 'https://fund.eastmoney.com/', events: [{ event_key: 'split:2026-11-13', effective_date: '2026-11-13', ratio_new: '2', ratio_old: '1', pre_shares: '100', post_shares: '200', rounding_rule: 'exact', evidence_url: 'https://fund.eastmoney.com/' }] };
 const etfEstimate = { amount_yuan: '12.345', covered_count: 1, candidate_count: 1, target_count: 12, adjusted_count: 1, missing: { missing_shares: 11, missing_nav: 0, income_only: 0, unknown_currency: 0, event_review: 0 }, details: [etfLedger, ...Array.from({ length: 11 }, (_, i) => ({ code: `5100${String(i).padStart(2, '0')}.SH`, name: `QA缺项${i}`, reason: '缺少连续两日份额', amount_yuan: null, adjusted: false }))] };
 ipcMain.handle('read', async (_event, operation, params) => {
@@ -45,6 +58,7 @@ ipcMain.handle('read', async (_event, operation, params) => {
       queried_at: '2026-11-15T18:00:00+08:00', previous_date: ready ? (params.date === '2026-07-31' ? '2026-07-30' : '2026-11-12') : null, next_date: ready ? (params.date === '2026-07-31' ? '2026-08-03' : '2026-11-16') : null,
       ladder: ladderFixture(ready, params.date),
       promotion: promotionFixture(ready, params.date),
+      judgments: judgmentFixture(ready, params.date),
       limit_up: ready ? 58 : null, limit_down: ready ? 0 : null, first_boards: ready ? 51 : null, chain: ready ? 7 : null,
       amount_yuan: ready ? '1667073597654.70' : null, amount_change_yuan: ready ? '-278795011721.9' : null,
       price_count: ready ? 5571 : 0, previous_price_count: ready ? 5572 : 0,
