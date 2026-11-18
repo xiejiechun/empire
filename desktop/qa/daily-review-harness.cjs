@@ -20,6 +20,17 @@ function ladderFixture(ready, day) {
   const unknown = global.ladderMode === 'unknown';
   return { ...base, groups: [{ height: 5, stocks: [stock(1, 5)] }, { height: 3, stocks: [stock(2, 3), stock(3, 3)] }, { height: 2, stocks: [4, 5, 6, 7].map(i => stock(i, 2)) }], first_boards: Array.from({ length: 51 }, (_, i) => stock(100 + i, 1)), unverified: unknown ? [stock(999, null)] : [], total: unknown ? 59 : 58, height: unknown ? null : 5, chain: unknown ? null : 7, observed_at: `${day}T18:00:00`, issue: unknown ? '部分证券连板起点待核实，整体高度与连板统计暂不可用' : '' };
 }
+global.promotionMode = 'ready';
+function promotionFixture(ready, day) {
+  const base = { previous_date: null, first: null, second: null, broken: null, leaders: null, previous_height: null, issue: '' };
+  if (!ready) return base;
+  if (global.promotionMode === 'unknown') return { ...base, issue: '前一交易日连板起点待核实' };
+  const previous_date = day === '2026-07-31' ? '2026-07-30' : '2026-11-12';
+  if (global.promotionMode === 'empty') return { ...base, previous_date, first: { total: 0, promoted: 0, rate: null, stocks: [] }, second: { total: 0, promoted: 0, rate: null, stocks: [] }, broken: [], leaders: [], previous_height: 0 };
+  function stock(i, height, promoted) { return { unified_code: `${String(600000 + i)}.SH`, name: promoted ? `QA晋级${i}` : `QA断板${i}`, previous_height: height, current_height: promoted ? height + 1 : 0, change_rate: i === 0 ? null : i === 1 ? '0' : '-3.123456', close: i === 0 ? '5.123456789' : i === 1 ? null : '9.87' }; }
+  const broken = Array.from({ length: 52 }, (_, i) => stock(i, i === 0 ? 4 : 2, false));
+  return { ...base, previous_date, first: { total: 10, promoted: 5, rate: 50, stocks: [100, 101, 102, 103, 104].map(i => stock(i, 1, true)) }, second: { total: 53, promoted: 2, rate: 200 / 53, stocks: [200, 201].map(i => stock(i, 2, true)) }, broken, leaders: [broken[0]], previous_height: 4 };
+}
 const etfLedger = { code: '510500.SH', name: 'QA折算底稿', previous_shares: '100', baseline_shares: '200', current_shares: '210', net_shares: '10', unit_nav: '1.2345', nav_basis_shares: '1', amount_yuan: '12.345', adjusted: true, reason: '', basis_notice_id: 'QA', basis_url: 'https://fund.eastmoney.com/', events: [{ event_key: 'split:2026-11-13', effective_date: '2026-11-13', ratio_new: '2', ratio_old: '1', pre_shares: '100', post_shares: '200', rounding_rule: 'exact', evidence_url: 'https://fund.eastmoney.com/' }] };
 const etfEstimate = { amount_yuan: '12.345', covered_count: 1, candidate_count: 1, target_count: 12, adjusted_count: 1, missing: { missing_shares: 11, missing_nav: 0, income_only: 0, unknown_currency: 0, event_review: 0 }, details: [etfLedger, ...Array.from({ length: 11 }, (_, i) => ({ code: `5100${String(i).padStart(2, '0')}.SH`, name: `QA缺项${i}`, reason: '缺少连续两日份额', amount_yuan: null, adjusted: false }))] };
 ipcMain.handle('read', async (_event, operation, params) => {
@@ -33,6 +44,7 @@ ipcMain.handle('read', async (_event, operation, params) => {
     return { date: params.date, status: ready ? 'closed' : params.date === '2026-11-15' ? 'rest' : 'unknown',
       queried_at: '2026-11-15T18:00:00+08:00', previous_date: ready ? (params.date === '2026-07-31' ? '2026-07-30' : '2026-11-12') : null, next_date: ready ? (params.date === '2026-07-31' ? '2026-08-03' : '2026-11-16') : null,
       ladder: ladderFixture(ready, params.date),
+      promotion: promotionFixture(ready, params.date),
       limit_up: ready ? 58 : null, limit_down: ready ? 0 : null, first_boards: ready ? 51 : null, chain: ready ? 7 : null,
       amount_yuan: ready ? '1667073597654.70' : null, amount_change_yuan: ready ? '-278795011721.9' : null,
       price_count: ready ? 5571 : 0, previous_price_count: ready ? 5572 : 0,

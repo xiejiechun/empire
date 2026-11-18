@@ -1,9 +1,14 @@
 {
   "schema": 3,
-  "reviewed_at": "2026-11-17T17:57:31.620619+00:00",
-  "note": "已审阅远航冻结名单续采、旧批次与部分计划保留、Redis字段容量及旧断点维护；本暂存快照仅含远航修复，既有ETF修改未纳入。",
+  "reviewed_at": "2026-11-18T05:46:55.176213+00:00",
+  "note": "审阅真实晋级断板：正式前一交易日同批次一进二和二进三、全部未续板及昨日并列高标；精确分母、零与未知、独立价格涨幅缺值、搜索分页和日期生命周期，退役虚拟晋级及固定风险判断。只含本任务，不含共享ETF修复。",
   "unchanged_reason": "",
-  "exceptions": {},
+  "exceptions": {
+    "mysql:trade_calendar": "复用已有正式日历确定前一交易日，未改变日历存储与采集契约，新增使用已在复盘说明说明。",
+    "mysql:theme_daily": "本次复盘显式关闭题材读取，返回前日结果的可选参数不改变题材数据读取及展示契约。",
+    "mysql:graymarket_day": "新增只读取单证券已存涨幅，不依赖或改变资金日榜头的完整性与资金汇总契约。",
+    "mysql:yuanhang_index_daily_price": "本次仅新增晋级断板返回数据，指数点位和涨幅读取字段、来源及展示口径不变。"
+  },
   "sources": {
     "config/app.example.toml": "7343f58ab250c78b37d155a0c3c95a5032384db3fe9cdc8c995a8386fba7018c",
     "desktop/package.json": "6baf14c100dcd857aeca65bb368dc1f0e79c5fb002795b42e2aae966012a5c19",
@@ -443,10 +448,11 @@
     "src/empire/features/market_review/bundle.py": "5bf20ebaf254fc7568cc162292d82515ae6c788a52c182acde43c3bb6de9a9ad",
     "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
     "src/empire/features/market_review/ladder.py": "bb80a164c72a082cf4a648405db73a719b3ccdbbc84fe555258e68dfa3c7e76d",
-    "src/empire/features/market_review/market.py": "adafabac424f73cd8fedb81482e061807ecf956f943f3aa7fb5062b17cab1d38",
+    "src/empire/features/market_review/market.py": "e361393c969d6f81ea5867045328959ede6730ebf7f5d80208db0b5649af9cc6",
     "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
+    "src/empire/features/market_review/promotion.py": "b7d9536c5cf5aef0a781410cf6552f5dcd93ceedcd6590eda5fa22c94528541a",
     "src/empire/features/market_review/query.py": "723f4f997b890bcaeefdb707aaa35bdfdf128235f4cf75b064bd0192fb5d14ea",
-    "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
+    "src/empire/features/market_review/reading.py": "5e98a1acc767850a79e1f0571b1a1ec691e9e92258d9f04a3a82f61e31b061d2",
     "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
     "src/empire/features/market_review/ui.py": "c7b999f5312fb3b50a96d0c844a027753554d324ce4d75c9fed99fcf2c5c7c17",
     "src/empire/features/name_changes/__init__.py": "af10885c64f70f384b237dba280e98e00bac130ee45fc1d935c20e6cd2bb0a81",
@@ -776,7 +782,7 @@
     "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
     "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
   },
-  "content_sha256": "7d0d250317bd4f9e0e2ca6fc34f71eca3247fe32645514a9ee19fee68a906d74",
+  "content_sha256": "3e1fab0f0717897ce99a85d40b228f702bd154e0363e8b939993cbc4a619d284",
   "features": {
     "page:ths_capital": {
       "sources": {
@@ -2621,7 +2627,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "415d258490fc305fcfe69c1bddd50755edd2461838a1f5aa0f016b6b9d29b630",
+      "content_sha256": "4d6809ebd1d3247b0cd5a471f0e85d61092222616e14870acf37dbc1e3611108",
       "documentation": {
         "市场复盘": {
           "owner": "market_review",
@@ -5195,7 +5201,7 @@
         "src/empire/features/calendar/dataset.py": "a24e0830f05fb0b667f6c56bab27567ea603297c95a175e13102001ac335f988",
         "src/empire/features/calendar/query.py": "f0361bf0479c8fc55a8d99642bf2277fdc23cca1a3cd97c21ef716a65ea6484c",
         "src/empire/features/market_review/query.py": "723f4f997b890bcaeefdb707aaa35bdfdf128235f4cf75b064bd0192fb5d14ea",
-        "src/empire/features/market_review/market.py": "adafabac424f73cd8fedb81482e061807ecf956f943f3aa7fb5062b17cab1d38",
+        "src/empire/features/market_review/market.py": "e361393c969d6f81ea5867045328959ede6730ebf7f5d80208db0b5649af9cc6",
         "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
@@ -5224,7 +5230,8 @@
         "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/ladder.py": "bb80a164c72a082cf4a648405db73a719b3ccdbbc84fe555258e68dfa3c7e76d",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
-        "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
+        "src/empire/features/market_review/promotion.py": "b7d9536c5cf5aef0a781410cf6552f5dcd93ceedcd6590eda5fa22c94528541a",
+        "src/empire/features/market_review/reading.py": "5e98a1acc767850a79e1f0571b1a1ec691e9e92258d9f04a3a82f61e31b061d2",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
         "src/empire/features/preparation/__init__.py": "a0093fce6c943a79758701bfb6f45844a7d4eb3e9b4796f76ae7d4c5472111d4",
         "src/empire/features/preparation/evidence.py": "4c9679f0eab88571b8e025025d0387d0624cdc7780d18ea399b97f79f3716bba",
@@ -6421,9 +6428,10 @@
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
         "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/ladder.py": "bb80a164c72a082cf4a648405db73a719b3ccdbbc84fe555258e68dfa3c7e76d",
-        "src/empire/features/market_review/market.py": "adafabac424f73cd8fedb81482e061807ecf956f943f3aa7fb5062b17cab1d38",
+        "src/empire/features/market_review/market.py": "e361393c969d6f81ea5867045328959ede6730ebf7f5d80208db0b5649af9cc6",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
-        "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
+        "src/empire/features/market_review/promotion.py": "b7d9536c5cf5aef0a781410cf6552f5dcd93ceedcd6590eda5fa22c94528541a",
+        "src/empire/features/market_review/reading.py": "5e98a1acc767850a79e1f0571b1a1ec691e9e92258d9f04a3a82f61e31b061d2",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
         "src/empire/features/themes/__init__.py": "2d68a4c2129f740440d02ac09d79990078b87862be1f096ec0fa32330886788a",
         "src/empire/features/themes/catalog_mapping.py": "f22f522660db2dad78435dce8cc5b8b894f5215af3a2daf8b0fa0e89d65ca30c",
@@ -6664,7 +6672,8 @@
         "src/empire/sources/yuanhang_range_payload.py": "422a8b2051a2bb7963ec805db9219107974e919dd723423752e55e1c9e4d3e9e",
         "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
         "scripts/migrate_yuanhang_ranges.py": "3018ea7eaf7deabb8ef80b9b833dbd9d8c2112033bcbe744e01f3ed2b49251bb",
-        "src/empire/features/market_review/market.py": "adafabac424f73cd8fedb81482e061807ecf956f943f3aa7fb5062b17cab1d38",
+        "src/empire/features/market_review/market.py": "e361393c969d6f81ea5867045328959ede6730ebf7f5d80208db0b5649af9cc6",
+        "src/empire/features/market_review/promotion.py": "b7d9536c5cf5aef0a781410cf6552f5dcd93ceedcd6590eda5fa22c94528541a",
         "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
@@ -6690,7 +6699,7 @@
         "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/ladder.py": "bb80a164c72a082cf4a648405db73a719b3ccdbbc84fe555258e68dfa3c7e76d",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
-        "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
+        "src/empire/features/market_review/reading.py": "5e98a1acc767850a79e1f0571b1a1ec691e9e92258d9f04a3a82f61e31b061d2",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
         "src/empire/features/yuanhang/__init__.py": "6a794f829ce45a31f04d9e365df4bf06e2297a23f7ae78fd65fa69f918b8c99f",
         "src/empire/features/yuanhang/contract.py": "382074b08eba521c9fa8cd9d8cbd369591528223293af7b14c7f860eea4fccc0",
@@ -6705,7 +6714,7 @@
         "sql/schema.sql#yuanhang_daily_price": "ea54785a4b3ca82b05403fdcae3461d444cce463674981293ea8a4fa1db2afcf",
         "sql/business-schema.json#yuanhang_daily_price": "f79277d27331443bddca56a0b4fe218d2c1136b7d8df88bc1eef75772dda6edd"
       },
-      "content_sha256": "4f833ffbdb76c44e81d6cbc3974b21e02a06b1c9e20ed6611c3cb2a3f78fd3f5",
+      "content_sha256": "75953f6eacd9c31114f8acb5ee2751da0cfed1b46a04b49254603d67c9450921",
       "documentation": {
         "MySQL yuanhang_daily_price": {
           "owner": "yuanhang",
@@ -6875,7 +6884,7 @@
         "src/empire/features/yuanhang_limits/query.py": "d6816d0122b899dce026d2416894337c03108aaac75d670a28b106bbb7e087b5",
         "scripts/create_yuanhang_limits_schema.py": "ccc5cfd72911d48c4d9f02b0f7a9c4b2583b3629bda2fa23ac7fc353b5cdebac",
         "src/empire/features/market_review/query.py": "723f4f997b890bcaeefdb707aaa35bdfdf128235f4cf75b064bd0192fb5d14ea",
-        "src/empire/features/market_review/market.py": "adafabac424f73cd8fedb81482e061807ecf956f943f3aa7fb5062b17cab1d38",
+        "src/empire/features/market_review/market.py": "e361393c969d6f81ea5867045328959ede6730ebf7f5d80208db0b5649af9cc6",
         "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
@@ -6903,7 +6912,8 @@
         "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/ladder.py": "bb80a164c72a082cf4a648405db73a719b3ccdbbc84fe555258e68dfa3c7e76d",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
-        "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
+        "src/empire/features/market_review/promotion.py": "b7d9536c5cf5aef0a781410cf6552f5dcd93ceedcd6590eda5fa22c94528541a",
+        "src/empire/features/market_review/reading.py": "5e98a1acc767850a79e1f0571b1a1ec691e9e92258d9f04a3a82f61e31b061d2",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
@@ -6925,7 +6935,7 @@
         "sql/schema.sql#yuanhang_limit_pool": "7b75805484cdea340cbba4b74d229fcb618f4aee33672802feb67068e161b82c",
         "sql/business-schema.json#yuanhang_limit_pool": "b24e67fcbfb1b9cd94d329dbe210efff1d23fa7bf2fdccc6338f3fe72fba767d"
       },
-      "content_sha256": "4192ed665aaf7982abd604ef8b04e3ac5df27cb3dc0184e0bf8c05c13acf5f4d",
+      "content_sha256": "abf1403e6588f13bdd9e2cb5cf947953063b07a337249e5dbe855eaa91d5fba6",
       "documentation": {
         "MySQL yuanhang_limit_pool": {
           "owner": "yuanhang_limits",
@@ -6940,8 +6950,9 @@
         "src/empire/features/yuanhang_limits/query.py": "d6816d0122b899dce026d2416894337c03108aaac75d670a28b106bbb7e087b5",
         "scripts/create_yuanhang_limits_schema.py": "ccc5cfd72911d48c4d9f02b0f7a9c4b2583b3629bda2fa23ac7fc353b5cdebac",
         "src/empire/features/market_review/query.py": "723f4f997b890bcaeefdb707aaa35bdfdf128235f4cf75b064bd0192fb5d14ea",
-        "src/empire/features/market_review/market.py": "adafabac424f73cd8fedb81482e061807ecf956f943f3aa7fb5062b17cab1d38",
+        "src/empire/features/market_review/market.py": "e361393c969d6f81ea5867045328959ede6730ebf7f5d80208db0b5649af9cc6",
         "src/empire/features/market_review/ladder.py": "bb80a164c72a082cf4a648405db73a719b3ccdbbc84fe555258e68dfa3c7e76d",
+        "src/empire/features/market_review/promotion.py": "b7d9536c5cf5aef0a781410cf6552f5dcd93ceedcd6590eda5fa22c94528541a",
         "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
@@ -6968,7 +6979,7 @@
         "src/empire/features/market_review/__init__.py": "f4837a42542d1d12075f99b22dc787f95d33f3d007b76c691f27e764c300fd29",
         "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
-        "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
+        "src/empire/features/market_review/reading.py": "5e98a1acc767850a79e1f0571b1a1ec691e9e92258d9f04a3a82f61e31b061d2",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
@@ -6990,7 +7001,7 @@
         "sql/schema.sql#yuanhang_limit_member": "50b506d491b6740f9fb5c456c9f856c284c0a35ee1d34b905cf868719f1ac781",
         "sql/business-schema.json#yuanhang_limit_member": "677c24ddcb883b15e2864c240079bd5e605d9e48c0616c5d6260cc925602862f"
       },
-      "content_sha256": "3277051fd487287774db39bdb11b16a8ba3f43af4cdfe2ac480de227c1f0ecd9",
+      "content_sha256": "ade0a1dc89caccc89388ad940fc877413811b14faa852e96c893eda37b5b0e8e",
       "documentation": {
         "MySQL yuanhang_limit_member": {
           "owner": "yuanhang_limits",
@@ -7287,7 +7298,7 @@
         "src/empire/features/graymarket/contract.py": "9d9f72186ecb78a44ab414735fc5c69e015c2f0df071e0b1097cbdc5a1afb676",
         "src/empire/features/graymarket/dataset.py": "4fc3a2a913c56fcf2f6fcc54583f8055a5d0862d77fa99e4646e001429068335",
         "src/empire/features/graymarket/query.py": "d989dfe9dd05f5e7bcc6d3768fe96918834c9f428ce49b81481fc16ac37ce2bc",
-        "src/empire/features/market_review/market.py": "adafabac424f73cd8fedb81482e061807ecf956f943f3aa7fb5062b17cab1d38",
+        "src/empire/features/market_review/market.py": "e361393c969d6f81ea5867045328959ede6730ebf7f5d80208db0b5649af9cc6",
         "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
@@ -7316,7 +7327,8 @@
         "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/ladder.py": "bb80a164c72a082cf4a648405db73a719b3ccdbbc84fe555258e68dfa3c7e76d",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
-        "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
+        "src/empire/features/market_review/promotion.py": "b7d9536c5cf5aef0a781410cf6552f5dcd93ceedcd6590eda5fa22c94528541a",
+        "src/empire/features/market_review/reading.py": "5e98a1acc767850a79e1f0571b1a1ec691e9e92258d9f04a3a82f61e31b061d2",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
@@ -7338,7 +7350,8 @@
         "src/empire/features/graymarket/contract.py": "9d9f72186ecb78a44ab414735fc5c69e015c2f0df071e0b1097cbdc5a1afb676",
         "src/empire/features/graymarket/dataset.py": "4fc3a2a913c56fcf2f6fcc54583f8055a5d0862d77fa99e4646e001429068335",
         "src/empire/features/graymarket/query.py": "d989dfe9dd05f5e7bcc6d3768fe96918834c9f428ce49b81481fc16ac37ce2bc",
-        "src/empire/features/market_review/market.py": "adafabac424f73cd8fedb81482e061807ecf956f943f3aa7fb5062b17cab1d38",
+        "src/empire/features/market_review/market.py": "e361393c969d6f81ea5867045328959ede6730ebf7f5d80208db0b5649af9cc6",
+        "src/empire/features/market_review/promotion.py": "b7d9536c5cf5aef0a781410cf6552f5dcd93ceedcd6590eda5fa22c94528541a",
         "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
@@ -7367,7 +7380,7 @@
         "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/ladder.py": "bb80a164c72a082cf4a648405db73a719b3ccdbbc84fe555258e68dfa3c7e76d",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
-        "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
+        "src/empire/features/market_review/reading.py": "5e98a1acc767850a79e1f0571b1a1ec691e9e92258d9f04a3a82f61e31b061d2",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
@@ -7376,7 +7389,7 @@
         "sql/schema.sql#graymarket_daily": "4434a0c51afdab93629694b80cf2e39ad5cbe586c98c8036607e91df054420a9",
         "sql/business-schema.json#graymarket_daily": "91409a967f595821de662176c590363b035bd2743225c672373d92e6f127552a"
       },
-      "content_sha256": "d351ebaea1f75c2b019dec222d9ec173fb9b5af834edee906b02dac539751242",
+      "content_sha256": "f9e1ec3081099dcd79c3dc1a7960c6e7f2910726ca86d76a60b3c654600636e9",
       "documentation": {
         "MySQL graymarket_daily": {
           "owner": "graymarket",
@@ -7528,7 +7541,7 @@
         "src/empire/features/yuanhang_indices/price_dataset.py": "63516c791d669b7397b201356cd08bba49e49d0a6309c58f2ea7281dc8a2d959",
         "src/empire/features/yuanhang_indices/price_reads.py": "f808c5d083c9fb4ae97debb48893fd7d527392da2e69a71852ce6ca0ca50cb29",
         "src/empire/features/yuanhang_indices/price_audit.py": "0d489000639d9760c9542a6514d5efdfc6c3af8e92c18ac6ec380a016e6ab959",
-        "src/empire/features/market_review/market.py": "adafabac424f73cd8fedb81482e061807ecf956f943f3aa7fb5062b17cab1d38",
+        "src/empire/features/market_review/market.py": "e361393c969d6f81ea5867045328959ede6730ebf7f5d80208db0b5649af9cc6",
         "sql/business-schema.json": "0650687164d609d34e5d46f973a32c31d13e2c346e0bdfe23023f756e2e6192e",
         "src/empire/__init__.py": "cafa6e3847ffac5da82b061cacaa5587667f7e3b9bdad2b90811631fcf745cd5",
         "src/empire/contracts/__init__.py": "71a9a59f1471664b4bfee9643e851115b795123191500539784c4e76fe727e38",
@@ -7551,7 +7564,8 @@
         "src/empire/features/market_review/etf_flows.py": "676a4c5bcaf9fb39533ef828774c89755b90e3811e7974438ae3e2b8e5658cb1",
         "src/empire/features/market_review/ladder.py": "bb80a164c72a082cf4a648405db73a719b3ccdbbc84fe555258e68dfa3c7e76d",
         "src/empire/features/market_review/model.py": "3782feed01e91647d57b9ed395bffb3c8ffd8f5445bc7705c52dd9fb6debd2bb",
-        "src/empire/features/market_review/reading.py": "004e8cd3d2c93bc1f6b81cd3ce11012a39050894d36da9f6c8b0684de81055f4",
+        "src/empire/features/market_review/promotion.py": "b7d9536c5cf5aef0a781410cf6552f5dcd93ceedcd6590eda5fa22c94528541a",
+        "src/empire/features/market_review/reading.py": "5e98a1acc767850a79e1f0571b1a1ec691e9e92258d9f04a3a82f61e31b061d2",
         "src/empire/features/market_review/sectors.py": "d48f6948b7e03c3d994ba7bbeb61154331928b6c64546db40dc725408c9558d8",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",

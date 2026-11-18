@@ -7,7 +7,7 @@ from empire.core.time import CHINA
 from empire.features.market_review.model import summarize
 
 
-def read_review(conn, start, end, *, include_themes=True):
+def read_review(conn, start, end, *, include_themes=True, include_previous=False):
     first, last = date.fromisoformat(start), date.fromisoformat(end)
     if not 0 <= (last - first).days <= 119 or last > datetime.now(CHINA).date():
         raise ValueError('请选择不超过今天的1～120自然日范围')
@@ -32,7 +32,8 @@ def read_review(conn, start, end, *, include_themes=True):
         'ORDER BY business_date,theme_id LIMIT 300001') if include_themes else []
     if len(members) > 100000 or len(themes) > 300000:
         raise ValueError('查询范围超过复盘容量，请缩短日期范围')
-    value = summarize(days, heads, members, themes, first)
+    output_start = max((d for d in days if d < first), default=first) if include_previous else first
+    value = summarize(days, heads, members, themes, output_start)
     value['queried_at'] = datetime.now(CHINA).strftime('%Y-%m-%d %H:%M:%S')
     return value
 

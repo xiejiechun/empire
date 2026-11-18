@@ -7,6 +7,7 @@ from sqlalchemy import text
 from empire.core.time import CHINA
 
 from .ladder import empty_ladder, read_ladder
+from .promotion import empty_promotion, read_promotion
 from .reading import read_review
 from .sectors import empty_sectors, read_sectors
 
@@ -48,7 +49,7 @@ def read_market(conn, selected, *, now=None, namespace='empire'):
               'rest' if not days[day] else 'pending' if day == now.date() and now.time() < time(15, 30) else 'closed')
     result = dict(date=selected, status=status, previous_date=previous, next_date=following,
                   queried_at=now.isoformat(), limit_up=None, limit_down=None, first_boards=None,
-                  chain=None, ladder=empty_ladder(), amount_yuan=None, amount_change_yuan=None, price_count=0,
+                  chain=None, ladder=empty_ladder(), promotion=empty_promotion(), amount_yuan=None, amount_change_yuan=None, price_count=0,
                   previous_price_count=0, main_flow_yuan=None, advance=None, decline=None,
                   flat=None, fund_count=0, issues=[],
                   capital=dict(visible_flow_yuan=None, dark_flow_yuan=None, inflow=None, outflow=None,
@@ -71,17 +72,25 @@ def read_market(conn, selected, *, now=None, namespace='empire'):
             result['issues'].append('涨跌停池头与成员数量不一致，未显示受影响统计')
     if len([d for d in days if begin <= d <= day]) == 31:
         try:
-            summary = read_review(conn, selected, selected, include_themes=False)['days'][0]
+            history = read_review(conn, selected, selected, include_themes=False, include_previous=True)['days']
+            summary = history[-1]
             result['ladder'] = read_ladder(rows, day, summary)
             result['chain'] = summary['chain']
             if result['limit_up'] is not None and summary['chain'] is not None:
                 result['first_boards'] = result['limit_up'] - summary['chain']
+            prior = next((s for s in history if s['day'] == previous), None)
+            try:
+                result['promotion'] = read_promotion(rows, day, prior, summary)
+            except ValueError as error:
+                result['promotion'] = empty_promotion(str(error))
         except ValueError as error:
             result['issues'].append(str(error))
             result['ladder'] = empty_ladder(str(error))
+            result['promotion'] = empty_promotion(str(error))
     else:
         result['issues'].append('连板计算所需正式交易日历不足')
         result['ladder'] = empty_ladder('连板计算所需正式交易日历不足')
+        result['promotion'] = empty_promotion('晋级计算所需正式交易日历不足')
     prices = rows('SELECT trade_date,COUNT(*) AS n,COUNT(amount_yuan) AS known,'
         'SUM(amount_yuan) AS amount FROM yuanhang_daily_price '
         'WHERE trade_date=:day OR trade_date=:previous GROUP BY trade_date', day=day, previous=previous)

@@ -63,6 +63,10 @@ async def test_overview_snapshot_decimal_zero_scope_and_no_writes(market_engine)
     assert result['limit_up'] == result['limit_down'] == result['first_boards'] == result['chain'] == 0
     assert result['ladder']['groups'] == result['ladder']['first_boards'] == []
     assert result['ladder']['height'] == 0
+    assert result['promotion']['previous_date'] == PREVIOUS
+    assert result['promotion']['first']['total'] == result['promotion']['second']['total'] == 0
+    assert result['promotion']['first']['rate'] is None
+    assert result['promotion']['broken'] == []
     assert result['amount_yuan'] == Decimal('123456789.25')
     assert result['amount_change_yuan'] == Decimal('100000000')
     assert result['price_count'] == 2 and result['previous_price_count'] == 1
@@ -108,6 +112,7 @@ def test_gaps_integrity_calendar_and_no_previous_day_substitution(market_engine)
             assert row['amount_yuan'] is None and row['limit_up'] is None
             assert row['capital']['inflow'] is None and row['capital']['dark_flow_yuan'] is None
             assert row['ladder']['groups'] is None
+            assert row['promotion']['first'] is None
     with market_engine.begin() as conn:
         conn.execute(text('DELETE FROM trade_calendar WHERE trade_date=:day'), {'day': date(2026, 10, 25)})
     with market_engine.connect() as conn:
@@ -189,6 +194,37 @@ def test_ladder_missing_previous_pool_preserves_unverified(market_engine):
         assert ladder['unverified'][0]['streak'] is None
         assert ladder['unverified'][0]['order_amount'] is None
         assert ladder['issue']
+        assert result['promotion']['broken'] is None
+
+
+def test_promotion_friday_to_monday_exact_cohorts_and_independent_quote_gaps(market_engine):
+    thursday = date(2026, 10, 22)
+    with market_engine.begin() as conn:
+        members = [(thursday, '600001.SH'), (PREVIOUS, '600000.SH'),
+                   (PREVIOUS, '600001.SH'), (PREVIOUS, '600002.SH'), (DAY, '600000.SH')]
+        conn.execute(text("UPDATE yuanhang_limit_pool SET source_total=:n WHERE trade_date=:day AND pool_type='limit_up_pool'"),
+                     [dict(day=thursday, n=1), dict(day=PREVIOUS, n=3), dict(day=DAY, n=1)])
+        conn.execute(text('INSERT INTO yuanhang_limit_member '
+            '(trade_date,pool_type,unified_code,identity_basis,name,market_type,high_days) '
+            "VALUES(:day,'limit_up_pool',:code,'source','同名证券','HS','9天5板')"),
+            [dict(day=d, code=c) for d, c in members])
+        conn.execute(text('UPDATE yuanhang_limit_member SET change_rate=10.02 WHERE trade_date=:day'), dict(day=DAY))
+    with market_engine.connect() as conn:
+        value = read_market(conn, str(DAY))['promotion']
+        assert value['previous_date'] == PREVIOUS
+        assert (value['first']['promoted'], value['first']['total'], value['first']['rate']) == (1, 2, 50)
+        assert (value['second']['promoted'], value['second']['total'], value['second']['rate']) == (0, 1, 0)
+        assert len(value['broken']) == 1 and value['broken'][0]['unified_code'] == '600001.SH'
+        assert value['broken'][0]['previous_height'] == 2 and value['broken'][0]['current_height'] == 0
+        assert value['broken'][0]['change_rate'] == -100 and value['broken'][0]['close'] == 10
+        assert value['first']['stocks'][0]['change_rate'] == Decimal('10.02')
+        assert value['first']['stocks'][0]['close'] == 10
+        assert value['leaders'][0] == value['broken'][0]
+    with market_engine.begin() as conn:
+        conn.execute(text("DELETE FROM graymarket_daily WHERE unified_code='600001.SH'"))
+    with market_engine.connect() as conn:
+        value = read_market(conn, str(DAY))['promotion']
+        assert value['broken'][0]['close'] == 10 and value['broken'][0]['change_rate'] is None
 
 
 @pytest.mark.parametrize('amount', [0, -7])
