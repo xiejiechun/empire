@@ -1,7 +1,7 @@
 {
   "schema": 3,
-  "reviewed_at": "2026-11-19T07:34:10.877116+00:00",
-  "note": "独立快照已审阅三项错误修复、共享PDF与等价分页；原份额空集修复及其说明未纳入本次提交。",
+  "reviewed_at": "2026-11-19T11:46:42.472042+00:00",
+  "note": "独立审阅共享下载窗口在短时周转队列下的恢复、真实积压保护与资源页说明",
   "unchanged_reason": "",
   "exceptions": {
     "mysql:etf_valuation_basis": "仅共享PDF执行及超时回收改变，正式计价依据字段身份内容与版本规则均保持",
@@ -726,7 +726,7 @@
     "src/empire/plugins/infra/collection_state.py": "b9c05411ffb27d626cd3d156ea96ee9f1fd4de7a1e65b2accc0f73881a733f76",
     "src/empire/plugins/infra/collection_state_unit.py": "6e57e8dcce3f343f04b8061341e50d9547e42deae85418472a488361f9267559",
     "src/empire/plugins/infra/compute_lane.py": "80d8337a8b1b818ae8b722498b31bafce0947ef1577790e3b7192f74297717b2",
-    "src/empire/plugins/infra/download_admission.py": "260bd2750bce98fe4e302bd6304276322317cde326eb4ef618b1129f01dbd46d",
+    "src/empire/plugins/infra/download_admission.py": "2e43aee8e11206c3091436bad7ce2565b1ac9be4149f06a6ddd776fa3b0f1a73",
     "src/empire/plugins/infra/download_settings.py": "d45474eecbe2a33d38a28f55298f5a14248304cd47f19369ffb0bc1b0a616f2a",
     "src/empire/plugins/infra/download_storage.py": "c3f1ba7212996fa576ab5b04d53adf7a080989d8b8acb0daf330ae1461ae5be9",
     "src/empire/plugins/infra/http.py": "b26ce06cee7be444d4b1c260b3cfa455fba340556dd4b39d766e2859855d256b",
@@ -793,7 +793,7 @@
     "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
     "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
   },
-  "content_sha256": "654f8e6832d2e2fb06249a7df273709c4e09800fdf9a47239f94385eef31f8fb",
+  "content_sha256": "579841ed0b81ced2280ca057e8a0f9f49aa90f6044400b49564e6d4d012ceda8",
   "features": {
     "page:ths_capital": {
       "sources": {
@@ -2115,7 +2115,7 @@
         "src/empire/plugins/ui/downloads.py": "299c7abd6e758e725c78acac2cfac824d8969370f057b4c73c9d0252bec47977",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "526408936dd9d7e3916b2e387743241b421c168d0a76995a3b421f8e7dfb93ed",
+      "content_sha256": "4a5fcb47c1bc92520e0fd1d49b7e50ade2deaf20254a8868602b21240c0b1fa7",
       "documentation": {
         "下载资源与生效时间": {
           "owner": "shared",

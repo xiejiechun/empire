@@ -84,17 +84,17 @@ def test_capacity_estimate_needs_saturated_work_and_accounts_for_elapsed_time():
     for _ in range(20):
         gate.sample(archived_per_second=2)
     assert gate.capacity_rate is None
-    gate.sample(pending=100, archived_per_second=100)
+    gate.sample(pending=100, archived_per_second=100, oldest_seconds=6)
     for _ in range(3):
-        gate.sample(pending=100, archived_per_second=100, elapsed_seconds=2)
+        gate.sample(pending=100, archived_per_second=100, oldest_seconds=6, elapsed_seconds=2)
     assert gate.capacity_rate == 100
     # Constant queue with arrival equal to capacity has no required headroom.
     for _ in range(3):
-        gate.sample(pending=100, archived_per_second=100)
+        gate.sample(pending=100, archived_per_second=100, oldest_seconds=6)
     assert gate.limit < gate.ceiling
     before = gate.limit
     for _ in range(20):
-        gate.sample(pending=100, archived_per_second=100)
+        gate.sample(pending=100, archived_per_second=100, oldest_seconds=6)
     assert gate.limit <= before
 
 
@@ -102,19 +102,41 @@ def test_recovery_obeys_measured_headroom_and_stale_capacity_expires():
     gate = DownloadAdmission(128)
     gate.limit = 64
     pending = 10000
-    gate.sample(pending=pending, archived_per_second=100)
+    gate.sample(pending=pending, archived_per_second=100, oldest_seconds=6)
     for _ in range(20):
         pending -= 40
-        gate.sample(pending=pending, archived_per_second=100)
+        gate.sample(pending=pending, archived_per_second=100, oldest_seconds=6)
     before = gate.limit
     for _ in range(20):
         pending -= 40
-        gate.sample(pending=pending, archived_per_second=100)
+        gate.sample(pending=pending, archived_per_second=100, oldest_seconds=6)
     assert gate.limit > before and gate.limit <= gate.ceiling
     for _ in range(40):
         gate.sample()
     assert gate.capacity_rate is None
     assert gate.ceiling == 128
+
+
+def test_fresh_rolling_queue_is_not_mistaken_for_archive_capacity():
+    gate = DownloadAdmission(40)
+    for i in range(120):
+        gate.sample(pending=1 + i % 3, oldest_seconds=1.5, archived_per_second=2)
+    assert gate.limit == 40 and gate.capacity_rate is None and not gate.reason
+
+
+def test_low_window_recovers_with_a_fresh_queue_and_stale_capacity_estimate():
+    gate = DownloadAdmission(40)
+    gate.limit = 3
+    for _ in range(10):
+        gate.sample(pending=100, oldest_seconds=7, archived_per_second=2)
+    assert gate.capacity_rate == 2
+    limited = gate.limit
+    for _ in range(10):
+        gate.sample(pending=1, oldest_seconds=1, archived_per_second=2)
+    assert gate.limit > limited and gate.capacity_rate == 2
+    for _ in range(600):
+        gate.sample(pending=1, oldest_seconds=1, archived_per_second=2)
+    assert gate.limit == gate.ceiling == 40 and gate.capacity_rate is None
 
 
 def test_delayed_sample_measures_rate_per_second_and_monitor_loss_is_conservative():

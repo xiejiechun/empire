@@ -7,6 +7,8 @@ import asyncio
 import math
 from collections import OrderedDict, deque
 
+ARCHIVE_BACKLOG_SECONDS = 5
+
 
 class DownloadAdmission:
     def __init__(self, limit):
@@ -72,10 +74,12 @@ class DownloadAdmission:
         self.archive_rate = max(0, archived_per_second)
         previous = pending if self.previous_pending is None else self.previous_pending
         arrival = max(0, self.archive_rate + (pending - previous) / elapsed_seconds)
-        # Only ACKs while ready work existed at both ends can estimate saturated
-        # service capacity. Idle throughput must never be mistaken for capacity.
+        queued = pending > 0 and oldest_seconds >= ARCHIVE_BACKLOG_SECONDS
+        # A few recently published messages can appear at consecutive samples
+        # even when the worker clears work as fast as downloads supply it.
+        # Require an aged ready backlog to estimate saturated service capacity.
         busy = (self.previous_pending is not None and monitored and not archive_failed
-                and min(previous, pending) > 0)
+                and previous > 0 and queued)
         if not monitored or archive_failed:
             self.samples.clear()
             self.sample_seconds = 0
@@ -102,8 +106,8 @@ class DownloadAdmission:
         self.previous_pending = pending
         reason = ('归档监测暂不可用' if not monitored else
                   '归档暂不可用' if archive_failed and pending else
-                  '归档积压' if pending and (oldest_seconds > 30 or growth) else
-                  '归档处理余量不足' if self.capacity_rate is not None
+                  '归档积压' if queued and (oldest_seconds > 30 or growth) else
+                  '归档处理余量不足' if queued and self.capacity_rate is not None
                     and self.arrival_rate > self.capacity_rate / 1.25 else
                   '缓冲使用率偏高' if buffer_ratio >= .85 else
                   '事件循环延迟偏高' if lag_ms > 100 else '')
@@ -120,7 +124,7 @@ class DownloadAdmission:
             if self.low >= 10:
                 candidate = min(self.ceiling, self.limit + max(1, self.limit // 16))
                 predicted = self.arrival_rate * candidate / self.limit
-                if self.capacity_rate is None or predicted <= self.capacity_rate / 1.25:
+                if not queued or self.capacity_rate is None or predicted <= self.capacity_rate / 1.25:
                     self.limit = candidate
                 self.low = 0
                 if self.limit == self.ceiling:
