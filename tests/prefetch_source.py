@@ -17,6 +17,7 @@ def prefetch_http(**values):
         limit = DEFAULTS[PROFILE_FIELDS[profile]]
         return ResponsePolicy(max_body_bytes=limit, max_wire_bytes=limit)
 
+    budget = values.pop('buffer_budget', None)
     return SimpleNamespace(response_policy=policy,
-        buffer_budget=ByteBudget(DEFAULTS['buffer_budget_bytes']),
+        buffer_budget=budget if budget is not None else ByteBudget(DEFAULTS['buffer_budget_bytes']),
         parallelism=AsyncMock(return_value=1), **values)

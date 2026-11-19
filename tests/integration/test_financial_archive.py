@@ -37,7 +37,8 @@ async def financial_db(request, monkeypatch):
         await manager.start('collector.ths_' + kind)
         mysql, store = manager.registry.get('mysql.store'), manager.registry.get('redis.store')
         monkeypatch.setattr(query, '_securities', lambda conn: [STOCK])
-        collector.http = prefetch_http(request=AsyncMock(side_effect=lambda *a, **k:
+        collector.http = prefetch_http(buffer_budget=collector.http.buffer_budget,
+            request=AsyncMock(side_effect=lambda *a, **k:
             httpx.Response(200, json=source(kind))), response_policy=lambda x: x)
         async def publish(body=None, observed=None):
             rows = parse(kind, body or source(kind), STOCK)
@@ -138,6 +139,7 @@ async def test_large_matrix_uses_default_limit_without_partial_checkpoint(financ
     try:
         with pytest.raises(ValueError, match='byte limit'):
             await collector.execute()
+        assert collector.catalog.compute_lane.health()['started']
         assert await collector.ingest.checkpoint(collector.job_key) == before
         assert not await query.list_statements()
     finally:

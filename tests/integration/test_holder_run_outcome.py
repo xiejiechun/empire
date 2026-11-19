@@ -24,10 +24,11 @@ async def test_source_gap_run_persisted_after_archive_and_recovery(holders):
         interval_seconds=86400, daily_time='18:00', request_retries=0,
         use_proxy=True, proxy_fallback=True))
     collector.http.request.side_effect = lambda *a, **kw: httpx.Response(
-        200, content=mixed_bonds().encode('gb18030'))
+        200, content=mixed_bonds().encode('gb18030') + b'<!--' + b' ' * 8192 + b'-->')
     await control.run(collector.project_id, fresh=True)
     await asyncio.wait_for(control.tasks[collector.project_id], 20)
     saved = json.loads(await store.client.get(control.key))
+    assert collector.catalog.compute_lane.health()['started']
     row = saved['history'][0]
     assert row['status'] == 'source_gap' and not row['error']
     assert '名称为空' in row['notice']

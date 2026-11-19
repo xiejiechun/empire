@@ -1,5 +1,33 @@
 [
   {
+    "path": "semantic.plugins.collector.ths_balance.requires",
+    "before": ["http.fetch", "ingest.publish", "balance.query", "archive.confirmation", "collection.records"],
+    "after": ["http.fetch", "ingest.publish", "balance.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "design": "docs/download-resources.md",
+    "tests": ["tests/test_source_compute.py", "tests/integration/test_financial_archive.py"]
+  },
+  {
+    "path": "semantic.plugins.collector.ths_cashflow.requires",
+    "before": ["http.fetch", "ingest.publish", "cashflow.query", "archive.confirmation", "collection.records"],
+    "after": ["http.fetch", "ingest.publish", "cashflow.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "design": "docs/download-resources.md",
+    "tests": ["tests/test_source_compute.py", "tests/integration/test_financial_archive.py"]
+  },
+  {
+    "path": "semantic.plugins.collector.ths_holders.requires",
+    "before": ["http.fetch", "ingest.publish", "top_holders.query", "float_holders.query", "bond_holders.query", "archive.confirmation", "collection.records"],
+    "after": ["http.fetch", "ingest.publish", "top_holders.query", "float_holders.query", "bond_holders.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "design": "docs/download-resources.md",
+    "tests": ["tests/test_source_compute.py", "tests/integration/test_holder_run_outcome.py"]
+  },
+  {
+    "path": "semantic.plugins.collector.ths_income.requires",
+    "before": ["http.fetch", "ingest.publish", "income.query", "archive.confirmation", "collection.records"],
+    "after": ["http.fetch", "ingest.publish", "income.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "design": "docs/download-resources.md",
+    "tests": ["tests/test_source_compute.py", "tests/integration/test_financial_archive.py"]
+  },
+  {
     "tests": [
       "tests/test_capital_scope.py",
       "tests/integration/test_capital_archive.py"

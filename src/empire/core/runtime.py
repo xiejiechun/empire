@@ -5,6 +5,8 @@ import concurrent.futures
 import json
 import threading
 from collections.abc import Callable
+from copy import deepcopy
+from time import monotonic
 
 from empire.core.config import user_data_dir
 from empire.core.manager import PluginManager
@@ -23,6 +25,7 @@ class Runtime:
         self.closed = threading.Event()
         self.guard = threading.Lock()
         self.latest: dict = {"plugins": [], "status": "正在启动后台"}
+        self.snapshot_until = 0.0
         self.pages: tuple = ()
         self.state_file = user_data_dir() / "plugin-state.json"
         self.thread = threading.Thread(target=self._run, name="empire-runtime", daemon=False)
@@ -71,7 +74,6 @@ class Runtime:
                         if capability.startswith("ui.pages.")
                         for page in pages
                     )
-                    self.latest = self.redactor.value(self.manager.snapshot())
                 try:
                     await asyncio.wait_for(self.exit_event.wait(), timeout=.5)
                 except TimeoutError:
@@ -85,8 +87,25 @@ class Runtime:
                 self._shutdown_complete = True
 
     def snapshot(self) -> dict:
-        with self.guard:
-            return json.loads(json.dumps(self.latest))
+        loop = self.loop
+        if loop is None or self.closed.is_set() or not loop.is_running():
+            return deepcopy(self.latest)
+        if threading.current_thread() is self.thread:
+            return self._read_snapshot()
+
+        async def read() -> dict:
+            return self._read_snapshot()
+
+        return asyncio.run_coroutine_threadsafe(read(), loop).result(timeout=5)
+
+    def _read_snapshot(self) -> dict:
+        if self.manager is not None and monotonic() >= self.snapshot_until:
+            try:
+                self.latest = self.manager.snapshot(redactor=self.redactor)
+            except Exception as exc:
+                self.latest = {"plugins": [], "error": self.redactor.text(exc)}
+            self.snapshot_until = monotonic() + 1
+        return deepcopy(self.latest)
 
     def page_contributions(self) -> tuple:
         with self.guard:
@@ -132,6 +151,7 @@ class Runtime:
             else:
                 raise ValueError(f"Unknown command: {action}")
             if action in ("start", "stop", "cascade", "restore_ui"):
+                self.snapshot_until = 0.0
                 desired = {key: entry.enabled for key, entry in self.manager.entries.items()}
                 temporary = self.state_file.with_suffix(".tmp")
                 temporary.write_text(json.dumps(desired, indent=2), encoding="utf-8")

@@ -12,7 +12,6 @@ from empire.contracts.request_cost import measured_run
 from empire.core.time import CHINA
 from empire.features.holders.contract import KINDS, digest, project
 from empire.features.holders.planning import choose, gap_notice, manifest_for
-from empire.features.holders.source import parse_all
 from empire.plugins.collection.unit_prefetch import DeferredResponse, prefetch_units
 from empire.plugins.collectors.support import (
     publish_with_capacity,
@@ -21,6 +20,7 @@ from empire.plugins.collectors.support import (
     wait_for_capacity,
 )
 from empire.plugins.collectors.ths_session import ThsSession
+from empire.plugins.datasets.source_compute import compute_source
 
 
 class HolderCollector:
@@ -29,14 +29,16 @@ class HolderCollector:
         self.job_key = self.project_id + '-v1'
         self.manifest = PluginManifest('collector.ths_holders', '股东研究（同花顺）',
             requires=('http.fetch', 'ingest.publish', 'top_holders.query', 'float_holders.query',
-                      'bond_holders.query', 'archive.confirmation', 'collection.records'),
+                      'bond_holders.query', 'archive.confirmation', 'collection.records', 'dataset.catalog'),
             provides=('collector.ths_holders',), description='一次响应全部三栏；整轮末确认归档')
         self.stats, self.session, self.request_retries = {'status': 'stopped', 'collected': 0}, None, 2
+        self.catalog = None
 
     async def start(self, context):
         self.http, self.ingest = context.get('http.fetch'), context.get('ingest.publish')
         self.query, self.confirmation = context.get('top_holders.query'), context.get('archive.confirmation')
         self.records = context.get('collection.records')
+        self.catalog = context.get('dataset.catalog')
         self.stats['status'] = 'idle'
         return {self.manifest.provides[0]: self}
 
@@ -54,8 +56,10 @@ class HolderCollector:
             policy=self.http.response_policy('generic'), max_retries=self.request_retries, reservation=reservation)
         async def consume():
             try:
-                gaps = []
-                reports = parse_all(response.content, stock, observed.astimezone(CHINA).date(), gaps=gaps)
+                result = await compute_source(self.catalog, 'ths.holders', response.content, stock,
+                    observed.astimezone(CHINA).date(), reservation=reservation)
+                pending.retain(result)
+                reports, gaps = result.value
                 return reports, observed, url, gaps
             except (ValueError, TypeError, KeyError, UnicodeError) as exc:
                 body = response.content
@@ -67,8 +71,9 @@ class HolderCollector:
                 raise
             finally:
                 if not defer:
-                    response.close()
-        return DeferredResponse(response, consume) if defer else await consume()
+                    pending.close()
+        pending = DeferredResponse(response, consume)
+        return pending if defer else await consume()
 
     async def publish(self, state, cursor, unit, reports, manifest, observed, url, gaps=None):
         envelope = make_envelope(source='ths', dataset='holders.reports', schema_version=5, business_key=unit,

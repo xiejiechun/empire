@@ -33,6 +33,16 @@ async def execute(runtime, operation, params):
         service = registry.get('download.settings')
         if operation == 'resources.read':
             http = registry.optional('http.fetch')
+            catalog = registry.optional('dataset.catalog')
+            archive = registry.optional('archive.worker')
+            compute = catalog.compute_lane.health() if catalog and catalog.compute_lane else None
+            archive_metrics = None
+            if archive is not None:
+                health = archive.health()
+                archive_metrics = {key: health[key] for key in (
+                    'ready_pending', 'staging_batches', 'queue_sample_age_seconds', 'blocked')
+                    if key in health}
+                archive_metrics['blocked_project_count'] = len(health.get('blocked_projects', ()))
             live = None if http is None else {
                 **http.admission.snapshot(),
                 'active_requests': http.global_active,
@@ -41,7 +51,7 @@ async def execute(runtime, operation, params):
                 'waiting': http.buffer_budget.waiting + sum(
                     row.get('waiting_reasons', {}).get('global', 0) for row in http.stats.values()),
             }
-            return {**await service.snapshot(), 'live': live,
+            return {**await service.snapshot(), 'live': live, 'compute': compute, 'archive': archive_metrics,
                     'fields': [asdict(f) for f in FIELDS if f.key in
                                {'max_parallel_downloads', 'buffer_budget_bytes'}]}
         if operation == 'resources.save':

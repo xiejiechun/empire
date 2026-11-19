@@ -8,7 +8,7 @@ from uuid import uuid4
 from empire.contracts.data import make_envelope
 from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_cost import measured_run
-from empire.features.financial_statements.contract import KINDS, chain, digest, parse
+from empire.features.financial_statements.contract import KINDS, chain, digest
 from empire.features.financial_statements.wire import SCHEMA_VERSION, pack_rows
 from empire.plugins.collection.unit_prefetch import DeferredResponse, prefetch_units
 from empire.plugins.collectors.support import (
@@ -17,6 +17,7 @@ from empire.plugins.collectors.support import (
     wait_for_archive,
     wait_for_capacity,
 )
+from empire.plugins.datasets.source_compute import compute_source
 from empire.plugins.infra.ths_maintenance import due
 
 
@@ -26,15 +27,18 @@ class ThsStatementCollector:
         self.project_id = 'ths-' + kind
         self.job_key = self.project_id + '-v1'
         self.manifest = PluginManifest('collector.ths_' + kind, '同花顺' + KINDS[kind][0],
-            requires=('http.fetch', 'ingest.publish', kind + '.query', 'archive.confirmation', 'collection.records'),
+            requires=('http.fetch', 'ingest.publish', kind + '.query', 'archive.confirmation',
+                      'collection.records', 'dataset.catalog'),
             provides=('collector.ths_' + kind,), description='单证券完整历史矩阵，整轮末等待归档')
         self.stats = {'status': 'stopped', 'collected': 0}
         self.request_retries = 2
+        self.catalog = None
 
     async def start(self, context):
         self.http, self.ingest = context.get('http.fetch'), context.get('ingest.publish')
         self.query, self.confirmation = context.get(self.kind + '.query'), context.get('archive.confirmation')
         self.records = context.get('collection.records')
+        self.catalog = context.get('dataset.catalog')
         self.stats['status'] = 'idle'
         return {'collector.ths_' + self.kind: self}
 
@@ -53,7 +57,10 @@ class ThsStatementCollector:
             reservation=reservation, retry_empty_body=True)
         async def consume():
             try:
-                return parse(self.kind, response.json(), stock), observed, url
+                result = await compute_source(self.catalog, 'ths.' + self.kind, response.content,
+                    stock, None, reservation=reservation)
+                pending.retain(result)
+                return result.value, observed, url
             except (ValueError, TypeError, KeyError) as exc:
                 body = response.content
                 exc.diagnostic_recorded = await record_error_safely(self.records, self.stats, self.project_id,
@@ -63,10 +70,11 @@ class ThsStatementCollector:
                 raise
             finally:
                 if not defer:
-                    response.close()
+                    pending.close()
 
+        pending = DeferredResponse(response, consume)
         if defer:
-            return DeferredResponse(response, consume)
+            return pending
         return await consume()
 
     async def publish(self, state, cursor, unit, rows, manifest, observed, url):

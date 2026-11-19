@@ -1,17 +1,28 @@
 """Spawned parsing preserves business data and retains result ownership."""
 import asyncio
-from datetime import date
+from datetime import date, datetime
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest
 
 from empire.contracts.data import BackpressureError
+from empire.core.time import CHINA
+from empire.features.financial_statements.collector import ThsStatementCollector
+from empire.features.financial_statements.contract import parse as parse_statement
+from empire.features.holders.source import parse_all
 from empire.features.ths_capital.source import parse
 from empire.plugins.infra.resources import ByteBudget
 from tests.catalog_factory import builtin_catalog
+from tests.prefetch_source import prefetch_http
 from tests.test_ths_capital import STOCK, source
 from tests.test_ths_capital_lifecycle import configured
+from tests.test_ths_holders import STOCK as HOLDER_STOCK
+from tests.test_ths_holders import configured as configured_holders
+from tests.test_ths_holders import source as holder_source
+from tests.test_ths_statements import STOCK as STATEMENT_STOCK
+from tests.test_ths_statements import large_source
 
 
 def complete_body():
@@ -23,6 +34,47 @@ async def started_catalog(budget=None):
     budget = budget or ByteBudget(64 * 1024 * 1024)
     await catalog.start(SimpleNamespace(get=lambda name: SimpleNamespace(buffer_budget=budget)))
     return catalog, budget
+
+
+async def test_holder_fetch_offloads_complete_page_and_keeps_ordered_ownership():
+    collector = configured_holders()
+    catalog, budget = await started_catalog()
+    collector.catalog = catalog
+    body = holder_source(tied=True).encode('gb18030') + b'<!--' + b' ' * 8192 + b'-->'
+    collector.http.request.side_effect = None
+    collector.http.request.return_value = httpx.Response(200, content=body)
+    pending = await collector.fetch(HOLDER_STOCK, defer=True)
+    try:
+        reports, observed, _, gaps = await pending.consume()
+        expected_gaps = []
+        assert reports == parse_all(body, HOLDER_STOCK, observed.astimezone(CHINA).date(), gaps=expected_gaps)
+        assert gaps == expected_gaps
+        assert catalog.compute_lane.health()['started']
+        assert 0 < budget.used <= budget.limit
+    finally:
+        pending.close()
+        await catalog.stop()
+    assert budget.used == 0
+    assert collector.http.request.await_count == 1
+
+
+@pytest.mark.parametrize('kind', ['income', 'balance', 'cashflow'])
+async def test_statement_fetch_offloads_complete_matrix(kind):
+    collector = ThsStatementCollector(kind)
+    body = large_source(kind)
+    response = httpx.Response(200, json=body)
+    collector.http = prefetch_http(request=AsyncMock(return_value=response))
+    collector.ingest = SimpleNamespace(ensure_capacity=AsyncMock())
+    catalog, budget = await started_catalog()
+    collector.catalog = catalog
+    try:
+        rows, observed, _ = await collector.fetch(STATEMENT_STOCK)
+        assert rows == parse_statement(kind, body, STATEMENT_STOCK)
+        assert isinstance(observed, datetime)
+        assert catalog.compute_lane.health()['started']
+        assert budget.used == 0 and collector.http.request.await_count == 1
+    finally:
+        await catalog.stop()
 
 
 async def test_spawned_source_preserves_all_rows_details_dates_and_availability():

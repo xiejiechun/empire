@@ -12,7 +12,6 @@ const isCount = (value: unknown): value is number => typeof value === "number" &
 
 export default function Resources() {
   const q = useQuery("resources.read", {}, 3000);
-  const processing = useQuery("health.read", {}, 3000);
   const [form] = Form.useForm();
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -27,12 +26,10 @@ export default function Resources() {
     }
   }, [q.data]);
   const live = q.error ? null : q.data?.live;
-  const plugins: Data[] = processing.error ? [] : processing.data?.plugins || [];
-  const compute = plugins.find(p => p.id === "dataset.astock" && ["RUNNING", "DEGRADED"].includes(p.state))?.health?.compute;
-  const archive = plugins.find(p => p.id === "pipeline.archive" && ["RUNNING", "DEGRADED"].includes(p.state))?.health;
+  const compute = q.error ? null : q.data?.compute;
+  const archive = q.error ? null : q.data?.archive;
   return <section aria-label="下载资源设置">
     <QueryNotice query={q} />
-    <QueryNotice query={processing} />
     {q.data?.pending_restart && <Alert type="warning" title="配置已保存，正常退出并重新打开软件后生效" />}
     <p>所有采集任务共用这两个上限。通常保持当前设置即可，调高上限不一定会加快采集。</p>
     <Form form={form} layout="vertical" onValuesChange={() => { version.current++; setDirty(true); }}>
@@ -56,7 +53,7 @@ export default function Resources() {
       ? `后台解析与校验：正在处理 ${compute.active} 项 · 等待 ${compute.waiting} 项`
       : "后台解析状态暂不可用"}</p>
     <p role="status">{isCount(archive?.ready_pending) && isCount(archive?.staging_batches)
-      ? `归档最近扫描：可处理 ${archive.ready_pending} 条 · 待补齐 ${archive.staging_batches} 批${archive.blocked ? " · 归档已阻断，请查看错误" : archive.blocked_projects?.length ? ` · 隔离项目 ${archive.blocked_projects.length} 个` : ""}${typeof archive.queue_sample_age_seconds !== "number" || !Number.isFinite(archive.queue_sample_age_seconds) ? " · 扫描时间未知，仅供参考" : archive.queue_sample_age_seconds > 3 ? ` · ${Math.ceil(archive.queue_sample_age_seconds)} 秒前，仅供参考` : ""}`
+      ? `归档最近扫描：可处理 ${archive.ready_pending} 条 · 待补齐 ${archive.staging_batches} 批${archive.blocked ? " · 归档已阻断，请查看错误" : archive.blocked_project_count ? ` · 隔离项目 ${archive.blocked_project_count} 个` : ""}${typeof archive.queue_sample_age_seconds !== "number" || !Number.isFinite(archive.queue_sample_age_seconds) ? " · 扫描时间未知，仅供参考" : archive.queue_sample_age_seconds > 3 ? ` · ${Math.ceil(archive.queue_sample_age_seconds)} 秒前，仅供参考` : ""}`
       : "归档扫描状态尚未就绪"}</p>
     <p className="muted">按实际响应大小申请额度，不是 Redis 或程序总内存。多个大响应耗尽预算时会明确报错，可降低并发后恢复；网站限速和出口等待在任务详情查看。</p>
     <Space wrap>

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -191,7 +190,7 @@ class PluginManager:
             if errors:
                 raise RuntimeError("; ".join(errors))
 
-    def snapshot(self) -> dict:
+    def snapshot(self, *, redactor: Redactor | None = None) -> dict:
         projected = {}
         for plugin_id, entry in self.entries.items():
             tasks = entry.context.task_health() if entry.context else {}
@@ -225,4 +224,4 @@ class PluginManager:
             if unavailable:
                 value.update(state="DEGRADED", error="依赖服务异常：" + "、".join(unavailable))
         # Defensive immutable boundary for the GUI/background thread bridge.
-        return json.loads(json.dumps(self.redactor.value({"plugins": list(projected.values())}), default=str))
+        return (redactor or self.redactor).value({"plugins": list(projected.values())})

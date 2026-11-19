@@ -35,7 +35,8 @@ async def holders(request):
             conn.execute(text('INSERT INTO stock(unified_code,name) VALUES(:code,:name)'),
                          dict(code=STOCK['unified_code'], name=STOCK['name']))
         c.session = type('Session', (), {'headers': lambda *a: {}})()
-        c.http = prefetch_http(request=AsyncMock(side_effect=lambda method, url, **kw:
+        c.http = prefetch_http(buffer_budget=c.http.buffer_budget,
+            request=AsyncMock(side_effect=lambda method, url, **kw:
             httpx.Response(200, content=source(code='000000' if url.split('/')[-2] in feed.get('bad_codes', set()) else url.split('/')[-2], name=feed['name'], bond=feed['bond'],
                 count=9 if url.split('/')[-2] in feed.get('bad_codes', set()) else 10,
                 exit_order=feed.get('exit_order', False), tied=feed.get('tied', False),
@@ -72,7 +73,8 @@ async def test_source_quality_roundtrip_hot_cold_recovery_and_old_version(holder
     from tests.test_holder_quality import quality_source
     m, c, q, store, feed = holders
     body = quality_source(q.kind, shape)
-    c.http = prefetch_http(request=AsyncMock(return_value=httpx.Response(200, content=body.encode('gb18030'))))
+    c.http = prefetch_http(buffer_budget=c.http.buffer_budget,
+        request=AsyncMock(return_value=httpx.Response(200, content=body.encode('gb18030'))))
     await collect(c)
     expected = parse(body, q.kind, STOCK)[0]
     key = report_key(expected)
@@ -102,7 +104,8 @@ async def test_source_quality_roundtrip_hot_cold_recovery_and_old_version(holder
         await collect(c)
         assert not writes and await store.client.xlen(store.stream) == 0
         # The same source identity can recover; the quality marker must clear.
-        c.http = prefetch_http(request=AsyncMock(return_value=httpx.Response(200, content=source().encode('gb18030'))))
+        c.http = prefetch_http(buffer_budget=c.http.buffer_budget,
+            request=AsyncMock(return_value=httpx.Response(200, content=source().encode('gb18030'))))
         await collect(c)
         assert writes
         if shape != 'future_date':
@@ -135,7 +138,8 @@ async def test_large_notice_unknown_exit_ratios_and_parallel_bond_ranks_roundtri
         body = body[:start].replace('100.00万股', '840.00万股').replace('<em>10.00%</em>', '<em>84.00%</em>') + source()[source().index('<div id="bondholder">'):]
     elif shape == 'missing_sections':
         body = body[:body.index('<div id="flowholder">')] + '<div id="holdernum"></div><div id="holdlevel"></div></html>'
-    c.http = prefetch_http(request=AsyncMock(return_value=httpx.Response(200, content=body.encode('gb18030'))))
+    c.http = prefetch_http(buffer_budget=c.http.buffer_budget,
+        request=AsyncMock(return_value=httpx.Response(200, content=body.encode('gb18030'))))
     await collect(c)
     expected = parse(body, q.kind, STOCK)
     for row in expected:
@@ -177,7 +181,7 @@ async def test_source_gap_archives_later_security_without_complete_proof_then_re
             if url.split('/')[-2] in feed['bad_codes']:
                 body = body.replace('<span>燃23转债</span>', '<span></span>')
             return httpx.Response(200, content=body.encode('gb18030'))
-        c.http = prefetch_http(request=AsyncMock(side_effect=response))
+        c.http = prefetch_http(buffer_budget=c.http.buffer_budget, request=AsyncMock(side_effect=response))
     outcome = CollectionSourceGap if failure == 'empty_bond' else ValueError
     message = '可识别报告已确认归档' if failure == 'empty_bond' else '1只证券来源校验失败'
     with pytest.raises(outcome, match=message):

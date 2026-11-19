@@ -35,9 +35,12 @@ def test_ui_plugin_stop_restart_and_restore_preserve_other_contributions(tmp_pat
     performance_ids = {'earnings_forecast', 'earnings_quick', 'earnings_disclosure', 'earnings_report', 'holder_count', 'shareholder_changes'}
     all_ids = {*performance_ids, "hot_list", "ths_capital", "unlock_industries", "unlocks", "top_holders", "float_holders", "bond_holders", "repurchases", "listing_status", "listings", "dividends", "additional_issues", "rights_issues", "home", "catalog", "stocks", "news", "calendar", "collection", "history",
                "archived_tasks", "sites", "system", "plugins", "help", "proxies", "downloads", "preparation", "suspensions",
-               "income", "balance", "cashflow", "industries", "indices", "index_prices", "names_company", "names_security", "st_implementation", "st_removal", "adjustment"}
+               "income", "balance", "cashflow", "industries", "names_company", "names_security", "st_implementation", "st_removal", "adjustment"}
     all_ids.update('rules_' + k for k in ('limit_rules', 'settlement_rules', 'lot_rules', 'tick_rules', 'sessions', 'stamp_duty', 'transfer_fee'))
     all_ids.update({'themes', 'identities', 'yuanhang', 'yuanhang_limits', 'market_review', 'industry_margin', 'market_margin', 'graymarket', 'fx', 'observation_calendar'})
+    all_ids.update({'yuanhang_indices', 'yuanhang_index_members', 'yuanhang_index_prices',
+                    'yuanhang_etfs', 'yuanhang_etf_prices', 'yuanhang_etf_latest', 'etf_sse_shares',
+                    'etf_szse_shares', 'etf_ttjj_nav', 'etf_adjustments'})
     runtime.start()
     try:
         wait_pages(all_ids)

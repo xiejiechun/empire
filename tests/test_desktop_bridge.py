@@ -80,6 +80,26 @@ async def test_task_details_remain_available_when_archive_service_is_disabled():
     assert result['archive_metrics'] is None
 
 
+@pytest.mark.asyncio
+async def test_resource_status_uses_projected_live_services():
+    from unittest.mock import AsyncMock
+
+    from empire.core.manager import Registry
+    from empire.desktop_bridge.operations import execute
+
+    registry = Registry()
+    registry.values.update({
+        'download.settings': SimpleNamespace(snapshot=AsyncMock(return_value={'saved': {}})),
+        'dataset.catalog': SimpleNamespace(compute_lane=SimpleNamespace(health=lambda: {'active': 1, 'waiting': 2})),
+        'archive.worker': SimpleNamespace(health=lambda: dict(ready_pending=3, staging_batches=4,
+            blocked=False, blocked_projects=['one'], queue_sample_age_seconds=7, internal='omitted')),
+    })
+    result = await execute(SimpleNamespace(manager=SimpleNamespace(registry=registry)), 'resources.read', {})
+    assert result['compute'] == {'active': 1, 'waiting': 2}
+    assert result['archive'] == dict(ready_pending=3, staging_batches=4, blocked=False,
+                                     blocked_project_count=1, queue_sample_age_seconds=7)
+
+
 def test_frame_unicode_partial_and_oversized():
     value = {'id': 'one', 'result': '采集进度'}
     class Partial(io.BytesIO):

@@ -56,17 +56,19 @@ def test_runtime_bridge_stops_thread_and_persists_desired_state(tmp_path, monkey
 def test_runtime_snapshot_redacts_values_without_breaking_json(tmp_path, monkeypatch, password):
     from empire.core.manager import PluginManager
 
-    manager = PluginManager([])
-    manager.snapshot = lambda: {"plugins": [], 'quoted"key': {"error": "failed " + password}}
+    class DiagnosticPlugin:
+        manifest = PluginManifest("test.diagnostic", "test")
+
+        def health(self):
+            return {'quoted"key': {"error": "failed " + password}}
+
+    manager = PluginManager([DiagnosticPlugin()])
     monkeypatch.setattr("empire.core.runtime.user_data_dir", lambda: tmp_path)
     runtime = Runtime(lambda: manager, {"mysql": {"password": password}})
     runtime.start()
     try:
-        deadline = time.monotonic() + 3
-        while 'quoted"key' not in runtime.snapshot() and time.monotonic() < deadline:
-            time.sleep(.01)
         snapshot = runtime.snapshot()
-        assert json.loads(json.dumps(snapshot))['quoted"key']["error"] == "failed [REDACTED]"
+        assert json.loads(json.dumps(snapshot))['plugins'][0]['health']['quoted"key']["error"] == "failed [REDACTED]"
         assert not runtime.closed.is_set()
     finally:
         if not runtime.closed.is_set():
@@ -74,7 +76,7 @@ def test_runtime_snapshot_redacts_values_without_breaking_json(tmp_path, monkeyp
         runtime.thread.join(timeout=5)
 
 
-def test_unexpected_snapshot_failure_still_shuts_down_plugins(tmp_path, monkeypatch):
+def test_snapshot_is_on_demand_cached_and_isolated_from_runtime(tmp_path, monkeypatch):
     from empire.core.manager import PluginManager
 
     class ResourcePlugin:
@@ -97,20 +99,35 @@ def test_unexpected_snapshot_failure_still_shuts_down_plugins(tmp_path, monkeypa
     manager = PluginManager([plugin])
     snapshot = manager.snapshot
 
-    def fail_after_start():
-        if plugin.open:
-            raise RuntimeError('snapshot failed: synthetic"password')
-        return snapshot()
+    calls = []
 
-    manager.snapshot = fail_after_start
+    def measured_snapshot(**kwargs):
+        calls.append(plugin.open)
+        if len(calls) == 2:
+            raise RuntimeError('snapshot failed: synthetic"password')
+        return snapshot(**kwargs)
+
+    manager.snapshot = measured_snapshot
     monkeypatch.setattr("empire.core.runtime.user_data_dir", lambda: tmp_path)
     runtime = Runtime(lambda: manager, {"mysql": {"password": 'synthetic"password'}})
     runtime.start()
-    runtime.thread.join(timeout=5)
+    try:
+        time.sleep(.6)
+        assert plugin.open and not calls
+        now = [0]
+        monkeypatch.setattr("empire.core.runtime.monotonic", lambda: now[0])
+        runtime.snapshot()["plugins"].clear()
+        assert runtime.snapshot()["plugins"][0]["id"] == "test.plugin"
+        assert calls == [True]
+        now[0] = 2
+        assert runtime.snapshot()["error"] == "snapshot failed: [REDACTED]"
+        assert plugin.open and not runtime.closed.is_set()
+    finally:
+        runtime.command("shutdown").result(timeout=5)
+        runtime.thread.join(timeout=5)
     assert runtime.closed.is_set() and not runtime.thread.is_alive()
     assert plugin.stopped and not plugin.open
     assert manager.registry.values == {}
-    assert runtime.snapshot()["error"] == "snapshot failed: [REDACTED]"
 
 
 def test_collect_cli_starts_only_requested_provider(monkeypatch):
