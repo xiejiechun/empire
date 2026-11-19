@@ -63,6 +63,7 @@ def run(args):
     paths = [p.relative_to(root).as_posix() for p in (root/'src/empire/features/yuanhang_etf').glob('*.py')]
     paths += ['scripts/measure_yuanhang_etf.py', 'scripts/capacity_session.py',
         'src/empire/plugins/infra/collection_state_unit.py', 'src/empire/sources/yuanhang_ranges.py']
+    paths += ['src/empire/sources/'+name+'.py' for name in ('pdf_text', 'pdf_download', 'fund_announcements')]
     settings = json.loads(Path(args.test_mysql).read_text('utf8'))
     session = CapacitySession(load_config()['mysql'], settings, root=root, subject='indices',
         output=args.output, input_paths=paths)

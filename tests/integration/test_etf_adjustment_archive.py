@@ -11,11 +11,11 @@ from sqlalchemy import event, text
 from empire.contracts.data import make_envelope
 from empire.contracts.download import FilePolicy
 from empire.features.etf_fundamentals import adjustment_dataset as mapping
-from empire.features.etf_fundamentals.adjustment_pdf import MAX_FILE
 from empire.features.etf_fundamentals.adjustment_read import interval_context, read_context
 from empire.features.etf_fundamentals.collector import unpack_cursor
 from empire.plugins.infra.download_storage import DownloadStorage
 from empire.plugins.infra.response_reader import ManagedResponse
+from empire.sources.pdf_text import MAX_FILE
 from tests.etf_pdf_fixture import pdf_bytes
 from tests.integration.test_etf_fundamentals_archive import pipeline, pytestmark  # noqa: F401
 from tests.prefetch_source import prefetch_http

@@ -89,6 +89,7 @@ class YuanhangCollector:
         failures = {}
         last_error = None
         null_observations = []
+        partial_rejected = False
         diagnostics = dict(security=code, through=through, retry_limit=self.request_retries, failures=[])
         for attempt in range(self.request_retries + 1):
             diagnostics.update(attempt=attempt + 1, attempt_limit=self.request_retries + 1,
@@ -105,7 +106,7 @@ class YuanhangCollector:
                 continue
             try:
                 return await self.fetch_authenticated(node, code, through, plan, reservation,
-                                                      fresh_connection=bool(null_observations))
+                                                      fresh_connection=bool(null_observations) or partial_rejected)
             except MissingFinancialValue as exc:
                 evidence = {key: value for key, value in getattr(exc, 'yuanhang_diagnostics', {}).items()
                     if key in ('node', 'security', 'native_market', 'field', 'source_date',
@@ -135,7 +136,19 @@ class YuanhangCollector:
                         'first_source_date': exc.first_source_date.isoformat(), 'point_count': exc.point_count,
                         'missing_fields': [380],
                         'present_fields': [1, 402, 407]}
-                return await resolve_empty(self, code, through, reservation=reservation, cause=exc, node=node)
+                try:
+                    if partial_rejected and isinstance(exc, IncompleteFinancialHistory):
+                        raise exc
+                    return await resolve_empty(self, code, through, reservation=reservation, cause=exc, node=node)
+                except IncompleteFinancialHistory as rejected:
+                    if not self.financial or attempt >= self.request_retries:
+                        raise
+                    partial_rejected = True
+                    failures[node] = failures.get(node, 0) + 1
+                    last_error = rejected
+                    add_cost('retries')
+                    self.stats['financial_omitted_retries'] = self.stats.get('financial_omitted_retries', 0) + 1
+                    await asyncio.sleep(retry_delay(attempt + 1))
             except IdleConnectionError:
                 # Shared transport has retired the connection. A backlog says
                 # nothing about proxy/account health: reconnect on this node

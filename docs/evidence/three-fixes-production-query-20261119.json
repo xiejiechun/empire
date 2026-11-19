@@ -1,0 +1,98 @@
+{
+  "checked_at": "2026-11-19T06:45:30.350673+00:00",
+  "read_only": true,
+  "source": "formal query plugins",
+  "financial": {
+    "code": "600725.SH",
+    "actions": {
+      "count": 13,
+      "sha256": "ed9567d8ad73f4cb2e7955b641f9719bdaa42d5da9c5fe3b6e8f4a9f7edceec3"
+    },
+    "capital": {
+      "circulating": {
+        "count": 41,
+        "sha256": "4ca256eb8e9db3412bb2a17da9d24a3c391435ccddd98ac1c56e4c9e0fedb9ab"
+      },
+      "free_float": {
+        "count": 114,
+        "sha256": "c698732205a8ea7c1ba83597e23bd5f5068c4c1f1055ce68b8275e4e91775665"
+      },
+      "total": {
+        "count": 41,
+        "sha256": "02674f65db119ec6ac28dbfdb4f5ad0c89c1130af612ced04212837d8167c096"
+      }
+    }
+  },
+  "etf": {
+    "code": "562720.SH",
+    "through": "2026-11-18",
+    "prices": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "adjustments": {
+    "159871.SZ": {
+      "basis": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "rows": []
+      },
+      "coverage": {
+        "count": 1,
+        "sha256": "5b36502ad1b1ef256042338182f17e7c5d24a16e74e3aed600a4890de6d73fa4",
+        "rows": [
+          {
+            "unified_code": "159871.SZ",
+            "event_year": 2026,
+            "verified_from": "2026-01-01",
+            "verified_through": "2026-11-17",
+            "row_count": 1,
+            "index_count": 200,
+            "unresolved_count": 0,
+            "contract_version": 1,
+            "version_observed_at": "2026-11-17T20:00:00.642614",
+            "record_key": "159871.SZ|2026"
+          }
+        ]
+      }
+    },
+    "159663.SZ": {
+      "basis": {
+        "count": 1,
+        "sha256": "ec52cc1be6b1d621a738509faad2f21f2fd29450ae82b66692ddee8508e11fce",
+        "rows": [
+          {
+            "unified_code": "159663.SZ",
+            "valid_from": "2022-09-20",
+            "valid_to": null,
+            "currency": "CNY",
+            "nav_basis_shares": "1.000000000000000000",
+            "notice_id": "AN202209201578527667",
+            "announced_date": "2022-09-20",
+            "evidence_url": "http://pdf.dfcfw.com/pdf/H2_AN202209201578527667_1.pdf",
+            "record_key": "159663.SZ|2022-09-20"
+          }
+        ]
+      },
+      "coverage": {
+        "count": 1,
+        "sha256": "0f42a8a89a1d4d44f1ce4371c540c83775facf869ea4f4c2685f993dac8aeafd",
+        "rows": [
+          {
+            "unified_code": "159663.SZ",
+            "event_year": 2026,
+            "verified_from": "2026-01-01",
+            "verified_through": "2026-11-18",
+            "row_count": 1,
+            "index_count": 100,
+            "unresolved_count": 2,
+            "contract_version": 1,
+            "version_observed_at": "2026-11-19T08:06:58.966402",
+            "record_key": "159663.SZ|2026"
+          }
+        ]
+      }
+    }
+  }
+}

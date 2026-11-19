@@ -1,0 +1,667 @@
+{
+  "run_id": "d088112c5ff24f729539851b513e1869",
+  "subject": "indices",
+  "started_at": "2026-11-19T05:22:38.981263+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "bindings": {
+    "src/empire/features/yuanhang_etf/audits.py": "e1a05659eb5baf963934379d3e8d1190f8ce7a1c880b8ca991f0c4aa266576f4",
+    "src/empire/features/yuanhang_etf/availability.py": "305bd0feaee90e78ea7192ddcf08d4eeab63852dd685cb79f583ad6971216521",
+    "src/empire/features/yuanhang_etf/bundle.py": "400770d1abcb1556c5a0e05e75c7afa94d77d5aa20f7b3deee7a6cc501e9497d",
+    "src/empire/features/yuanhang_etf/catalog_collector.py": "952d7cf104bcdea41025c34f73ee45c201a03b6fc96f0db594e8d569f33dc69c",
+    "src/empire/features/yuanhang_etf/catalog_dataset.py": "db916276ece87df87cc126283cd9c3cbe7b558fb367cf9dc6d4ca5cf9f07d914",
+    "src/empire/features/yuanhang_etf/collector_support.py": "d0e4ff7475c5e0a34b589127a0ce686d3e356b37fb350442e019467bd380805a",
+    "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
+    "src/empire/features/yuanhang_etf/latest.py": "429d2d45d741ee1c7dbd05c610a40c3aa74da3b53f7c64a1d96b3d9a14ee2192",
+    "src/empire/features/yuanhang_etf/live.py": "53e34fe18386fdae3798858b72a0156df8e065ffa915d6a9a2f664841b9b50b4",
+    "src/empire/features/yuanhang_etf/native.py": "120d872cc8355d6a8fbd22867fd0ba63000621a1925e5d3277983d427d1eb4a6",
+    "src/empire/features/yuanhang_etf/price_audit.py": "42035573ad195dea4a7321813c344447b1b6ece315ec5776e25944b52605f434",
+    "src/empire/features/yuanhang_etf/price_collector.py": "2a76244ff830ac6549c59eb3cb5da539179419e8a095a219cd26e2f6837ae039",
+    "src/empire/features/yuanhang_etf/price_dataset.py": "9e6ca6db31385a2ffc09937e4557662fa93d91e598cd05971a63d2d978d4fc48",
+    "src/empire/features/yuanhang_etf/price_query.py": "b37deb55b801ea446634e5b89a88bb6c8593485c75bc324681420db09c743fae",
+    "src/empire/features/yuanhang_etf/price_reads.py": "e197af63b0a09ef2c43aa65afe50dd80f5b5597dfc0663d3faf05086b8ed02f8",
+    "src/empire/features/yuanhang_etf/price_scope.py": "50c5819e69fd57b74b743e080db4d4093839e4e4f14e2cae2c6582a843fc0d2d",
+    "src/empire/features/yuanhang_etf/quality.py": "079451e3bdd638b4e38180451152a43a4928161b987c670086a950a8002ecdfd",
+    "src/empire/features/yuanhang_etf/query.py": "deef04bb19f773f1267efd855fdbba7106d513545ab75c9f076d902ce2dba2e0",
+    "src/empire/features/yuanhang_etf/ui.py": "d23bf3cbaee7b31cdff68213baee04895a3da569f10dd8a3a213bbe331bcf3b4",
+    "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
+    "scripts/measure_yuanhang_etf.py": "ace3d6a11e095081459d1f1fe171f96a8be17b85123091423263cfced934fa11",
+    "scripts/capacity_session.py": "ff6839898d756dbd2686a627555a08152cc3b2b1b52222dfdcc91a953b263583",
+    "src/empire/plugins/infra/collection_state_unit.py": "6e57e8dcce3f343f04b8061341e50d9547e42deae85418472a488361f9267559",
+    "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
+    "src/empire/sources/pdf_text.py": "ce3d1883fae354f6fd0d8b5a2ca4641927dd56773ddcfa9fce7478eb697bdd85",
+    "src/empire/sources/pdf_download.py": "18718a23c805ddb7e471fe7f6acf692956fcb53071a500e9be9bb9ce1f7575a2",
+    "src/empire/sources/fund_announcements.py": "72da079299c293d30343cbabc3caf462c89d43ea95ef34c96d84f372c132725a"
+  },
+  "schema_objects": {
+    "yuanhang_etf": {
+      "ddl_sha256": "46eed77e13ff5660042409293c5e37eebd3b2f0f74d5d7c72b8b3a98dc863837",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "name": {
+            "type": "varchar(100) collate \"utf8mb4_unicode_ci\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "native_market": {
+            "type": "char(4) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "active": {
+            "type": "tinyint",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code"
+        ],
+        "indexes": {
+          "ix_etf_active_market": {
+            "columns": [
+              "active",
+              "native_market",
+              "unified_code"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {
+          "ck_yhe_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
+          "ck_yhe_market": "(((native_market='ushj')and(right(unified_code,2)='sh'))or((native_market='uszj')and(right(unified_code,2)='sz')))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "unified_code"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.etf.catalog": {
+            "tables": [
+              "yuanhang_etf"
+            ],
+            "primary": "yuanhang_etf"
+          }
+        }
+      }
+    },
+    "yuanhang_etf_daily_price": {
+      "ddl_sha256": "8459249805915f74264653316b7d430575883836782875d8752ec960744ae76c",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "trade_date": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "open": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "high": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "low": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "close": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "volume": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "amount": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code",
+          "trade_date"
+        ],
+        "indexes": {
+          "ix_etf_price_date": {
+            "columns": [
+              "trade_date",
+              "unified_code"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {
+          "ck_yhe_price_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "unified_code",
+          "trade_date"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.etf.price.range": {
+            "tables": [
+              "yuanhang_etf_daily_price",
+              "yuanhang_etf_price_year"
+            ],
+            "primary": "yuanhang_etf_daily_price"
+          }
+        }
+      }
+    },
+    "yuanhang_etf_price_year": {
+      "ddl_sha256": "90c692384332dc2a54e88b46263744f2554c5a2b4be9398c772cc19a07c30e9c",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "quote_year": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "native_market": {
+            "type": "char(4) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "row_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "first_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "last_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "key_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "content_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "verified_through": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "contract_version": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code",
+          "quote_year"
+        ],
+        "indexes": {},
+        "checks": {
+          "ck_yhe_year": "((quote_yearbetween1900and2049)and(row_count<=366)and(contract_version=1))",
+          "ck_yhe_year_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
+          "ck_yhe_year_dates": "(((row_count=0)and(first_dateisnull)and(last_dateisnull))or((row_count>0)and(first_dateisnotnull)and(last_dateisnotnull)and(first_date<=last_date)and(year(first_date)=quote_year)and(year(last_date)=quote_year)))",
+          "ck_yhe_year_market": "(((native_market='ushj')and(right(unified_code,2)='sh'))or((native_market='uszj')and(right(unified_code,2)='sz')))",
+          "ck_yhe_year_verified": "((verified_throughisnull)or(year(verified_through)=quote_year))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "unified_code",
+          "quote_year"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.etf.price.range": {
+            "tables": [
+              "yuanhang_etf_daily_price",
+              "yuanhang_etf_price_year"
+            ],
+            "primary": "yuanhang_etf_daily_price"
+          }
+        }
+      }
+    }
+  },
+  "ddl_scopes": {
+    "yuanhang_etf": "46eed77e13ff5660042409293c5e37eebd3b2f0f74d5d7c72b8b3a98dc863837",
+    "yuanhang_etf_daily_price": "8459249805915f74264653316b7d430575883836782875d8752ec960744ae76c",
+    "yuanhang_etf_price_year": "90c692384332dc2a54e88b46263744f2554c5a2b4be9398c772cc19a07c30e9c"
+  },
+  "measurements": {
+    "catalog_p95_ms": 6.647800008067861,
+    "etf_range_p95_ms": 2.4530000082449988,
+    "cross_date_p95_ms": 4.793600004632026,
+    "latest_p95_ms": 69.42949999938719,
+    "latest_python_peak_bytes": 5960592,
+    "content_audit_seconds": 1.2888776999898255,
+    "catalog_import_seconds": 0.3442139999970095,
+    "price_import_seconds": 4.47737860000052,
+    "allocated_bytes": 15269888,
+    "unit_python_peak_bytes": 1518
+  },
+  "limits": {
+    "catalog_p95_ms": 100,
+    "etf_range_p95_ms": 100,
+    "cross_date_p95_ms": 100,
+    "latest_p95_ms": 100,
+    "catalog_import_seconds": 2,
+    "price_import_seconds": 30,
+    "allocated_bytes": 268435456,
+    "unit_python_peak_bytes": 16777216,
+    "content_audit_seconds": 30,
+    "latest_python_peak_bytes": 67108864
+  },
+  "queries": {
+    "catalog": {
+      "first_ms": 7.973999992827885,
+      "warm_ms": [
+        6.219000002602115,
+        6.1960000020917505,
+        6.443599995691329,
+        6.036299993866123,
+        5.317699993611313,
+        6.513600004836917,
+        5.882700002985075,
+        5.197599995881319,
+        6.399199992301874,
+        6.4276999910362065,
+        6.626799993682653,
+        5.670700003975071,
+        6.026099988957867,
+        5.964700001641177,
+        6.0846000124001876,
+        5.963999996311031,
+        6.647800008067861,
+        6.273399994825013,
+        5.272399997920729,
+        7.218700004159473
+      ],
+      "returned_rows": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "encoded_bytes": [
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050,
+        16050
+      ]
+    },
+    "etf_range": {
+      "first_ms": 2.3156999959610403,
+      "warm_ms": [
+        2.4642999924253672,
+        1.9868000090355054,
+        1.8565000063972548,
+        2.097700009471737,
+        2.0081999973626807,
+        2.0462999964365736,
+        2.4530000082449988,
+        2.2141999943414703,
+        1.8861999997170642,
+        2.107300009811297,
+        1.9959000055678189,
+        2.069800000754185,
+        1.8770000024233013,
+        2.1932999952696264,
+        1.8606000085128471,
+        2.3919999948702753,
+        1.8490999937057495,
+        2.391800007899292,
+        1.777800003765151,
+        2.3791999992681667
+      ],
+      "returned_rows": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "encoded_bytes": [
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647,
+        56647
+      ]
+    },
+    "cross_date": {
+      "first_ms": 3.7942999915685505,
+      "warm_ms": [
+        3.7662999966414645,
+        3.572999994503334,
+        3.088099998421967,
+        3.2897999917622656,
+        2.5618000072427094,
+        3.011499997228384,
+        3.2126000005519018,
+        3.27359999937471,
+        3.2466999982716516,
+        2.62539999675937,
+        2.936199991381727,
+        3.799400001298636,
+        5.04190000356175,
+        4.793600004632026,
+        4.086699991603382,
+        3.046300000278279,
+        3.5782000049948692,
+        3.6958999990019947,
+        3.2085999991977587,
+        2.9360000044107437
+      ],
+      "returned_rows": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "encoded_bytes": [
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937,
+        56937
+      ]
+    },
+    "latest": {
+      "first_ms": 74.35270000132732,
+      "warm_ms": [
+        67.22379999700934,
+        65.68859999242704,
+        65.93959999736398,
+        67.48120000702329,
+        67.19889999658335,
+        48.73700000462122,
+        33.099699998274446,
+        33.19529999862425,
+        66.89550000010058,
+        67.73880000400823,
+        64.34649998845998,
+        26.01469999353867,
+        73.03810000303201,
+        66.6992000042228,
+        63.56269998650532,
+        69.42949999938719,
+        65.64619998971466,
+        66.77839999611024,
+        67.01880000764504,
+        64.07170000602491
+      ],
+      "encoded_bytes": [
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103,
+        105103
+      ],
+      "redis_bytes": 38731,
+      "ttl": 604800,
+      "old_version_rejected": true,
+      "rows": 5000,
+      "source_time_unknown": true
+    }
+  },
+  "explain": {
+    "etf_range": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "yuanhang_etf_daily_price",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY,ix_etf_price_date",
+        "key": "PRIMARY",
+        "key_len": "14",
+        "ref": null,
+        "rows": 219,
+        "filtered": 100.0,
+        "Extra": "Using where"
+      }
+    ],
+    "cross_date": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "yuanhang_etf_daily_price",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "ix_etf_price_date",
+        "key": "ix_etf_price_date",
+        "key_len": "3",
+        "ref": null,
+        "rows": 6000,
+        "filtered": 100.0,
+        "Extra": "Using index condition"
+      }
+    ]
+  },
+  "allocation": [
+    {
+      "table_name": "collection_state",
+      "data_length": 16384,
+      "index_length": 0
+    },
+    {
+      "table_name": "yuanhang_etf",
+      "data_length": 294912,
+      "index_length": 131072
+    },
+    {
+      "table_name": "yuanhang_etf_daily_price",
+      "data_length": 11026432,
+      "index_length": 3686400
+    },
+    {
+      "table_name": "yuanhang_etf_price_year",
+      "data_length": 114688,
+      "index_length": 0
+    }
+  ],
+  "conditions": {
+    "sample": "5000 synthetic ETF identities,400 ETFs ×250 dates =100000 nullable/signed daily facts",
+    "cache": "first query separately; 20 warm repeats; buffer pool not flushed, not a cold-disk claim",
+    "memory": "tracemalloc maximum catalog unit, not process/MySQL RSS"
+  },
+  "correctness": {
+    "repeat_price_dml": 0,
+    "revision_price_dml": 2,
+    "all_content_and_keys_audited": true
+  },
+  "reviewed_tradeoffs": "三表结构化与双向日K索引；ETF按完整统一代码独立于股票名单。100000行放大只证明所测规模，当前1741只及实际跨度空间另作估算；不声称5000×150年可放入16GiB。",
+  "input_identity_verified": true,
+  "checked_at": "2026-11-19T05:22:47.547740+00:00",
+  "database": "empire_capacity_d088112c5ff24f729539851b513e1869_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 2,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

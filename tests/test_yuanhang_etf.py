@@ -225,7 +225,33 @@ def test_latest_payload_identity_proof_nulls_and_time_contract():
         validate(wrong)
 
 
-async def test_empty_history_requires_exact_current_identity_and_no_quote_values():
+@pytest.mark.parametrize('direction', ['asc', 'desc'])
+async def test_latest_equal_values_keep_code_ties_and_null_last_across_pages(direction):
+    import base64
+    import zlib
+
+    from empire.features.yuanhang_etf.latest import LatestQuery
+
+    rows = [dict(latest_rows()[1], code=f'{i:06}.SH', latest=None if i == 3 else '100')
+            for i in range(1, 4)]
+    stamp = datetime.now(UTC)
+    snapshot = dict(schema=1, observed_at=stamp.isoformat(), rows=rows,
+        catalog_hash=contract.digest([{k:r[k] for k in ('code', 'native_market', 'name')} for r in rows]))
+    encoded = 'z1:' + base64.b64encode(zlib.compress(json.dumps(snapshot).encode())).decode()
+    query = LatestQuery()
+    query.key = 'fixture'
+    query.redis = SimpleNamespace(eval=AsyncMock(return_value=[str(int(stamp.timestamp()*1000000)), encoded]))
+    codes, after = [], None
+    while True:
+        result = await query.browse(limit=1, after=after, order=dict(field='latest', direction=direction))
+        codes.extend(r['unified_code'] for r in result['rows'])
+        after = result['next']
+        if after is None:
+            break
+    assert codes == (['000001.SH', '000002.SH'] if direction == 'asc' else ['000002.SH', '000001.SH']) + ['000003.SH']
+
+
+async def test_empty_history_requires_exact_current_identity_and_no_quote_values(monkeypatch):
     from empire.features.yuanhang_etf.price_collector import PriceCollector
     from empire.sources.yuanhang_wire import EmptyHistoryResponse
     c = configured()
@@ -234,6 +260,7 @@ async def test_empty_history_requires_exact_current_identity_and_no_quote_values
     quote = dict(CATALOG[1], **dict.fromkeys(contract.LATEST_FIELDS.values()))
     c.authenticated = AsyncMock(side_effect=[EmptyHistoryResponse(1, 210), [quote]])
     assert (await PriceCollector.fetch(c, ['511980.SH', 'USHJ'], reservation=None))[0] is None
+    monkeypatch.setattr('empire.features.yuanhang_etf.availability.ListingProof.prelisting', AsyncMock(side_effect=ValueError('矛盾')))
     c.authenticated = AsyncMock(side_effect=[EmptyHistoryResponse(1, 210), [dict(quote, latest='100')]])
     with pytest.raises(ValueError, match='矛盾'):
         await PriceCollector.fetch(c, ['511980.SH', 'USHJ'], reservation=None)

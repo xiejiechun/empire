@@ -10,12 +10,10 @@ from empire.features.etf_fundamentals.adjustment_math import (
     precise,
 )
 from empire.features.etf_fundamentals.contract import day
-from empire.features.etf_fundamentals.source import document, integer
+from empire.sources.fund_announcements import notice_url
 from empire.sources.html import Document
 
-ANNOUNCEMENTS = "https://api.fund.eastmoney.com/f10/JJGG"
 EVENT_WORDS = re.compile(r"拆分|分拆|折算|缩份|份额合并|红利再投资|份额转换|强制赎回")
-ARTICLE = re.compile(r"AN[0-9]{18}")
 
 
 def event_notice(title):
@@ -23,14 +21,6 @@ def event_notice(title):
     if "代理买卖替代证券折算汇率" in title:
         title = title.replace("代理买卖替代证券折算汇率", "")
     return bool(EVENT_WORDS.search(title))
-
-
-def notice_url(code, identity):
-    if identity is None:
-        return f"https://fundf10.eastmoney.com/fhsp_{code[:6]}.html"
-    if not ARTICLE.fullmatch(identity):
-        raise ValueError("ETF公告ID无效")
-    return f"http://pdf.dfcfw.com/pdf/H2_{identity}_1.pdf"
 
 
 def discovery(raw, code):
@@ -85,36 +75,6 @@ def discovery(raw, code):
                 )
             )
     return sorted(result, key=lambda x: (x["effective_date"], x["event_key"]))
-
-
-def announcements(raw, code, page, category):
-    d = document(raw)
-    total = integer(d.get("TotalCount"), 10000)
-    rows = d.get("Data")
-    if (
-        d.get("ErrCode") != 0
-        or d.get("PageIndex") != page
-        or d.get("PageSize") != 100
-        or d.get("Expansion") != category
-    ):
-        raise ValueError("ETF公告分页身份错误")
-    if not isinstance(rows, list) or len(rows) != min(100, max(0, total - (page - 1) * 100)):
-        raise ValueError("ETF公告分页缺行或截断")
-    result, keys = [], set()
-    for row in rows:
-        identity, stamp = row["ID"], day(row["PUBLISHDATEDesc"])
-        if (
-            row["FUNDCODE"] != code[:6]
-            or not ARTICLE.fullmatch(identity)
-            or identity in keys
-            or len(row["TITLE"]) > 1024
-        ):
-            raise ValueError("ETF公告证券、ID或正文身份错误")
-        keys.add(identity)
-        result.append(dict(notice_id=identity, announced_date=stamp, title=row["TITLE"]))
-    if any(a["announced_date"] < b["announced_date"] for a, b in zip(result, result[1:])):
-        raise ValueError("ETF公告日期乱序")
-    return total, result
 
 
 def compact(body):

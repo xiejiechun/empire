@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from sqlalchemy import event
 
-from empire.sources.yuanhang_history import MissingFinancialValue
+from empire.sources.yuanhang_history import IncompleteFinancialHistory, MissingFinancialValue
 from tests.integration.test_yuanhang_archive import native, pytestmark  # noqa: F401
 from tests.test_yuanhang_null_rotation import packet
 from tests.test_yuanhang_payload import CODE
@@ -39,6 +39,7 @@ async def test_raw_partial_history_defers_only_with_exact_prelisting_and_recover
     manager, _, query, store, archive = native
     await manager.start('collector.yuanhang_financial')
     c = manager.registry.get('collector.yuanhang_financial')
+    c.request_retries = 0  # This case isolates eligibility, not retry exhaustion.
     code, sibling = '688845.SH', CODE
     query.collection_scope = AsyncMock(return_value=([sibling, code], '2026-11-13'))
     c.identity.login = AsyncMock(return_value=SimpleNamespace(proxy_code='node-test', servers=['fixture']))
@@ -100,7 +101,9 @@ async def test_raw_partial_history_defers_only_with_exact_prelisting_and_recover
     assert all(response.close.call_count == 1 for response in replies)
 
 
-async def test_raw_null_rotates_archives_replays_and_exhaustion_retains_data(native, monkeypatch):  # noqa: F811
+@pytest.mark.parametrize('partial', [False, True], ids=['null', 'omitted'])
+async def test_raw_null_rotates_archives_replays_and_exhaustion_retains_data(native, monkeypatch, partial):  # noqa: F811
+    import httpx
     manager, _, query, store, archive = native
     await manager.start('collector.yuanhang_financial')
     c = manager.registry.get('collector.yuanhang_financial')
@@ -114,10 +117,15 @@ async def test_raw_null_rotates_archives_replays_and_exhaustion_retains_data(nat
     c.identity.online_codes = lambda: {'node001', 'node002'}
     c.identity.login = AsyncMock(side_effect=lambda node, **kw: SimpleNamespace(proxy_code=node, servers=['fixture']))
     monkeypatch.setattr('empire.features.yuanhang.collector.retry_delay', lambda _: 0)
+    metadata = AsyncMock(return_value=httpx.Response(200, json=dict(success=True,
+        result=dict(count=1, pages=1, data=[dict(SECUCODE=CODE, SECURITY_CODE=CODE[:6],
+            LISTING_STATE='0', LISTING_DATE='1991-01-01 00:00:00')]))))
+    monkeypatch.setattr(c.http, 'request', metadata)
     replies, exhausted = [], False
     async def respond(endpoint, exchange, **kwargs):
         missing = exhausted or not replies
-        response = SimpleNamespace(content=packet(CODE, missing=missing), close=Mock(), reserve_decoded=Mock())
+        body = partial_packet(CODE) if partial and missing else packet(CODE, missing=missing)
+        response = SimpleNamespace(content=body, close=Mock(), reserve_decoded=Mock())
         replies.append((kwargs['proxy_code'], kwargs['fresh_connection'], response))
         return response
     monkeypatch.setattr(c.http, 'request_stream', respond)
@@ -138,7 +146,7 @@ async def test_raw_null_rotates_archives_replays_and_exhaustion_retains_data(nat
         assert len(replies) == 2 and writes == []
         before = await c.ingest.checkpoint(c.job_key)
         exhausted = True
-        with pytest.raises(MissingFinancialValue):
+        with pytest.raises(IncompleteFinancialHistory if partial else MissingFinancialValue):
             await c.execute(fresh=True, baseline_revision=before['revision'])
         assert len(replies) == 5
         after = await c.ingest.checkpoint(c.job_key)
@@ -150,7 +158,11 @@ async def test_raw_null_rotates_archives_replays_and_exhaustion_retains_data(nat
         record = await c.records.get_error(c.project_id, errors['rows'][0]['id'])
         detail = record['metadata']
         assert detail['attempt'] == 3 and detail['remaining_retries'] == 0
-        assert {row['node'] for row in detail['null_observations']} == {'node001', 'node002'}
+        if partial:
+            assert detail['missing_fields'] == [380]
+            assert metadata.await_count == 2  # Once for each failed security/round.
+        else:
+            assert {row['node'] for row in detail['null_observations']} == {'node001', 'node002'}
         assert all(response.close.call_count == 1 for _, _, response in replies)
     finally:
         event.remove(query.mysql.archive_engine, 'before_cursor_execute', capture)

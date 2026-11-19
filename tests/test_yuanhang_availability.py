@@ -73,6 +73,7 @@ async def test_valid_native_result_never_requests_listing_metadata(monkeypatch):
 async def test_validated_partial_capital_defers_only_before_listing(monkeypatch, listed):
     c = collector(monkeypatch)
     c.financial = True
+    c.request_retries = 0  # These cases isolate availability, not transport recovery.
     c.query = SimpleNamespace(has_history=AsyncMock(return_value=False))
     async def request(method, url, **kwargs):
         return httpx.Response(200, json=dict(success=True, result=dict(count=1, pages=1, data=[dict(
@@ -92,6 +93,7 @@ async def test_validated_partial_capital_defers_only_before_listing(monkeypatch,
 async def test_arbitrary_parser_error_never_uses_listing_metadata(monkeypatch):
     c = collector(monkeypatch)
     c.financial = True
+    c.request_retries = 0  # These cases isolate availability, not transport recovery.
     monkeypatch.setattr(module, 'fetch_history', AsyncMock(side_effect=ValueError('bad wire')))
     lookup = AsyncMock()
     monkeypatch.setattr(module, 'resolve_empty', lookup)
@@ -105,6 +107,7 @@ async def test_arbitrary_parser_error_never_uses_listing_metadata(monkeypatch):
 async def test_listed_initial_partial_capital_has_explicit_gap_only_with_exact_evidence(monkeypatch, code, mode):
     c = collector(monkeypatch)
     c.financial = True
+    c.request_retries = 0  # These cases isolate availability, not transport recovery.
     c.query = SimpleNamespace(has_history=AsyncMock(return_value=mode == 'existing'))
     response = httpx.Response(200, json=dict(success=True, result=dict(count=1, pages=1, data=[dict(
         SECUCODE=code, SECURITY_CODE=code[:6], LISTING_STATE='0', LISTING_DATE='2026-11-06 00:00:00') ])))

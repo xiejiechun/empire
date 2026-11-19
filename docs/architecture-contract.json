@@ -1134,6 +1134,23 @@
         "interval_context"
       ],
       "reason": "对复盘公开的有界批量只读证据接口；核验完整年度正文摘要和适用计价区间，其他实现仍为业务私有，不包含采集或写入"
+    },
+    {
+      "owner": "source_support",
+      "role": "source_adapter",
+      "reason": "唯一有界PDF下载与隔离解析，基金公告协议由采集业务共同使用",
+      "modules": [
+        "empire.sources.pdf_text",
+        "empire.sources.pdf_download"
+      ]
+    },
+    {
+      "owner": "source_support",
+      "role": "parser",
+      "reason": "基金公告统一身份、分页和唯一PDF地址契约",
+      "modules": [
+        "empire.sources.fund_announcements"
+      ]
     }
   ],
   "feature_layouts": [
@@ -1801,7 +1818,8 @@
         "audits": "query",
         "catalog_dataset": "dataset",
         "price_dataset": "dataset",
-        "ui": "ui"
+        "ui": "ui",
+        "availability": "source_adapter"
       }
     },
     {
@@ -1829,7 +1847,6 @@
         "adjustment_dataset": "dataset",
         "adjustment_download": "source_adapter",
         "adjustment_math": "contract",
-        "adjustment_pdf": "source_adapter",
         "adjustment_preparation": "query",
         "adjustment_presentation": "ui",
         "adjustment_query": "query",

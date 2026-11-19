@@ -1,0 +1,79 @@
+{
+  "etf": {
+    "report": "docs/evidence/three-fixes-etf-source-spawn-20261119.json",
+    "pending": 0,
+    "source_inputs_match_current": true,
+    "routes": {
+      "proxy_requests": 22
+    }
+  },
+  "adjustments": {
+    "report": "docs/evidence/three-fixes-adjustments-source-spawn-20261119.json",
+    "pending": 0,
+    "source_inputs_match_current": true,
+    "routes": {
+      "proxy_requests": 16
+    },
+    "original_pdf_ids": [
+      "AN202602021819352379",
+      "AN202607061826754561"
+    ]
+  },
+  "financial_reused": {
+    "report": "docs/evidence/three-fixes-financial-source-20261119-r3.json",
+    "reason": "Financial collector, native protocol and required-field retry inputs unchanged; PDF-only correction is outside this call path; production typed query confirms 13 actions and 196 capital points.",
+    "unchanged_input_paths": [
+      "src/empire/features/yuanhang/api.py",
+      "src/empire/features/yuanhang/availability.py",
+      "src/empire/features/yuanhang/bundle.py",
+      "src/empire/features/yuanhang/collector.py",
+      "src/empire/features/yuanhang/contract.py",
+      "src/empire/features/yuanhang/dataset.py",
+      "src/empire/features/yuanhang/frozen_scope.py",
+      "src/empire/features/yuanhang/node_diagnostics.py",
+      "src/empire/features/yuanhang/node_selection.py",
+      "src/empire/features/yuanhang/planning.py",
+      "src/empire/features/yuanhang/plan_query.py",
+      "src/empire/features/yuanhang/query.py",
+      "src/empire/features/yuanhang/range_archive.py",
+      "src/empire/features/yuanhang/repository.py",
+      "src/empire/features/yuanhang/ui.py",
+      "src/empire/features/yuanhang/__init__.py",
+      "src/empire/features/yuanhang_etf/audits.py",
+      "src/empire/features/yuanhang_etf/availability.py",
+      "src/empire/features/yuanhang_etf/bundle.py",
+      "src/empire/features/yuanhang_etf/catalog_collector.py",
+      "src/empire/features/yuanhang_etf/catalog_dataset.py",
+      "src/empire/features/yuanhang_etf/collector_support.py",
+      "src/empire/features/yuanhang_etf/contract.py",
+      "src/empire/features/yuanhang_etf/latest.py",
+      "src/empire/features/yuanhang_etf/live.py",
+      "src/empire/features/yuanhang_etf/native.py",
+      "src/empire/features/yuanhang_etf/price_audit.py",
+      "src/empire/features/yuanhang_etf/price_collector.py",
+      "src/empire/features/yuanhang_etf/price_dataset.py",
+      "src/empire/features/yuanhang_etf/price_query.py",
+      "src/empire/features/yuanhang_etf/price_reads.py",
+      "src/empire/features/yuanhang_etf/price_scope.py",
+      "src/empire/features/yuanhang_etf/quality.py",
+      "src/empire/features/yuanhang_etf/query.py",
+      "src/empire/features/yuanhang_etf/ui.py",
+      "src/empire/features/yuanhang_etf/__init__.py",
+      "src/empire/sources/yuanhang_auth.py",
+      "src/empire/sources/yuanhang_client.py",
+      "src/empire/sources/yuanhang_coverage.py",
+      "src/empire/sources/yuanhang_history.py",
+      "src/empire/sources/yuanhang_identity.py",
+      "src/empire/sources/yuanhang_management.py",
+      "src/empire/sources/yuanhang_payload.py",
+      "src/empire/sources/yuanhang_profiles.py",
+      "src/empire/sources/yuanhang_ranges.py",
+      "src/empire/sources/yuanhang_range_payload.py",
+      "src/empire/sources/yuanhang_recipe.py",
+      "src/empire/sources/yuanhang_service.py",
+      "src/empire/sources/yuanhang_sessions.py",
+      "src/empire/sources/yuanhang_transport.py",
+      "src/empire/sources/yuanhang_wire.py"
+    ]
+  }
+}

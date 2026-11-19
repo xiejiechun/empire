@@ -126,7 +126,12 @@ class LatestQuery:
                 else derived(raw, field) if field in ('change', 'change_percent', 'amplitude') else raw[field])
             rows.append((Decimal(value) if value is not None and field in numeric else value, raw))
         valid = [pair for pair in rows if pair[0] is not None]
-        valid.sort(key=lambda pair: (pair[0], pair[1]['code']), reverse=direction == 'desc')
+        # Validated input is already ordered by unique code. Stable value sort
+        # preserves that tie order; reverse it first for descending code ties.
+        # Avoid allocating another full set of tuple keys for every page read.
+        if direction == 'desc':
+            valid.reverse()
+        valid.sort(key=lambda pair: pair[0], reverse=direction == 'desc')
         rows = valid + sorted((pair for pair in rows if pair[0] is None), key=lambda pair: pair[1]['code'])
         next_page = dict(version=version, query=signature, offset=offset+limit) if offset+limit < len(rows) else None
         displayed = [dict(raw, unified_code=raw['code'], observed_at=stamp.isoformat(), source_time_unknown=True,

@@ -6,6 +6,7 @@ from uuid import uuid4
 from empire.contracts.collector import CollectionSourceGap
 from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_cost import measured_run
+from empire.features.yuanhang_etf.availability import ListingProof
 from empire.features.yuanhang_etf.collector_support import Publisher
 from empire.features.yuanhang_etf.contract import PRICE_DATASET, digest
 from empire.features.yuanhang_etf.native import fetch_daily, fetch_latest
@@ -43,7 +44,8 @@ class PriceCollector(Publisher):
             quote = (await self.authenticated(current, reservation=reservation))[0]
             if quote['name'] != self.catalog_names.get(code) or any(quote[k] is not None for k in (
                     'previous_close', 'open', 'high', 'low', 'latest', 'volume', 'amount')):
-                raise ValueError(code + '日K空响应与当前有值行情或目录矛盾，不能记为来源暂无') from None
+                proof = await ListingProof(self).prelisting(code,market,plan['through'],reservation)
+                self.stats['prelisting_example'] = proof
             return None, observed
 
     async def _round(self, scope, *, force=False):

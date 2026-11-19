@@ -1,19 +1,29 @@
-"""Ephemeral announcement PDFs, extracted in owned resource-limited processes."""
+"""Single strict, bounded PDF parser for source announcements."""
 
 import asyncio
+import codecs
 import hashlib
 import json
 import os
 import re
-import subprocess
-import sys
+import struct
+import threading
+import time
+from contextlib import redirect_stderr, redirect_stdout
 from io import BytesIO
+from multiprocessing import get_context, shared_memory
+from multiprocessing.connection import wait as wait_processes
 from pathlib import Path
+from weakref import WeakKeyDictionary
 
 from empire.plugins.infra.sql_lane import settle
 
 MAX_FILE, MAX_TEXT, MAX_PAGES = 32 * 1024**2, 2 * 1024**2, 256
-MEMORY_LIMIT, CPU_SECONDS, WALL_SECONDS = 256 * 1024**2, 10, 25
+MEMORY_LIMIT, CPU_SECONDS, WALL_SECONDS = 256 * 1024**2, 10, 60
+RESULT_BYTES = 3 * MAX_TEXT
+RESULT_HEADER = struct.Struct('<8sQQ')
+RESULT_RESERVATION = 2 * RESULT_BYTES + MAX_TEXT + RESULT_HEADER.size
+RESULT_MAGIC = b'EMPPDF1!'
 
 
 def limit_worker():
@@ -170,41 +180,110 @@ def encoded_result(result):
     return output
 
 
+def parse_worker(path, expected_hash, result_name):
+    """One isolated parser publishes its complete result and completion clock."""
+    with open(os.devnull, 'w', encoding='utf8') as quiet, redirect_stdout(quiet), redirect_stderr(quiet):
+        _job_handle = limit_worker()
+        result_memory = shared_memory.SharedMemory(name=result_name)
+        try:
+            try:
+                result = extract(path, expected_hash)
+            except Exception as exc:
+                reason = str(exc).encode('utf8', errors='replace').decode('utf8')[:256]
+                result = dict(error=type(exc).__name__ + ': ' + reason)
+            output = encoded_result(result)
+            result_memory.buf[RESULT_HEADER.size:RESULT_HEADER.size + len(output)] = output
+            RESULT_HEADER.pack_into(result_memory.buf, 0, RESULT_MAGIC, len(output), time.monotonic_ns())
+        finally:
+            result_memory.close()
+
+
+class OwnedPdfProcess:
+    """Own the actual spawn child and memory until its OS exit and cleanup."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.cancelled = threading.Event()
+        self.process = None
+
+    def cancel(self):
+        self.cancelled.set()
+        with self.lock:
+            if self.process is not None and self.process.pid is not None and self.process.is_alive():
+                self.process.kill()
+
+    def run(self, path, expected_hash):
+        if self.cancelled.is_set():
+            return None
+        process, result_memory = None, None
+        try:
+            result_memory = shared_memory.SharedMemory(create=True, size=RESULT_HEADER.size + RESULT_BYTES)
+            process = get_context('spawn').Process(target=parse_worker,
+                args=(str(path), expected_hash, result_memory.name), daemon=False)
+            with self.lock:
+                self.process = process
+            started = time.monotonic_ns()
+            deadline = started + int(WALL_SECONDS * 1_000_000_000)
+            process.start()
+            if self.cancelled.is_set():
+                self.cancel()
+            # OS process readiness does not need a Python stdout-reader thread.
+            remaining = max(0, (deadline - time.monotonic_ns()) / 1_000_000_000)
+            if not wait_processes([process.sentinel], timeout=remaining):
+                raise ValueError(f'ETF PDF解析超过{WALL_SECONDS}秒墙钟时限，未确认正文')
+            process.join()
+            if process.exitcode != 0:
+                raise ValueError("ETF PDF解析失败或超过进程资源限制")
+            magic, length, finished = RESULT_HEADER.unpack_from(result_memory.buf)
+            if magic != RESULT_MAGIC or not 0 < length <= RESULT_BYTES or finished < started:
+                raise ValueError('ETF PDF共享结果结构或长度无效')
+            if finished > deadline:
+                raise ValueError(f'ETF PDF解析超过{WALL_SECONDS}秒墙钟时限，未确认正文')
+            view = result_memory.buf[RESULT_HEADER.size:RESULT_HEADER.size + length]
+            try:
+                output = codecs.decode(view, 'utf8')
+            finally:
+                view.release()
+            # Release the IPC mapping before building Python result objects.
+            result_memory.close()
+            result_memory.unlink()
+            result_memory = None
+            result = json.loads(output)
+            if not isinstance(result, dict) or "error" in result:
+                raise ValueError("ETF PDF无法解析：" + str(result.get("error", "结果无效") if isinstance(result, dict) else "结果无效"))
+            return result
+        finally:
+            self.cancel()
+            if process is not None and process.pid is not None:
+                process.join()
+            with self.lock:
+                self.process = None
+            if process is not None:
+                process.close()
+            if result_memory is not None:
+                result_memory.close()
+                result_memory.unlink()
+
+
+_SLOTS = WeakKeyDictionary()
+
+
 class PdfParser:
     def __init__(self):
-        self.slots = asyncio.Semaphore(2)
+        loop = asyncio.get_running_loop()
+        self.slots = _SLOTS.setdefault(loop, asyncio.Semaphore(2))
 
     async def parse(self, path, expected_hash):
         async with self.slots:
-            startup = asyncio.create_task(asyncio.create_subprocess_exec(
-                sys.executable, "-m", __name__, str(path), expected_hash,
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-            ))
-            process = None
+            owner = OwnedPdfProcess()
+            task = asyncio.create_task(asyncio.to_thread(owner.run, path, expected_hash))
             try:
-                process = await settle(startup)
-                output, _ = await asyncio.wait_for(process.communicate(), WALL_SECONDS)
-                if process.returncode != 0 or len(output) > 3 * MAX_TEXT:
-                    raise ValueError("ETF PDF解析失败或超过进程资源限制")
-                result = json.loads(output)
-                if "error" in result:
-                    raise ValueError("ETF PDF无法解析：" + result["error"])
-                return result
-            finally:
-                if process is None and startup.done() and not startup.cancelled() and startup.exception() is None:
-                    process = startup.result()
-                if process is not None and process.returncode is None:
-                    # Only this parser's owned child is terminated on timeout/cancel.
-                    process.kill()
-                    await settle(asyncio.create_task(process.communicate()))
+                return await asyncio.shield(task)
+            except asyncio.CancelledError:
+                owner.cancel()
+                try:
+                    await settle(task)
+                except (Exception, asyncio.CancelledError):
+                    pass
+                raise
 
 
-if __name__ == "__main__":
-    job_handle = limit_worker()
-    try:
-        result = extract(sys.argv[1], sys.argv[2])
-    except Exception as exc:
-        reason = str(exc).encode("utf-8", errors="replace").decode("utf-8")[:256]
-        result = dict(error=type(exc).__name__ + ": " + reason)
-    sys.stdout.buffer.write(encoded_result(result))

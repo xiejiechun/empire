@@ -36,6 +36,7 @@ def run(args):
         "scripts/capacity_session.py",
         "src/empire/features/market_review/etf_flows.py",
     ]
+    paths += ['src/empire/sources/'+name+'.py' for name in ('pdf_text', 'pdf_download', 'fund_announcements')]
     with CapacitySession(
         load_config(args.config)["mysql"],
         json.loads(Path(args.test_mysql).read_text("utf8")),

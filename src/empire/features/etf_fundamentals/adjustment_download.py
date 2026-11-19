@@ -1,25 +1,21 @@
 """Bounded source units on shared HTTP, proxy, backpressure and prefetch resources."""
 
 from datetime import UTC, date, datetime, timedelta
-from pathlib import Path
-from uuid import uuid4
 
-from empire.contracts.download import FilePolicy
 from empire.features.etf_fundamentals import adjustment_source as source
 from empire.features.etf_fundamentals.adjustment_contract import validate
-from empire.features.etf_fundamentals.adjustment_pdf import MAX_FILE, MAX_TEXT, PdfParser
 from empire.features.etf_fundamentals.contract import digest
 from empire.features.etf_fundamentals.download import Downloads
-from empire.plugins.collection.unit_prefetch import BorrowedReservation
-from empire.plugins.collectors.support import wait_for_capacity
+from empire.sources import fund_announcements as notices
+from empire.sources.pdf_download import PdfDownloads
 
 
-class AdjustmentDownloads(Downloads):
+class AdjustmentDownloads(PdfDownloads, Downloads):
     async def index(self, code, first, category, reservation):
         total, rows = await self.read(
-            source.ANNOUNCEMENTS,
+            notices.URL,
             dict(fundcode=code[:6], pageIndex=1, pageSize=100, type=category),
-            lambda raw: source.announcements(raw, code, 1, category),
+            lambda raw: notices.parse(raw, code, 1, category),
             reservation,
         )
         seen = {r["notice_id"] for r in rows}
@@ -27,9 +23,9 @@ class AdjustmentDownloads(Downloads):
             if rows and rows[-1]["announced_date"] < first:
                 break
             count, more = await self.read(
-                source.ANNOUNCEMENTS,
+                notices.URL,
                 dict(fundcode=code[:6], pageIndex=page, pageSize=100, type=category),
-                lambda raw, n=page: source.announcements(raw, code, n, category),
+                lambda raw, n=page: notices.parse(raw, code, n, category),
                 reservation,
             )
             if (
@@ -43,55 +39,6 @@ class AdjustmentDownloads(Downloads):
             rows.extend(more)
             seen.update(r["notice_id"] for r in more)
         return rows
-
-    async def body(self, code, notice, reservation):
-        await wait_for_capacity(self.ingest, self.stats)
-        if not hasattr(self, "pdf_parser"):
-            self.pdf_parser = PdfParser()
-        result_lease = None
-        if reservation is not None:
-            if not reservation.retain_bytes(3 * MAX_TEXT):
-                raise ValueError("ETF PDF文本无法容纳于单元共享预算")
-        else:
-            result_lease = self.http.buffer_budget.try_reserve(3 * MAX_TEXT)
-            if result_lease is None:
-                raise ValueError("ETF PDF文本共享预算不足")
-        response, owned, identity = None, None, None
-        try:
-            policy = FilePolicy(max_body_bytes=MAX_FILE, max_wire_bytes=MAX_FILE,
-                                filename="etf-notice-" + uuid4().hex + ".pdf", signature=b"%PDF-")
-            file_reservation = BorrowedReservation(reservation, policy.reservation_bytes) if reservation is not None else None
-            response = await self.http.request(
-                "GET", source.notice_url(code, notice["notice_id"]), params={},
-                headers={"User-Agent": "Mozilla/5.0", "Referer": self.referer},
-                allowed_domains=self.domains, project_id=self.project_id,
-                policy=policy, max_retries=self.request_retries, reservation=file_reservation,
-            )
-            owned = Path(response.artifact["path"])
-            stat = owned.lstat()
-            identity = stat.st_dev, stat.st_ino
-            self.stats["requests"] += 1
-            self.stats["response_bytes"] += response.artifact["bytes"]
-            self.stats["wire_bytes"] += response.extensions.get("download", {}).get("wire_bytes", 0)
-            try:
-                parsed = await self.pdf_parser.parse(owned, response.artifact["sha256"])
-            except ValueError as exc:
-                raise ValueError(f"{code} 公告{notice['notice_id']}：{exc}") from exc
-            # The complete original is addressed by the validated announcement ID.
-            # Index publication dates remain source dates, without inferred dates.
-            return parsed["text"]
-        finally:
-            try:
-                if response is not None:
-                    response.close()
-                if owned is not None:
-                    stat = owned.lstat()
-                    if owned.is_symlink() or (stat.st_dev, stat.st_ino) != identity:
-                        raise ValueError("ETF PDF临时文件身份变化，拒绝清理")
-                    owned.unlink()
-            finally:
-                if result_lease is not None:
-                    result_lease.release()
 
     async def basis(self, code, first, last, reservation, cached):
         rows = await self.index(code, "2004-12-30", 1, reservation)

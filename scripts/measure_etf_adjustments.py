@@ -86,6 +86,7 @@ def main(args):
         for p in (root / "src/empire/features/etf_fundamentals").glob("*.py")
     ]
     paths += ["scripts/measure_etf_adjustments.py", "scripts/capacity_session.py"]
+    paths += ['src/empire/sources/'+name+'.py' for name in ('pdf_text', 'pdf_download', 'fund_announcements')]
     with CapacitySession(
         load_config(args.config)["mysql"],
         json.loads(Path(args.test_mysql).read_text("utf8")),

@@ -1,0 +1,311 @@
+{
+  "run_id": "bf3baf21f58e4106bbb2f0b3d4eadf33",
+  "subject": "indices",
+  "started_at": "2026-11-19T05:19:51.389871+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "bindings": {
+    "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+    "src/empire/features/etf_fundamentals/adjustment_cache.py": "c75a9f94868a1f444a2a6cf4f536e6bf790fab5d5932b876cac5fb499cc2ad23",
+    "src/empire/features/etf_fundamentals/adjustment_collector.py": "0c2489993b0fc66c51f5e0032d35fd827b0ac5d2efc0ddb59028acc4dcefa185",
+    "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
+    "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+    "src/empire/features/etf_fundamentals/adjustment_download.py": "480849bff7b22c0dc2a48db28026d6716c2b0f62decf0bd0b778bd10900349c4",
+    "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+    "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+    "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+    "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+    "src/empire/features/etf_fundamentals/adjustment_source.py": "2a27affc2336d36bbaca2b0371dbfc96a0a73c5ef8881c85637664541eb2d8eb",
+    "scripts/verify_etf_adjustments.py": "f5c184ba7273cea2fff5a5ff27eedad85030012977537028f9a77e807e46e22b",
+    "scripts/capacity_session.py": "ff6839898d756dbd2686a627555a08152cc3b2b1b52222dfdcc91a953b263583",
+    "src/empire/features/etf_fundamentals/download.py": "f14609b298b671e5bf00f2fa163a287f365db606d7390a22a530cea48442298d",
+    "src/empire/features/etf_fundamentals/collector.py": "4c44de99646c3c3cf2b7b72e96d921b2d837c737e89228db0b52fa603a4c5567",
+    "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+    "src/empire/sources/pdf_text.py": "ce3d1883fae354f6fd0d8b5a2ca4641927dd56773ddcfa9fce7478eb697bdd85",
+    "src/empire/sources/pdf_download.py": "18718a23c805ddb7e471fe7f6acf692956fcb53071a500e9be9bb9ce1f7575a2",
+    "src/empire/sources/fund_announcements.py": "72da079299c293d30343cbabc3caf462c89d43ea95ef34c96d84f372c132725a"
+  },
+  "feature": "etf-adjustments",
+  "seed": 20261117,
+  "catalog_count": 1742,
+  "catalog_hash": "5ba811a857bb077a79bf01d5a6d947857162f79c91b933e0596b81cc5cee9fd3",
+  "sample": [
+    "159663.SZ",
+    "159871.SZ"
+  ],
+  "sample_fraction": 0.001148105625717566,
+  "sample_scope": "explicit-gap-regressions",
+  "through": "2026-11-18",
+  "normalized_units": [
+    {
+      "code": "159663.SZ",
+      "year": "2026",
+      "event_count": 1,
+      "basis_count": 1,
+      "unresolved_count": 2,
+      "event_hash": "9a70defd5230215f1e26c7786e1434addb3e91ed78161529af23f73c208d1044",
+      "basis_hash": "a9a4ca86da15b646a94aff544d3a489fd112357297fbc443132efc53078efb7d"
+    },
+    {
+      "code": "159871.SZ",
+      "year": "2026",
+      "event_count": 1,
+      "basis_count": 0,
+      "unresolved_count": 0,
+      "event_hash": "c2f61b79ec61f44579fea9bb24fe4976d8c98f61d65eda3d84d5b0d58875d3bf",
+      "basis_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "source_diagnostics": [
+    {
+      "code": "159663.SZ",
+      "start": "2026-01-01",
+      "through": "2026-11-18",
+      "documents": [
+        {
+          "notice_id": "AN202607061826754561",
+          "document_hash": "b6434026b3d881eea2ee196747486acecbb5f6d6f31cb71eeeea1669f8fea497",
+          "parsed": [
+            {
+              "event_key": "split:2026-07-06",
+              "effective_date": "2026-07-06",
+              "event_type": "split",
+              "record_date": null,
+              "status": "unconfirmed",
+              "ratio_new": null,
+              "ratio_old": null,
+              "pre_shares": null,
+              "post_shares": null,
+              "rounding_rule": "unknown",
+              "snapshot_basis": "unknown",
+              "sequence": 0,
+              "notice_id": "AN202607061826754561",
+              "announced_date": "2026-07-07",
+              "evidence_url": "http://pdf.dfcfw.com/pdf/H2_AN202607061826754561_1.pdf",
+              "evidence_excerpt": "简称“本基金”）已于2026年7月6日（份额拆分权益登记日）进行了基金份额拆分，拆分比例为1：2。现将拆分结果及相关事项公告如下：一、基金份额拆分结果1、拆分方式：（1）拆分比例份额拆分权益登记日登记在册的本基金基金份额按1：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆\n1：2。现将拆分结果及相关事项公告如下：一、基金份额拆分结果1、拆分方式：（1）拆分比例份额拆分权益登记日登记在册的本基金基金份额按1：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金\n1、拆分方式：（1）拆分比例份额拆分权益登记日登记在册的本基金基金份额按1：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日\n（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆分后的基金份额采用截位法保留至整数位，不足1份部分归入基金资产。拆分后的基金份额以本基金注册登记机构最终确认的数据为准。本次份额拆分权益登记日（2026年7月6日\n，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆分后的基金份额采用截位\n数据为准。本次份额拆分权益登记日（2026年7月6日）经本基金托管人复核的本基金拆分前的基金份额总数为235517585.00份，经本基金管理人计算并经基金托管人复核的本基金拆分前基金份额净值为2.5477元。本基金本次份额拆分后经基金托管人复核的本基金基金份额总数为471035170.00份，经本基金管理人计算并经基金托管\n额总数为235517585.00份，经本基金管理人计算并经基金托管人复核的本基金拆分前基金份额净值为2.5477元。本基金本次份额拆分后经基金托管人复核的本基金基金份额总数为471035170.00份，经本基金管理人计算并经基金托管人复核的本基金基金份额净值为1.2739元。敬请基金份额持有人关注并妥善处置自身权益情况，自2\n在册的本基金基金份额按1：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进\n：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆\n比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆分后的基金份额采用截位法保留至整数位，不足1份部分归入基金资产。拆分后的基金份额以本基金注册登记机构最终确认的数据为准。本次份额拆分权益登记日（2026年7月6日）经本基金托管人复核的本基金拆分前的基金份额总数为235517585.00份，经本\n进行变更登记。拆分后的基金份额采用截位法保留至整数位，不足1份部分归入基金资产。拆分后的基金份额以本基金注册登记机构最终确认的数据为准。本次份额拆分权益登记日（2026年7月6日）经本基金托管人复核的本基金拆分前的基金份额总数为235517585.00份，经本基金管理人计算并经基金托管人复核的本基金拆分前基金份额净值为2.5\n照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆分后的基金份额采用截位法保留至整数位，不足1份部分归入基金资产。拆分后的基金份额以本基金注册登记机构最终确认的数据为准。本次份额拆分权益登记日（2026年7月6日）经本基金托管人复核的本基金拆分前的基金份额总数为235517585.00",
+              "document_hash": "d0cd51092dc9a3fe4191ac69449b9cb304883f3d262d8f7284551b9c484a64c8"
+            }
+          ]
+        },
+        {
+          "notice_id": "AN202209201578527667",
+          "document_hash": "32c1d03ff981677b9fda6b779ff705fa0496558fdb1f79371dcb9c1968004cf8",
+          "parsed": []
+        }
+      ],
+      "discovered": [
+        {
+          "event_key": "split:2026-07-06",
+          "effective_date": "2026-07-06",
+          "event_type": "split",
+          "discovery_ratio": "1:2.0000"
+        }
+      ],
+      "discovery_title": [
+        "机床ETF华夏(159663)基金分红送配 _ 基金档案 _ 天天基金网"
+      ],
+      "discovery_sha256": "2ff247403dd94d5d09c57f17be582b882707fd2b47f9f2a585b5fbee526ecfd9"
+    },
+    {
+      "code": "159871.SZ",
+      "start": "2026-01-01",
+      "through": "2026-11-18",
+      "documents": [
+        {
+          "notice_id": "AN202602091819826933",
+          "document_hash": "e17e6b6c735609192d971b5cde53ae75d725faf58f7fa54ddc349facfd934220",
+          "parsed": [
+            {
+              "event_key": "split:2026-02-06",
+              "effective_date": "2026-02-06",
+              "event_type": "split",
+              "record_date": null,
+              "status": "unconfirmed",
+              "ratio_new": "2",
+              "ratio_old": "1",
+              "pre_shares": "436366253",
+              "post_shares": "872732506",
+              "rounding_rule": "exact",
+              "snapshot_basis": "unknown",
+              "sequence": 0,
+              "notice_id": "AN202602091819826933",
+              "announced_date": "2026-02-09",
+              "evidence_url": "http://pdf.dfcfw.com/pdf/H2_AN202602091819826933_1.pdf",
+              "evidence_excerpt": "进行了基金份额拆分。现将相关事项公告如下：一、基金份额拆分结果1、拆分方式（1）拆分比例本基金本次基金份额拆分比例为1:2，即每1份基金份额拆为2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量=拆分前基金份额数×22、拆分结果份额拆分权益登记日（2026年2月6日）日终，本基金注册登记机构已根据基金管理人的委托，按照上\n关事项公告如下：一、基金份额拆分结果1、拆分方式（1）拆分比例本基金本次基金份额拆分比例为1:2，即每1份基金份额拆为2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量=拆分前基金份额数×22、拆分结果份额拆分权益登记日（2026年2月6日）日终，本基金注册登记机构已根据基金管理人的委托，按照上述拆分比例对该日登记在册的\n日（2026年2月6日）日终，本基金注册登记机构已根据基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。份额拆分权益登记日（2026年2月6日）经本基金托管人中国建设银行股份有限公司复核的本基金拆分前的基金份额总额为436366253.00份，拆分前的基金份额净值为2\n，即每1份基金份额拆为2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量=拆分前基金份额数×22、拆分结果份额拆分权益登记日（2026年2月6日）日终，本基金注册登记机构已根据基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。份额拆分权益登记日（2026年2月\n益登记日（2026年2月6日）经本基金托管人中国建设银行股份有限公司复核的本基金拆分前的基金份额总额为436366253.00份，拆分前的基金份额净值为2.1683元；本基金拆分后，基金份额总额为872732506.00份，拆分后的基金份额净值为1.0841元。本基金份额持有人应关注并妥善处置自身权益情况，自公告当日起通过其\n设银行股份有限公司复核的本基金拆分前的基金份额总额为436366253.00份，拆分前的基金份额净值为2.1683元；本基金拆分后，基金份额总额为872732506.00份，拆分后的基金份额净值为1.0841元。本基金份额持有人应关注并妥善处置自身权益情况，自公告当日起通过其所属销售机构和指定交易的券商查询拆分后其所持有的基\n1）拆分比例本基金本次基金份额拆分比例为1:2，即每1份基金份额拆为2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量=拆分前基金份额数×22、拆分结果份额拆分权益登记日（2026年2月6日）日终，本基金注册登记机构已根据基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进\n金份额拆分比例为1:2，即每1份基金份额拆为2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量=拆分前基金份额数×22、拆分结果份额拆分权益登记日（2026年2月6日）日终，本基金注册登记机构已根据基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。份额拆分权益\n额总额为436366253.00份，拆分前的基金份额净值为2.1683元；本基金拆分后，基金份额总额为872732506.00份，拆分后的基金份额净值为1.0841元。本基金份额持有人应关注并妥善处置自身权益情况，自公告当日起通过其所属销售机构和指定交易的券商查询拆分后其所持有的基金份额。二、其他需要提示的事项1、基金份额拆\n额净值为2.1683元；本基金拆分后，基金份额总额为872732506.00份，拆分后的基金份额净值为1.0841元。本基金份额持有人应关注并妥善处置自身权益情况，自公告当日起通过其所属销售机构和指定交易的券商查询拆分后其所持有的基金份额。二、其他需要提示的事项1、基金份额拆分后，本基金的基金份额总额与基金份额持有人持有的基\n照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。份额拆分权益登记日（2026年2月6日）经本基金托管人中国建设银行股份有限公司复核的本基金拆分前的基金份额总额为436366253.00份，拆分前的基金份额净值为2.1683元；本基金拆分后，基金份额总额为872732506.00份，拆分",
+              "document_hash": "aa0bb7d6a1289b468752efa0705c95bbad5f0922b5325d0f631df087cdad4c5c"
+            }
+          ]
+        },
+        {
+          "notice_id": "AN202602021819352379",
+          "document_hash": "4164589c0b36d719dee2e8103d1de4e259b51663630fe8579c89ffc379806281",
+          "parsed": []
+        },
+        {
+          "notice_id": "AN202103301478566893",
+          "document_hash": "36683bafb844ea5226dbfcc1161d62e08166d5ce28f8d1894d25739d49dfb074",
+          "parsed": []
+        }
+      ],
+      "discovered": [
+        {
+          "event_key": "split:2026-02-06",
+          "effective_date": "2026-02-06",
+          "event_type": "split",
+          "discovery_ratio": "1:2.0000"
+        }
+      ],
+      "discovery_title": [
+        "有色ETF银华(159871)基金分红送配 _ 基金档案 _ 天天基金网"
+      ],
+      "discovery_sha256": "83ed7da02cae1b95dbe0e8fe342a8e95d1371e064e06f3a55e8983389016e975"
+    },
+    {
+      "code": "159663.SZ",
+      "start": "2026-01-01",
+      "through": "2026-11-18",
+      "documents": [
+        {
+          "notice_id": "AN202607061826754561",
+          "document_hash": "b6434026b3d881eea2ee196747486acecbb5f6d6f31cb71eeeea1669f8fea497",
+          "parsed": [
+            {
+              "event_key": "split:2026-07-06",
+              "effective_date": "2026-07-06",
+              "event_type": "split",
+              "record_date": null,
+              "status": "unconfirmed",
+              "ratio_new": null,
+              "ratio_old": null,
+              "pre_shares": null,
+              "post_shares": null,
+              "rounding_rule": "unknown",
+              "snapshot_basis": "unknown",
+              "sequence": 0,
+              "notice_id": "AN202607061826754561",
+              "announced_date": "2026-07-07",
+              "evidence_url": "http://pdf.dfcfw.com/pdf/H2_AN202607061826754561_1.pdf",
+              "evidence_excerpt": "简称“本基金”）已于2026年7月6日（份额拆分权益登记日）进行了基金份额拆分，拆分比例为1：2。现将拆分结果及相关事项公告如下：一、基金份额拆分结果1、拆分方式：（1）拆分比例份额拆分权益登记日登记在册的本基金基金份额按1：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆\n1：2。现将拆分结果及相关事项公告如下：一、基金份额拆分结果1、拆分方式：（1）拆分比例份额拆分权益登记日登记在册的本基金基金份额按1：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金\n1、拆分方式：（1）拆分比例份额拆分权益登记日登记在册的本基金基金份额按1：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日\n（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆分后的基金份额采用截位法保留至整数位，不足1份部分归入基金资产。拆分后的基金份额以本基金注册登记机构最终确认的数据为准。本次份额拆分权益登记日（2026年7月6日\n，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆分后的基金份额采用截位\n数据为准。本次份额拆分权益登记日（2026年7月6日）经本基金托管人复核的本基金拆分前的基金份额总数为235517585.00份，经本基金管理人计算并经基金托管人复核的本基金拆分前基金份额净值为2.5477元。本基金本次份额拆分后经基金托管人复核的本基金基金份额总数为471035170.00份，经本基金管理人计算并经基金托管\n额总数为235517585.00份，经本基金管理人计算并经基金托管人复核的本基金拆分前基金份额净值为2.5477元。本基金本次份额拆分后经基金托管人复核的本基金基金份额总数为471035170.00份，经本基金管理人计算并经基金托管人复核的本基金基金份额净值为1.2739元。敬请基金份额持有人关注并妥善处置自身权益情况，自2\n在册的本基金基金份额按1：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进\n：2的拆分比例进行拆分，即每1份基金份额拆成2份。（2）拆分后基金份额的计算公式拆分后的基金份额数量＝拆分前的基金份额数量×22、拆分结果本次份额拆分权益登记日（2026年7月6日）日终，本基金注册登记机构已根据本基金管理人的委托，按照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆\n比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆分后的基金份额采用截位法保留至整数位，不足1份部分归入基金资产。拆分后的基金份额以本基金注册登记机构最终确认的数据为准。本次份额拆分权益登记日（2026年7月6日）经本基金托管人复核的本基金拆分前的基金份额总数为235517585.00份，经本\n进行变更登记。拆分后的基金份额采用截位法保留至整数位，不足1份部分归入基金资产。拆分后的基金份额以本基金注册登记机构最终确认的数据为准。本次份额拆分权益登记日（2026年7月6日）经本基金托管人复核的本基金拆分前的基金份额总数为235517585.00份，经本基金管理人计算并经基金托管人复核的本基金拆分前基金份额净值为2.5\n照上述拆分比例对该日登记在册的各基金份额持有人持有的本基金基金份额进行拆分并进行变更登记。拆分后的基金份额采用截位法保留至整数位，不足1份部分归入基金资产。拆分后的基金份额以本基金注册登记机构最终确认的数据为准。本次份额拆分权益登记日（2026年7月6日）经本基金托管人复核的本基金拆分前的基金份额总数为235517585.00",
+              "document_hash": "d0cd51092dc9a3fe4191ac69449b9cb304883f3d262d8f7284551b9c484a64c8"
+            }
+          ]
+        }
+      ],
+      "discovered": [
+        {
+          "event_key": "split:2026-07-06",
+          "effective_date": "2026-07-06",
+          "event_type": "split",
+          "discovery_ratio": "1:2.0000"
+        }
+      ],
+      "discovery_title": [
+        "机床ETF华夏(159663)基金分红送配 _ 基金档案 _ 天天基金网"
+      ],
+      "discovery_sha256": "2ff247403dd94d5d09c57f17be582b882707fd2b47f9f2a585b5fbee526ecfd9"
+    }
+  ],
+  "pending": 0,
+  "ready_codes": [],
+  "ready_fraction": 0.0,
+  "initialization_last_batch": {
+    "status": "complete",
+    "network_costs": {
+      "http_attempts": 12,
+      "native_attempts": 0,
+      "native_queries": 0,
+      "authentication_http_attempts": 0,
+      "native_auth_exchanges": 0,
+      "retries": 0,
+      "observed_wire_bytes": 1526928,
+      "observed_body_bytes": 1526928,
+      "native_decoded_bytes": 0
+    },
+    "requests": 12,
+    "response_bytes": 1526928,
+    "wire_bytes": 1526928,
+    "collected": 2,
+    "queued_messages": 0,
+    "queued_bytes": 0,
+    "error": "",
+    "total_units": 2,
+    "download_item_name": "ETF完整来源单元",
+    "download_window_limit": 41,
+    "download_buffer_capacity": 168,
+    "download_concurrency": 0,
+    "download_pending_pages": 0,
+    "download_ready_pages": 0,
+    "download_failed_pages": 0,
+    "download_buffer_limited": false,
+    "download_wait_reason": "idle",
+    "completed_units": 2,
+    "pages": 2
+  },
+  "no_change": {
+    "status": "complete",
+    "network_costs": {
+      "http_attempts": 4,
+      "native_attempts": 0,
+      "native_queries": 0,
+      "authentication_http_attempts": 0,
+      "native_auth_exchanges": 0,
+      "retries": 0,
+      "observed_wire_bytes": 161383,
+      "observed_body_bytes": 161383,
+      "native_decoded_bytes": 0
+    },
+    "requests": 4,
+    "response_bytes": 161383,
+    "wire_bytes": 161383,
+    "collected": 1,
+    "queued_messages": 0,
+    "queued_bytes": 0,
+    "error": "",
+    "total_units": 1,
+    "download_item_name": "ETF完整来源单元",
+    "download_window_limit": 41,
+    "download_buffer_capacity": 168,
+    "download_concurrency": 0,
+    "download_pending_pages": 0,
+    "download_ready_pages": 0,
+    "download_failed_pages": 0,
+    "download_buffer_limited": false,
+    "download_wait_reason": "idle",
+    "completed_units": 1,
+    "pages": 1
+  },
+  "routes": {
+    "proxy_requests": 16
+  },
+  "untested": "未抽中证券、历史窗口另验、严格历史版本和外币份额",
+  "source_errors": {
+    "revision": "0",
+    "total": 0,
+    "changed": true,
+    "offset": 0,
+    "limit": 100,
+    "rows": []
+  },
+  "source_error_details": [],
+  "input_identity_verified": true,
+  "checked_at": "2026-11-19T05:20:25.287570+00:00",
+  "database": "empire_capacity_bf3baf21f58e4106bbb2f0b3d4eadf33_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 2,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

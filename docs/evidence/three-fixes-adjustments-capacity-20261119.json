@@ -1,0 +1,593 @@
+{
+  "run_id": "f40c1a45b14b4189b7c365a4c4c590b0",
+  "subject": "indices",
+  "started_at": "2026-11-19T05:07:11.636232+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "bindings": {
+    "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+    "src/empire/features/etf_fundamentals/adjustment_cache.py": "c75a9f94868a1f444a2a6cf4f536e6bf790fab5d5932b876cac5fb499cc2ad23",
+    "src/empire/features/etf_fundamentals/adjustment_collector.py": "0c2489993b0fc66c51f5e0032d35fd827b0ac5d2efc0ddb59028acc4dcefa185",
+    "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
+    "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+    "src/empire/features/etf_fundamentals/adjustment_download.py": "480849bff7b22c0dc2a48db28026d6716c2b0f62decf0bd0b778bd10900349c4",
+    "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+    "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+    "src/empire/features/etf_fundamentals/adjustment_presentation.py": "193e9fcecb0ba059d1e9074fe1c01591efcab0b798af9c71f1333cf9dc118db7",
+    "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+    "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+    "src/empire/features/etf_fundamentals/adjustment_source.py": "2a27affc2336d36bbaca2b0371dbfc96a0a73c5ef8881c85637664541eb2d8eb",
+    "src/empire/features/etf_fundamentals/bundle.py": "6c6c70d862e0b0bbb55a63bb29fd97e6b86973d62e30d1581d65b3ad773c39cf",
+    "src/empire/features/etf_fundamentals/collector.py": "4c44de99646c3c3cf2b7b72e96d921b2d837c737e89228db0b52fa603a4c5567",
+    "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+    "src/empire/features/etf_fundamentals/download.py": "f14609b298b671e5bf00f2fa163a287f365db606d7390a22a530cea48442298d",
+    "src/empire/features/etf_fundamentals/nav_dataset.py": "0d0ce6e0f539d30dc4d6aae5a65848cbc5cd3b548e9a88b34804fab339749800",
+    "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+    "src/empire/features/etf_fundamentals/preparation.py": "8c7736419f15a4f0d9d4bbc51dd5f97cb09a958f4684e23047e496340696e756",
+    "src/empire/features/etf_fundamentals/query.py": "88b5fd60063849bbd8a2c273c573a6bcc3f7f23043d902186524d970cd361263",
+    "src/empire/features/etf_fundamentals/share_dataset.py": "5271c3dab49d9a57f11b5c2600d96cdf9b2310ca1c480fad03be751c9e14db69",
+    "src/empire/features/etf_fundamentals/source.py": "21baf47bd320d3dc4638291aa3ca73026d8b08e873fcdb338730c93f5f2681fb",
+    "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
+    "src/empire/features/etf_fundamentals/xlsx.py": "a4c7e24b3a0c18b58bee81ee27fe3343a5c97fa8f615718d195f71749f83d910",
+    "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126",
+    "scripts/measure_etf_adjustments.py": "29db6cf33d582124cbdf3e5f01cbd2e9e0a951cdc2cd76cb366c5fdba8dfb629",
+    "scripts/capacity_session.py": "ff6839898d756dbd2686a627555a08152cc3b2b1b52222dfdcc91a953b263583",
+    "src/empire/sources/pdf_text.py": "ce3d1883fae354f6fd0d8b5a2ca4641927dd56773ddcfa9fce7478eb697bdd85",
+    "src/empire/sources/pdf_download.py": "18718a23c805ddb7e471fe7f6acf692956fcb53071a500e9be9bb9ce1f7575a2",
+    "src/empire/sources/fund_announcements.py": "72da079299c293d30343cbabc3caf462c89d43ea95ef34c96d84f372c132725a"
+  },
+  "feature": "etf-adjustments",
+  "schema_objects": {
+    "etf_valuation_basis": {
+      "ddl_sha256": "1790fd0306ae340ecc3f314a41836ffe6d0e31461b055e61bc600a72dde39656",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "valid_from": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "valid_to": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "currency": {
+            "type": "char(3) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "nav_basis_shares": {
+            "type": "decimal(38, 18)",
+            "nullable": false,
+            "unsigned": false
+          },
+          "notice_id": {
+            "type": "varchar(32) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "announced_date": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "evidence_url": {
+            "type": "varchar(2048) collate \"utf8mb4_unicode_ci\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "evidence_excerpt": {
+            "type": "text collate \"utf8mb4_unicode_ci\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "document_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code",
+          "valid_from"
+        ],
+        "indexes": {
+          "ix_etf_basis_date": {
+            "columns": [
+              "valid_from",
+              "unified_code"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {
+          "ck_etf_basis_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
+          "ck_etf_basis_values": "((currency='cny')and(nav_basis_shares>0)and((valid_toisnull)or(valid_to>=valid_from))and(char_length(evidence_excerpt)between1and4096))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ttjj",
+        "primary_keys": [
+          "unified_code",
+          "valid_from"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "etf.adjustment.range": {
+            "tables": [
+              "etf_valuation_basis",
+              "etf_share_adjustment_event",
+              "etf_share_event_year"
+            ],
+            "primary": "etf_valuation_basis"
+          }
+        }
+      }
+    },
+    "etf_share_adjustment_event": {
+      "ddl_sha256": "91cf155f2cd56e0f07449e89878378ff17e04bac712d2883e3e2a48e508f3377",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "event_key": {
+            "type": "varchar(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "effective_date": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "record_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "event_type": {
+            "type": "varchar(24) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "status": {
+            "type": "varchar(16) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "ratio_new": {
+            "type": "decimal(38, 18)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "ratio_old": {
+            "type": "decimal(38, 18)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "pre_shares": {
+            "type": "decimal(38, 18)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "post_shares": {
+            "type": "decimal(38, 18)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "rounding_rule": {
+            "type": "varchar(16) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "snapshot_basis": {
+            "type": "varchar(16) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "sequence": {
+            "type": "tinyint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "notice_id": {
+            "type": "varchar(32) collate \"ascii_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "announced_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "evidence_url": {
+            "type": "varchar(2048) collate \"utf8mb4_unicode_ci\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "evidence_excerpt": {
+            "type": "text collate \"utf8mb4_unicode_ci\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "document_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code",
+          "event_key"
+        ],
+        "indexes": {
+          "ix_etf_event_date": {
+            "columns": [
+              "effective_date",
+              "unified_code",
+              "event_key"
+            ],
+            "expressions": null,
+            "unique": false
+          },
+          "ix_etf_event_security_date": {
+            "columns": [
+              "unified_code",
+              "effective_date",
+              "event_key"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {
+          "ck_etf_event_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
+          "ck_etf_event_implemented": "((status<>'implemented')or((snapshot_basis='confirmed')and((event_type='cash_dividend')or((event_typein('split','consolidation'))and(ratio_newisnotnull)and(ratio_oldisnotnull)))))",
+          "ck_etf_event_kind": "((event_typein('split','consolidation','cash_dividend','unsupported'))and(statusin('implemented','unconfirmed'))and(snapshot_basisin('confirmed','unknown'))and(sequence<=31))",
+          "ck_etf_event_values": "(((ratio_newisnull)or(ratio_new>0))and((ratio_oldisnull)or(ratio_old>0))and((pre_sharesisnull)or(pre_shares>0))and((post_sharesisnull)or(post_shares>0))and(((pre_sharesisnull)and(post_sharesisnull))or((pre_sharesisnotnull)and(post_sharesisnotnull)))and(char_length(evidence_excerpt)between1and4096))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ttjj",
+        "primary_keys": [
+          "unified_code",
+          "event_key"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "etf.adjustment.range": {
+            "tables": [
+              "etf_valuation_basis",
+              "etf_share_adjustment_event",
+              "etf_share_event_year"
+            ],
+            "primary": "etf_valuation_basis"
+          }
+        }
+      }
+    },
+    "etf_share_event_year": {
+      "ddl_sha256": "460c0d6719458cdffea9804d1840130104d8a6075cc8fec2bfa1569f390faa96",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "event_year": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "verified_from": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "verified_through": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "row_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "key_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "content_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "index_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "index_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "unresolved_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "contract_version": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code",
+          "event_year"
+        ],
+        "indexes": {},
+        "checks": {
+          "ck_etf_event_year_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
+          "ck_etf_event_year_range": "((event_yearbetween2004and2100)and(year(verified_from)=event_year)and(year(verified_through)=event_year)and(verified_from<=verified_through)and(row_count<=1000)and(index_count<=10000)and(unresolved_count<=index_count)and(contract_version=1))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ttjj",
+        "primary_keys": [
+          "unified_code",
+          "event_year"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "etf.adjustment.range": {
+            "tables": [
+              "etf_valuation_basis",
+              "etf_share_adjustment_event",
+              "etf_share_event_year"
+            ],
+            "primary": "etf_valuation_basis"
+          }
+        }
+      }
+    }
+  },
+  "ddl_scopes": {
+    "etf_valuation_basis": "1790fd0306ae340ecc3f314a41836ffe6d0e31461b055e61bc600a72dde39656",
+    "etf_share_adjustment_event": "91cf155f2cd56e0f07449e89878378ff17e04bac712d2883e3e2a48e508f3377",
+    "etf_share_event_year": "460c0d6719458cdffea9804d1840130104d8a6075cc8fec2bfa1569f390faa96"
+  },
+  "measurements": {
+    "list_p95_ms": 24.34269999503158,
+    "detail_p95_ms": 1.3723000010941178,
+    "review_traced_p95_ms": 4508.832299994538,
+    "review_python_peak_bytes": 83888561,
+    "import_seconds": 172.358693999995,
+    "allocated_bytes": 44220416,
+    "cursor_bytes": 15296
+  },
+  "limits": {
+    "list_p95_ms": 250,
+    "detail_p95_ms": 150,
+    "review_traced_p95_ms": 10000,
+    "review_python_peak_bytes": 167772160,
+    "import_seconds": 300,
+    "allocated_bytes": 536870912,
+    "cursor_bytes": 16384
+  },
+  "queries": {
+    "list": {
+      "first_ms": 27.650100004393607,
+      "warm_ms": [
+        24.28140000847634,
+        23.494900000514463,
+        22.32469999580644,
+        22.85470000060741,
+        22.210099996300414,
+        22.026199992978945,
+        23.462500001187436,
+        23.190199994132854,
+        22.846799998660572,
+        23.354799996013753,
+        23.01900000020396,
+        21.106000000145286,
+        23.818000001483597,
+        22.205000001122244,
+        21.852599995327182,
+        24.063900011242367,
+        22.86760001152288,
+        24.34269999503158,
+        22.42100000148639,
+        27.50870000454597
+      ],
+      "encoded_bytes": 118781
+    },
+    "detail": {
+      "first_ms": 2.5584999966667965,
+      "warm_ms": [
+        1.4282000047387555,
+        1.1405999975977466,
+        1.1277000012341887,
+        0.8893999911379069,
+        0.8874999912222847,
+        0.8170999935828149,
+        0.5948000034550205,
+        0.720199997886084,
+        0.6376999954227358,
+        0.8067000017035753,
+        1.180999999633059,
+        1.3723000010941178,
+        1.3232000055722892,
+        1.0136000055354089,
+        0.6486000056611374,
+        0.5741000059060752,
+        0.5487000016728416,
+        0.5058000097051263,
+        0.5405999982031062,
+        0.43929999810643494
+      ],
+      "encoded_bytes": 760
+    },
+    "review": {
+      "first_ms": 3429.7408999991603,
+      "warm_ms": [
+        3985.74550000194,
+        4126.140499996836,
+        4181.818299999577,
+        4508.832299994538,
+        4279.458699995303
+      ],
+      "heads": 5000,
+      "events": 20000,
+      "applicable_basis": 5000,
+      "retained_normalized_bytes": 12040006
+    }
+  },
+  "allocation": [
+    {
+      "table_name": "etf_share_adjustment_event",
+      "estimated_rows": 19557,
+      "data_length": 7913472,
+      "index_length": 3178496
+    },
+    {
+      "table_name": "etf_share_event_year",
+      "estimated_rows": 5002,
+      "data_length": 1589248,
+      "index_length": 0
+    },
+    {
+      "table_name": "etf_valuation_basis",
+      "estimated_rows": 98325,
+      "data_length": 28901376,
+      "index_length": 2637824
+    }
+  ],
+  "explain": {
+    "security": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "etf_share_adjustment_event",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY,ix_etf_event_security_date,ix_etf_event_date",
+        "key": "ix_etf_event_security_date",
+        "key_len": "14",
+        "ref": null,
+        "rows": 4,
+        "filtered": 100.0,
+        "Extra": "Using index condition"
+      }
+    ],
+    "day": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "etf_share_adjustment_event",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "ix_etf_event_security_date,ix_etf_event_date",
+        "key": "ix_etf_event_date",
+        "key_len": "3",
+        "ref": "const",
+        "rows": 8998,
+        "filtered": 100.0,
+        "Extra": "Using index"
+      }
+    ],
+    "basis": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "etf_valuation_basis",
+        "partitions": null,
+        "type": "index",
+        "possible_keys": "ix_etf_basis_date",
+        "key": "PRIMARY",
+        "key_len": "14",
+        "ref": null,
+        "rows": 20002,
+        "filtered": 20.0,
+        "Extra": "Using where"
+      }
+    ]
+  },
+  "conditions": {
+    "sample": "5000证券×20计价区间=100000依据；20000事件和5000年度头；模拟放大非实采",
+    "cache": "首次单列，20热列表/详情、5热复盘；不清buffer pool",
+    "memory": "tracemalloc复盘，不是进程RSS；SQL写入走正式normalize/write/state"
+  },
+  "correctness": {
+    "repeat_business_dml": 0,
+    "revision_business_dml": 2,
+    "cursor_5000_roundtrip": true,
+    "cursor_64_by_22_years_roundtrip": true
+  },
+  "message_bytes": {
+    "maximum": 10700
+  },
+  "reviewed_tradeoffs": "计价区间关闭旧版，证据摘录只详情；5000证券年度正文读至2万条上限，超限明确失败。压力池是人为放大，30年15万头、20万事件容量仅可按单表实际分配外推，未测全历史冷盘。",
+  "input_identity_verified": true,
+  "checked_at": "2026-11-19T05:10:29.901262+00:00",
+  "database": "empire_capacity_f40c1a45b14b4189b7c365a4c4c590b0_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 2,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

@@ -10,7 +10,6 @@ from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_cost import measured_run
 from empire.features.etf_fundamentals.adjustment_contract import CONTRACT, DATASET, PROJECT
 from empire.features.etf_fundamentals.adjustment_download import AdjustmentDownloads
-from empire.features.etf_fundamentals.adjustment_source import ANNOUNCEMENTS
 from empire.features.etf_fundamentals.collector import pack_cursor, unpack_cursor
 from empire.features.etf_fundamentals.contract import digest
 from empire.plugins.collectors.support import (
@@ -18,12 +17,13 @@ from empire.plugins.collectors.support import (
     record_error_safely,
     wait_for_archive,
 )
+from empire.sources.fund_announcements import URL
 
 
 class AdjustmentCollector(AdjustmentDownloads):
     project_id, source, dataset = PROJECT, "ttjj", DATASET
     job_key, capability = PROJECT + "-v1", "collector.ttjj_etf_adjustments"
-    url, domains = ANNOUNCEMENTS, ("eastmoney.com", "dfcfw.com")
+    url, domains = URL, ("eastmoney.com", "dfcfw.com")
     referer = "https://fundf10.eastmoney.com/"
     manifest = PluginManifest(
         capability,

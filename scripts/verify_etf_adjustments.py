@@ -325,6 +325,7 @@ def main(args):
         "src/empire/features/etf_fundamentals/contract.py",
     ]
     cfg = load_config(args.config)
+    paths += ['src/empire/sources/'+name+'.py' for name in ('pdf_text', 'pdf_download', 'fund_announcements')]
     with CapacitySession(
         cfg["mysql"],
         json.loads(Path(args.test_mysql).read_text("utf8")),

@@ -5,6 +5,7 @@ import pytest
 
 from empire.features.etf_fundamentals import adjustment_source as source
 from empire.features.etf_fundamentals.adjustment_contract import validate
+from empire.sources import fund_announcements as notices
 
 CODE = "510500.SH"
 NOTICE = dict(
@@ -132,10 +133,10 @@ def test_duplicate_discovery_and_index_missing_same_count_rejected():
     with pytest.raises(ValueError):
         source.discovery(discovery_html([r, r]), CODE)
     with pytest.raises(ValueError):
-        source.announcements(index_raw([NOTICE, NOTICE]), CODE, 1, 0)
+        notices.parse(index_raw([NOTICE, NOTICE]), CODE, 1, 0)
     with pytest.raises(ValueError):
-        source.announcements(index_raw([NOTICE], total=101), CODE, 1, 0)
-    assert source.announcements(index_raw([]), CODE, 1, 0) == (0, [])
+        notices.parse(index_raw([NOTICE], total=101), CODE, 1, 0)
+    assert notices.parse(index_raw([]), CODE, 1, 0) == (0, [])
 
 
 @pytest.mark.parametrize(
@@ -223,9 +224,9 @@ def test_nearby_unrelated_event_cannot_be_swallowed():
 
 
 def test_notice_file_identity_and_contract_precision_rejected():
-    assert source.notice_url(CODE, NOTICE["notice_id"]) == "http://pdf.dfcfw.com/pdf/H2_AN202208291577764682_1.pdf"
+    assert notices.notice_url(CODE, NOTICE["notice_id"]) == "http://pdf.dfcfw.com/pdf/H2_AN202208291577764682_1.pdf"
     with pytest.raises(ValueError, match="ID无效"):
-        source.notice_url(CODE, "../unverified")
+        notices.notice_url(CODE, "../unverified")
     p = copy.deepcopy(payload())
     p["basis"][0]["nav_basis_shares"] = "1.0000000000000000001"
     with pytest.raises(ValueError):

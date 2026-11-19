@@ -1,0 +1,189 @@
+{
+  "phase": "diagnosis_and_tests_only_per_user",
+  "implemented": false,
+  "published": false,
+  "error_records_cleared": [],
+  "affected_error_ids": {
+    "ths-yuanhang-etf-prices": [
+      "051084fe8fab42f39e8a51db0943d6b0"
+    ],
+    "ths-yuanhang-financial": [
+      "7889b3f743f2457088af31eb42bc5297"
+    ],
+    "ttjj-etf-adjustments": [
+      "71ea62267de64f35b55d385228141c21",
+      "762adaedc2a24ad9ad79024d2b116d8b"
+    ]
+  },
+  "source_probe": {
+    "scope": "fixed errors only; read-only SQL identity; no collector or archive worker started",
+    "business_writes": 0,
+    "registration_requests": 0,
+    "pdfs": [
+      {
+        "notice": "AN202602021819352379",
+        "expected_hash": "b009b5a145859b58d45f91bf5e101b8f757d896fd966434d4a4cb68bfe06c18a",
+        "bytes": 73244,
+        "sha256": "b009b5a145859b58d45f91bf5e101b8f757d896fd966434d4a4cb68bfe06c18a",
+        "download_seconds": 0.48570550000295043,
+        "parse_seconds": 0.28670869999041315,
+        "pages": 2,
+        "text_characters": 1508,
+        "text_sha256": "dc6a782d314d9a959d955374b7fe7f3f8bdfa979ac8914f74999e207e43f7d9c",
+        "page_count_mismatch": 0
+      },
+      {
+        "notice": "AN202607061826754561",
+        "expected_hash": "2a49aab5e76e1c11593dbb4410a7b5174284282310e34896ad990e67119621f8",
+        "bytes": 83097,
+        "sha256": "2a49aab5e76e1c11593dbb4410a7b5174284282310e34896ad990e67119621f8",
+        "download_seconds": 0.32561499999428634,
+        "parse_seconds": 0.2829458999913186,
+        "pages": 3,
+        "text_characters": 1810,
+        "text_sha256": "d0cd51092dc9a3fe4191ac69449b9cb304883f3d262d8f7284551b9c484a64c8",
+        "page_count_mismatch": 0
+      }
+    ],
+    "native": [
+      {
+        "node": "node002",
+        "code": "600725.SH",
+        "stage": "financial",
+        "native_market": "USHA",
+        "actions": 13,
+        "capital": 196
+      },
+      {
+        "node": "node002",
+        "code": "562720.SH",
+        "stage": "etf_daily",
+        "error": "Yuanhang empty response needs separate security and absence evidence",
+        "type": "EmptyHistoryResponse",
+        "current": {
+          "code": "562720.SH",
+          "native_market": "USHJ",
+          "name": "电网TH",
+          "quote_at": null,
+          "net_value_date": null,
+          "previous_close": "0.992",
+          "open": null,
+          "high": null,
+          "low": null,
+          "latest": null,
+          "volume": "0",
+          "amount": null,
+          "net_value": "0"
+        }
+      },
+      {
+        "node": "node003",
+        "code": "600725.SH",
+        "stage": "financial",
+        "native_market": "USHA",
+        "actions": 13,
+        "capital": 196
+      },
+      {
+        "node": "node003",
+        "code": "562720.SH",
+        "stage": "etf_daily",
+        "error": "Yuanhang empty response needs separate security and absence evidence",
+        "type": "EmptyHistoryResponse",
+        "current": {
+          "code": "562720.SH",
+          "native_market": "USHJ",
+          "name": "N电网设备ETF天弘",
+          "quote_at": null,
+          "net_value_date": null,
+          "previous_close": "0.992",
+          "open": null,
+          "high": null,
+          "low": null,
+          "latest": null,
+          "volume": "0",
+          "amount": null,
+          "net_value": "0"
+        }
+      }
+    ],
+    "routes": {
+      "proxy_requests": 14
+    },
+    "node_confirmation_reason": "At most two ready identities to distinguish source-wide omission from node-local incomplete history; no normal double-read added."
+  },
+  "listing_notice": {
+    "code": "562720.SH",
+    "notices": [
+      {
+        "notice_id": "AN202611191831847055",
+        "announced_date": "2026-11-19",
+        "title": "天弘中证电网设备主题交易型开放式指数证券投资基金上市交易公告"
+      },
+      {
+        "notice_id": "AN202611181831834932",
+        "announced_date": "2026-11-19",
+        "title": "天弘基金管理有限公司关于天弘中证电网设备主题交易型开放式指数证券投资基金上市交易提示性公告"
+      },
+      {
+        "notice_id": "AN202611151831732176",
+        "announced_date": "2026-11-16",
+        "title": "天弘中证电网设备主题交易型开放式指数证券投资基金上市交易公告书"
+      }
+    ],
+    "routes": {
+      "proxy_requests": 2
+    },
+    "notice_total": 19,
+    "source_url": "http://pdf.dfcfw.com/pdf/H2_AN202611151831732176_1.pdf",
+    "file_sha256": "e24ab39a30e61c21d3dd343956c05e456af35e792a98e96b4825ea8b7ece7038",
+    "pages": 44,
+    "exact_security_marker": false,
+    "listing_evidence": [
+      "地点：上海证券交易所上市时间：2026年11月19日公告日期：2026年11月16日1目录一、重要声明与提示.............................................................................",
+      "券交易所：上海证券交易所38、上市交易日期：2026年11月19日9、基金管理人：天弘基金管理有限公司10、基金托管人：中国建设银行股份有限公司11、上市推荐人：华西证券股份有限公司12、申购赎回代理券商：渤海证券股份有限公司、财达证券股份有限公司、财",
+      "证券交易所38、上市交易日期：2026年11月19日9、基金管理人：天弘基金管理有限公司10、基金托管人：中国建设银行股份有限公司11、上市推荐人：华西证券股份有限公司12、申购赎回代理券商：渤海证券股份有限公司、财达证券股份有限公司、财通证券股份有限公司、东北",
+      "函[2026]3679号。2、上市交易日期：2026年11月19日3、上市交易的证券交易所：上海证券交易所4、场内简称：电网TH扩位简称：电网设备ETF天弘5、基金代码：5627206、本次上市交易份额：205,098,000.00份7、未上市交易份额",
+      "3679号。2、上市交易日期：2026年11月19日3、上市交易的证券交易所：上海证券交易所4、场内简称：电网TH扩位简称：电网设备ETF天弘5、基金代码：5627206、本次上市交易份额：205,098,000.00份7、未上市交易份额的流通规定：本基金上市交"
+    ],
+    "text_sha256": "e5239332316e2a2d28c117c4635013466219c1d84d94a4c19bbd6818a4037562"
+  },
+  "findings": {
+    "etf_daily": "Source listing notice published 2026-11-16 explicitly states 2026-11-19 listing, after batch cutoff 2026-11-18. Short/expanded source names explicitly documented; initial reference previous_close is not a dated daily bar.",
+    "financial": "Validated field-omission response bypasses the existing retry path despite budget remaining. Two fresh-node source reads now return complete financial history. Retry defect reproduced; no incomplete facts accepted.",
+    "pdf": "Both original hashes parse in 0.28s as two/three pages. Controlled parent event-loop stall causes a false timeout for a fast child; independent communication deadline experiment succeeds and still terminates an actually hung owned child. Historical production event-loop timing was not captured, so exact timing of those two failures is unproven."
+  },
+  "tests": {
+    "existing_unit_suite": {
+      "passed": 49,
+      "seconds": 2.79,
+      "log": "build/three-errors-current-tests-20261119.log"
+    },
+    "isolated_defect_reproductions_and_candidate_trials": {
+      "passed": 6,
+      "seconds": 3.96,
+      "log": "build/three-errors-reproductions-final-20261119.log",
+      "source": "build/test_three_error_reproductions_20261119.py",
+      "meaning": "diagnostic assertions reproduce current defects; does not attest a deployed fix"
+    }
+  },
+  "request_costs": {
+    "proxy_requests": 19,
+    "direct_requests": 0,
+    "registration_requests": 0,
+    "reason_for_extra_reads": "At most two ready native nodes to distinguish transient omission; current profile and listing notices establish exact pre-cutoff listing evidence; no routine double-read added."
+  },
+  "production_mutations": {
+    "business_sql": 0,
+    "checkpoint_changes": 0,
+    "settings_changes": 0,
+    "error_deletions": 0,
+    "application_restarts": 0
+  },
+  "remaining": [
+    "Implement ETF prelisting evidence and alias handling with strict identity/cutoff checks.",
+    "Implement bounded retry for validated financial omissions, preserving exhaustion errors and coverage.",
+    "Implement PDF wall deadline independent of parent-loop stalls with full slot/cancel/budget regressions.",
+    "After shared environment is released: isolated pipeline/source acceptance, targeted release, real desktop resume and exact-ID cleanup."
+  ]
+}

@@ -7,14 +7,14 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from empire.features.etf_fundamentals.adjustment_download import AdjustmentDownloads
-from empire.features.etf_fundamentals.adjustment_pdf import (
+from empire.plugins.infra.resources import ByteBudget
+from empire.sources.pdf_text import (
     MAX_FILE,
     MAX_TEXT,
     PdfParser,
     encoded_result,
     extract,
 )
-from empire.plugins.infra.resources import ByteBudget
 from tests.etf_pdf_fixture import pdf_bytes
 
 
@@ -135,42 +135,6 @@ async def test_pdf_utf16_pairs_and_unmapped_units_are_not_dropped(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_cancel_during_process_start_reaps_owned_parser(monkeypatch):
-    from empire.features.etf_fundamentals import adjustment_pdf as module
-
-    started, release = asyncio.Event(), asyncio.Event()
-
-    class Process:
-        returncode = None
-        killed = False
-
-        def kill(self):
-            self.killed, self.returncode = True, -1
-
-        async def communicate(self):
-            assert self.killed
-            return b"", b""
-
-    process = Process()
-
-    async def spawn(*args, **kwargs):
-        started.set()
-        await release.wait()
-        return process
-
-    monkeypatch.setattr(module.asyncio, "create_subprocess_exec", spawn)
-    pending = asyncio.create_task(PdfParser().parse("owned.pdf", "a" * 64))
-    await started.wait()
-    pending.cancel()
-    await asyncio.sleep(0)
-    pending.cancel()
-    release.set()
-    with pytest.raises(asyncio.CancelledError):
-        await pending
-    assert process.killed
-
-
-@pytest.mark.asyncio
 @pytest.mark.parametrize("failure", [None, ValueError("invalid PDF"), asyncio.CancelledError()], ids=["success", "invalid", "cancel"])
 async def test_pdf_download_cleanup_budget_and_no_parse_retry(tmp_path, failure):
     path, digest = save(tmp_path, pdf_bytes("source text"))
@@ -179,6 +143,7 @@ async def test_pdf_download_cleanup_budget_and_no_parse_retry(tmp_path, failure)
         extensions={}, close=Mock(),
     )
     reader = AdjustmentDownloads()
+    reader.records = SimpleNamespace(add_error=AsyncMock())
     reader.ingest = SimpleNamespace(ensure_capacity=AsyncMock())
     reader.stats = dict(requests=0, response_bytes=0, wire_bytes=0)
     reader.http = SimpleNamespace(buffer_budget=ByteBudget(16 * 1024**2), request=AsyncMock(return_value=response))
@@ -219,6 +184,7 @@ async def test_pdf_uses_exact_workspace_from_already_grown_unit_lease(tmp_path):
         return response
 
     reader = AdjustmentDownloads()
+    reader.records = SimpleNamespace(add_error=AsyncMock())
     reader.ingest = SimpleNamespace(ensure_capacity=AsyncMock())
     reader.stats = dict(requests=0, response_bytes=0, wire_bytes=0)
     reader.http = SimpleNamespace(buffer_budget=budget, request=AsyncMock(side_effect=request))
@@ -230,3 +196,29 @@ async def test_pdf_uses_exact_workspace_from_already_grown_unit_lease(tmp_path):
     finally:
         owner.release()
     assert budget.used == 0
+
+
+@pytest.mark.asyncio
+async def test_pdf_parse_failure_records_security_notice_and_hash(tmp_path):
+    from empire.sources import pdf_text as module
+
+    path, digest = save(tmp_path, pdf_bytes("source text"))
+    response = SimpleNamespace(artifact=dict(path=str(path), sha256=digest, bytes=path.stat().st_size),
+        extensions={}, close=Mock())
+    reader = AdjustmentDownloads()
+    reader.ingest = SimpleNamespace(ensure_capacity=AsyncMock())
+    reader.stats = dict(requests=0, response_bytes=0, wire_bytes=0)
+    reader.records = SimpleNamespace(add_error=AsyncMock())
+    reader.http = SimpleNamespace(buffer_budget=ByteBudget(16 * 1024**2), request=AsyncMock(return_value=response))
+    reader.domains, reader.project_id, reader.referer, reader.request_retries = ("dfcfw.com",), "test", "https://fundf10.eastmoney.com/", 0
+    reader.pdf_parser = SimpleNamespace(parse=AsyncMock(side_effect=ValueError("PDF解析超过60秒墙钟时限")))
+    with pytest.raises(ValueError, match="515880.SH 公告AN202601271818471922") as failure:
+        await reader.body("515880.SH", dict(notice_id="AN202601271818471922"), None)
+    assert failure.value.diagnostic_recorded
+    fields = reader.records.add_error.call_args.kwargs
+    assert fields["stage"] == "pdf_parse"
+    assert fields["metadata"]["code"] == "515880.SH" and fields["metadata"]["file_sha256"] == digest
+    assert "raw_body" not in fields
+    assert not path.exists() and reader.http.buffer_budget.used == 0
+    reader.http.request.assert_awaited_once()
+    assert module.CPU_SECONDS == 10 and module.WALL_SECONDS == 60

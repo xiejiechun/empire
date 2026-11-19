@@ -61,7 +61,7 @@ async def collect(session, cfg, profiles, *, sample_codes=None, verify_latest=Tr
     plugin = manager.entries['source.yuanhang_identity'].plugin
     plugin.start, plugin.stop = start, stop
     routes, price_proofs = {}, {}
-    tokens = USE_PROXY.set(True), PROXY_FALLBACK.set(True), ROUTE_COUNTS.set(routes)
+    tokens = USE_PROXY.set(True), PROXY_FALLBACK.set(False), ROUTE_COUNTS.set(routes)
     try:
         await manager.start('collector.yuanhang_etfs')
         catalog = manager.registry.get('collector.yuanhang_etfs')
@@ -219,6 +219,7 @@ def run(args):
     cfg, root = load_config(args.config), Path(__file__).resolve().parents[1]
     paths = [p.relative_to(root).as_posix() for p in (root/'src/empire/features/yuanhang_etf').glob('*.py')]
     paths += ['scripts/verify_yuanhang_etf.py', 'src/empire/sources/yuanhang_wire.py', 'src/empire/sources/yuanhang_transport.py', 'src/empire/sources/yuanhang_auth.py']
+    paths += ['src/empire/sources/'+name+'.py' for name in ('pdf_text', 'pdf_download', 'fund_announcements')]
     with CapacitySession(cfg['mysql'], json.loads(Path(args.test_mysql).read_text('utf8')), root=root,
             subject='indices', output=args.output, input_paths=paths) as session:
         with session.source_engine.connect() as conn:
@@ -227,7 +228,7 @@ def run(args):
             registry = ProfileRegistry(ReadOnlyIdentitySettings(conn,cfg['redis']['namespace']), WindowsProtection())
             profiles = asyncio.run(registry.load())
             conn.rollback()
-        session.report.update(bindings=session.frozen_inputs, network_policy=dict(use_proxy=True,proxy_fallback=True))
+        session.report.update(bindings=session.frozen_inputs, network_policy=dict(use_proxy=True,proxy_fallback=False))
         asyncio.run(collect(session,cfg,profiles))
         session.measurements_complete = True
     print('PASS ETF catalogue + 5% complete histories + full volatile latest; pending=0', flush=True)

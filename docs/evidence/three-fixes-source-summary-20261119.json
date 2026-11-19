@@ -1,0 +1,76 @@
+{
+  "financial": {
+    "report": "docs/evidence/three-fixes-financial-source-20261119-r3.json",
+    "sha256": "e350b71753ff92cf9cfee5a0f3fa0da804b73322e27b4247761474301b1c01e7",
+    "sample": [
+      "600725.SH"
+    ],
+    "pending": 0,
+    "routes": {
+      "proxy_requests": 6
+    },
+    "source_inputs_match_current": true,
+    "cleanup": {
+      "business_engine": true,
+      "sql": true,
+      "sql_lock": true,
+      "admin_connection": true,
+      "admin_engine": true,
+      "source_engine": true
+    }
+  },
+  "etf": {
+    "report": "docs/evidence/three-fixes-etf-source-20261119-r3.json",
+    "sha256": "db3eb931468b7b8b8045fe332fe61292c7d345b020d85de36505f694f094eb9b",
+    "sample": [
+      "511980.SH",
+      "562720.SH"
+    ],
+    "pending": 0,
+    "routes": {
+      "proxy_requests": 22
+    },
+    "source_inputs_match_current": true,
+    "cleanup": {
+      "business_engine": true,
+      "sql": true,
+      "sql_lock": true,
+      "admin_connection": true,
+      "admin_engine": true,
+      "source_engine": true
+    },
+    "prelisting": {
+      "code": "562720.SH",
+      "listing_date": "2026-11-19",
+      "through": "2026-11-18",
+      "notice_id": "AN202611151831732176",
+      "announced_date": "2026-11-16",
+      "status": "deferred_prelisting"
+    }
+  },
+  "adjustments": {
+    "report": "docs/evidence/three-fixes-adjustments-source-20261119.json",
+    "sha256": "36d9807628d623ddf602ffeb9409a9476cfc7be962c3337e7aa44773a7ac6e17",
+    "sample": [
+      "159663.SZ",
+      "159871.SZ"
+    ],
+    "pending": 0,
+    "routes": {
+      "proxy_requests": 16
+    },
+    "source_inputs_match_current": true,
+    "cleanup": {
+      "business_engine": true,
+      "sql": true,
+      "sql_lock": true,
+      "admin_connection": true,
+      "admin_engine": true,
+      "source_engine": true
+    },
+    "original_failed_pdf_ids_reverified": [
+      "AN202602021819352379",
+      "AN202607061826754561"
+    ]
+  }
+}
