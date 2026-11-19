@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 MiB = 1024 * 1024
 CHUNK_BYTES = 64 * 1024
+MAX_DOWNLOAD_BUFFER_BYTES = 10240 * MiB
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,7 @@ class BufferedPolicy(ResponsePolicy):
 
     def __post_init__(self):
         for value in (self.max_body_bytes, self.max_wire_bytes):
-            if type(value) is not int or not 1 <= value <= 4096 * MiB:
+            if type(value) is not int or not 1 <= value <= MAX_DOWNLOAD_BUFFER_BYTES:
                 raise ValueError('共享下载缓冲派生上限无效')
 
     @property

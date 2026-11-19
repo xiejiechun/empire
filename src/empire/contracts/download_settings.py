@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from empire.contracts.download import (
     CALENDAR_RESPONSE,
+    MAX_DOWNLOAD_BUFFER_BYTES,
     NEWS_RESPONSE,
     STOCK_RESPONSE,
     MiB,
@@ -31,7 +32,7 @@ FIELDS = (
     ResourceField("max_parallel_downloads", "全局最多同时下载", "个", 1,
                   1, MAX_PARALLEL_DOWNLOADS, 128, "出口容量"),
     ResourceField("buffer_budget_bytes", "所有任务共享缓冲预算", "MiB", MiB,
-                  MiB, 4096 * MiB, 512 * MiB, "内存响应"),
+                  MiB, MAX_DOWNLOAD_BUFFER_BYTES, 512 * MiB, "内存响应"),
     ResourceField("stock_response_bytes", "股票单响应上限", "KiB", 1024,
                   1024, 1024 * MiB, STOCK_RESPONSE.max_body_bytes, "内存响应"),
     ResourceField("news_response_bytes", "新闻单响应上限", "KiB", 1024,

@@ -107,8 +107,6 @@ class DownloadAdmission:
         reason = ('归档监测暂不可用' if not monitored else
                   '归档暂不可用' if archive_failed and pending else
                   '归档积压' if queued and (oldest_seconds > 30 or growth) else
-                  '归档处理余量不足' if queued and self.capacity_rate is not None
-                    and self.arrival_rate > self.capacity_rate / 1.25 else
                   '缓冲使用率偏高' if buffer_ratio >= .85 else
                   '事件循环延迟偏高' if lag_ms > 100 else '')
         if reason:
@@ -119,18 +117,21 @@ class DownloadAdmission:
                 self.reason = reason
                 self.high = 0
         elif oldest_seconds < 10 and buffer_ratio < .6 and lag_ms <= 50:
+            self.reason = ''
             self.high = 0
             self.low += elapsed_seconds
             if self.low >= 10:
-                candidate = min(self.ceiling, self.limit + max(1, self.limit // 16))
+                # Let low windows recover faster when there is actual demand
+                # and the archive has no aged backlog.
+                probe = min(4, sum(map(len, self.waiting.values()))) if not queued else 0
+                candidate = min(self.ceiling, self.limit + max(1, probe, self.limit // 16))
                 predicted = self.arrival_rate * candidate / self.limit
                 if not queued or self.capacity_rate is None or predicted <= self.capacity_rate / 1.25:
                     self.limit = candidate
                 self.low = 0
-                if self.limit == self.ceiling:
-                    self.reason = ''
         else:
             self.high = self.low = 0
+            self.reason = ''
         self._drain()
 
     def snapshot(self):

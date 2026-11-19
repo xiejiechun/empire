@@ -95,8 +95,15 @@ async def test_saved_limits_survive_runtime_restart_and_loss_of_test_redis_state
               "calendar_response_bytes": MiB, "generic_response_bytes": 4 * MiB,
               "file_response_bytes": 64 * MiB, "download_quota_bytes": 512 * MiB,
               "disk_free_margin_bytes": 32 * MiB, "file_concurrency": 2}
-    saved = await settings.save(values)
+    await settings.save(values)
+    limits = {"max_parallel_downloads": values["max_parallel_downloads"],
+              "buffer_budget_bytes": 10240 * MiB}
+    with pytest.raises(ValueError, match="10240"):
+        await settings.save_limits({**limits, "buffer_budget_bytes": 10241 * MiB})
+    saved = await settings.save_limits(limits)
+    values.update(limits)
     assert saved["pending_restart"] is True
+    assert saved["saved"] == values
     assert current_http.buffer_budget.limit == DEFAULTS["buffer_budget_bytes"]
     redis = first.registry.get("redis.store").client
     await redis.set(marker, "temporary state")
@@ -108,9 +115,10 @@ async def test_saved_limits_survive_runtime_restart_and_loss_of_test_redis_state
     reloaded = second.registry.get("download.settings")
     http = second.registry.get("http.fetch")
     assert await reloaded.snapshot() == {"saved": values, "active": values, "pending_restart": False}
-    assert http.buffer_budget.limit == 128 * MiB
+    assert http.buffer_budget.limit == 10240 * MiB
     for profile in ('stocks', 'news', 'calendar', 'generic'):
-        assert http.response_policy(profile).max_body_bytes == (128 * MiB - 256 * 1024) // 3
+        assert http.response_policy(profile).max_body_bytes == (10240 * MiB - 256 * 1024) // 3
+        assert http.response_policy(profile).max_wire_bytes == 10240 * MiB
         assert http.response_policy(profile).reservation_bytes == 256 * 1024
     assert http.file_policy(filename="test.pdf").max_body_bytes == 64 * MiB
     assert http.storage.quota == 512 * MiB

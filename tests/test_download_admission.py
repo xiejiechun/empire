@@ -88,14 +88,45 @@ def test_capacity_estimate_needs_saturated_work_and_accounts_for_elapsed_time():
     for _ in range(3):
         gate.sample(pending=100, archived_per_second=100, oldest_seconds=6, elapsed_seconds=2)
     assert gate.capacity_rate == 100
-    # Constant queue with arrival equal to capacity has no required headroom.
-    for _ in range(3):
-        gate.sample(pending=100, archived_per_second=100, oldest_seconds=6)
-    assert gate.limit < gate.ceiling
-    before = gate.limit
+    gate.limit = 64
+    # A stable, rotating queue at capacity prevents recovery without causing
+    # repeated reductions. An aged queue that keeps growing prunes the window.
     for _ in range(20):
         gate.sample(pending=100, archived_per_second=100, oldest_seconds=6)
-    assert gate.limit <= before
+    assert gate.limit == 64 and not gate.reason
+    for pending in (101, 102, 103):
+        gate.sample(pending=pending, archived_per_second=100, oldest_seconds=6)
+    assert gate.limit == 48 and gate.reason == '归档积压'
+
+
+async def test_clean_queue_recovers_multiple_waiting_downloads_from_a_low_window():
+    gate = DownloadAdmission(40)
+    gate.limit = 1
+    await gate.acquire('site', 'holder')
+    finish = asyncio.Event()
+
+    async def request():
+        await gate.acquire('site', 'waiting')
+        try:
+            await finish.wait()
+        finally:
+            gate.release()
+
+    requests = [asyncio.create_task(request()) for _ in range(8)]
+    await asyncio.sleep(0)
+    try:
+        for _ in range(10):
+            gate.sample()
+        assert gate.limit == gate.active == 5
+        assert gate.snapshot()['download_admission_waiting'] == 4
+        gate.release()
+        finish.set()
+        await asyncio.gather(*requests)
+        assert gate.active == 0
+    finally:
+        for request in requests:
+            request.cancel()
+        await asyncio.gather(*requests, return_exceptions=True)
 
 
 def test_recovery_obeys_measured_headroom_and_stale_capacity_expires():

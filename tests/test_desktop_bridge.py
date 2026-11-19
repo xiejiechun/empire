@@ -98,6 +98,8 @@ async def test_resource_status_uses_projected_live_services():
     assert result['compute'] == {'active': 1, 'waiting': 2}
     assert result['archive'] == dict(ready_pending=3, staging_batches=4, blocked=False,
                                      blocked_project_count=1, queue_sample_age_seconds=7)
+    buffer_field = next(field for field in result['fields'] if field['key'] == 'buffer_budget_bytes')
+    assert buffer_field['maximum'] == 10240 * buffer_field['scale']
 
 
 def test_frame_unicode_partial_and_oversized():
