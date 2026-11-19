@@ -30,12 +30,19 @@ class IdentityService:
         self.inflight = set()
         self.runs = IdentityRuns(records, PROJECT)
         self.sessions = NodeSessions()
+        self.last_collection_node = ""
 
     def online_codes(self):
         # Consume the existing discovery cache; never scan RouterProxy again.
         now = monotonic()
         return {e.code for e in self.pool.entries.values()
                 if e.expires > now and e.cooldown <= now}
+
+    def next_collection_node(self, candidates):
+        """Rotate unpinned work across the current eligible identity nodes."""
+        node = min(candidates, key=lambda code: (code <= self.last_collection_node, code))
+        self.last_collection_node = node
+        return node
 
     async def reload(self, *, if_expired=False):
         async with self.reload_lock:

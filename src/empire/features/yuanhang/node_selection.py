@@ -25,6 +25,8 @@ async def select_node(identity, preferred, failures, *, last_error=None, require
         if nodes:
             if required_node is None and nodes - {last_node}:
                 nodes -= {last_node}
+            if len(nodes) > 1 and preferred is None and not failures:
+                return identity.next_collection_node(nodes)
             return min(nodes, key=lambda code: (failures.get(code, 0), code != preferred, code))
         if initial is None:
             initial = snapshot(identity, profiles, required_node, last_node)

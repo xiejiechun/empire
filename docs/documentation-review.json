@@ -1,17 +1,17 @@
 {
   "schema": 3,
-  "reviewed_at": "2026-11-19T11:46:42.472042+00:00",
-  "note": "独立审阅共享下载窗口在短时周转队列下的恢复、真实积压保护与资源页说明",
+  "reviewed_at": "2026-11-19T12:14:12.906067+00:00",
+  "note": "独立审阅远航首次未绑定选点轮转、身份绑定和共享频控调整",
   "unchanged_reason": "",
   "exceptions": {
-    "mysql:etf_valuation_basis": "仅共享PDF执行及超时回收改变，正式计价依据字段身份内容与版本规则均保持",
-    "mysql:etf_share_adjustment_event": "仅共享PDF执行及超时回收改变，正式折算事件身份字段内容与版本规则均保持",
-    "mysql:etf_share_event_year": "仅共享PDF执行及超时回收改变，年度覆盖证明结构摘要及成功清队规则均保持",
-    "task:ths-yuanhang-etf-latest": "仅利用已校验代码顺序减少临时排序键，值及等值代码次序、空值位置和分页版本规则保持",
-    "redis:yuanhang-etf-latest": "仅减少查询排序临时对象，Redis键名类型正文版本校验限额期限与恢复规则均保持",
-    "task:sse-etf-shares": "仅同业务共享PDF模块迁移被源码关联覆盖；本快照保留原份额及净值采集实现，原响应校验、日期规划与归档生命周期不变",
-    "task:szse-etf-shares": "仅同业务共享PDF模块迁移被源码关联覆盖；本快照保留原份额及净值采集实现，原响应校验、日期规划与归档生命周期不变",
-    "task:ttjj-etf-nav": "仅同业务共享PDF模块迁移被源码关联覆盖；本快照保留原份额及净值采集实现，原响应校验、日期规划与归档生命周期不变"
+    "task:ths-yuanhang-indices": "目录仍按原协议完整读取，首次选点使用共享身份规则，查看和恢复入口相同",
+    "task:ths-yuanhang-index-members": "指数成分使用同花顺网页请求，原生远航选点不改变其下载路径",
+    "task:ths-yuanhang-etfs": "ETF目录仍是单份完整响应，首次选点使用共享规则且运行入口相同",
+    "task:ths-yuanhang-etf-latest": "最新行情仍按固定目录及市场分批，节点分配属于已更新的共享身份说明",
+    "mysql:app_setting": "轮转位置只保存在身份服务进程内，SQL字段、键和值的格式都不变",
+    "redis:identity-runs": "复用节点正常登录记录，记录结构、保留数量和清理方式都不变",
+    "redis:identity-runs-revision": "身份操作调用原记录接口，修订键类型和更新条件都不变",
+    "redis:yuanhang-etf-latest": "行情发布沿用原完整快照，字段、有效期和重启恢复均不变"
   },
   "sources": {
     "config/app.example.toml": "7343f58ab250c78b37d155a0c3c95a5032384db3fe9cdc8c995a8386fba7018c",
@@ -628,7 +628,7 @@
     "src/empire/features/yuanhang/dataset.py": "8ee9a9ddfb7152d43e0ede288a8197d76733e97f42ad770073554df21343c50b",
     "src/empire/features/yuanhang/frozen_scope.py": "783986c58c3c0f7dbcae04a5a6bf0d399a69ab013d4a24d20aa971bc5149e9c1",
     "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-    "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+    "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
     "src/empire/features/yuanhang/plan_query.py": "74320d1e3eb2a7b9c10f12367741e818a33a00b89f5ab5b708df83d766e5feae",
     "src/empire/features/yuanhang/planning.py": "ee0647b2af589744724b1e1035041c62481a5cb8e64e2ad177bb11b82182bdc6",
     "src/empire/features/yuanhang/query.py": "80378a650bbea8a380045d00d13eacb41c62730afa206c2542a8b16b85a9e356",
@@ -788,12 +788,12 @@
     "src/empire/sources/yuanhang_range_payload.py": "422a8b2051a2bb7963ec805db9219107974e919dd723423752e55e1c9e4d3e9e",
     "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b",
     "src/empire/sources/yuanhang_recipe.py": "f328104ac0c90ea8e483b4bd51e3537b162fe6653179126aed54d4d84e3fed05",
-    "src/empire/sources/yuanhang_service.py": "9ae53734e2f9133ef2e2f98623f0130650cac0c4e35374d08a2a683da954ecb6",
+    "src/empire/sources/yuanhang_service.py": "c106b97884a01ca3b84d28e4e02df85c24f1d2b3100209af363170b263359cee",
     "src/empire/sources/yuanhang_sessions.py": "93cb994a478b2bf3d781edf157765c80a0c000e59afd01ae23a3eec70bab5ba5",
     "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
     "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
   },
-  "content_sha256": "579841ed0b81ced2280ca057e8a0f9f49aa90f6044400b49564e6d4d012ceda8",
+  "content_sha256": "c0d44a5fcb13e918df54231ac4cf5e4e9c97c426c6277fb51a7ac2b3b0adb80a",
   "features": {
     "page:ths_capital": {
       "sources": {
@@ -2139,7 +2139,7 @@
         "src/empire/plugins/ui/identities.py": "fcc2d2953a02659fdc4ee69d40569349b0e7e8ddf3e2c80067e26196562fb932",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "a4889e450a808d0db85ff4ef5b3a5cc30f6bed85019767e0faed6890284f75c1",
+      "content_sha256": "a801becf1acd84bb048ad92ffd0b81308bb6ef8c391cbd7a24c755c100ab90d8",
       "documentation": {
         "平台身份管理": {
           "owner": "shared",
@@ -2315,7 +2315,7 @@
         "src/empire/sources/yuanhang_payload.py": "301d1753d5ce57ab4c5eae48fd4949a7d65b8cf643afa1cd9cc03c51487723bb",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "ed27ec785eb8de16f33ad28a77fbc954b6f141fd501b036124a08f3d79ad25f0",
+      "content_sha256": "69ff71748d1803e2d2f14768f54168ae17f927dd5a219acf56b0c0879ef0e4b9",
       "documentation": {
         "远航版历史行情": {
           "owner": "yuanhang",
@@ -2392,7 +2392,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "36ed70f3ad202386131c32975481daa6103e79c96755854d804eb387397f0999",
+      "content_sha256": "1c517c19901da370e6b6fce1ad3b9ad9fc78e18daf174dd788f62e474c47b2aa",
       "documentation": {
         "同花顺远航版指数日K": {
           "owner": "yuanhang_indices",
@@ -2446,7 +2446,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "e56d3e84e66f6689c00462d798ff3f279dc45aa436d20fed64e4af8e809e8a40",
+      "content_sha256": "c125cfb3e0c4ff0de3282ab13a45a1a9416f09da40634032fef43f1f8d36d31c",
       "documentation": {
         "同花顺远航版ETF日K": {
           "owner": "yuanhang_etf",
@@ -2690,7 +2690,7 @@
         "src/empire/plugins/ui/__init__.py": "dbb894718e586e4895b85bce9df1199d7fe36c57df45390946d124645f037294",
         "src/empire/plugins/ui/plugin.py": "b73c31933425523490d1afbd42b83a3206e721fbc384162603f7be166922e94c"
       },
-      "content_sha256": "52222d293c0633872baa07822e05d426aff11f1fc2517a4a2c73f751e838a861",
+      "content_sha256": "94eee0a4ff453354eccf90b88087d65aec188745738efc01f9f44af629b138df",
       "documentation": {
         "数据准备": {
           "owner": "shared",
@@ -4430,7 +4430,7 @@
         "src/empire/features/yuanhang/contract.py": "382074b08eba521c9fa8cd9d8cbd369591528223293af7b14c7f860eea4fccc0",
         "src/empire/features/yuanhang/frozen_scope.py": "783986c58c3c0f7dbcae04a5a6bf0d399a69ab013d4a24d20aa971bc5149e9c1",
         "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-        "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+        "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
         "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207",
@@ -4444,7 +4444,7 @@
         "src/empire/sources/yuanhang_range_payload.py": "422a8b2051a2bb7963ec805db9219107974e919dd723423752e55e1c9e4d3e9e",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "da90c43986f1234fc2a20c83c222d062c1713497f453821b6ebf7bc8bfbb52e0",
+      "content_sha256": "c4b3138059dffa0bf820f5b1e4c20faeef01ac4e29961352a47c1372304e564f",
       "documentation": {
         "远航版历史行情": {
           "owner": "yuanhang",
@@ -4480,7 +4480,7 @@
         "src/empire/features/yuanhang/contract.py": "382074b08eba521c9fa8cd9d8cbd369591528223293af7b14c7f860eea4fccc0",
         "src/empire/features/yuanhang/frozen_scope.py": "783986c58c3c0f7dbcae04a5a6bf0d399a69ab013d4a24d20aa971bc5149e9c1",
         "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-        "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+        "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
         "src/empire/plugins/__init__.py": "2c6bbb1ccf7e0d05cf2da60326fd24cfb135e798007b6101e0652d9bb7bec65e",
         "src/empire/plugins/collectors/__init__.py": "249c0d98093ec80f9ee9d10cac378721c750d17a81d35c1a33223d4d43885476",
         "src/empire/plugins/collectors/support.py": "757214280a7c9f5751a64a777f2308c3e7c43efbd942c44737ab0bc750233207",
@@ -4494,7 +4494,7 @@
         "src/empire/sources/yuanhang_range_payload.py": "422a8b2051a2bb7963ec805db9219107974e919dd723423752e55e1c9e4d3e9e",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "ea83ad98eb89d656570be7a353711638804208785979761b6c4061914d2af9df",
+      "content_sha256": "206fb77b79039bd70b07f85a50c85915defd5218516652c4ac3e42a6503a5cf0",
       "documentation": {
         "远航版历史行情": {
           "owner": "yuanhang",
@@ -4525,7 +4525,7 @@
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/yuanhang/__init__.py": "6a794f829ce45a31f04d9e365df4bf06e2297a23f7ae78fd65fa69f918b8c99f",
         "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-        "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+        "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
         "src/empire/features/yuanhang_indices/__init__.py": "13d0078dabe443133f958473aad50605f16ca4ae4a8671970b1296ab4cd3e3c0",
         "src/empire/features/yuanhang_indices/catalog_collector.py": "022618a06ffa61d31ee66376e3352bd4e206e2d7bbae0b6cae4399a09edf17ea",
         "src/empire/features/yuanhang_indices/collector_support.py": "6759b3bf9607368ab5916dcee58119b1b849898ba82e2e62f0ee137a17b13e53",
@@ -4585,7 +4585,7 @@
         "src/empire/features/ths_capital/source.py": "f86cc4995ba57d11abe35340cdec8e79a5603cad7cd97cab8b2dc92bb1cd8fde",
         "src/empire/features/yuanhang/__init__.py": "6a794f829ce45a31f04d9e365df4bf06e2297a23f7ae78fd65fa69f918b8c99f",
         "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-        "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+        "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
         "src/empire/features/yuanhang_indices/__init__.py": "13d0078dabe443133f958473aad50605f16ca4ae4a8671970b1296ab4cd3e3c0",
         "src/empire/features/yuanhang_indices/collector_support.py": "6759b3bf9607368ab5916dcee58119b1b849898ba82e2e62f0ee137a17b13e53",
         "src/empire/features/yuanhang_indices/contract.py": "3ff9bb46ec3cef00ef6737c8ff77b548d5fd7809d4ab6de47ea770ab99cb3fc0",
@@ -4634,7 +4634,7 @@
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/yuanhang/__init__.py": "6a794f829ce45a31f04d9e365df4bf06e2297a23f7ae78fd65fa69f918b8c99f",
         "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-        "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+        "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
         "src/empire/features/yuanhang_indices/__init__.py": "13d0078dabe443133f958473aad50605f16ca4ae4a8671970b1296ab4cd3e3c0",
         "src/empire/features/yuanhang_indices/collector_support.py": "6759b3bf9607368ab5916dcee58119b1b849898ba82e2e62f0ee137a17b13e53",
         "src/empire/features/yuanhang_indices/contract.py": "3ff9bb46ec3cef00ef6737c8ff77b548d5fd7809d4ab6de47ea770ab99cb3fc0",
@@ -4650,7 +4650,7 @@
         "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "9885e2af4e994b1418fea88f8cfbe463b4453dc1ae9b830afce4627d456f42e8",
+      "content_sha256": "42d8201b6b49b330db2158f4b8fc8298abff1f85683f79d1a02258f7c565d60f",
       "documentation": {
         "同花顺远航版指数日K": {
           "owner": "yuanhang_indices",
@@ -4680,7 +4680,7 @@
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/yuanhang/__init__.py": "6a794f829ce45a31f04d9e365df4bf06e2297a23f7ae78fd65fa69f918b8c99f",
         "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-        "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+        "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/catalog_collector.py": "952d7cf104bcdea41025c34f73ee45c201a03b6fc96f0db594e8d569f33dc69c",
         "src/empire/features/yuanhang_etf/collector_support.py": "d0e4ff7475c5e0a34b589127a0ce686d3e356b37fb350442e019467bd380805a",
@@ -4727,7 +4727,7 @@
         "src/empire/features/yuanhang/__init__.py": "6a794f829ce45a31f04d9e365df4bf06e2297a23f7ae78fd65fa69f918b8c99f",
         "src/empire/features/yuanhang/frozen_scope.py": "783986c58c3c0f7dbcae04a5a6bf0d399a69ab013d4a24d20aa971bc5149e9c1",
         "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-        "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+        "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/availability.py": "305bd0feaee90e78ea7192ddcf08d4eeab63852dd685cb79f583ad6971216521",
         "src/empire/features/yuanhang_etf/collector_support.py": "d0e4ff7475c5e0a34b589127a0ce686d3e356b37fb350442e019467bd380805a",
@@ -4749,7 +4749,7 @@
         "src/empire/sources/yuanhang_transport.py": "8bed0bf9165e21c478c4d0e215916e89fb07aad6a7eab4ba97363e904a64ab32",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
-      "content_sha256": "8a70bcfed7cee255bb1e5adde7776a4c230d65d351af4449702a5afdae99d2c2",
+      "content_sha256": "a5825246faedcf37922009d6c6cd670dfee4ed6b5b5104aff20c0210f007cbf4",
       "documentation": {
         "同花顺远航版ETF日K": {
           "owner": "yuanhang_etf",
@@ -4779,7 +4779,7 @@
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/yuanhang/__init__.py": "6a794f829ce45a31f04d9e365df4bf06e2297a23f7ae78fd65fa69f918b8c99f",
         "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-        "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+        "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/collector_support.py": "d0e4ff7475c5e0a34b589127a0ce686d3e356b37fb350442e019467bd380805a",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",
@@ -5796,7 +5796,7 @@
       "sources": {
         "src/empire/plugins/infra/settings.py": "ee1884abeaa2ecbddfb7abede7cf666e04d18de12b8bd9d533314b57f8660f9b",
         "src/empire/sources/yuanhang_profiles.py": "f15f9564ebac8e1339a25aed9e7763e1b4017800fee3c3e0cb7661813116e4f7",
-        "src/empire/sources/yuanhang_service.py": "9ae53734e2f9133ef2e2f98623f0130650cac0c4e35374d08a2a683da954ecb6",
+        "src/empire/sources/yuanhang_service.py": "c106b97884a01ca3b84d28e4e02df85c24f1d2b3100209af363170b263359cee",
         "src/empire/core/protected_values.py": "e74902113902ab8b37fe928f2b462bdff8cceed892ad5ea0bd28241714740e4a",
         "src/empire/plugins/collection/control.py": "13d09b650c23dccf41a26c750774b99b4ed4f67f127737acdbd387c595054c9e",
         "src/empire/plugins/infra/http.py": "b26ce06cee7be444d4b1c260b3cfa455fba340556dd4b39d766e2859855d256b",
@@ -8661,7 +8661,7 @@
         "src/empire/sources/yuanhang_identity.py": "748de745f27bc5cff99a97640dd1b87bcf683717a75b30479638f1e06ddf4e79",
         "src/empire/sources/yuanhang_profiles.py": "f15f9564ebac8e1339a25aed9e7763e1b4017800fee3c3e0cb7661813116e4f7",
         "src/empire/sources/yuanhang_recipe.py": "f328104ac0c90ea8e483b4bd51e3537b162fe6653179126aed54d4d84e3fed05",
-        "src/empire/sources/yuanhang_service.py": "9ae53734e2f9133ef2e2f98623f0130650cac0c4e35374d08a2a683da954ecb6",
+        "src/empire/sources/yuanhang_service.py": "c106b97884a01ca3b84d28e4e02df85c24f1d2b3100209af363170b263359cee",
         "src/empire/sources/yuanhang_sessions.py": "93cb994a478b2bf3d781edf157765c80a0c000e59afd01ae23a3eec70bab5ba5",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
@@ -8693,7 +8693,7 @@
         "src/empire/sources/yuanhang_identity.py": "748de745f27bc5cff99a97640dd1b87bcf683717a75b30479638f1e06ddf4e79",
         "src/empire/sources/yuanhang_profiles.py": "f15f9564ebac8e1339a25aed9e7763e1b4017800fee3c3e0cb7661813116e4f7",
         "src/empire/sources/yuanhang_recipe.py": "f328104ac0c90ea8e483b4bd51e3537b162fe6653179126aed54d4d84e3fed05",
-        "src/empire/sources/yuanhang_service.py": "9ae53734e2f9133ef2e2f98623f0130650cac0c4e35374d08a2a683da954ecb6",
+        "src/empire/sources/yuanhang_service.py": "c106b97884a01ca3b84d28e4e02df85c24f1d2b3100209af363170b263359cee",
         "src/empire/sources/yuanhang_sessions.py": "93cb994a478b2bf3d781edf157765c80a0c000e59afd01ae23a3eec70bab5ba5",
         "src/empire/sources/yuanhang_wire.py": "585884a83bcc8c2da05deba6135b21028c39d455bcde6bbaeab218a55ae243b3"
       },
@@ -8870,7 +8870,7 @@
         "src/empire/features/__init__.py": "f4151a88e7fa6bbf68bc81fa7a85af0ec340ae29f46b7a8ce1eacc640421f945",
         "src/empire/features/yuanhang/__init__.py": "6a794f829ce45a31f04d9e365df4bf06e2297a23f7ae78fd65fa69f918b8c99f",
         "src/empire/features/yuanhang/node_diagnostics.py": "67b85ed4c3fe346b6dcdb70b3f357a9855a108aaa7e4df907a145750a771532a",
-        "src/empire/features/yuanhang/node_selection.py": "ddd38ecde4c7ea2d49a8b1b60ae9daa559569199a47662f0d73427c05808f996",
+        "src/empire/features/yuanhang/node_selection.py": "961abb02e3a66bc8997dee21586433072fc29b5ea1a73139bcca01d4152fee3a",
         "src/empire/features/yuanhang_etf/__init__.py": "576e7fc931aa63c4bdf7ac38af8e7e8fffced20226013ddba228d07575bee021",
         "src/empire/features/yuanhang_etf/collector_support.py": "d0e4ff7475c5e0a34b589127a0ce686d3e356b37fb350442e019467bd380805a",
         "src/empire/features/yuanhang_etf/contract.py": "4c069ff86284d35a4dc3b9edbf118f3b515a97f26af29d469b24bfaf6c11aa4e",

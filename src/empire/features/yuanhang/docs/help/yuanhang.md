@@ -54,6 +54,8 @@
 
 ## 相关说明
 
+股票日K和权息股本会按本轮可用的就绪身份分配独立证券。若开始规划时没有健康节点，后续恢复的未指定请求可在当前就绪节点间轮转。见[平台身份管理](help:平台身份管理)。
+
 日线表yuanhang_daily_price、年度证明yuanhang_price_year；权息表yuanhang_corporate_action、股本表yuanhang_capital、联合证明yuanhang_series_proof。固定来源ths_yuanhang。摘要、断点与有界运行错误记录复用公共Redis；成功响应不长期保存。相同内容无业务写入，成功归档清理对应消息。
 
 ## 技术参考

@@ -75,6 +75,24 @@ async def test_confirmation_does_not_switch_to_other_healthy_node(timer):
     assert timer[0] == 10
 
 
+async def test_concurrent_unpinned_requests_rotate_only_across_eligible_nodes(timer, monkeypatch):
+    from empire.sources import yuanhang_service
+    monkeypatch.setattr(yuanhang_service, 'monotonic', lambda: timer[0])
+    profiles = {code: SimpleNamespace(provisioned=code != 'unready')
+                for code in ('a', 'b', 'c', 'cooling', 'offline', 'unready')}
+    entries = {code: SimpleNamespace(code=code, expires=1000, cooldown=0)
+               for code in profiles if code != 'offline'}
+    entries['cooling'].cooldown = 2
+    service = IdentityService(None, SimpleNamespace(entries=entries), None)
+    service.profiles, service.next_reload = profiles, 60
+    requests = [module.select_node(service, None, {}) for _ in range(6)]
+    assert await asyncio.gather(*requests) == ['a', 'b', 'c', 'a', 'b', 'c']
+    assert await module.select_node(service, 'b', {}) == 'b'
+    assert await module.select_node(service, None, {'a': 1}) == 'b'
+    assert await module.select_node(service, None, {}, required_node='c') == 'c'
+    assert await module.select_node(service, None, {}) == 'a'
+
+
 async def test_failure_evidence_keeps_states_binding_and_safe_cause(timer, monkeypatch):
     import json
 
