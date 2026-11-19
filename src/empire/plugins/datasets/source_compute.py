@@ -8,21 +8,30 @@ from empire.contracts.data import BackpressureError
 MAX_SOURCE_RESULT = 16 * 1024 * 1024
 
 
-def source_execute(operation, body, stock, today):
+def source_execute(operation, body, subject, today):
     """Explicit pure-source allowlist; never receives a response or connection."""
     if operation == 'ths.capital':
         from empire.features.ths_capital.source import parse
 
-        value = parse(body, stock, today)
+        value = parse(body, subject, today)
     elif operation == 'ths.holders':
         from empire.features.holders.source import parse_all
 
         gaps = []
-        value = (parse_all(body, stock, today, gaps=gaps), gaps)
+        value = (parse_all(body, subject, today, gaps=gaps), gaps)
     elif operation in ('ths.income', 'ths.balance', 'ths.cashflow'):
         from empire.features.financial_statements.contract import parse
 
-        value = parse(operation.removeprefix('ths.'), json.loads(body), stock)
+        value = parse(operation.removeprefix('ths.'), json.loads(body), subject)
+    elif operation in ('ths.industries', 'ths.industry_members'):
+        from empire.features.industries.source import parse_catalog, parse_members
+
+        html = body.decode('gb18030')
+        value = parse_catalog(html) if operation == 'ths.industries' else parse_members(html, subject)
+    elif operation == 'ths.index_members':
+        from empire.features.yuanhang_indices.members_source import parse_members
+
+        value = parse_members(body.decode('gb18030'), subject)
     else:
         raise ValueError('未知来源解析操作')
     size = len(pickle.dumps(value, protocol=5))
@@ -43,9 +52,9 @@ class ComputedSource:
             self.lease = None
 
 
-async def compute_source(catalog, operation, body, stock, today, *, reservation=None):
+async def compute_source(catalog, operation, body, subject, today, *, reservation=None):
     if catalog is None or not catalog.compute_lane or len(body) < 8192:
-        return ComputedSource(source_execute(operation, body, stock, today)[0])
+        return ComputedSource(source_execute(operation, body, subject, today)[0])
     required = 2 * len(body) + 2 * MAX_SOURCE_RESULT
     budget = catalog.compute_budget
     if reservation is not None:
@@ -57,7 +66,7 @@ async def compute_source(catalog, operation, body, stock, today, *, reservation=
     if lease is None and reservation is None:
         raise BackpressureError('共享缓冲不足以保留来源解析输入及结果；断点保留')
     try:
-        value, size = await catalog.compute_lane.call(source_execute, operation, body, stock, today)
+        value, size = await catalog.compute_lane.call(source_execute, operation, body, subject, today)
         if lease is not None:
             lease.shrink_to(2 * len(body) + 2 * size)
         return ComputedSource(value, lease)

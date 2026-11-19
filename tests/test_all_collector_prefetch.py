@@ -131,7 +131,7 @@ async def test_real_adapters_prefetch_without_crossing_unvalidated_frontier(fami
         'ths_listings': 'empire.features.listings.collector',
         'tdx_listing_status': 'empire.features.listing_status.collector',
         'ths_statements': 'empire.features.financial_statements.contract',
-        'ths_industries': 'empire.features.industries.collector',
+        'ths_industries': 'empire.features.industries.source',
         'cninfo_calendar': 'empire.features.calendar.collector',
         'tdx_suspensions': 'empire.features.suspensions.collector',
         'tdx_capital_source': 'empire.features.capital_actions.source',

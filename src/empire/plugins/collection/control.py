@@ -93,6 +93,9 @@ class CollectionControl:
         )
         self.tasks = {}
         self.state = {}
+        self.encoded_history = None
+        self.history_entries = {}
+        self.history_json = "[]"
         self.lock = asyncio.Lock()
         self.error = ""
         self.loop = None
@@ -131,8 +134,27 @@ class CollectionControl:
     async def _persist(self):
         # One atomic Redis SET saves progress and bounded run history together.
         # Never publish operational history into the archival data stream.
-        self.state["history"] = retain_task_history(self.state["history"])
-        await self.redis.set(self.key, json.dumps(self.state, ensure_ascii=False))
+        history = self.state["history"]
+        if history is not self.encoded_history:
+            history = retain_task_history(history)
+            entries = {}
+            for record in history:
+                # Completed runs are immutable; keep the reference with its encoding
+                # so replacing a row cannot accidentally reuse a freed object's id.
+                entry = self.history_entries.get(id(record))
+                if entry is None:
+                    entry = (record, json.dumps(record, ensure_ascii=False))
+                entries[id(record)] = entry
+            self.history_json = "[" + ", ".join(entries[id(row)][1] for row in history) + "]"
+            self.history_entries = entries
+            self.encoded_history = self.state["history"] = history
+        fields = {key: value for key, value in self.state.items() if key != "history"}
+        state = json.dumps(fields, ensure_ascii=False)
+        field_separator = ", " if fields else ""
+        await self.redis.set(self.key, state[:-1] + field_separator + '"history": ' + self.history_json + "}")
+
+    def _add_history(self, record):
+        self.state["history"] = [record, *self.state["history"]]
 
     async def clear_history(self, project_id):
         import re
@@ -220,7 +242,7 @@ class CollectionControl:
             async with self.lock:
                 job.update(active=None, last_status=status, error=error,
                            next_due=next_due(job["policy"], time.time()))
-                self.state["history"].insert(0, {**active, "finished_at": time.time(),
+                self._add_history({**active, "finished_at": time.time(),
                     "status": status, "error": error, "result": {}})
                 await self._persist()
             return
@@ -260,7 +282,7 @@ class CollectionControl:
             job = self.state["jobs"][ident]
             job.update(active=None, last_status=status, error=error, notice=notice,
                        next_due=next_due(job["policy"], time.time()))
-            self.state["history"].insert(0, {**active, "finished_at": time.time(),
+            self._add_history({**active, "finished_at": time.time(),
                 "status": status, "error": error, "notice": notice, "result": result})
             await self._persist()
 
@@ -275,7 +297,7 @@ class CollectionControl:
         async with self.lock:
             job = self.state["jobs"][ident]
             if job["active"]:
-                self.state["history"].insert(0, {**job["active"], "finished_at": time.time(),
+                self._add_history({**job["active"], "finished_at": time.time(),
                     "status": "paused", "error": "", "result": {}})
                 job.update(active=None, last_status="paused")
                 await self._persist()
@@ -301,7 +323,7 @@ class CollectionControl:
             async with self.lock:
                 job = self.state['jobs'][ident]
                 if job['active']:
-                    self.state['history'].insert(0, {**job['active'], 'finished_at': time.time(),
+                    self._add_history({**job['active'], 'finished_at': time.time(),
                         'status': 'paused', 'error': '', 'result': {}})
                     job.update(active=None, last_status='paused')
                     await self._persist()

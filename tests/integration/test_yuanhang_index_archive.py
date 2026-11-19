@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
+import httpx
 import pytest
 from sqlalchemy import event, text
 
@@ -14,7 +15,7 @@ from empire.bootstrap import build_manager
 from empire.core.config import load_config
 from empire.features.yuanhang_indices import member_dataset, price_dataset
 from empire.features.yuanhang_indices.contract import PRICE_DATASET
-from tests.test_yuanhang_indices import CATALOG, ROWS, configured, envelope
+from tests.test_yuanhang_indices import CATALOG, ROWS, envelope, member_html
 
 pytestmark = [pytest.mark.integration, pytest.mark.skipif(os.environ.get('EMPIRE_INTEGRATION') != '1', reason='Private SQL opt-in')]
 
@@ -32,7 +33,14 @@ async def indices():
         store = get('redis.store')
         catalog.authenticated = AsyncMock(return_value=CATALOG)
         members.session = SimpleNamespace(headers=lambda _: {})
-        members.http = configured().http
+        from tests.prefetch_source import prefetch_http
+
+        def member_response(method, url, **kwargs):
+            html = member_html('899050', False) if '899050' in url else member_html()
+            return httpx.Response(200, content=html.encode('gb18030') + b'<!--' + b' ' * 8192 + b'-->')
+
+        members.http = prefetch_http(buffer_budget=members.http.buffer_budget,
+            request=AsyncMock(side_effect=member_response))
         prices.query.scope = AsyncMock(return_value=('2026-11-13', ['2026-11-12', '2026-11-13']))
         prices.fetch = AsyncMock(return_value=(ROWS, datetime.now(UTC)))
         async def publish(message):
@@ -63,6 +71,7 @@ async def initialize(catalog, members):
 async def test_three_tasks_source_archive_query_and_scoped_preparation(indices):
     manager, catalog, members, prices, store, _ = indices
     await initialize(catalog, members)
+    assert members.catalog.compute_lane.health()['started']
     await asyncio.wait_for(prices.execute(fresh=True), 20)
     assert len(await catalog.query.catalog()) == 2
     row = (await members.query.browse('indices', selected_index='899050'))['rows'][0]

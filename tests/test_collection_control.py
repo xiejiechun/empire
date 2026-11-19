@@ -631,3 +631,38 @@ async def test_clear_run_history_preserves_active_checkpoint_and_other_project()
             await control.clear_history('bad:*')
     finally:
         await control.stop()
+
+
+async def test_persist_encodes_only_new_history_and_keeps_atomic_control_shape(monkeypatch):
+    control, _, redis, _ = await setup()
+    encoded = []
+
+    def dumps(value, **kwargs):
+        if 'finished_at' in value:
+            encoded.append(value['run_id'])
+        return json.dumps(value, **kwargs)
+
+    monkeypatch.setattr('empire.plugins.collection.control.json', SimpleNamespace(dumps=dumps))
+    oldest = dict(task_id='stocks', run_id='old', finished_at=1, result={'note': '历史 "记录"'})
+    latest = dict(task_id='stocks', run_id='new', finished_at=2, result={'count': 42})
+    try:
+        async with control.lock:
+            control._add_history(oldest)
+            await control._persist()
+        await control.configure('stocks', POLICY)
+        assert encoded == ['old']
+        async with control.lock:
+            control._add_history(latest)
+            await control._persist()
+        assert encoded == ['old', 'new']
+        assert json.loads(redis.data[control.key]) == control.state
+        redis.fail = True
+        with pytest.raises(ConnectionError):
+            await control.clear_history('stocks')
+        redis.fail = False
+        await control.configure('stocks', POLICY)
+        assert json.loads(redis.data[control.key])['history'] == [latest, oldest]
+        assert await control.clear_history('stocks') == 2
+        assert json.loads(redis.data[control.key])['history'] == []
+    finally:
+        await control.stop()

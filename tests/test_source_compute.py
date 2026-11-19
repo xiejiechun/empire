@@ -12,7 +12,11 @@ from empire.core.time import CHINA
 from empire.features.financial_statements.collector import ThsStatementCollector
 from empire.features.financial_statements.contract import parse as parse_statement
 from empire.features.holders.source import parse_all
+from empire.features.industries.collector import ThsIndustryCollector
+from empire.features.industries.source import BASE, members_url, parse_catalog, parse_members
 from empire.features.ths_capital.source import parse
+from empire.features.yuanhang_indices.member_collector import MemberCollector
+from empire.features.yuanhang_indices.members_source import parse_members as parse_index_members
 from empire.plugins.infra.resources import ByteBudget
 from tests.catalog_factory import builtin_catalog
 from tests.prefetch_source import prefetch_http
@@ -21,8 +25,10 @@ from tests.test_ths_capital_lifecycle import configured
 from tests.test_ths_holders import STOCK as HOLDER_STOCK
 from tests.test_ths_holders import configured as configured_holders
 from tests.test_ths_holders import source as holder_source
+from tests.test_ths_industries import CATALOG, member_page
 from tests.test_ths_statements import STOCK as STATEMENT_STOCK
 from tests.test_ths_statements import large_source
+from tests.test_yuanhang_indices import member_html
 
 
 def complete_body():
@@ -73,6 +79,44 @@ async def test_statement_fetch_offloads_complete_matrix(kind):
         assert isinstance(observed, datetime)
         assert catalog.compute_lane.health()['started']
         assert budget.used == 0 and collector.http.request.await_count == 1
+    finally:
+        await catalog.stop()
+
+
+@pytest.mark.parametrize('kind', ['directory', 'industry_members', 'index_members'])
+async def test_large_listing_fetch_offloads_html_without_changing_contents(kind):
+    collector = MemberCollector() if kind == 'index_members' else ThsIndustryCollector()
+    collector.session = SimpleNamespace(headers=lambda _: {})
+    collector.ingest = SimpleNamespace(ensure_capacity=AsyncMock())
+    if kind == 'index_members':
+        html = member_html()
+        expected = parse_index_members(html, '1A0001')
+        args = ({'code': '1A0001'},)
+        options = {'reservation': None}
+    elif kind == 'industry_members':
+        html = member_page()
+        expected = parse_members(html, '881155')
+        args = (members_url('881155'), 'ths.industry_members', '881155')
+        options = {'defer': True}
+    else:
+        html = CATALOG
+        expected = parse_catalog(html)
+        args = (BASE, 'ths.industries')
+        options = {'defer': True}
+    response = httpx.Response(200, content=html.encode('gb18030') + b'<!--' + b' ' * 8192 + b'-->')
+    collector.http = prefetch_http(request=AsyncMock(return_value=response))
+    catalog, budget = await started_catalog()
+    collector.catalog = catalog
+    try:
+        pending = await collector.fetch(*args, **options)
+        try:
+            assert await pending.consume() == expected
+            assert catalog.compute_lane.health()['started']
+            assert 0 < budget.used <= budget.limit
+        finally:
+            pending.close()
+        assert response.is_closed and budget.used == 0
+        assert collector.http.request.await_count == 1
     finally:
         await catalog.stop()
 

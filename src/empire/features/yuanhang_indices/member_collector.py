@@ -10,10 +10,10 @@ from empire.contracts.request_cost import measured_run
 from empire.contracts.security import index_code
 from empire.features.yuanhang_indices.collector_support import Publisher
 from empire.features.yuanhang_indices.contract import MEMBER_DATASET, digest
-from empire.features.yuanhang_indices.members_source import parse_members
 from empire.plugins.collection.unit_prefetch import DeferredResponse, prefetch_units
 from empire.plugins.collectors.support import record_error_safely, wait_for_capacity
 from empire.plugins.collectors.ths_session import ThsDirectorySession
+from empire.plugins.datasets.source_compute import compute_source
 
 BASE = 'https://q.10jqka.com.cn/zs/'
 
@@ -25,12 +25,18 @@ def members_url(code):
 class MemberCollector(Publisher):
     capability, query_capability = 'collector.yuanhang_index_members', 'indices.query'
     manifest = PluginManifest('collector.yuanhang_index_members', '同花顺 指数成分',
-        requires=('http.fetch', 'ingest.publish', 'indices.query', 'archive.confirmation', 'collection.records'),
+        requires=('http.fetch', 'ingest.publish', 'indices.query', 'archive.confirmation',
+                  'collection.records', 'dataset.catalog'),
         provides=('collector.yuanhang_index_members',))
 
     def __init__(self):
         super().__init__(MEMBER_DATASET)
         self.session = ThsDirectorySession()
+        self.catalog = None
+
+    async def start(self, context):
+        self.catalog = context.get('dataset.catalog')
+        return await super().start(context)
 
     async def fetch(self, item, *, reservation):
         code = item['code']
@@ -43,14 +49,18 @@ class MemberCollector(Publisher):
             max_retries=self.request_retries, reservation=reservation)
         async def consume():
             try:
-                return parse_members(response.content.decode('gb18030'), code)
+                result = await compute_source(self.catalog, 'ths.index_members', response.content,
+                    code, None, reservation=reservation)
+                pending.retain(result)
+                return result.value
             except (ValueError, UnicodeError, TypeError, KeyError) as exc:
                 exc.diagnostic_recorded = await record_error_safely(self.records, self.stats, self.project_id, exc,
                     stage='source_validation', unavailable_message='成分错误样本暂不可用', fields=dict(request_url=members_url(code),
                         raw_body=response.content[:65536], observed_bytes=len(response.content),
                         body_sha256=hashlib.sha256(response.content).hexdigest()))
                 raise
-        return DeferredResponse(response, consume)
+        pending = DeferredResponse(response, consume)
+        return pending
 
     @measured_run
     async def execute(self, *, fresh=False, baseline_revision=0):

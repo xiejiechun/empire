@@ -9,12 +9,7 @@ from empire.contracts.data import make_envelope
 from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_cost import measured_run
 from empire.features.industries.dataset import JOB, PROJECT, validate
-from empire.features.industries.source import (
-    BASE,
-    members_url,
-    parse_catalog,
-    parse_members,
-)
+from empire.features.industries.source import BASE, members_url
 from empire.features.industries.staging import IndustryStage
 from empire.plugins.collection.unit_prefetch import DeferredResponse, prefetch_units
 from empire.plugins.collectors.support import (
@@ -24,16 +19,19 @@ from empire.plugins.collectors.support import (
     wait_for_capacity,
 )
 from empire.plugins.collectors.ths_session import ThsSession
+from empire.plugins.datasets.source_compute import compute_source
 
 
 class ThsIndustryCollector:
     manifest = PluginManifest('collector.ths_industries', '同花顺当前行业',
-        requires=('http.fetch', 'ingest.publish', 'industries.query', 'archive.confirmation', 'collection.records'),
+        requires=('http.fetch', 'ingest.publish', 'industries.query', 'archive.confirmation',
+                  'collection.records', 'dataset.catalog'),
         provides=('collector.ths_industries',), description='当前行业目录及完整成分集合；不保存变化历史')
 
     def __init__(self):
         self.source, self.project_id, self.job_key = 'ths', PROJECT, JOB
         self.session = None
+        self.catalog = None
         self.staging = IndustryStage()
         self.request_retries = 2
         self.stats = {'status': 'stopped', 'collected': 0}
@@ -41,13 +39,14 @@ class ThsIndustryCollector:
     async def start(self, context):
         self.http, self.ingest = context.get('http.fetch'), context.get('ingest.publish')
         self.confirmation, self.records = context.get('archive.confirmation'), context.get('collection.records')
+        self.catalog = context.get('dataset.catalog')
         self.stats['status'] = 'idle'
         return {'collector.ths_industries': self}
 
     async def checkpoint_revision(self):
         return (await self.ingest.checkpoint(self.job_key))['revision']
 
-    async def fetch(self, url, parser, *, reservation=None, defer=False):
+    async def fetch(self, url, operation, subject=None, *, reservation=None, defer=False):
         await wait_for_capacity(self.ingest, self.stats)
         if self.session is None:
             self.session = ThsSession()
@@ -57,7 +56,10 @@ class ThsIndustryCollector:
             reservation=reservation)
         async def consume():
             try:
-                return parser(response.content.decode('gb18030'))
+                result = await compute_source(self.catalog, operation, response.content,
+                    subject, None, reservation=reservation)
+                pending.retain(result)
+                return result.value
             except (ValueError, TypeError, KeyError) as exc:
                 body = response.content
                 exc.diagnostic_recorded = await record_error_safely(self.records, self.stats, self.project_id,
@@ -67,11 +69,10 @@ class ThsIndustryCollector:
                 raise
             finally:
                 if not defer:
-                    response.close()
+                    pending.close()
 
-        if defer:
-            return DeferredResponse(response, consume)
-        return await consume()
+        pending = DeferredResponse(response, consume)
+        return pending if defer else await consume()
 
     @measured_run
     async def execute(self, *, fresh=False, baseline_revision=0):
@@ -86,7 +87,7 @@ class ThsIndustryCollector:
             if cursor.get('phase') != 'awaiting_archive':
                 observed, batch = datetime.now(UTC), uuid4().hex
                 self.stats.update(status='collecting', collected=0, pages=0, error='')
-                industries = await self.fetch(BASE, parse_catalog)
+                industries = await self.fetch(BASE, 'ths.industries')
                 self.stats.update(total_units=len(industries), completed_units=0, unit_name='个行业')
                 observed = self.staging.begin(industries, observed, fresh=fresh)
                 selected = []
@@ -100,8 +101,8 @@ class ThsIndustryCollector:
                         count += len(saved)
                 self.stats['reused_units'] = len(industries) - len(selected)
                 async def download(industry, *, reservation):
-                    return await self.fetch(members_url(industry['code']),
-                        partial(parse_members, industry=industry['code']), reservation=reservation, defer=True)
+                    return await self.fetch(members_url(industry['code']), 'ths.industry_members',
+                        industry['code'], reservation=reservation, defer=True)
                 async with prefetch_units(self, selected, download, url=BASE,
                         domains=('10jqka.com.cn',), item_name='行业') as reads:
                     async for index, read in reads:

@@ -1,5 +1,12 @@
 [
   {
+    "path": "semantic.plugins.collector.ths_industries.requires",
+    "before": ["http.fetch", "ingest.publish", "industries.query", "archive.confirmation", "collection.records"],
+    "after": ["http.fetch", "ingest.publish", "industries.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "design": "docs/download-resources.md",
+    "tests": ["tests/test_source_compute.py", "tests/test_ths_industries.py"]
+  },
+  {
     "path": "semantic.plugins.collector.ths_balance.requires",
     "before": ["http.fetch", "ingest.publish", "balance.query", "archive.confirmation", "collection.records"],
     "after": ["http.fetch", "ingest.publish", "balance.query", "archive.confirmation", "collection.records", "dataset.catalog"],
@@ -2347,7 +2354,8 @@
               "ingest.publish",
               "indices.query",
               "archive.confirmation",
-              "collection.records"
+              "collection.records",
+              "dataset.catalog"
             ]
           },
           "collector.yuanhang_index_prices": {

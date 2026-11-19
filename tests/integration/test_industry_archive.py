@@ -37,8 +37,8 @@ async def industry_db():
         await manager.start('collector.ths_industries')
         mysql, store = manager.registry.get('mysql.store'), manager.registry.get('redis.store')
         collector.session = SimpleNamespace(headers=lambda _: {})
-        collector.http = prefetch_http(request=AsyncMock(side_effect=lambda method, url, **kw: response(url)),
-                                         response_policy=lambda _: None)
+        collector.http = prefetch_http(buffer_budget=collector.http.buffer_budget,
+            request=AsyncMock(side_effect=lambda method, url, **kw: response(url)), response_policy=lambda _: None)
         async def publish(data=None, observed=None):
             batch = uuid4().hex
             envelope = make_envelope(source=query.source, dataset='industry.snapshot', business_key='current',
@@ -94,6 +94,7 @@ async def test_large_complete_response_to_formal_key_set(industry_db):
                                          httpx.Response(200, content=body.encode('gbk'))]
     result = await asyncio.wait_for(collector.execute(), 15)
     assert result['collected'] == 276 and result['requests'] == 2
+    assert collector.catalog.compute_lane.health()['started']
     assert '/page/1/size/1000/' in collector.http.request.call_args.args[1]
     rows = await query.list_members(limit=500)
     assert [r['code'] for r in rows['rows']] == codes and rows['total'] == 276
