@@ -79,6 +79,20 @@ async def test_detail_hot_cold_repeat_success_queue_cleanup_and_official_query(t
     assert await manager.registry.get('redis.store').client.xlen(manager.registry.get('redis.store').stream) == 0
 
 
+async def test_optional_news_null_large_detail_uses_shared_compute_and_cleans_queue(themes):
+    manager,c,q,_=themes
+    value=dict(sample(),NewsContent=None,Introduction='完整题材说明'*10000)
+    c.http.request.return_value=httpx.Response(200,json=value)
+    c.http.buffer_budget=c.catalog.compute_budget
+    await collect(c)
+    expected=map_detail(parse_detail(value,'148'),['600001.SH'])
+    assert (await q.detail('148'))['detail']==expected
+    assert c.catalog.compute_lane.health()['started']
+    assert c.catalog.compute_budget.used==0
+    redis=manager.registry.get('redis.store')
+    assert await redis.client.xlen(redis.stream)==0
+
+
 async def test_daily_shared_archive_and_old_message_does_not_replace_newer(themes):
     manager, _, q, row = themes
     c = manager.registry.get('collector.theme_list')

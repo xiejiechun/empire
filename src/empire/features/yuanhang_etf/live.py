@@ -70,10 +70,12 @@ class LiveCollector(Publisher):
                 async for _, read in reads:
                     rows.extend(await read.resolve())
             rows.sort(key=lambda r: r['code'])
-            if [{k: r[k] for k in ('code', 'native_market', 'name')} for r in rows] != catalog:
-                raise ValueError('ETF最新结果与本轮目录集合或名称不符，请先更新目录')
+            keys = ('code', 'native_market')
+            if [{k: r[k] for k in keys} for r in rows] != [{k: r[k] for k in keys} for r in catalog]:
+                raise ValueError('ETF最新结果与本轮目录集合或市场不符，保留上次完整结果')
+            sampled_catalog = [{k: r[k] for k in ('code', 'native_market', 'name')} for r in rows]
             saved = await self.ingest.publish_volatile(self.project_id, partial(self.store.save,
-                dict(schema=1, catalog_hash=digest(catalog), observed_at=observed, rows=rows)))
+                dict(schema=1, catalog_hash=digest(sampled_catalog), observed_at=observed, rows=rows)))
             self.stats.update(status='complete', collected=len(rows))
             return dict(phase='complete', sampled=True, published=saved, collected=len(rows),
                 storage='redis_only', queued_messages=0, source_time_unknown=True)

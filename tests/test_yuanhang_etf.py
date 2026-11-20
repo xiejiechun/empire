@@ -211,6 +211,34 @@ async def test_live_schedule_trade_calendar_manual_and_no_partial_publish():
     c.ingest.publish_volatile.assert_not_called()
 
 
+async def test_live_current_names_change_without_changing_frozen_security_identity():
+    from empire.features.yuanhang_etf.latest import validate
+    from empire.features.yuanhang_etf.live import LiveCollector
+    from tests.prefetch_source import prefetch_http
+    c = LiveCollector()
+    c.should_sample = AsyncMock(return_value=True)
+    pool = sorted(copy.deepcopy(CATALOG), key=lambda r:r['code'])
+    c.directory = SimpleNamespace(catalog=AsyncMock(return_value=pool))
+    c.http = prefetch_http()
+    c.records = SimpleNamespace(sanitize_text=str, add_error=AsyncMock())
+    rows = copy.deepcopy(latest_rows())
+    for row in rows:
+        row['name'] = 'XD' + row['name']
+    c.fetch = AsyncMock(side_effect=lambda unit, **kw: [r for r in rows if r['native_market']==unit[0]])
+    c.store = SimpleNamespace(save=AsyncMock(return_value=True))
+
+    async def publish(project, save):
+        return await save()
+    c.ingest = SimpleNamespace(publish_volatile=AsyncMock(side_effect=publish))
+    await c.execute()
+    snapshot = c.store.save.call_args.args[0]
+    validate(snapshot)
+    assert [r['name'] for r in snapshot['rows']] == [r['name'] for r in rows]
+    assert pool == sorted(CATALOG, key=lambda r:r['code'])
+    c.directory.catalog.assert_awaited_once()
+    assert c.fetch.await_count == 2
+
+
 def test_latest_payload_identity_proof_nulls_and_time_contract():
     from empire.features.yuanhang_etf.latest import validate
     snapshot = dict(schema=1, catalog_hash=contract.digest(CATALOG), observed_at=datetime.now(UTC).isoformat(), rows=latest_rows())

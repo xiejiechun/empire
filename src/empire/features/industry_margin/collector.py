@@ -22,7 +22,7 @@ from empire.features.industry_margin.contract import (
     digest,
     plan,
 )
-from empire.features.industry_margin.source import PAGE, URL, params, parse
+from empire.features.industry_margin.source import PAGE, URL, params, parse, transient_query_timeout
 from empire.plugins.collection.unit_prefetch import DeferredResponse, prefetch_units
 from empire.plugins.collectors.support import (
     publish_with_capacity,
@@ -80,6 +80,7 @@ class IndustryMarginCollector:
             project_id=PROJECT,
             policy=self.http.response_policy("generic"),
             max_retries=self.request_retries,
+            retry_response=transient_query_timeout,
             reservation=reservation,
         )
         self.stats["requests"] += 1

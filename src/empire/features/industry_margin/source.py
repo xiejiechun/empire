@@ -1,5 +1,6 @@
 """Exact page protocol: latest date and one complete date without pagination."""
 
+import json
 import re
 
 from empire.features.industry_margin.contract import day, number, validate
@@ -13,9 +14,25 @@ def params(stamp):
     return ["1", day(stamp).replace("-", "")] if stamp is not None else ["0", ""]
 
 
+def transient_query_timeout(response):
+    """This Entry's observed cache timeout shares the HTTP attempt budget."""
+    if len(response.content) > 4096:
+        return False
+    try:
+        body = json.loads(response.content)
+    except (ValueError, UnicodeError):
+        return False
+    return (isinstance(body, dict) and type(body.get('ErrorCode')) is int
+            and body['ErrorCode'] == -1009 and body.get('ErrorInfo') == 'cache语句执行超时'
+            and body.get('ResultSets') in (None, []))
+
+
 def parse(body, *, latest=False, through=None):
     if not isinstance(body, dict) or type(body.get("ErrorCode")) is not int or body["ErrorCode"]:
-        raise ValueError("行业融资融券来源错误")
+        code = body.get('ErrorCode') if isinstance(body, dict) else '未知'
+        reason = ('（来源cache语句执行超时）' if type(code) is int and code == -1009
+                  and body.get('ErrorInfo') == 'cache语句执行超时' else '')
+        raise ValueError(f'行业融资融券来源错误：{code}{reason}，不能解释为空记录')
     sets = body.get("ResultSets")
     if not isinstance(sets, list) or len(sets) != 1 or not isinstance(sets[0], dict):
         raise ValueError("行业融资融券结果集契约改变")

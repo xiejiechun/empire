@@ -1,5 +1,6 @@
 """Spawned parsing preserves business data and retains result ownership."""
 import asyncio
+import json
 from datetime import date, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -40,6 +41,93 @@ async def started_catalog(budget=None):
     budget = budget or ByteBudget(64 * 1024 * 1024)
     await catalog.start(SimpleNamespace(get=lambda name: SimpleNamespace(buffer_budget=budget)))
     return catalog, budget
+
+
+async def test_theme_detail_offloads_large_complete_body_and_retains_unit_workspace():
+    from empire.features.themes.detail_model import parse_detail
+    from empire.features.themes.detail_source import fetch_detail
+    from empire.plugins.collection.unit_prefetch import BorrowedReservation
+    from tests.test_theme_detail_source import sample
+    value = dict(sample(), NewsContent=None, Introduction='完整题材介绍' * 10000)
+    body = json.dumps(value).encode()
+    catalog, budget = await started_catalog()
+    owner = budget.try_reserve(262144)
+    response = httpx.Response(200, content=body)
+    http = prefetch_http(buffer_budget=budget, request=AsyncMock(return_value=response))
+    try:
+        result = await fetch_detail(http, '148', project_id='test-theme', catalog=catalog,
+            reservation=BorrowedReservation(owner))
+        assert result == parse_detail(value, '148')
+        assert catalog.compute_lane.health()['started'] and response.is_closed
+        assert budget.used == owner.size and owner.size > len(body)
+        http.request.assert_awaited_once()
+    finally:
+        owner.release()
+        await catalog.stop()
+    assert budget.used == 0
+
+
+async def test_maximum_theme_association_set_keeps_event_loop_running():
+    from tests.test_theme_detail_source import sample
+    value=sample()
+    template=value['Table'][0]['Level1']
+    stock=template['Stocks'][0]
+    stocks=[dict(stock,StockID=f'{i:06d}',prod_name=f'示例{i}') for i in range(1,10001)]
+    value['Table']=[{'Level1':dict(template,ID=str(i),Stocks=stocks)} for i in range(1,6)]
+    value['StockList']=[dict(StockID=row['StockID'],prod_name=row['prod_name'],
+        Tag=[dict(ID=str(i),Name=template['Name'],Reason=stock['Reason']) for i in range(1,6)]) for row in stocks]
+    value['Introduction']='x'*1048576
+    value['NewsContent']=None
+    body=json.dumps(value,ensure_ascii=False).encode()
+    catalog,budget=await started_catalog(ByteBudget(128*1024*1024))
+    ticks=0
+    async def heartbeat():
+        nonlocal ticks
+        while True:
+            ticks+=1
+            await asyncio.sleep(0.01)
+    pulse=asyncio.create_task(heartbeat())
+    result=None
+    try:
+        result=await catalog.compute_source('kaipanla.theme_detail',body,'148',None)
+        assert len(result.value['stocks'])==10000 and len(result.value['relations'])==50000
+        assert catalog.compute_lane.health()['started'] and ticks>=3
+        assert 0<budget.used<=budget.limit
+        assert result.value['introduction']==value['Introduction']
+        assert result.value['categories'][0]['category_id']=='1'
+    finally:
+        pulse.cancel()
+        await asyncio.gather(pulse,return_exceptions=True)
+        if result:
+            result.close()
+        await catalog.stop()
+    assert budget.used==0
+
+
+@pytest.mark.parametrize('offload',[False,True])
+async def test_theme_invalid_structure_records_original_error_body_and_identity(offload):
+    from empire.features.themes.detail_source import fetch_detail
+    from tests.test_theme_detail_source import sample
+    value = dict(sample(), Unexpected=None)
+    if offload:
+        value['Introduction']='完整题材说明'*10000
+    response = httpx.Response(200, json=value)
+    records = SimpleNamespace(add_error=AsyncMock())
+    http = prefetch_http(request=AsyncMock(return_value=response))
+    catalog,budget=await started_catalog() if offload else (None,None)
+    try:
+        with pytest.raises(ValueError, match='Unexpected') as error:
+            await fetch_detail(http, '148', project_id='test-theme', records=records, stats={},catalog=catalog)
+        if budget:
+            assert budget.used==0 and catalog.compute_lane.pending==0
+    finally:
+        if catalog:
+            await catalog.stop()
+    assert error.value.diagnostic_recorded and response.is_closed
+    fields = records.add_error.call_args.kwargs
+    assert fields['metadata']['theme_id'] == '148'
+    assert fields['metadata']['structure']['extra'] == ['Unexpected']
+    assert fields['raw_body'] == response.content
 
 
 async def test_holder_fetch_offloads_complete_page_and_keeps_ordered_ownership():

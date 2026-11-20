@@ -11,11 +11,11 @@
 
 `<namespace>:yuanhang:etf:latest`，Hash，固定两个字段：version为UTC微秒整数版本，body为z1:前缀的Base64封装zlib正文，编码与解压JSON各最多24MiB；只保留这一份正文。Lua原子拒绝不更新的旧版本、HSET两个字段并EXPIRE604800秒。读取用Lua先检查HSTRLEN再HMGET，防止损坏正文无界读取。解压严格限制24MiB、完整结束及无多余尾部，不接收旧JSON格式。
 
-解压正文白名单schema=1、catalog_hash、observed_at、rows。catalog_hash绑定按代码排序的code/name/native_market目录。observed_at为带时区的本轮起始采样时间；rows最多5000，每只最多4KiB，严格无重复、排序及全目标集合。
+解压正文白名单schema=1、catalog_hash、observed_at、rows。catalog_hash绑定按代码排序的本份采样code/name/native_market投影，名称来自本次行情；发布前代码/市场集合须与冻结选择一致。observed_at为带时区的本轮起始采样时间；rows最多5000，每只最多4KiB，严格无重复、排序及全目标集合。
 
 | rows字段 | 类型/单位 | 含义与空值 |
 | --- | --- | --- |
-| code/name/native_market | 字符串 | 六位代码加后缀、来源名称、USHJ/USZJ，必须与冻结目录一致 |
+| code/name/native_market | 字符串 | 六位代码加后缀、来源原名、USHJ/USZJ；代码与市场须匹配冻结目录，名称可随XD/N标记或简称更新 |
 | previous_close/open/high/low/latest | 十进制字符串或NULL，元 | 来源6/7/8/9/10，不改精度，不以0代NULL |
 | volume/amount | 十进制字符串或NULL，份/元 | 来源13/19，不乘100 |
 | net_value | 十进制字符串或NULL，元 | 来源3397净值，日期未知；不是实时估值 |

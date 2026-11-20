@@ -25,7 +25,7 @@
 
 ratio在线路上是IEEE754 binary32，不能套用未经核实的8位十进制舍入。解析为精确Decimal，Redis规范文本保留其精确值（最小非零值最多149位小数）；现有历史保护仍限制绝对值小于10^12。SQL用DOUBLE无损容纳来源binary32；真实MySQL FLOAT文本返回曾缩短有效位，已用实际往返反例证明并修正，正式查询恢复同一binary32值参与规范比较；这是来源数值类型的例外，不推广为财务金额存储规则。显示位数与源数值分别处理，尚未实现显示层。
 
-详情通过共享HTTP的strip_credentials剥离Cookie及Authorization，随机DeviceID且不传UserID/Token，禁止重定向；使用共享代理/频控/重试/缓冲。已核实Level1/Level2和根Stocks结构；根Stocks直接关联题材，category_id为空，不编造分类。分类股票和StockList.Tag按分类ID、股票代码、名称、理由及重复次数完整对照；同分类同证券的不同理由分别保留，完全相同的关联以occurrences记录出现次数。未知结构、掩码、同数异集或重复次数不符直接失败。证券先保留来源代码，正式SQL接线仍需公共证券映射，不能猜市场。
+详情通过共享HTTP的strip_credentials剥离Cookie及Authorization，随机DeviceID且不传UserID/Token，禁止重定向；使用共享代理/频控/重试/缓冲。已核实Level1/Level2和根Stocks结构；根Stocks直接关联题材，category_id为空，不编造分类。分类股票和StockList.Tag按分类ID、股票代码、名称、理由及重复次数完整对照；同分类同证券的不同理由分别保留，完全相同的关联以occurrences记录出现次数。新增NewsContent只接受已核实的可选null，不丢弃非空附加新闻；其他未知结构、掩码、同数异集或重复次数不符直接失败。大详情JSON与关联规范化接入既有source_compute白名单kaipanla.theme_detail；8KiB阈值、16MiB结果及按实际输入预留遵循共享通道，单元保留工作区至按序消费，取消等真实计算收尾。错误记录保存题材ID、异常字段及有界原始错误样本，不保存成功正文。证券先保留来源代码，正式SQL接线仍需公共证券映射，不能猜市场。
 
 ## 日内业务契约
 

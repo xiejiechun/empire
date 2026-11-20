@@ -1,0 +1,32 @@
+{
+  "checked_at": "2026-11-20T01:48:29.961994+00:00",
+  "random_seed": null,
+  "selection": "Fixed original failures and prior accepted controls; previous full/5% source scope not repeated",
+  "themes": {
+    "target_root_count": 251,
+    "cached_catalog_digest": "c5c1ec284b2300ea2188c27a9a818d265f405c4336d892366f3f102f089f1d02",
+    "selected": [
+      "355",
+      "148"
+    ],
+    "fraction": 0.00796812749003984,
+    "note": "Metadata read after source run while Empire remained stopped; no extra source response"
+  },
+  "industry": {
+    "start": "2016-01-01",
+    "through": "2026-11-17",
+    "total_dates": 3974,
+    "selected": [
+      "2016-01-04",
+      "2016-01-17"
+    ],
+    "fraction": 0.0005032712632108706
+  },
+  "etf": {
+    "target_count": 1743,
+    "selected_count": 1743,
+    "fraction": 1,
+    "note": "One complete Redis latest snapshot for the frozen all-ETF selection; two full market responses, no pagination truncation"
+  },
+  "sql_fixture_note": "Stock and ETF identities copied as input metadata in isolated SQL, not additional source history collection"
+}

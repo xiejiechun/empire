@@ -56,7 +56,12 @@ def _list(value, limit):
 
 def _mapping(value, required, allowed):
     if not isinstance(value, dict) or not required <= value.keys() or value.keys() - allowed:
-        raise DetailError('详情字段缺失或来源结构改变')
+        missing = sorted(required - value.keys()) if isinstance(value, dict) else sorted(required)
+        extra = sorted(value.keys() - allowed) if isinstance(value, dict) else []
+        error = DetailError('详情字段缺失或来源结构改变；缺失：' + ','.join(missing[:12])
+                            + '；额外：' + ','.join(str(k)[:64] for k in extra[:12]))
+        error.structure = dict(missing=missing[:12], extra=[str(k)[:64] for k in extra[:12]])
+        raise error
     return value
 
 
@@ -69,7 +74,7 @@ def _stock_id(value):
 TOP = {'ID', 'Name', 'BriefIntro', 'Introduction', 'CreateTime', 'UpdateTime',
        'Table', 'Stocks', 'StockList', 'errcode'}
 TOP_ALLOWED = TOP | {'ClassLayer', 'Desc', 'PlateSwitch', 'StkSwitch', 'IsNew', 'ZT',
-                     'Power', 'Subscribe', 'IsGood', 'ComNum', 'GoodNum', 't'}
+                     'Power', 'Subscribe', 'IsGood', 'ComNum', 'GoodNum', 't', 'NewsContent'}
 CATEGORY = {'ID', 'Name', 'ZSCode', 'FirstShelveTime', 'UpdateCacheTime', 'IsNew', 'Stocks'}
 RELATION = {'StockID', 'prod_name', 'Reason', 'IsZz', 'IsHot', 'FirstShelveTime',
             'UpdateCacheTime', 'IsNew', 'Hot'}
@@ -83,6 +88,8 @@ def parse_detail(payload, requested_id):
     """
     source_id(requested_id)
     _mapping(payload, TOP, TOP_ALLOWED)
+    if payload.get('NewsContent') is not None:
+        raise DetailError('题材附加NewsContent出现尚未核实的非空内容')
     if type(payload['errcode']) not in (str, int) or str(payload['errcode']) != '0':
         raise DetailError('详情接口未成功')
     if source_id(payload['ID']) != requested_id:

@@ -1,3 +1,4 @@
+import json
 from copy import deepcopy
 from unittest.mock import AsyncMock, Mock
 
@@ -33,6 +34,16 @@ def test_detail_preserves_business_text_and_source_identity_without_market_guess
     assert parsed['stocks'] == [{'source_stock_id': '600001', 'name': '示例股份'}]
     assert parsed['relations'][0]['reason'] == '来源说明'
     assert 'Power' not in parsed  # Power=0 is not proof of a masked payload.
+
+
+def test_observed_optional_news_null_does_not_change_detail():
+    original = sample()
+    assert parse_detail(dict(original, NewsContent=None), '148') == parse_detail(original, '148')
+    for value in ('unverified news', '', {}, [], 0):
+        with pytest.raises(DetailError, match='NewsContent'):
+            parse_detail(dict(original, NewsContent=value), '148')
+    with pytest.raises(DetailError, match='额外：UnknownNews'):
+        parse_detail(dict(original, UnknownNews=None), '148')
 
 
 def test_same_stock_in_different_categories_preserves_both_reasons():
@@ -142,6 +153,8 @@ async def test_shared_response_closed_after_parse_success_or_failure(invalid):
     if invalid:
         data['ID'] = '229'
     response.json.return_value = data
+    response.content = json.dumps(data).encode()
+    response.status_code = 200
     http = Mock(request=AsyncMock(return_value=response))
     if invalid:
         with pytest.raises(DetailError):

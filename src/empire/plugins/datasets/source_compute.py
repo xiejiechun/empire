@@ -32,6 +32,10 @@ def source_execute(operation, body, subject, today):
         from empire.features.yuanhang_indices.members_source import parse_members
 
         value = parse_members(body.decode('gb18030'), subject)
+    elif operation == 'kaipanla.theme_detail':
+        from empire.features.themes.detail_model import parse_detail
+
+        value = parse_detail(json.loads(body), subject)
     else:
         raise ValueError('未知来源解析操作')
     size = len(pickle.dumps(value, protocol=5))

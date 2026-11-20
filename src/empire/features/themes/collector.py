@@ -45,11 +45,17 @@ class ThemeCollector:
         self.request_retries = 1
         self.material = None
         self.identity_lock = asyncio.Lock()
+        self.catalog = None
+        if detail:
+            from dataclasses import replace
+            self.manifest = replace(self.manifest, requires=(*self.manifest.requires, 'dataset.catalog'))
 
     async def start(self, context):
         self.http, self.ingest = context.get('http.fetch'), context.get('ingest.publish')
         self.query, self.records = context.get('themes.query'), context.get('collection.records')
         self.confirmation = context.get('archive.confirmation')
+        if self.kind == 'detail':
+            self.catalog = context.get('dataset.catalog')
         self.stats['status'] = 'idle'
         return {self.capability: self}
 
@@ -66,7 +72,8 @@ class ThemeCollector:
     async def fetch(self, theme_id, *, reservation=None):
         await wait_for_capacity(self.ingest, self.stats)
         result = await fetch_detail(self.http, theme_id, project_id=self.project_id,
-                                    max_retries=self.request_retries, reservation=reservation)
+                                    max_retries=self.request_retries, reservation=reservation,
+                                    catalog=self.catalog, records=self.records, stats=self.stats)
         self.stats['requests'] += 1
         for stock in result['stocks']:
             code = stock['source_stock_id']

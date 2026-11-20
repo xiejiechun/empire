@@ -75,7 +75,8 @@ def run(args):
     for path in ('src/empire/features/themes/history.py', 'src/empire/features/themes/history_model.py'):
         assert hashlib.sha256((root / path).read_bytes()).hexdigest() == previous['bindings'][path]
     settings = json.loads(Path(args.test_mysql).read_text('utf8'))
-    paths = [*previous['bindings'], 'scripts/measure_theme_capacity.py', 'src/empire/sources/security_identity.py']
+    paths = [*previous['bindings'], 'scripts/measure_theme_capacity.py', 'src/empire/sources/security_identity.py',
+             'src/empire/plugins/datasets/source_compute.py']
     with CapacitySession(cfg['mysql'], settings, root=root, subject='preview', output=args.output,
                          input_paths=paths) as session:
         initialize_database(session.settings)
