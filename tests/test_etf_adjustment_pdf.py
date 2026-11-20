@@ -211,13 +211,16 @@ async def test_pdf_parse_failure_records_security_notice_and_hash(tmp_path):
     reader.records = SimpleNamespace(add_error=AsyncMock())
     reader.http = SimpleNamespace(buffer_budget=ByteBudget(16 * 1024**2), request=AsyncMock(return_value=response))
     reader.domains, reader.project_id, reader.referer, reader.request_retries = ("dfcfw.com",), "test", "https://fundf10.eastmoney.com/", 0
-    reader.pdf_parser = SimpleNamespace(parse=AsyncMock(side_effect=ValueError("PDF解析超过60秒墙钟时限")))
+    parse_failure = ValueError("PDF解析超过60秒墙钟时限")
+    parse_failure.pdf_diagnostics = dict(phase='startup', wall_seconds=60)
+    reader.pdf_parser = SimpleNamespace(parse=AsyncMock(side_effect=parse_failure))
     with pytest.raises(ValueError, match="515880.SH 公告AN202601271818471922") as failure:
         await reader.body("515880.SH", dict(notice_id="AN202601271818471922"), None)
     assert failure.value.diagnostic_recorded
     fields = reader.records.add_error.call_args.kwargs
     assert fields["stage"] == "pdf_parse"
     assert fields["metadata"]["code"] == "515880.SH" and fields["metadata"]["file_sha256"] == digest
+    assert fields['metadata']['parser'] == dict(phase='startup', wall_seconds=60)
     assert "raw_body" not in fields
     assert not path.exists() and reader.http.buffer_budget.used == 0
     reader.http.request.assert_awaited_once()

@@ -7,12 +7,13 @@ import json
 import os
 import re
 import struct
+import subprocess
+import sys
 import threading
 import time
 from contextlib import redirect_stderr, redirect_stdout
 from io import BytesIO
-from multiprocessing import get_context, shared_memory
-from multiprocessing.connection import wait as wait_processes
+from multiprocessing import shared_memory
 from pathlib import Path
 from weakref import WeakKeyDictionary
 
@@ -21,7 +22,7 @@ from empire.plugins.infra.sql_lane import settle
 MAX_FILE, MAX_TEXT, MAX_PAGES = 32 * 1024**2, 2 * 1024**2, 256
 MEMORY_LIMIT, CPU_SECONDS, WALL_SECONDS = 256 * 1024**2, 10, 60
 RESULT_BYTES = 3 * MAX_TEXT
-RESULT_HEADER = struct.Struct('<8sQQ')
+RESULT_HEADER = struct.Struct('<8sQQQ')
 RESULT_RESERVATION = 2 * RESULT_BYTES + MAX_TEXT + RESULT_HEADER.size
 RESULT_MAGIC = b'EMPPDF1!'
 
@@ -180,12 +181,18 @@ def encoded_result(result):
     return output
 
 
-def parse_worker(path, expected_hash, result_name):
+def parse_worker(path, expected_hash, result_name, *, started):
     """One isolated parser publishes its complete result and completion clock."""
     with open(os.devnull, 'w', encoding='utf8') as quiet, redirect_stdout(quiet), redirect_stderr(quiet):
         _job_handle = limit_worker()
         result_memory = shared_memory.SharedMemory(name=result_name)
+        if os.name != 'nt':
+            # An independently launched POSIX interpreter has its own tracker;
+            # only the creating parent owns unlinking this result mapping.
+            from multiprocessing import resource_tracker
+            resource_tracker.unregister(result_memory._name, 'shared_memory')
         try:
+            RESULT_HEADER.pack_into(result_memory.buf, 0, b'EMPPDF0!', 0, started, 0)
             try:
                 result = extract(path, expected_hash)
             except Exception as exc:
@@ -193,13 +200,25 @@ def parse_worker(path, expected_hash, result_name):
                 result = dict(error=type(exc).__name__ + ': ' + reason)
             output = encoded_result(result)
             result_memory.buf[RESULT_HEADER.size:RESULT_HEADER.size + len(output)] = output
-            RESULT_HEADER.pack_into(result_memory.buf, 0, RESULT_MAGIC, len(output), time.monotonic_ns())
+            RESULT_HEADER.pack_into(result_memory.buf, 0, RESULT_MAGIC, len(output), started, time.monotonic_ns())
         finally:
             result_memory.close()
 
 
+def worker_command(path, expected_hash, result_name):
+    """No post-launch parent bootstrap pipe; launch the actual venv interpreter."""
+    executable, env = sys.executable, os.environ.copy()
+    if os.name == 'nt' and sys.prefix != sys.base_prefix:
+        executable = sys._base_executable
+        env['__PYVENV_LAUNCHER__'] = sys.executable
+    code = ('import time; started=time.monotonic_ns(); '
+            'from empire.sources.pdf_text import parse_worker; import sys; '
+            'parse_worker(*sys.argv[1:], started=started)')
+    return [executable, '-c', code, str(path), expected_hash, result_name], env
+
+
 class OwnedPdfProcess:
-    """Own the actual spawn child and memory until its OS exit and cleanup."""
+    """Own the actual interpreter and memory until OS exit and cleanup."""
     def __init__(self):
         self.lock = threading.Lock()
         self.cancelled = threading.Event()
@@ -208,7 +227,7 @@ class OwnedPdfProcess:
     def cancel(self):
         self.cancelled.set()
         with self.lock:
-            if self.process is not None and self.process.pid is not None and self.process.is_alive():
+            if self.process is not None and self.process.poll() is None:
                 self.process.kill()
 
     def run(self, path, expected_hash):
@@ -217,27 +236,35 @@ class OwnedPdfProcess:
         process, result_memory = None, None
         try:
             result_memory = shared_memory.SharedMemory(create=True, size=RESULT_HEADER.size + RESULT_BYTES)
-            process = get_context('spawn').Process(target=parse_worker,
-                args=(str(path), expected_hash, result_memory.name), daemon=False)
+            command, env = worker_command(path, expected_hash, result_memory.name)
+            launched = time.monotonic_ns()
+            process = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
             with self.lock:
                 self.process = process
-            started = time.monotonic_ns()
-            deadline = started + int(WALL_SECONDS * 1_000_000_000)
-            process.start()
             if self.cancelled.is_set():
                 self.cancel()
-            # OS process readiness does not need a Python stdout-reader thread.
-            remaining = max(0, (deadline - time.monotonic_ns()) / 1_000_000_000)
-            if not wait_processes([process.sentinel], timeout=remaining):
-                raise ValueError(f'ETF PDF解析超过{WALL_SECONDS}秒墙钟时限，未确认正文')
-            process.join()
-            if process.exitcode != 0:
+            try:
+                process.wait(timeout=WALL_SECONDS)
+            except subprocess.TimeoutExpired as exc:
+                magic, _, _, finished = RESULT_HEADER.unpack_from(result_memory.buf)
+                failure = ValueError(f'ETF PDF解析超过{WALL_SECONDS}秒墙钟时限，未确认正文')
+                failure.pdf_diagnostics = dict(phase='exit' if finished else
+                    'parse' if magic == b'EMPPDF0!' else 'startup', wall_seconds=WALL_SECONDS,
+                    parent_elapsed_seconds=round((time.monotonic_ns()-launched)/1e9, 3))
+                raise failure from exc
+            if process.returncode != 0:
                 raise ValueError("ETF PDF解析失败或超过进程资源限制")
-            magic, length, finished = RESULT_HEADER.unpack_from(result_memory.buf)
-            if magic != RESULT_MAGIC or not 0 < length <= RESULT_BYTES or finished < started:
+            magic, length, started, finished = RESULT_HEADER.unpack_from(result_memory.buf)
+            if (magic != RESULT_MAGIC or not 0 < length <= RESULT_BYTES or started < launched
+                    or finished < started or finished > time.monotonic_ns()):
                 raise ValueError('ETF PDF共享结果结构或长度无效')
-            if finished > deadline:
-                raise ValueError(f'ETF PDF解析超过{WALL_SECONDS}秒墙钟时限，未确认正文')
+            if finished - started > int(WALL_SECONDS * 1_000_000_000):
+                failure = ValueError(f'ETF PDF解析超过{WALL_SECONDS}秒墙钟时限，未确认正文')
+                failure.pdf_diagnostics = dict(phase='late_result', wall_seconds=WALL_SECONDS,
+                    worker_elapsed_seconds=round((finished-started)/1e9, 3))
+                raise failure
             view = result_memory.buf[RESULT_HEADER.size:RESULT_HEADER.size + length]
             try:
                 output = codecs.decode(view, 'utf8')
@@ -253,12 +280,10 @@ class OwnedPdfProcess:
             return result
         finally:
             self.cancel()
-            if process is not None and process.pid is not None:
-                process.join()
+            if process is not None:
+                process.wait()
             with self.lock:
                 self.process = None
-            if process is not None:
-                process.close()
             if result_memory is not None:
                 result_memory.close()
                 result_memory.unlink()

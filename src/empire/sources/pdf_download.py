@@ -50,7 +50,8 @@ class PdfDownloads:
                         request_url=notice_url(code, notice["notice_id"]),
                         metadata=dict(code=code, notice_id=notice["notice_id"],
                                       file_bytes=response.artifact["bytes"],
-                                      file_sha256=response.artifact["sha256"]),
+                                      file_sha256=response.artifact["sha256"],
+                                      parser=getattr(exc, 'pdf_diagnostics', {})),
                     ),
                 )
                 raise failure from exc
