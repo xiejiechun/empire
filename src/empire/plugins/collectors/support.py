@@ -64,7 +64,11 @@ async def publish_with_capacity(
             )
         except BatchReservationError:
             raise
-        except BackpressureError:
+        except BackpressureError as exc:
+            # A slot reservation does not lift project isolation or compute pressure.
+            # Yield even when the capacity probe can complete synchronously.
+            stats.update(status="paused", error=error_text(exc))
+            await asyncio.sleep(retry_seconds)
             await wait_for_capacity(
                 ingest,
                 stats,

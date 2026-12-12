@@ -195,3 +195,34 @@ async def test_impossible_batch_is_rejected_before_first_message(queued, used, m
         await service.reserve_batch("job", 3)
     assert service.health()["status"] == "paused"
     assert not service.reservations
+
+
+@pytest.mark.parametrize("reserved", [True, False])
+async def test_project_pause_yields_before_retry_and_resumes_once(reserved):
+    from empire.plugins.collectors.support import publish_with_capacity
+
+    client = MemoryRedis()
+    service = ingest_service(client)
+    reservation = await service.reserve_batch("job", 2) if reserved else None
+    service.archive.blocked_projects = {"job"}
+    stats = {}
+    attempts = 0
+    publish = service.publish_page
+
+    async def bounded(*args, **kwargs):
+        nonlocal attempts
+        attempts += 1
+        assert attempts <= 2, "blocked publisher retried without yielding"
+        return await publish(*args, **kwargs)
+
+    service.publish_page = bounded
+    task = asyncio.create_task(publish_with_capacity(service, stats, [event()], job_key="job",
+        expected_revision=0, cursor={}, reservation=reservation, retry_seconds=0))
+    await asyncio.sleep(0)
+    assert stats["status"] == "paused" and client.revision == 0
+    service.archive.blocked_projects.clear()
+    assert (await task)["revision"] == 1
+    assert attempts == 2 and client.queued == 1
+    if reservation:
+        assert reservation.remaining_entries == 1
+        await reservation.release()
