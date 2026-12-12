@@ -12,8 +12,8 @@ from empire.sources.yuanhang_history import MissingFinancialValue
 from tests.test_yuanhang_collector import collector
 
 
-def packet(code='300560.SZ', *, missing=False):
-    values = {1: 20161101, 402: 70120000., 407: 17530000., 380: 16000000.,
+def packet(code='300560.SZ', *, missing=False, circulating=17530000.):
+    values = {1: 20161101, 402: 70120000., 407: circulating, 380: 16000000.,
               454: 0., 455: 0., 456: 0., 460: 0., 463: 0.}
     descriptors = b''.join(struct.pack('<IBBH', f, 4 if f == 1 else 3, 0, 4 if f == 1 else 8) for f in values)
     data = struct.pack('<i', values[1]) + b''.join(

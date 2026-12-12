@@ -50,8 +50,10 @@ export async function command(op: string, params: Data) {
 export function useQuery(
   op: string,
   params: Data = {},
-  period = 5000,
+  period: number | null = 5000,
   enabled = true,
+  startupCapability?: string | readonly string[],
+  refreshRevision = 0,
 ) {
   const key = JSON.stringify(params);
   const previous = useRef("");
@@ -60,9 +62,12 @@ export function useQuery(
     [stamp, setStamp] = useState<number>(),
     [refreshKey, refresh] = useState(0);
   const commands = useCommands();
+  const commandRefresh = period === null ? 0 : commands.pending;
   useEffect(() => {
     if (!enabled) return;
     const scope = crypto.randomUUID();
+    const startupDeadline = performance.now() + 15000;
+    const dependencies = typeof startupCapability === "string" ? [startupCapability] : startupCapability;
     let disposed = false,
       timer: ReturnType<typeof setTimeout>;
     if (previous.current !== op + key) {
@@ -71,10 +76,11 @@ export function useQuery(
       previous.current = op + key;
     }
     const poll = async () => {
-      if (document.hidden) {
+      if (document.hidden && period !== null) {
         timer = setTimeout(poll, period);
         return;
       }
+      let nextPoll = period;
       try {
         const value = await window.empire.read(op, JSON.parse(key), scope);
         if (!disposed) {
@@ -83,9 +89,17 @@ export function useQuery(
           setStamp(Date.now());
         }
       } catch (e) {
-        if (!disposed) setError(String(e));
+        if (disposed) return;
+        const message = String(e);
+        if (performance.now() < startupDeadline &&
+            dependencies?.some(name => message.includes("Capability is not running: " + name))) {
+          nextPoll = 750;
+          setError("");
+        } else {
+          setError(message);
+        }
       } finally {
-        if (!disposed) timer = setTimeout(poll, period);
+        if (!disposed && nextPoll !== null) timer = setTimeout(poll, nextPoll);
       }
     };
     void poll();
@@ -94,7 +108,7 @@ export function useQuery(
       clearTimeout(timer);
       void window.empire.cancel(scope).catch(() => {});
     };
-  }, [op, key, period, refreshKey, commands.pending, enabled]);
+  }, [op, key, period, refreshKey, refreshRevision, commandRefresh, enabled, startupCapability]);
   return { data, error, stamp, refresh: () => refresh((n) => n + 1) };
 }
 export const time = (value: any) =>

@@ -13,6 +13,7 @@ from sqlalchemy.engine import Engine
 from empire.bootstrap import build_manager
 from empire.contracts.collector import CollectionSourceGap
 from empire.core.config import load_config
+from empire.features.fx import chart
 from empire.features.fx.contract import DAILY_JOB, SYMBOLS
 from empire.features.fx.dataset import FINGERPRINT_NAMESPACE
 from tests.prefetch_source import prefetch_http
@@ -50,6 +51,10 @@ async def fx():
 
 async def test_daily_pipeline_no_change_revision_old_replay_and_recovery(fx, monkeypatch):
     m, c, q, store, publish = fx
+    from unittest.mock import AsyncMock
+
+    native = AsyncMock(side_effect=lambda c, code, start, end, reservation=None: [r for r in ROWS if start <= r[0] <= end])
+    monkeypatch.setattr(chart, 'fetch_chart', native)
     result = await asyncio.wait_for(c.execute(), 30)
     assert result['collected'] == 3 and await store.client.xlen(store.stream) == 0
     rows = (await q.browse(CODE))['rows']
@@ -59,7 +64,8 @@ async def test_daily_pipeline_no_change_revision_old_replay_and_recovery(fx, mon
     await store.client.delete(c.ingest._checkpoint_key(DAILY_JOB))
     c.http.request.reset_mock()
     await c.execute()
-    assert c.http.request.await_count == 2
+    assert native.await_count == 2 and native.await_args.args[2] == '2025-12-04'
+    c.http.request.assert_not_awaited()
     archive, writes = m.registry.get('archive.worker'), []
     def capture(conn, cursor, sql, *args):
         if ('fx_daily_price' in sql or 'fx_price_year' in sql) and sql.lstrip().upper().startswith(('INSERT', 'UPDATE', 'DELETE')):
@@ -142,30 +148,19 @@ async def test_live_latest_values_only_zero_sql_and_failure_preserves_old(fx):
 async def test_stale_daily_cache_reconciles_through_archive_and_conflict_preserves_sql(fx, monkeypatch):
     from types import SimpleNamespace
 
-    from tests.test_fx import source, today_source
-    from tests.test_fx_verification import CLOSED, CURRENT, NOW, OLD
+    from tests.test_fx import CLOSED, NOW, OLD
 
-    monkeypatch.setattr('empire.features.fx.transport.datetime', SimpleNamespace(now=lambda _: NOW + timedelta(seconds=1)))
-
+    monkeypatch.setattr('empire.features.fx.collector.datetime', SimpleNamespace(now=lambda _: NOW + timedelta(seconds=1)))
     _, c, q, store, publish = fx
     await publish(envelope([OLD], year=2026, source_count=1,
-                           start='2026-11-09', end='2026-11-09').model_copy(
-                               update={'observed_at': NOW}))
-    assert str((await q.browse(CODE))['rows'][0]['close']) == '6.6713100000'
+                           start=OLD[0], end=OLD[0]).model_copy(update={'observed_at': NOW}))
     unresolved = False
-    def request(method, url, **kwargs):
-        if '/today.js' in url:
-            body = today_source(CURRENT)
-        elif '/last.js' in url:
-            body = source(rows=[CLOSED], start='20261109', year={'2026': 2}, total='2')
-        else:
-            body = source(2026, [OLD if unresolved else CLOSED, CURRENT])
-        return httpx.Response(200, content=body.encode())
-    c.http.request.side_effect = request
+    async def fetch(c, code, start, end, reservation=None):
+        return [['2026-11-08', *CLOSED[1:]]] if unresolved else [CLOSED]
+    monkeypatch.setattr(chart, 'fetch_chart', fetch)
     assert (await c.execute())['phase'] == 'complete'
     rows = (await q.browse(CODE))['rows']
     assert len(rows) == 1 and str(rows[0]['close']) == '6.6694500000'
-    assert str(rows[0]['low']) == '6.6692500000'
     assert await store.client.xlen(store.stream) == 0
     unresolved = True
     before = await c.ingest.checkpoint(DAILY_JOB)

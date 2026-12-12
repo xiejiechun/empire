@@ -18,14 +18,14 @@ from empire.plugins.infra.redis_store import create_client
 from empire.plugins.infra.schema_manifest import validate_shapes
 
 
-async def run(args):
+async def run(args, tables=TABLES, *, upgrade_existing=None, read_timeout=20):
     cfg = load_config(args.config)
     lock = acquire_instance_lock() if args.apply else None
-    engine, redis = make_engine(cfg["mysql"]), create_client(cfg["redis"])
+    engine, redis = make_engine(cfg["mysql"], read_timeout=read_timeout), create_client(cfg["redis"])
     try:
         queue = await redis.xlen(cfg["redis"].get("namespace", "empire") + ":ingest")
         with engine.connect() as conn:
-            targets = tuple(TABLES)
+            targets = tuple(tables)
             report = dict(
                 applied=False,
                 queue=queue,
@@ -44,6 +44,8 @@ async def run(args):
                 ):
                     raise RuntimeError("已有数据库维护，拒绝并发")
                 try:
+                    if upgrade_existing:
+                        report["upgrade"] = upgrade_existing(conn, report["exists"])
                     validate_shapes(conn, [t for t in targets if report["exists"][t]])
                     before = inventory(conn, added_table="")
                     report["before"] = {k: v for k, v in before.items() if k not in targets}

@@ -147,3 +147,35 @@ async def test_holder_missing_latest_date_is_added_without_erasing_history(monke
     result = await c.execute()
     assert result['collected'] == 4
     assert c.http.request.await_count == 3
+
+@pytest.mark.parametrize('budget, succeeds', [(1, True), (0, False)])
+async def test_report_cache_timeout_shares_retry_budget(monkeypatch, budget, succeeds):
+    from empire.plugins.infra.http import HttpService
+    from tests.test_http import MemoryPermits
+
+    c, state = collector('earnings_report', monkeypatch)
+    attempts = []
+    def respond(request):
+        attempts.append(request.content)
+        body = ({'ErrorCode': -1009, 'ErrorInfo': 'cache语句执行超时', 'hitCache': False}
+                if len(attempts) == 1 else source('earnings_report'))
+        return httpx.Response(200, json=body)
+
+    groups = {'tdx': {'domains': ['tdx.com.cn'], 'min_interval_ms': 1, 'total_interval_ms': 1}}
+    c.http = HttpService(MemoryPermits(), 'test', groups, records=c.records,
+                         transport=httpx.MockTransport(respond))
+    c.request_retries = budget
+    monkeypatch.setattr('empire.plugins.infra.http.retry_delay', lambda attempt: 0)
+    try:
+        if succeeds:
+            rows, total = await c.fetch(PERIOD)
+            assert len(rows) == total == 2
+            assert attempts == [attempts[0]] * 2
+        else:
+            with pytest.raises(ValueError, match='-1009.*cache语句执行超时'):
+                await c.fetch(PERIOD)
+            assert len(attempts) == 1
+            assert state == {'revision': 0, 'cursor': {}}
+        assert c.http.buffer_budget.used == 0
+    finally:
+        await c.http.close()

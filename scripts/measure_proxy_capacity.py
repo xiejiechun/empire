@@ -41,7 +41,7 @@ async def measure(args):
     client = create_client({'host': '127.0.0.1', 'port': args.redis_port})
     info = await client.info('server')
     prefix = 'empire:test:proxy-capacity:' + uuid4().hex
-    mapping, directory = prefix + ':mapping', prefix + ':directory'
+    mapping = prefix + ':mapping'
     response_body = b'x' * 32768
     pending = set()
     pending_changed = asyncio.Event()
@@ -115,7 +115,9 @@ async def measure(args):
     if not await asyncio.to_thread(parent_pipe.poll, 20):
         raise RuntimeError('owned proxy fixture did not start within 20 seconds')
     port = parent_pipe.recv()['port']
-    pool = ProxyPool(client, mapping_key=mapping, directory_key=directory)
+    from types import SimpleNamespace
+
+    pool = ProxyPool(client, mapping_key=mapping, keys=SimpleNamespace(keys={'fixture': bytes(32)}))
     groups = {f'site{i}': {'domains': [f'source{i}.test'], 'scaling_mode': 'auto',
         'max_concurrency': 0, 'proxy_interval_ms': 2000, 'min_interval_ms': 2000,
         'total_interval_ms': 1, 'max_rps': 0} for i in range(args.sites)}
@@ -166,14 +168,10 @@ async def measure(args):
         gc.callbacks.append(gc_event)
         if args.diagnostic:
             diagnostic = asyncio.create_task(diagnose())
-        seconds, micros = await client.time()
         values = {f'n{i}': json.dumps({'code': f'n{i}',
-            'proxy': f'http://n{i}:fixture@127.0.0.1:{port}',
+            'centerId': 'fixture', 'collector': dict(host='127.0.0.1', port=port, protocols=['http']),
             'exit_ip': str(IPv4Address(0x0A000001 + i))}) for i in range(args.exits)}
         await client.hset(mapping, mapping=values)
-        await client.zadd(directory, {raw: seconds + micros / 1000000 + args.warmup + args.seconds
-                                     + args.max_producer_lateness + 60
-                                     for raw in values.values()})
         await pool.refresh()
         assert pool.healthy_count() == args.exits
         started = perf_counter()

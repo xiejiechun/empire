@@ -53,7 +53,7 @@ def redis_constructors(root):
                         and isinstance(node.right.value, str) and node.right.value.startswith(':')):
                     found.add(ast.unparse(node))
             elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                if node.value.startswith('router:proxies:'):
+                if node.value.startswith('routerproxy:proxies:'):
                     found.add(repr(node.value))
         if found:
             result[path.relative_to(root).as_posix()] = sorted(found)

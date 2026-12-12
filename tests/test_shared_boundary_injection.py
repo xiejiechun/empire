@@ -57,8 +57,11 @@ async def test_shared_provider_forwards_exact_store_and_identity_arguments():
         return result
 
     provider = ArchiveConfirmationPlugin({'stocks.snapshot': handler})
-    mysql, redis = object(), object()
-    await provider.start(SimpleNamespace(get={'mysql.store': mysql, 'redis.store': redis}.__getitem__))
+    mysql = object()
+    redis = SimpleNamespace(prefix='owned', stream='owned:ingest',
+                            client=SimpleNamespace(xrevrange=AsyncMock(return_value=[])))
+    await provider.start(SimpleNamespace(get={'mysql.store': mysql, 'redis.store': redis}.__getitem__,
+                                         optional=lambda capability: None))
     assert await provider.stock_status('sina', 'job', 'project', 's') is result
     assert seen == [(mysql, redis, 'sina', 'job', 'project', 's')]
     await provider.stop()

@@ -2,6 +2,7 @@
 import asyncio
 import base64
 import time
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import httpx
@@ -14,7 +15,7 @@ from tests.test_proxy_pool import Directory, directory_entry
 
 
 @pytest.mark.parametrize('global_limit,cancel', [(128, False), (9, False), (128, True)])
-async def test_seven_exits_for_each_site_and_shared_global_limit(global_limit, cancel):
+async def test_seven_exits_for_each_site_and_shared_global_limit(global_limit, cancel, monkeypatch):
     release, reached = asyncio.Event(), asyncio.Event()
     active, pairs, peak, handlers = {}, set(), {}, set()
     expected = min(14, global_limit)
@@ -51,9 +52,9 @@ async def test_seven_exits_for_each_site_and_shared_global_limit(global_limit, c
     port = server.sockets[0].getsockname()[1]
     directory = Directory()
     directory.mapping = {f'node{i}': directory_entry(f'node{i}',
-        f'http://node{i}:test@127.0.0.1:{port}', f'203.0.113.{i}') for i in range(1, 8)}
+        '127.0.0.1', f'203.0.113.{i}', port=port) for i in range(1, 8)}
     directory.expires = {raw: time.monotonic() + 180 for raw in directory.mapping.values()}
-    pool = ProxyPool(directory)
+    pool = ProxyPool(directory, keys=SimpleNamespace(keys={"center-01": bytes(range(32))}))
     groups = {site: dict(domains=[site + '.test'], scaling_mode='auto',
         min_interval_ms=100, proxy_interval_ms=100, total_interval_ms=100,
         max_concurrency=0) for site in ('ths', 'kaipanla')}

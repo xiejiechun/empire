@@ -1,9 +1,9 @@
 """Exact page protocol: latest date and one complete date without pagination."""
 
-import json
 import re
 
 from empire.features.industry_margin.contract import day, number, validate
+from empire.sources.tdx_timeout import transient_query_timeout as transient_query_timeout
 
 PAGE = "http://page2.tdx.com.cn:7615/site/tdxsj/html/tdxsj_rzrq_rzrqhy.html"
 URL = "http://page2.tdx.com.cn:7615/TQLEX?Entry=CWServ.tdxsj_rzrq_hy"
@@ -12,19 +12,6 @@ COLUMNS = ["rqye", "T003", "T004", "T005", "T007", "T008", "T006", "hy"]
 
 def params(stamp):
     return ["1", day(stamp).replace("-", "")] if stamp is not None else ["0", ""]
-
-
-def transient_query_timeout(response):
-    """This Entry's observed cache timeout shares the HTTP attempt budget."""
-    if len(response.content) > 4096:
-        return False
-    try:
-        body = json.loads(response.content)
-    except (ValueError, UnicodeError):
-        return False
-    return (isinstance(body, dict) and type(body.get('ErrorCode')) is int
-            and body['ErrorCode'] == -1009 and body.get('ErrorInfo') == 'cache语句执行超时'
-            and body.get('ResultSets') in (None, []))
 
 
 def parse(body, *, latest=False, through=None):

@@ -136,6 +136,11 @@ export default function Tasks({
           title: (
             <span className="task-tree-title task-leaf">
               <span title={`${r.name} · ${r.id}`}>{r.name}</span>
+              {r.routes?.map((route: string) => {
+                const proxy = route === "proxy";
+                const hint = proxy ? "代理采集中" : "本机直连采集中";
+                return <small key={route} className="task-route-badge" title={hint} aria-label={hint}>{proxy ? "代" : "直"}</small>;
+              })}
               <Badge
                 status={
                   r.state === "running"
@@ -326,7 +331,7 @@ export default function Tasks({
                     {!job.policy.enabled
                       ? "已停用计划"
                       : job.policy.mode === "daily"
-                        ? `每天 ${job.policy.daily_time} · 北京时间`
+                        ? `每天 ${job.policy.daily_time.split(",").join("、")} · 北京时间`
                         : job.policy.mode === "interval"
                           ? `每轮结束后等待 ${job.policy.interval_seconds} 秒`
                           : "仅手动执行"}

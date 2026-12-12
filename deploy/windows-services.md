@@ -121,8 +121,20 @@
 市场融资融券的 `market_margin_series`、`market_margin_daily` 保存同花顺四市场完整历史证明和结构化日数据。正常关闭 Empire 且待归档为空后运行 `scripts/create_market_margin_schema.py --apply` 显式追加两表，原业务数据保持不变；启动不建表。备份恢复须连同 `collection_state`。
 东方财富明盘暗盘资金榜持久业务表为`graymarket_day`（整日集合证明）和`graymarket_daily`（证券日榜），通过`scripts/create_graymarket_schema.py`在正常停机、清队后显式新增；服务启动不自动建表。
 
+沪深国债逆回购日线使用 `repo_daily_price` 和 `repo_price_year`。正常停机清队后运行 `scripts/create_repo_schema.py` 建表。盘中快照保存在 Redis。
+
+美股AI核心股日线写入 `us_ai_daily_price`，年度证明写入 `us_ai_price_year`；从已有部署升级时显式运行 `scripts/create_us_ai_schema.py`，盘中最新采样保存在 Redis。
+
+环球指数日线使用 `world_index_daily_price` 和 `world_index_price_year`。正常停机清队后运行 `scripts/create_world_index_schema.py` 建表；盘中使用独立 Redis 最新快照。
+
+环球商品日线使用 `commodity_daily_price` 与 `commodity_price_year`，正常停机后通过 `scripts/create_commodity_schema.py` 创建。盘中保留 Redis 最近一轮完整报价。
+
 汇率日线新增`fx_daily_price`（结构化OHLC）与`fx_price_year`（完整年度证明）；实时只覆盖Redis最新值。两表由`scripts/create_fx_schema.py`显式维护，正常停机、待归档清队、独占锁及其他业务核对后创建，启动不迁移。
 
 ETF份额与净值使用`etf_daily_share`、`etf_share_day`、`etf_daily_nav`、`etf_nav_year`四表；两种事实与内容证明分开，恢复时连同`collection_state`核对。通过`scripts/create_etf_fundamentals_schema.py --apply`在正常停机、待归档队列为0并持独占锁后显式追加四表，核对原业务数量及状态不变；启动不建表。字段、来源单位与用途限制见[ETF份额与净值](../docs/etf-fundamentals.md)。
 
 ETF折算与计价证据另使用`etf_valuation_basis`、`etf_share_adjustment_event`、`etf_share_event_year`三表，不保存派生每日金额。独立维护入口`scripts/create_etf_adjustment_schema.py --apply`沿用相同停机、清队、锁及原业务核对要求，启动不迁移；该入口已实现，本轮尚未在生产执行。字段与验证状态见[来源与存储设计](../docs/etf-adjustment-storage-design.md)。
+
+汇通财经周历正文存入 `fx678_calendar_event`，有效行数、版本和完整周摘要存入 `fx678_calendar_week`。停机清队后通过 `scripts/create_fx678_calendar_schema.py --apply` 显式建表。
+
+央行买断式逆回购招标公告逐期限存入 `pbc_buyout_tender`。停机清队后通过 `scripts/create_pbc_buyout_schema.py --apply` 建表。

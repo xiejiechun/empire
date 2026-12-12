@@ -5,13 +5,13 @@
 
 ## 用途与归属
 
-项目eastmoney-graymarket拥有；IntradayStore唯一读写入口，经统一publish_volatile准入发布，不进入待归档Stream和MySQL。
+盘中项目 eastmoney-graymarket-live 发布资金榜快照；IntradayStore唯一读写入口，经统一publish_volatile准入发布，不进入待归档Stream和MySQL。
 
 ## 结构与身份
 
 键模板：`<namespace>:graymarket:intraday:meta`；类型：Hash。
 
-checked为最后成功观察开始时间；latest为最后变化version；digest为日期和规范内容SHA256；bytes为保留正文总字节；size:<version>为每份大小；evicted为累计淘汰计数；maintenance为已成功收盘复核的北京时间窗口。
+checked为最后成功观察开始时间；latest为最后变化version；digest为日期和规范内容SHA256；bytes为保留正文总字节；size:<version>为每份大小；evicted为累计淘汰计数；日终项目 eastmoney-graymarket 单独读写 maintenance 字段，记录已成功收盘复核的北京时间窗口。
 
 ## 读写与关联
 

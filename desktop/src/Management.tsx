@@ -7,6 +7,7 @@ import {
   Descriptions,
   Drawer,
   Form,
+  Input,
   InputNumber,
   Modal,
   Pagination,
@@ -68,29 +69,69 @@ function Health() {
 function Exits() {
   const q = useQuery("exits.read", {}, 5000);
   const rows = q.data?.devices || [];
-  const ips = [...new Set<string>(rows.map((r: Data) => r.exit_ip))];
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form] = Form.useForm();
+  const { message } = App.useApp();
+  const unavailable: Data[] = q.data?.unavailable || [];
+  const configured: string[] = q.data?.configured_centers || [];
+  const centers = [...new Set<string>([...configured, ...[...rows, ...unavailable].map((r: Data) => r.center).filter(Boolean)])].sort();
+  const ips = [...new Set<string>(rows.map((r: Data) => r.exit_ip || r.code))];
   return (
     <>
       <QueryNotice query={q} />
       <Space>
         <Tag>在线设备 {q.data?.online ?? "未知"}</Tag>
-        <Tag>独立出口 {q.data?.online_egresses ?? "未知"}</Tag>
+        <Tag>调度出口 {q.data?.online_egresses ?? "未知"}</Tag>
         <Tag>等待分配 {q.data?.waiting ?? "未知"}</Tag>
         <Button onClick={q.refresh}>刷新</Button>
+        <Button onClick={() => {
+          form.resetFields();
+          if (centers.length === 1) form.setFieldValue("center", centers[0]);
+          setEditing(true);
+        }}>管理共享密钥</Button>
       </Space>
+      <Modal open={editing} title="管理中心共享密钥" okText="保存" cancelText="取消"
+        confirmLoading={saving} closable={!saving} maskClosable={!saving}
+        onCancel={() => { if (!saving) { form.resetFields(); setEditing(false); } }}
+        onOk={() => form.submit()}>
+        <Form form={form} layout="vertical" disabled={saving} onFinish={async (values) => {
+          setSaving(true);
+          try {
+            await command("exits.key.save", values);
+            form.resetFields();
+            setEditing(false);
+            q.refresh();
+          } catch { message.error("共享密钥保存失败，请重试"); }
+          finally { setSaving(false); }
+        }}>
+          <Form.Item name="center" label="中心" rules={[{required: true}]}>
+            <Select options={centers.map(value => ({value, label: value + (configured.includes(value) ? "（已配置）" : "（待配置）")}))} />
+          </Form.Item>
+          <Form.Item name="key_hex" label="新共享密钥" extra="保存后，新建代理连接使用新密钥。"
+            rules={[{required: true}, {pattern: /^[0-9a-fA-F]{64}$/, message: "请输入 64 个十六进制字符"}]}>
+            <Input.Password autoComplete="new-password" visibilityToggle={false} />
+          </Form.Item>
+        </Form>
+      </Modal>
+      {unavailable.length > 0 && <details><summary>未参与调度的节点（{unavailable.length}）</summary>
+        <Table rowKey="code" size="small" dataSource={unavailable} pagination={{pageSize: 10}}
+          columns={[{title: "设备编号", dataIndex: "code"}, {title: "中心", dataIndex: "center"},
+                    {title: "原因", dataIndex: "reason"}]} />
+      </details>}
       {q.data?.error && <Alert type="warning" title={q.data.error} />}
       <Table
         rowKey="ip"
         dataSource={ips.map((ip) => ({
           ip,
-          devices: rows.filter((r: Data) => r.exit_ip === ip),
+          devices: rows.filter((r: Data) => (r.exit_ip || r.code) === ip),
         }))}
         pagination={{ pageSize: 20 }}
         expandable={{
           expandedRowRender: (r) => <ObjectTable rows={r.devices} />,
         }}
         columns={[
-          { title: "独立出口 IP", dataIndex: "ip" },
+          { title: "出口 IP / 设备编号", dataIndex: "ip" },
           { title: "设备数量", render: (_, r) => r.devices.length },
           {
             title: "当前占用",
@@ -272,6 +313,7 @@ function Identities() {
     10000,
     !!platform,
   );
+  const selected = q.data?.rows?.find((row: Data) => row.code === node?.code);
   const { message } = App.useApp();
   return (
     <>
@@ -326,7 +368,12 @@ function Identities() {
           {
             key: "total",
             label: "保留档案",
-            children: q.data?.total ?? "未知",
+            children: q.data?.profile_count ?? "未知",
+          },
+          {
+            key: "directory",
+            label: "目录在线设备",
+            children: q.data?.online_count ?? "未知",
           },
           {
             key: "current",
@@ -350,8 +397,14 @@ function Identities() {
           { title: "固定节点", dataIndex: "code" },
           {
             title: "目录",
-            dataIndex: "online",
-            render: (v) => (v ? "在线" : "离线，档案保留"),
+            dataIndex: "directory_status",
+            render: (v: string) => ({
+              online: "在线",
+              cooling: "在线 · 连接冷却中",
+              local: "本机直连",
+              offline: "离线，档案保留",
+              unknown: "目录状态未知",
+            }[v] ?? "目录状态未知"),
           },
           { title: "申请状态", dataIndex: "registration" },
           {
@@ -380,7 +433,31 @@ function Identities() {
         size={600}
         onClose={() => setNode(undefined)}
       >
-        <Details value={node} />
+        {platform === "ths-yuanhang" && selected?.registration === "unknown" && (
+          selected.recovery_at ? <Alert type="warning" title={`已于 ${time(selected.recovery_at)} 重试过，请核对平台记录`} /> :
+          <Button disabled={!q.data?.running || selected.directory_status !== "online"}
+            onClick={() => Modal.confirm({
+              title: `用原节点 ${selected.code} 重试一次？`,
+              content: "上次申请结果未知。如果平台已签发账号，本次可能产生第二个账号。原设备只重试一次，成功后验证登录。",
+              okText: "重试一次", cancelText: "取消",
+              onOk: async () => {
+                try {
+                  const result = await command("identity.yuanhang.recover", {code: selected.code, profile_id: selected.profile_id});
+                  message.success(result.message);
+                } catch (error) {
+                  message.error(String(error));
+                } finally {
+                  setNode(undefined);
+                  q.refresh();
+                }
+              },
+            })}>用原节点重试一次</Button>
+        )}
+        {selected?.registration === "unknown" && <p>
+          上次申请时间：{time(selected.recovery_at || selected.creation?.requested_at)}。
+          {selected.last_run?.operation === "application" ? selected.last_run.message : "原申请的具体失败原因未保留。"}
+        </p>}
+        <Details value={selected ?? node} />
       </Drawer>
     </>
   );

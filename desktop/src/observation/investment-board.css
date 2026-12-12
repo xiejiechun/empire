@@ -1,0 +1,35 @@
+.opportunity-lines,.opportunity-filters,.opportunity-peer {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.opportunity-lines {padding:9px 18px;border-bottom:1px solid var(--border)}
+.opportunity-lines button,.opportunity-chart,.opportunity-peer button {
+  color:var(--text);font:inherit;background:transparent;border:1px solid var(--border);border-radius:5px;padding:5px 10px;cursor:pointer
+}
+.opportunity-lines button[aria-pressed=true],.investment-list .opportunity-filters button[aria-pressed=true] {
+  background:var(--analog-line);border-color:var(--analog-line);color:var(--surface)
+}
+.opportunity-status,.opportunity-reason {font-size:13px;line-height:1.6;margin:6px 0;color:var(--muted)}
+.opportunity-status {margin:10px 20px}
+.investment-list .opportunity-filters button {width:auto;font-size:12px;gap:6px;padding:4px 7px}
+.opportunity-filters button:disabled {opacity:.55;cursor:default}
+.investment-list input[type=search] {width:100%;padding:6px 9px;border-radius:4px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
+.opportunity-roster {max-height:440px;overflow-y:auto;scrollbar-gutter:stable;display:grid;gap:4px}
+.opportunity-roster button[aria-pressed=true] {border-inline-start:3px solid var(--analog-line);background:var(--wash)}
+.opportunity-roster button>div:last-child {text-align:right}
+.opportunity-roster small,.remaining-numbers span {display:block;font-size:12px;color:var(--muted)}
+.investment-company .investment-stock h3 {font-size:23px}
+.investment-stock small {font-size:12px;color:var(--muted);font-weight:normal}
+.opportunity-chart,.opportunity-peer button {color:var(--analog-line);font-size:12px}
+.remaining-window {border-block:1px solid var(--border);background:var(--wash);padding:10px 14px;margin:10px 0}
+.remaining-window h4 {font-size:15px;margin:0}
+.remaining-window>small,.remaining-window p {font-size:12px;color:var(--muted)}
+.remaining-numbers {display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin:10px 0 6px}
+.remaining-numbers strong {font-size:26px;color:var(--analog-line)}
+.remaining-numbers b {font-size:19px}
+.remaining-window table {border-collapse:collapse;width:100%;font-size:12px}
+.remaining-window th,.remaining-window td {padding:4px;border-bottom:1px solid var(--border);text-align:left}
+.opportunity-peer {background:var(--wash);padding:8px 10px;font-size:12px;margin:8px 0}
+.opportunity-peer button {margin-left:auto}
+@media(max-width:830px) {
+  .investment-view .investment-body {grid-template-columns:1fr}
+  .opportunity-roster {max-height:170px}
+  .remaining-numbers {grid-template-columns:repeat(3,minmax(0,1fr))}
+}

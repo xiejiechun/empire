@@ -12,8 +12,8 @@ from empire.contracts.data import make_envelope
 from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_cost import measured_run
 from empire.core.time import CHINA
-from empire.features.margin.contract import CONTRACT, DATASET, JOB, PROJECT, digest, pack
-from empire.features.margin.source import PAGE, URL, params, parse, transient_query_timeout
+from empire.features.margin.contract import CAPACITY, CONTRACT, DATASET, JOB, PROJECT, digest, pack
+from empire.features.margin.source import PAGE, URL, WINDOW, params, parse, transient_query_timeout
 from empire.plugins.collection.unit_prefetch import DeferredResponse, prefetch_units
 from empire.plugins.collectors.support import (
     publish_with_capacity,
@@ -36,7 +36,7 @@ class MarginCollector:
             "collection.records",
         ),
         provides=("collector.tdx_margin",),
-        description="每股一次10000条完整历史响应",
+        description="普通采集每股最近30条，首次及重新采集核验完整历史",
     )
 
     def __init__(self):
@@ -56,14 +56,14 @@ class MarginCollector:
     async def checkpoint_revision(self):
         return (await self.ingest.checkpoint(JOB))["revision"]
 
-    async def fetch(self, item, *, reservation=None):
-        code, through = item
+    async def fetch(self, code, *, limit=CAPACITY, reservation=None):
         await wait_for_capacity(self.ingest, self.stats)
         observed = datetime.now(UTC)
+        through = observed.astimezone(CHINA).date().isoformat()
         response = await self.http.request(
             "POST",
             URL,
-            content=json.dumps({"Params": params(code)}).encode(),
+            content=json.dumps({"Params": params(code, limit)}).encode(),
             headers={
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
                 "Referer": PAGE,
@@ -79,7 +79,7 @@ class MarginCollector:
 
         async def consume():
             try:
-                return parse(json.loads(response.content, parse_float=Decimal), through), observed
+                return parse(json.loads(response.content, parse_float=Decimal), through, limit), observed
             except (ValueError, TypeError, KeyError) as exc:
                 raw = response.content
                 exc.diagnostic_recorded = await record_error_safely(
@@ -95,7 +95,7 @@ class MarginCollector:
                         raw_body=raw[:65536],
                         observed_bytes=len(raw),
                         body_sha256=hashlib.sha256(raw).hexdigest(),
-                        metadata={"params": params(code)},
+                        metadata={"params": params(code, limit), "through": through},
                     ),
                 )
                 raise
@@ -113,14 +113,30 @@ class MarginCollector:
             if cursor and cursor.get("contract") != CONTRACT:
                 raise ValueError("融资融券断点契约改变，须显式维护")
             if cursor.get("phase") != "awaiting_archive":
-                pool = await self.query.securities(codes)
                 if (fresh and not progressed) or cursor.get("phase") == "complete":
                     cursor = {}
-                if cursor and cursor["scope_hash"] != digest(pool):
-                    raise ValueError("融资融券证券范围与未完成断点冲突，须显式维护范围；原批次与断点保留")
+                if cursor.get("frozen_scope"):
+                    pool = state["scope_codes"]
+                    if len(pool) != cursor["securities"] or digest(pool) != cursor["scope_hash"]:
+                        raise ValueError("融资融券本轮证券名单校验失败")
+                else:
+                    pool = await self.query.securities(codes)
+                    if cursor and cursor["scope_hash"] != digest(pool):
+                        # Old checkpoints only identify the ordered pool by its hash.
+                        # Archived heads can sometimes reconstruct that exact pool.
+                        previous = sorted(await self.query.latest_dates())
+                        if len(previous) == cursor["securities"] and digest(previous) == cursor["scope_hash"]:
+                            pool = previous
+                        else:
+                            if cursor["pages"]:
+                                await wait_for_archive(partial(self.confirmation.page_status, "tdx", JOB,
+                                    PROJECT, cursor["batch_id"], cursor["pages"]), retry_seconds=1)
+                            fresh = cursor.get("full_history", True)
+                            cursor = {}
                 if not cursor:
                     cursor = dict(
                         phase="fetch",
+                        full_history=fresh,
                         contract=CONTRACT,
                         scope_hash=digest(pool),
                         batch_id=uuid4().hex,
@@ -130,15 +146,39 @@ class MarginCollector:
                         securities=len(pool),
                         through=datetime.now(CHINA).date().isoformat(),
                     )
+                if not cursor.get("frozen_scope"):
+                    cursor = {**cursor, "frozen_scope": True}
+                    state = await self.ingest.advance_checkpoint(job_key=JOB, expected_revision=state["revision"],
+                                                               cursor=cursor, scope_codes=pool)
                 self.stats.update(status="collecting", error="", requests=0, total_units=len(pool))
-                pending = [(code, cursor["through"]) for code in pool[cursor["index"] :]]
+                pending = pool[cursor["index"] :]
+                # In-flight checkpoints from earlier releases retain the full snapshot contract.
+                anchors = {} if cursor.get("full_history", True) else await self.query.latest_dates()
+
+                async def fetch_unit(code, *, reservation):
+                    if code in anchors:
+                        recent = await self.fetch(code, limit=WINDOW, reservation=reservation)
+                        try:
+                            rows, observed = await recent.consume()
+                            anchor = anchors[code]
+                            if (anchor is None and not rows) or any(row[0] == anchor for row in rows):
+                                return rows, observed, True
+                        finally:
+                            recent.close()
+                    full = await self.fetch(code, reservation=reservation)
+                    async def consume_full():
+                        rows, observed = await full.consume()
+                        return rows, observed, False
+
+                    return DeferredResponse(full, consume_full)
+
                 async with prefetch_units(
-                    self, pending, self.fetch, url=URL, domains=("tdx.com.cn",), item_name="证券"
+                    self, pending, fetch_unit, url=URL, domains=("tdx.com.cn",), item_name="证券"
                 ) as reads:
                     async for number, read in reads:
                         stage = "source_validation"
-                        rows, observed = await read.resolve()
-                        code = pending[number][0]
+                        rows, observed, recent = await read.resolve()
+                        code = pending[number]
                         following = {
                             **cursor,
                             "pages": cursor["pages"] + 1,
@@ -158,8 +198,9 @@ class MarginCollector:
                             payload=dict(
                                 page=following["pages"],
                                 code=code,
-                                through=cursor["through"],
+                                through=observed.astimezone(CHINA).date().isoformat(),
                                 rows=pack(rows),
+                                **({"recent": True} if recent else {}),
                             ),
                         )
                         envelope = envelope.model_copy(
@@ -195,6 +236,7 @@ class MarginCollector:
                 retry_seconds=1,
             )
             cursor = {**cursor, "phase": "complete"}
+            cursor.pop("frozen_scope", None)
             await self.ingest.advance_checkpoint(
                 job_key=JOB, expected_revision=state["revision"], cursor=cursor
             )

@@ -33,6 +33,7 @@ def task_page(control, *, offset=0, limit=50, query='', source='', category='', 
     page = rows[offset:offset + limit]
     for row in page:
         if row['state'] == 'running':
+            row['routes'] = [kind for kind, count in control.route_activity.get(row['id'], {}).items() if count > 0]
             service = control.context.optional(control.definitions[row['id']].capability)
             progress = service.health() if service else {}
             row['progress'] = {key: progress.get(key) for key in (

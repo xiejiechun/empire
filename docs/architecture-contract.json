@@ -185,6 +185,18 @@
     "etf_fundamentals": {
       "kind": "business",
       "description": "ETF精确每日份额、净值和内容绑定覆盖"
+    },
+    "commodity": {
+      "kind": "business",
+      "description": "远航环球商品日终与盘中"
+    },
+    "pbc_buyout": {
+      "kind": "business",
+      "description": "央行买断式逆回购招标公告"
+    },
+    "fx678_calendar": {
+      "kind": "business",
+      "description": "汇通财经周历"
     }
   },
   "module_groups": [
@@ -492,9 +504,12 @@
         "empire.plugins.infra.http_safety",
         "empire.plugins.infra.mysql_store",
         "empire.plugins.infra.native_connections",
+        "empire.plugins.infra.proxy_endpoint",
         "empire.plugins.infra.proxy_index",
         "empire.plugins.infra.proxy_pool",
         "empire.plugins.infra.proxy_tunnel",
+        "empire.plugins.infra.rate_rules",
+        "empire.plugins.infra.router_auth",
         "empire.plugins.infra.query_order",
         "empire.plugins.infra.redis_store",
         "empire.plugins.infra.request_activity",
@@ -534,6 +549,7 @@
         "empire.contracts.request_retry",
         "empire.contracts.request_cost",
         "empire.contracts.security",
+        "empire.contracts.stock_factors",
         "empire.contracts.ui",
         "empire.contracts.listing_scope"
       ]
@@ -591,6 +607,7 @@
       "role": "pipeline",
       "modules": [
         "empire.plugins.pipeline.archive",
+        "empire.plugins.pipeline.archive_aggregate",
         "empire.plugins.pipeline.archive_metrics",
         "empire.plugins.pipeline.archive_queue",
         "empire.plugins.pipeline.archive_units",
@@ -867,6 +884,7 @@
       "reason": "共有来源协议及正常认证适配；业务采集、归档、查询由各功能独立实现",
       "modules": [
         "empire.sources.tdx_unlock",
+        "empire.sources.tdx_timeout",
         "empire.sources.security_identity",
         "empire.sources.yuanhang_auth",
         "empire.sources.yuanhang_client",
@@ -999,6 +1017,17 @@
         "empire.desktop_bridge.preview_catalog",
         "empire.desktop_bridge.preview_fields",
         "empire.desktop_bridge.preview_presentation"
+      ]
+    },
+    {
+      "owner": "yuanhang",
+      "role": "collector_support",
+      "reason": "向使用远航行情的采集器提供统一认证执行入口，复用节点选择、退避和连接身份",
+      "public_symbols": [
+        "authenticated"
+      ],
+      "modules": [
+        "empire.features.yuanhang.authenticated"
       ]
     },
     {
@@ -1425,6 +1454,7 @@
       "owner": "adjustment",
       "reason": "独立只读复权计算；调用方同一RR连接贯穿输入与证明读取",
       "roles": {
+        "api": "api",
         "bundle": "composition",
         "contract": "contract",
         "query": "query",
@@ -1673,6 +1703,14 @@
         "reading": "query",
         "market": "query",
         "next_session": "query",
+        "chart": "query",
+        "screener": "query",
+        "factor_research": "query",
+        "study_quotes": "query",
+        "volume_comparison": "query",
+        "breadth": "query",
+        "factor_formula": "query",
+        "forward_prices": "query",
         "ui": "ui",
         "views": "ui",
         "sectors": "query",
@@ -1770,6 +1808,20 @@
         "query": "query",
         "ui": "ui",
         "concentration": "query",
+        "index_events": "query",
+        "cycle_prices": "query",
+        "viewpoint": "query",
+        "thematic": "query",
+        "overseas": "query",
+        "overseas_mapping": "query",
+        "overseas_pair": "query",
+        "overseas_opportunities": "query",
+        "overseas_replay": "query",
+        "theme_reference": "contract",
+        "theme_history": "query",
+        "theme_investment": "query",
+        "enso_episodes": "query",
+        "enso_returns": "query",
         "fx": "query",
         "intraday": "query",
         "configured": "query",
@@ -1781,6 +1833,7 @@
       "owner": "fx",
       "reason": "实时最新值与日线分离，共享下载入队归档",
       "roles": {
+        "chart": "source_adapter",
         "verification": "collector_support",
         "__init__": "contract",
         "bundle": "composition",
@@ -1852,6 +1905,89 @@
         "adjustment_query": "query",
         "adjustment_read": "query",
         "adjustment_source": "parser"
+      }
+    },
+    {
+      "prefix": "empire.features.commodity",
+      "owner": "commodity",
+      "reason": "商品身份及快照、原生价格和归档的业务所有者",
+      "roles": {
+        "__init__": "contract",
+        "bundle": "composition",
+        "contract": "contract",
+        "native": "source_adapter",
+        "dataset": "dataset",
+        "collector": "collector",
+        "latest": "query",
+        "query": "query",
+        "ui": "ui"
+      }
+    },
+    {
+      "prefix": "empire.features.world_index",
+      "owner": "commodity",
+      "reason": "远航原生市场行情采集及归档共享业务",
+      "roles": {
+        "__init__": "contract",
+        "contract": "contract",
+        "bundle": "composition",
+        "ui": "ui",
+        "dataset": "dataset",
+        "tasks": "collector"
+      }
+    },
+    {
+      "prefix": "empire.features.repo_market",
+      "owner": "commodity",
+      "reason": "远航原生市场行情采集及归档共享业务",
+      "roles": {
+        "__init__": "contract",
+        "contract": "contract",
+        "bundle": "composition",
+        "ui": "ui",
+        "dataset": "dataset",
+        "tasks": "collector"
+      }
+    },
+    {
+      "prefix": "empire.features.pbc_buyout",
+      "owner": "pbc_buyout",
+      "reason": "央行买断式逆回购招标公告",
+      "roles": {
+        "__init__": "contract",
+        "source": "parser",
+        "dataset": "dataset",
+        "collector": "collector",
+        "bundle": "composition",
+        "query": "query"
+      }
+    },
+    {
+      "prefix": "empire.features.fx678_calendar",
+      "owner": "fx678_calendar",
+      "reason": "汇通财经周历",
+      "roles": {
+        "__init__": "contract",
+        "source": "parser",
+        "dataset": "dataset",
+        "collector": "collector",
+        "bundle": "composition",
+        "query": "query",
+        "chart": "query"
+      }
+    },
+    {
+      "prefix": "empire.features.us_ai",
+      "owner": "commodity",
+      "reason": "远航原生市场行情采集及归档共享业务",
+      "roles": {
+        "api": "api",
+        "__init__": "contract",
+        "contract": "contract",
+        "bundle": "composition",
+        "ui": "ui",
+        "dataset": "dataset",
+        "tasks": "collector"
       }
     }
   ],

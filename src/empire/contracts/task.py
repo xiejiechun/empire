@@ -1,6 +1,16 @@
 """Recommended initial schedules; saved user policies always take precedence."""
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+
+
+def normalize_daily_time(value: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError("每日时间须为 HH:MM")
+    times = value.split(",")
+    if any(not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", slot) for slot in times):
+        raise ValueError("每日时间须为 HH:MM，多项以逗号分隔")
+    return ",".join(sorted(set(times)))
 
 
 @dataclass(frozen=True)

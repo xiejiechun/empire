@@ -83,7 +83,7 @@ def test_runtime_refuses_old_schema_but_explicit_migration_preserves_existing_va
     with pytest.raises(ValueError, match="显式迁移"):
         validate_settings(old)
     migrated = migration.upgrade_download_settings(old)
-    assert migrated == {**old, "planned_exit_devices": 100, "max_parallel_downloads": 128}
+    assert migrated == {**old, "planned_exit_devices": 100, "max_parallel_downloads": 128, "mysql_read_workers": 4}
     assert len(old) == 9
 
 

@@ -1,38 +1,137 @@
 [
   {
+    "path": "semantic.plugins.infra.proxy_pool.requires",
+    "before": [
+      "redis.store"
+    ],
+    "after": [
+      "redis.store",
+      "mysql.store"
+    ],
+    "design": "docs/proxy-collection.md",
+    "tests": [
+      "tests/test_proxy_pool.py",
+      "tests/integration/test_proxy_connection_reuse.py"
+    ]
+  },
+  {
     "path": "semantic.plugins.collector.ths_industries.requires",
-    "before": ["http.fetch", "ingest.publish", "industries.query", "archive.confirmation", "collection.records"],
-    "after": ["http.fetch", "ingest.publish", "industries.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "before": [
+      "http.fetch",
+      "ingest.publish",
+      "industries.query",
+      "archive.confirmation",
+      "collection.records"
+    ],
+    "after": [
+      "http.fetch",
+      "ingest.publish",
+      "industries.query",
+      "archive.confirmation",
+      "collection.records",
+      "dataset.catalog"
+    ],
     "design": "docs/download-resources.md",
-    "tests": ["tests/test_source_compute.py", "tests/test_ths_industries.py"]
+    "tests": [
+      "tests/test_source_compute.py",
+      "tests/test_ths_industries.py"
+    ]
   },
   {
     "path": "semantic.plugins.collector.ths_balance.requires",
-    "before": ["http.fetch", "ingest.publish", "balance.query", "archive.confirmation", "collection.records"],
-    "after": ["http.fetch", "ingest.publish", "balance.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "before": [
+      "http.fetch",
+      "ingest.publish",
+      "balance.query",
+      "archive.confirmation",
+      "collection.records"
+    ],
+    "after": [
+      "http.fetch",
+      "ingest.publish",
+      "balance.query",
+      "archive.confirmation",
+      "collection.records",
+      "dataset.catalog"
+    ],
     "design": "docs/download-resources.md",
-    "tests": ["tests/test_source_compute.py", "tests/integration/test_financial_archive.py"]
+    "tests": [
+      "tests/test_source_compute.py",
+      "tests/integration/test_financial_archive.py"
+    ]
   },
   {
     "path": "semantic.plugins.collector.ths_cashflow.requires",
-    "before": ["http.fetch", "ingest.publish", "cashflow.query", "archive.confirmation", "collection.records"],
-    "after": ["http.fetch", "ingest.publish", "cashflow.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "before": [
+      "http.fetch",
+      "ingest.publish",
+      "cashflow.query",
+      "archive.confirmation",
+      "collection.records"
+    ],
+    "after": [
+      "http.fetch",
+      "ingest.publish",
+      "cashflow.query",
+      "archive.confirmation",
+      "collection.records",
+      "dataset.catalog"
+    ],
     "design": "docs/download-resources.md",
-    "tests": ["tests/test_source_compute.py", "tests/integration/test_financial_archive.py"]
+    "tests": [
+      "tests/test_source_compute.py",
+      "tests/integration/test_financial_archive.py"
+    ]
   },
   {
     "path": "semantic.plugins.collector.ths_holders.requires",
-    "before": ["http.fetch", "ingest.publish", "top_holders.query", "float_holders.query", "bond_holders.query", "archive.confirmation", "collection.records"],
-    "after": ["http.fetch", "ingest.publish", "top_holders.query", "float_holders.query", "bond_holders.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "before": [
+      "http.fetch",
+      "ingest.publish",
+      "top_holders.query",
+      "float_holders.query",
+      "bond_holders.query",
+      "archive.confirmation",
+      "collection.records"
+    ],
+    "after": [
+      "http.fetch",
+      "ingest.publish",
+      "top_holders.query",
+      "float_holders.query",
+      "bond_holders.query",
+      "archive.confirmation",
+      "collection.records",
+      "dataset.catalog"
+    ],
     "design": "docs/download-resources.md",
-    "tests": ["tests/test_source_compute.py", "tests/integration/test_holder_run_outcome.py"]
+    "tests": [
+      "tests/test_source_compute.py",
+      "tests/integration/test_holder_run_outcome.py"
+    ]
   },
   {
     "path": "semantic.plugins.collector.ths_income.requires",
-    "before": ["http.fetch", "ingest.publish", "income.query", "archive.confirmation", "collection.records"],
-    "after": ["http.fetch", "ingest.publish", "income.query", "archive.confirmation", "collection.records", "dataset.catalog"],
+    "before": [
+      "http.fetch",
+      "ingest.publish",
+      "income.query",
+      "archive.confirmation",
+      "collection.records"
+    ],
+    "after": [
+      "http.fetch",
+      "ingest.publish",
+      "income.query",
+      "archive.confirmation",
+      "collection.records",
+      "dataset.catalog"
+    ],
     "design": "docs/download-resources.md",
-    "tests": ["tests/test_source_compute.py", "tests/integration/test_financial_archive.py"]
+    "tests": [
+      "tests/test_source_compute.py",
+      "tests/integration/test_financial_archive.py"
+    ]
   },
   {
     "tests": [
@@ -480,7 +579,7 @@
         "plugins": {
           "collector.tdx_margin": {
             "autostart": true,
-            "description": "每股一次10000条完整历史响应",
+            "description": "普通采集每股最近30条，首次及重新采集核验完整历史",
             "id": "collector.tdx_margin",
             "name": "个股融资融券采集",
             "provides": [
@@ -514,11 +613,11 @@
             "default_enabled": true,
             "default_schedule": {
               "daily_time": "19:30",
-              "description": "每天北京时间19:30完整核验，每股一个响应；不重叠。",
+              "description": "每天北京时间19:30更新近期融资融券记录；不重叠。",
               "interval_seconds": 86400,
               "mode": "daily"
             },
-            "description": "每股一次10000条完整历史；融资、融券与页面派生指标",
+            "description": "每股最近30条；首次及重新采集核验完整历史",
             "fresh_description": "重新从第一只证券核验全部历史；未完成入队轮次先确认归档。",
             "id": "tdx-margin",
             "interval_seconds": 86400,
@@ -968,6 +1067,22 @@
               "redis.store"
             ]
           },
+          "collector.eastmoney_graymarket_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.eastmoney_graymarket_live",
+            "name": "明盘暗盘资金榜盘中采样",
+            "provides": [
+              "collector.eastmoney_graymarket_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "graymarket.query",
+              "collection.records",
+              "redis.store"
+            ]
+          },
           "data.graymarket": {
             "autostart": true,
             "description": "完整日榜与证券日期范围查询",
@@ -998,19 +1113,39 @@
             "default_enabled": true,
             "default_schedule": {
               "daily_time": "18:00",
-              "description": "盘中每轮结束60秒后采入Redis；15:30后归档日榜并有界补缺。",
+              "description": "每轮结束等待60秒；15:30后归档日榜并有界补缺。",
               "interval_seconds": 60,
               "mode": "interval"
             },
-            "description": "盘中Redis快照；收盘近期复核及2026-05-11起历史补缺",
-            "fresh_description": "盘中重新采样；收盘重新核验近三个交易日，历史缺口由后续轮次补齐。",
+            "description": "收盘近期复核及2026-05-11起历史补缺",
+            "fresh_description": "收盘重新核验近三个交易日，历史缺口由后续轮次补齐。",
             "id": "eastmoney-graymarket",
             "interval_seconds": 86400,
-            "name": "明盘暗盘资金榜",
+            "name": "明盘暗盘资金榜（日终）",
             "parallel_downloads": true,
             "rate_group": "eastmoney",
             "source_name": "东方财富",
             "unit_name": "个日期"
+          },
+          "eastmoney-graymarket-live": {
+            "capability": "collector.eastmoney_graymarket_live",
+            "category": "资金流向",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "盘中每轮结束等待60秒。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "交易日盘中完整资金榜变化快照，仅保存于Redis。",
+            "fresh_description": "盘中重新采样当天完整资金榜。",
+            "id": "eastmoney-graymarket-live",
+            "interval_seconds": 86400,
+            "name": "明盘暗盘资金榜（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "eastmoney",
+            "source_name": "东方财富",
+            "unit_name": "份快照"
           }
         },
         "datasets": {
@@ -1027,6 +1162,7 @@
             },
             "mode": "incremental",
             "projects": {
+              "eastmoney-graymarket-live-v1": "eastmoney-graymarket-live",
               "eastmoney-graymarket-v1": "eastmoney-graymarket"
             },
             "schema_version": 1,
@@ -1071,6 +1207,10 @@
             "module": "empire.features.graymarket.collector",
             "qualname": "GraymarketCollector"
           },
+          "collector.eastmoney_graymarket_live": {
+            "module": "empire.features.graymarket.collector",
+            "qualname": "GraymarketCollector"
+          },
           "data.graymarket": {
             "module": "empire.features.graymarket.query",
             "qualname": "GraymarketDataPlugin"
@@ -1097,15 +1237,18 @@
         "plugins": [
           "data.graymarket",
           "collector.eastmoney_graymarket",
+          "collector.eastmoney_graymarket_live",
           "ui.graymarket"
         ],
         "startup": [
           "data.graymarket",
           "collector.eastmoney_graymarket",
+          "collector.eastmoney_graymarket_live",
           "ui.graymarket"
         ],
         "tasks": [
-          "eastmoney-graymarket"
+          "eastmoney-graymarket",
+          "eastmoney-graymarket-live"
         ],
         "datasets": [
           "eastmoney_graymarket_v1"
@@ -1181,7 +1324,9 @@
               "ingest.publish",
               "fx.daily.query",
               "archive.confirmation",
-              "collection.records"
+              "collection.records",
+              "yuanhang.identity",
+              "dataset.catalog"
             ]
           },
           "ui.fx": {
@@ -1210,7 +1355,7 @@
             "fresh_description": "重新采样最新值，不生成历史快照。",
             "id": "ths-fx-live",
             "interval_seconds": 86400,
-            "name": "汇率实时行情",
+            "name": "汇率行情（盘中）",
             "parallel_downloads": true,
             "rate_group": "ths",
             "source_name": "同花顺远航版",
@@ -1230,7 +1375,7 @@
             "fresh_description": "重新核验全部来源年份，接收较早历史修订；不删除来源范围外数据。",
             "id": "ths-fx-daily",
             "interval_seconds": 86400,
-            "name": "汇率历史日线",
+            "name": "汇率行情（日终）",
             "parallel_downloads": true,
             "rate_group": "ths",
             "source_name": "同花顺远航版",
@@ -2221,6 +2366,7 @@
       "ui.market_margin",
       "data.graymarket",
       "collector.eastmoney_graymarket",
+      "collector.eastmoney_graymarket_live",
       "ui.graymarket",
       "data.fx_latest",
       "data.fx_daily",
@@ -2255,6 +2401,16 @@
       "ui.etf_fundamentals",
       "data.etf_adjustments",
       "collector.ttjj_etf_adjustments",
+      "data.commodity_daily",
+      "data.commodity_latest",
+      "collector.commodity_daily",
+      "collector.commodity_live",
+      "ui.commodity",
+      "data.world_index_daily",
+      "data.world_index_latest",
+      "collector.world_index_daily",
+      "collector.world_index_live",
+      "ui.world_index",
       "data.yuanhang_limits",
       "collector.yuanhang_limits_limit_up_pool",
       "collector.yuanhang_limits_sprint_limit_up",
@@ -2262,11 +2418,30 @@
       "collector.yuanhang_limits_open_limit_up_pool",
       "collector.yuanhang_limits_limit_down_pool",
       "collector.yuanhang_limits_reason",
+      "collector.yuanhang_limits_limit_up_pool_live",
+      "collector.yuanhang_limits_sprint_limit_up_live",
+      "collector.yuanhang_limits_connect_broad_pool_live",
+      "collector.yuanhang_limits_open_limit_up_pool_live",
+      "collector.yuanhang_limits_limit_down_pool_live",
       "ui.yuanhang_limits",
       "data.market_review",
       "ui.market_review",
+      "data.fx678_calendar",
       "data.observation_calendar",
       "ui.observation_calendar",
+      "data.repo_market_daily",
+      "data.repo_market_latest",
+      "collector.repo_market_daily",
+      "collector.repo_market_live",
+      "ui.repo_market",
+      "data.pbc_buyout",
+      "collector.pbc_buyout",
+      "collector.fx678_calendar",
+      "data.us_ai_daily",
+      "data.us_ai_latest",
+      "collector.us_ai_daily",
+      "collector.us_ai_live",
+      "ui.us_ai",
       "data.preparation",
       "ui.preparation"
     ],
@@ -2865,7 +3040,7 @@
             },
             "order": 40302,
             "source": "同花顺远航版",
-            "title": "ETF最新行情",
+            "title": "ETF行情（盘中）",
             "top_level": false
           },
           "yuanhang_etf_prices": {
@@ -2894,7 +3069,7 @@
             },
             "order": 40301,
             "source": "同花顺远航版",
-            "title": "ETF日K",
+            "title": "ETF行情（日终）",
             "top_level": false
           },
           "yuanhang_etfs": {
@@ -2941,7 +3116,7 @@
             "fresh_description": "重新采样一次，仅替换完整合法的Redis最新结果，不生成盘中历史。",
             "id": "ths-yuanhang-etf-latest",
             "interval_seconds": 86400,
-            "name": "ETF最新行情",
+            "name": "ETF行情（盘中）",
             "parallel_downloads": true,
             "rate_group": "ths_yuanhang",
             "source_name": "同花顺远航版",
@@ -2961,7 +3136,7 @@
             "fresh_description": "重新核验所选ETF全部来源历史，保留范围外历史。",
             "id": "ths-yuanhang-etf-prices",
             "interval_seconds": 86400,
-            "name": "ETF日K",
+            "name": "ETF行情（日终）",
             "parallel_downloads": true,
             "rate_group": "ths_yuanhang",
             "source_name": "同花顺远航版",
@@ -3564,6 +3739,484 @@
     ]
   },
   {
+    "path": "additive.commodity",
+    "before": null,
+    "after": {
+      "semantic": {
+        "plugins": {
+          "data.commodity_daily": {
+            "autostart": true,
+            "description": "",
+            "id": "data.commodity_daily",
+            "name": "环球商品日线查询",
+            "provides": [
+              "commodity.daily.query"
+            ],
+            "requires": [
+              "mysql.store"
+            ]
+          },
+          "data.commodity_latest": {
+            "autostart": true,
+            "description": "",
+            "id": "data.commodity_latest",
+            "name": "环球商品盘中查询",
+            "provides": [
+              "commodity.latest.query"
+            ],
+            "requires": [
+              "redis.store"
+            ]
+          },
+          "collector.commodity_daily": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.commodity_daily",
+            "name": "环球商品日终",
+            "provides": [
+              "collector.commodity_daily"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "commodity.daily.query",
+              "archive.confirmation",
+              "dataset.catalog"
+            ]
+          },
+          "collector.commodity_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.commodity_live",
+            "name": "环球商品盘中",
+            "provides": [
+              "collector.commodity_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "commodity.latest.query"
+            ]
+          },
+          "ui.commodity": {
+            "autostart": true,
+            "description": "",
+            "id": "ui.commodity",
+            "name": "环球商品行情浏览",
+            "provides": [
+              "ui.pages.commodity"
+            ],
+            "requires": []
+          }
+        },
+        "datasets": {
+          "yuanhang_commodity_daily_v1": {
+            "datasets": [
+              "yuanhang.commodity.daily"
+            ],
+            "fingerprint_version": {
+              "observed_index": 0,
+              "parts": [
+                "utc"
+              ],
+              "source_indices": []
+            },
+            "mode": "incremental",
+            "projects": {
+              "ths-commodity-daily-v1": "ths-commodity-daily",
+              "ths-commodity-live-v1": "ths-commodity-live"
+            },
+            "schema_version": 1,
+            "stale_outcome": "complete"
+          }
+        },
+        "tasks": {
+          "ths-commodity-daily": {
+            "capability": "collector.commodity_daily",
+            "category": "商品数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "09:00",
+              "description": "北京时间09:00补历史并核对近期修订。",
+              "interval_seconds": 86400,
+              "mode": "daily"
+            },
+            "description": "九个环球商品的已结束远航原生日K",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-commodity-daily",
+            "interval_seconds": 86400,
+            "name": "环球商品行情（日终）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "个品种"
+          },
+          "ths-commodity-live": {
+            "capability": "collector.commodity_live",
+            "category": "商品数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "每轮结束60秒后采样，Redis只留最新值。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "五个原生市场的九项商品完整快照",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-commodity-live",
+            "interval_seconds": 86400,
+            "name": "环球商品行情（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "个品种"
+          }
+        },
+        "pages": {
+          "commodity": {
+            "cache_policy": "lru",
+            "catalogued": true,
+            "category": "商品数据",
+            "database_tables": [
+              "commodity_daily_price",
+              "commodity_price_year"
+            ],
+            "description": "九品种远航日K与盘中快照",
+            "group": "数据浏览",
+            "id": "commodity",
+            "management": {
+              "context": {
+                "day": "",
+                "end": "",
+                "event_key": "",
+                "index_code": "",
+                "source": "",
+                "start": "",
+                "task_id": "ths-commodity-daily",
+                "unified_code": ""
+              },
+              "page_id": "collection"
+            },
+            "order": 54,
+            "source": "同花顺远航版",
+            "title": "环球商品行情",
+            "top_level": false
+          }
+        }
+      },
+      "bindings": {
+        "plugins": {
+          "data.commodity_daily": {
+            "module": "empire.features.commodity.query",
+            "qualname": "PriceQuery"
+          },
+          "data.commodity_latest": {
+            "module": "empire.features.commodity.latest",
+            "qualname": "LatestQuery"
+          },
+          "collector.commodity_daily": {
+            "module": "empire.features.commodity.collector",
+            "qualname": "DailyCollector"
+          },
+          "collector.commodity_live": {
+            "module": "empire.features.commodity.collector",
+            "qualname": "LiveCollector"
+          },
+          "ui.commodity": {
+            "module": "empire.features.commodity.ui",
+            "qualname": "CommodityUiPlugin"
+          }
+        },
+        "datasets": {
+          "yuanhang_commodity_daily_v1": {
+            "module": "empire.features.commodity.dataset",
+            "qualname": ""
+          }
+        },
+        "pages": {
+          "commodity": {
+            "module": "empire.features.commodity.ui",
+            "qualname": "CommodityUiPlugin"
+          }
+        }
+      },
+      "order": {
+        "plugins": [
+          "data.commodity_daily",
+          "data.commodity_latest",
+          "collector.commodity_daily",
+          "collector.commodity_live",
+          "ui.commodity"
+        ],
+        "startup": [
+          "data.commodity_daily",
+          "data.commodity_latest",
+          "collector.commodity_daily",
+          "collector.commodity_live",
+          "ui.commodity"
+        ],
+        "tasks": [
+          "ths-commodity-daily",
+          "ths-commodity-live"
+        ],
+        "datasets": [
+          "yuanhang_commodity_daily_v1"
+        ],
+        "pages": [
+          "commodity"
+        ]
+      }
+    },
+    "design": "docs/yuanhang-commodity.md",
+    "tests": [
+      "tests/test_commodity.py",
+      "tests/integration/test_commodity_pipeline.py"
+    ]
+  },
+  {
+    "path": "additive.world_index",
+    "before": null,
+    "design": "docs/yuanhang-world-indices.md",
+    "tests": [
+      "tests/test_world_index.py",
+      "tests/integration/test_world_index_pipeline.py"
+    ],
+    "after": {
+      "semantic": {
+        "plugins": {
+          "collector.world_index_daily": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.world_index_daily",
+            "name": "环球指数日终",
+            "provides": [
+              "collector.world_index_daily"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "world_index.daily.query",
+              "archive.confirmation",
+              "dataset.catalog"
+            ]
+          },
+          "collector.world_index_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.world_index_live",
+            "name": "环球指数盘中",
+            "provides": [
+              "collector.world_index_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "world_index.latest.query"
+            ]
+          },
+          "data.world_index_daily": {
+            "autostart": true,
+            "description": "",
+            "id": "data.world_index_daily",
+            "name": "环球指数日线查询",
+            "provides": [
+              "world_index.daily.query"
+            ],
+            "requires": [
+              "mysql.store"
+            ]
+          },
+          "data.world_index_latest": {
+            "autostart": true,
+            "description": "",
+            "id": "data.world_index_latest",
+            "name": "环球指数盘中查询",
+            "provides": [
+              "world_index.latest.query"
+            ],
+            "requires": [
+              "redis.store"
+            ]
+          },
+          "ui.world_index": {
+            "autostart": true,
+            "description": "",
+            "id": "ui.world_index",
+            "name": "环球指数行情浏览",
+            "provides": [
+              "ui.pages.world_index"
+            ],
+            "requires": []
+          }
+        },
+        "datasets": {
+          "yuanhang_world_index_daily_v1": {
+            "datasets": [
+              "yuanhang.world_index.daily"
+            ],
+            "fingerprint_version": {
+              "observed_index": 0,
+              "parts": [
+                "utc"
+              ],
+              "source_indices": []
+            },
+            "mode": "incremental",
+            "projects": {
+              "ths-world-index-daily-v1": "ths-world-index-daily",
+              "ths-world-index-live-v1": "ths-world-index-live"
+            },
+            "schema_version": 1,
+            "stale_outcome": "complete"
+          }
+        },
+        "tasks": {
+          "ths-world-index-daily": {
+            "capability": "collector.world_index_daily",
+            "category": "指数数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "09:00",
+              "description": "北京时间09:00补历史并核对近期修订。",
+              "interval_seconds": 86400,
+              "mode": "daily"
+            },
+            "description": "四个地区28项指数及连续合约的已结束远航原生日K",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-world-index-daily",
+            "interval_seconds": 86400,
+            "name": "环球指数行情（日终）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "个品种"
+          },
+          "ths-world-index-live": {
+            "capability": "collector.world_index_live",
+            "category": "指数数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "每轮结束60秒后采样，Redis只留最新值。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "三个原生市场的24项指数完整快照",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-world-index-live",
+            "interval_seconds": 86400,
+            "name": "环球指数行情（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "个品种"
+          }
+        },
+        "pages": {
+          "world_index": {
+            "cache_policy": "lru",
+            "catalogued": true,
+            "category": "指数数据",
+            "database_tables": [
+              "world_index_daily_price",
+              "world_index_price_year"
+            ],
+            "description": "28项远航日K与24项盘中快照",
+            "group": "数据浏览",
+            "id": "world_index",
+            "management": {
+              "context": {
+                "day": "",
+                "end": "",
+                "event_key": "",
+                "index_code": "",
+                "source": "",
+                "start": "",
+                "task_id": "ths-world-index-daily",
+                "unified_code": ""
+              },
+              "page_id": "collection"
+            },
+            "order": 55,
+            "source": "同花顺远航版",
+            "title": "环球指数行情",
+            "top_level": false
+          }
+        }
+      },
+      "bindings": {
+        "plugins": {
+          "collector.world_index_daily": {
+            "module": "empire.features.world_index.tasks",
+            "qualname": "DailyCollector"
+          },
+          "collector.world_index_live": {
+            "module": "empire.features.world_index.tasks",
+            "qualname": "LiveCollector"
+          },
+          "data.world_index_daily": {
+            "module": "empire.features.world_index.tasks",
+            "qualname": "PriceQuery"
+          },
+          "data.world_index_latest": {
+            "module": "empire.features.world_index.tasks",
+            "qualname": "LatestQuery"
+          },
+          "ui.world_index": {
+            "module": "empire.features.world_index.ui",
+            "qualname": "WorldIndexUiPlugin"
+          }
+        },
+        "datasets": {
+          "yuanhang_world_index_daily_v1": {
+            "module": "empire.features.world_index.dataset",
+            "qualname": ""
+          }
+        },
+        "pages": {
+          "world_index": {
+            "module": "empire.features.world_index.ui",
+            "qualname": "WorldIndexUiPlugin"
+          }
+        }
+      },
+      "order": {
+        "plugins": [
+          "data.world_index_daily",
+          "data.world_index_latest",
+          "collector.world_index_daily",
+          "collector.world_index_live",
+          "ui.world_index"
+        ],
+        "startup": [
+          "data.world_index_daily",
+          "data.world_index_latest",
+          "collector.world_index_daily",
+          "collector.world_index_live",
+          "ui.world_index"
+        ],
+        "tasks": [
+          "ths-world-index-daily",
+          "ths-world-index-live"
+        ],
+        "datasets": [
+          "yuanhang_world_index_daily_v1"
+        ],
+        "pages": [
+          "world_index"
+        ]
+      }
+    }
+  },
+  {
     "path": "additive.yuanhang_limits",
     "before": null,
     "after": {
@@ -3580,9 +4233,26 @@
             "requires": [
               "http.fetch",
               "ingest.publish",
-              "archive.confirmation",
               "collection.records",
-              "yuanhang.limits.query"
+              "yuanhang.limits.query",
+              "redis.store",
+              "archive.confirmation"
+            ]
+          },
+          "collector.yuanhang_limits_connect_broad_pool_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.yuanhang_limits_connect_broad_pool_live",
+            "name": "远航涨停分析 connect_broad_pool",
+            "provides": [
+              "collector.yuanhang_limits_connect_broad_pool_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "collection.records",
+              "yuanhang.limits.query",
+              "redis.store"
             ]
           },
           "collector.yuanhang_limits_limit_down_pool": {
@@ -3596,9 +4266,26 @@
             "requires": [
               "http.fetch",
               "ingest.publish",
-              "archive.confirmation",
               "collection.records",
-              "yuanhang.limits.query"
+              "yuanhang.limits.query",
+              "redis.store",
+              "archive.confirmation"
+            ]
+          },
+          "collector.yuanhang_limits_limit_down_pool_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.yuanhang_limits_limit_down_pool_live",
+            "name": "远航涨停分析 limit_down_pool",
+            "provides": [
+              "collector.yuanhang_limits_limit_down_pool_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "collection.records",
+              "yuanhang.limits.query",
+              "redis.store"
             ]
           },
           "collector.yuanhang_limits_limit_up_pool": {
@@ -3612,9 +4299,26 @@
             "requires": [
               "http.fetch",
               "ingest.publish",
-              "archive.confirmation",
               "collection.records",
-              "yuanhang.limits.query"
+              "yuanhang.limits.query",
+              "redis.store",
+              "archive.confirmation"
+            ]
+          },
+          "collector.yuanhang_limits_limit_up_pool_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.yuanhang_limits_limit_up_pool_live",
+            "name": "远航涨停分析 limit_up_pool",
+            "provides": [
+              "collector.yuanhang_limits_limit_up_pool_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "collection.records",
+              "yuanhang.limits.query",
+              "redis.store"
             ]
           },
           "collector.yuanhang_limits_open_limit_up_pool": {
@@ -3628,9 +4332,26 @@
             "requires": [
               "http.fetch",
               "ingest.publish",
-              "archive.confirmation",
               "collection.records",
-              "yuanhang.limits.query"
+              "yuanhang.limits.query",
+              "redis.store",
+              "archive.confirmation"
+            ]
+          },
+          "collector.yuanhang_limits_open_limit_up_pool_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.yuanhang_limits_open_limit_up_pool_live",
+            "name": "远航涨停分析 open_limit_up_pool",
+            "provides": [
+              "collector.yuanhang_limits_open_limit_up_pool_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "collection.records",
+              "yuanhang.limits.query",
+              "redis.store"
             ]
           },
           "collector.yuanhang_limits_reason": {
@@ -3644,9 +4365,9 @@
             "requires": [
               "http.fetch",
               "ingest.publish",
-              "archive.confirmation",
               "collection.records",
-              "yuanhang.limits.query"
+              "yuanhang.limits.query",
+              "archive.confirmation"
             ]
           },
           "collector.yuanhang_limits_sprint_limit_up": {
@@ -3660,9 +4381,26 @@
             "requires": [
               "http.fetch",
               "ingest.publish",
-              "archive.confirmation",
               "collection.records",
-              "yuanhang.limits.query"
+              "yuanhang.limits.query",
+              "redis.store",
+              "archive.confirmation"
+            ]
+          },
+          "collector.yuanhang_limits_sprint_limit_up_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.yuanhang_limits_sprint_limit_up_live",
+            "name": "远航涨停分析 sprint_limit_up",
+            "provides": [
+              "collector.yuanhang_limits_sprint_limit_up_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "collection.records",
+              "yuanhang.limits.query",
+              "redis.store"
             ]
           },
           "data.yuanhang_limits": {
@@ -3702,6 +4440,7 @@
             },
             "mode": "incremental",
             "projects": {
+              "ths-yuanhang-connect-broad-pool-live-v1": "ths-yuanhang-connect-broad-pool-live",
               "ths-yuanhang-connect-broad-pool-v1": "ths-yuanhang-connect-broad-pool"
             },
             "schema_version": 1,
@@ -3720,6 +4459,7 @@
             },
             "mode": "incremental",
             "projects": {
+              "ths-yuanhang-limit-down-pool-live-v1": "ths-yuanhang-limit-down-pool-live",
               "ths-yuanhang-limit-down-pool-v1": "ths-yuanhang-limit-down-pool"
             },
             "schema_version": 1,
@@ -3738,6 +4478,7 @@
             },
             "mode": "incremental",
             "projects": {
+              "ths-yuanhang-limit-up-pool-live-v1": "ths-yuanhang-limit-up-pool-live",
               "ths-yuanhang-limit-up-pool-v1": "ths-yuanhang-limit-up-pool"
             },
             "schema_version": 1,
@@ -3756,6 +4497,7 @@
             },
             "mode": "incremental",
             "projects": {
+              "ths-yuanhang-open-limit-up-pool-live-v1": "ths-yuanhang-open-limit-up-pool-live",
               "ths-yuanhang-open-limit-up-pool-v1": "ths-yuanhang-open-limit-up-pool"
             },
             "schema_version": 1,
@@ -3792,6 +4534,7 @@
             },
             "mode": "incremental",
             "projects": {
+              "ths-yuanhang-sprint-limit-up-live-v1": "ths-yuanhang-sprint-limit-up-live",
               "ths-yuanhang-sprint-limit-up-v1": "ths-yuanhang-sprint-limit-up"
             },
             "schema_version": 1,
@@ -3837,7 +4580,7 @@
             "default_enabled": true,
             "default_schedule": {
               "daily_time": "18:00",
-              "description": "盘中每轮结束60秒后采样，仅Redis变化快照；15:30后核验日终并归档。",
+              "description": "15:30后核验日终并归档，每轮结束等待60秒。",
               "interval_seconds": 60,
               "mode": "interval"
             },
@@ -3845,11 +4588,31 @@
             "fresh_description": "重新核验最近10交易日；历史缺口由本项目后续有界轮次补齐。",
             "id": "ths-yuanhang-connect-broad-pool",
             "interval_seconds": 86400,
-            "name": "连板池",
+            "name": "连板池（日终）",
             "parallel_downloads": true,
             "rate_group": "ths_yuanhang",
             "source_name": "同花顺远航版",
             "unit_name": "个单元"
+          },
+          "ths-yuanhang-connect-broad-pool-live": {
+            "capability": "collector.yuanhang_limits_connect_broad_pool_live",
+            "category": "涨跌停分析",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "盘中每轮结束等待60秒。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "交易日盘中完整池变化快照，仅保存于Redis。",
+            "fresh_description": "盘中重新采样当天完整池。",
+            "id": "ths-yuanhang-connect-broad-pool-live",
+            "interval_seconds": 86400,
+            "name": "连板池（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "份快照"
           },
           "ths-yuanhang-limit-down-pool": {
             "capability": "collector.yuanhang_limits_limit_down_pool",
@@ -3857,7 +4620,7 @@
             "default_enabled": true,
             "default_schedule": {
               "daily_time": "18:00",
-              "description": "盘中每轮结束60秒后采样，仅Redis变化快照；15:30后核验日终并归档。",
+              "description": "15:30后核验日终并归档，每轮结束等待60秒。",
               "interval_seconds": 60,
               "mode": "interval"
             },
@@ -3865,11 +4628,31 @@
             "fresh_description": "重新核验最近10交易日；历史缺口由本项目后续有界轮次补齐。",
             "id": "ths-yuanhang-limit-down-pool",
             "interval_seconds": 86400,
-            "name": "跌停板",
+            "name": "跌停板（日终）",
             "parallel_downloads": true,
             "rate_group": "ths_yuanhang",
             "source_name": "同花顺远航版",
             "unit_name": "个单元"
+          },
+          "ths-yuanhang-limit-down-pool-live": {
+            "capability": "collector.yuanhang_limits_limit_down_pool_live",
+            "category": "涨跌停分析",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "盘中每轮结束等待60秒。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "交易日盘中完整池变化快照，仅保存于Redis。",
+            "fresh_description": "盘中重新采样当天完整池。",
+            "id": "ths-yuanhang-limit-down-pool-live",
+            "interval_seconds": 86400,
+            "name": "跌停板（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "份快照"
           },
           "ths-yuanhang-limit-up-pool": {
             "capability": "collector.yuanhang_limits_limit_up_pool",
@@ -3877,7 +4660,7 @@
             "default_enabled": true,
             "default_schedule": {
               "daily_time": "18:00",
-              "description": "盘中每轮结束60秒后采样，仅Redis变化快照；15:30后核验日终并归档。",
+              "description": "15:30后核验日终并归档，每轮结束等待60秒。",
               "interval_seconds": 60,
               "mode": "interval"
             },
@@ -3885,11 +4668,31 @@
             "fresh_description": "重新核验最近10交易日；历史缺口由本项目后续有界轮次补齐。",
             "id": "ths-yuanhang-limit-up-pool",
             "interval_seconds": 86400,
-            "name": "涨停板",
+            "name": "涨停板（日终）",
             "parallel_downloads": true,
             "rate_group": "ths_yuanhang",
             "source_name": "同花顺远航版",
             "unit_name": "个单元"
+          },
+          "ths-yuanhang-limit-up-pool-live": {
+            "capability": "collector.yuanhang_limits_limit_up_pool_live",
+            "category": "涨跌停分析",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "盘中每轮结束等待60秒。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "交易日盘中完整池变化快照，仅保存于Redis。",
+            "fresh_description": "盘中重新采样当天完整池。",
+            "id": "ths-yuanhang-limit-up-pool-live",
+            "interval_seconds": 86400,
+            "name": "涨停板（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "份快照"
           },
           "ths-yuanhang-open-limit-up-pool": {
             "capability": "collector.yuanhang_limits_open_limit_up_pool",
@@ -3897,7 +4700,7 @@
             "default_enabled": true,
             "default_schedule": {
               "daily_time": "18:00",
-              "description": "盘中每轮结束60秒后采样，仅Redis变化快照；15:30后核验日终并归档。",
+              "description": "15:30后核验日终并归档，每轮结束等待60秒。",
               "interval_seconds": 60,
               "mode": "interval"
             },
@@ -3905,11 +4708,31 @@
             "fresh_description": "重新核验最近10交易日；历史缺口由本项目后续有界轮次补齐。",
             "id": "ths-yuanhang-open-limit-up-pool",
             "interval_seconds": 86400,
-            "name": "炸板池",
+            "name": "炸板池（日终）",
             "parallel_downloads": true,
             "rate_group": "ths_yuanhang",
             "source_name": "同花顺远航版",
             "unit_name": "个单元"
+          },
+          "ths-yuanhang-open-limit-up-pool-live": {
+            "capability": "collector.yuanhang_limits_open_limit_up_pool_live",
+            "category": "涨跌停分析",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "盘中每轮结束等待60秒。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "交易日盘中完整池变化快照，仅保存于Redis。",
+            "fresh_description": "盘中重新采样当天完整池。",
+            "id": "ths-yuanhang-open-limit-up-pool-live",
+            "interval_seconds": 86400,
+            "name": "炸板池（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "份快照"
           },
           "ths-yuanhang-reason": {
             "capability": "collector.yuanhang_limits_reason",
@@ -3937,7 +4760,7 @@
             "default_enabled": true,
             "default_schedule": {
               "daily_time": "18:00",
-              "description": "盘中每轮结束60秒后采样，仅Redis变化快照；15:30后核验日终并归档。",
+              "description": "15:30后核验日终并归档，每轮结束等待60秒。",
               "interval_seconds": 60,
               "mode": "interval"
             },
@@ -3945,11 +4768,31 @@
             "fresh_description": "重新核验最近10交易日；历史缺口由本项目后续有界轮次补齐。",
             "id": "ths-yuanhang-sprint-limit-up",
             "interval_seconds": 86400,
-            "name": "涨停冲刺",
+            "name": "涨停冲刺（日终）",
             "parallel_downloads": true,
             "rate_group": "ths_yuanhang",
             "source_name": "同花顺远航版",
             "unit_name": "个单元"
+          },
+          "ths-yuanhang-sprint-limit-up-live": {
+            "capability": "collector.yuanhang_limits_sprint_limit_up_live",
+            "category": "涨跌停分析",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "盘中每轮结束等待60秒。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "交易日盘中完整池变化快照，仅保存于Redis。",
+            "fresh_description": "盘中重新采样当天完整池。",
+            "id": "ths-yuanhang-sprint-limit-up-live",
+            "interval_seconds": 86400,
+            "name": "涨停冲刺（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "份快照"
           }
         }
       },
@@ -3959,7 +4802,15 @@
             "module": "empire.features.yuanhang_limits.collector",
             "qualname": "LimitCollector"
           },
+          "collector.yuanhang_limits_connect_broad_pool_live": {
+            "module": "empire.features.yuanhang_limits.collector",
+            "qualname": "LimitCollector"
+          },
           "collector.yuanhang_limits_limit_down_pool": {
+            "module": "empire.features.yuanhang_limits.collector",
+            "qualname": "LimitCollector"
+          },
+          "collector.yuanhang_limits_limit_down_pool_live": {
             "module": "empire.features.yuanhang_limits.collector",
             "qualname": "LimitCollector"
           },
@@ -3967,7 +4818,15 @@
             "module": "empire.features.yuanhang_limits.collector",
             "qualname": "LimitCollector"
           },
+          "collector.yuanhang_limits_limit_up_pool_live": {
+            "module": "empire.features.yuanhang_limits.collector",
+            "qualname": "LimitCollector"
+          },
           "collector.yuanhang_limits_open_limit_up_pool": {
+            "module": "empire.features.yuanhang_limits.collector",
+            "qualname": "LimitCollector"
+          },
+          "collector.yuanhang_limits_open_limit_up_pool_live": {
             "module": "empire.features.yuanhang_limits.collector",
             "qualname": "LimitCollector"
           },
@@ -3976,6 +4835,10 @@
             "qualname": "LimitCollector"
           },
           "collector.yuanhang_limits_sprint_limit_up": {
+            "module": "empire.features.yuanhang_limits.collector",
+            "qualname": "LimitCollector"
+          },
+          "collector.yuanhang_limits_sprint_limit_up_live": {
             "module": "empire.features.yuanhang_limits.collector",
             "qualname": "LimitCollector"
           },
@@ -4030,6 +4893,11 @@
           "collector.yuanhang_limits_open_limit_up_pool",
           "collector.yuanhang_limits_limit_down_pool",
           "collector.yuanhang_limits_reason",
+          "collector.yuanhang_limits_limit_up_pool_live",
+          "collector.yuanhang_limits_sprint_limit_up_live",
+          "collector.yuanhang_limits_connect_broad_pool_live",
+          "collector.yuanhang_limits_open_limit_up_pool_live",
+          "collector.yuanhang_limits_limit_down_pool_live",
           "ui.yuanhang_limits"
         ],
         "startup": [
@@ -4040,6 +4908,11 @@
           "collector.yuanhang_limits_open_limit_up_pool",
           "collector.yuanhang_limits_limit_down_pool",
           "collector.yuanhang_limits_reason",
+          "collector.yuanhang_limits_limit_up_pool_live",
+          "collector.yuanhang_limits_sprint_limit_up_live",
+          "collector.yuanhang_limits_connect_broad_pool_live",
+          "collector.yuanhang_limits_open_limit_up_pool_live",
+          "collector.yuanhang_limits_limit_down_pool_live",
           "ui.yuanhang_limits"
         ],
         "tasks": [
@@ -4048,7 +4921,12 @@
           "ths-yuanhang-connect-broad-pool",
           "ths-yuanhang-open-limit-up-pool",
           "ths-yuanhang-limit-down-pool",
-          "ths-yuanhang-reason"
+          "ths-yuanhang-reason",
+          "ths-yuanhang-limit-up-pool-live",
+          "ths-yuanhang-sprint-limit-up-live",
+          "ths-yuanhang-connect-broad-pool-live",
+          "ths-yuanhang-open-limit-up-pool-live",
+          "ths-yuanhang-limit-down-pool-live"
         ],
         "datasets": [
           "yuanhang_limits_limit_up_pool_v1",
@@ -4317,6 +5195,42 @@
             "source": "远航 / 同花顺 / 东方财富 / 开盘啦",
             "title": "市场复盘",
             "top_level": true
+          },
+          "stock_screen": {
+            "cache_policy": "lru",
+            "catalogued": false,
+            "category": "选股",
+            "database_tables": [
+              "yuanhang_daily_price",
+              "stock",
+              "trade_calendar"
+            ],
+            "description": "按公式组合筛选归档个股，保存方案并核对后续表现",
+            "group": "选股",
+            "id": "stock_screen",
+            "management": null,
+            "order": 63,
+            "source": "同花顺远航",
+            "title": "条件选股",
+            "top_level": true
+          },
+          "factor_management": {
+            "cache_policy": "lru",
+            "catalogued": false,
+            "category": "选股",
+            "database_tables": [
+              "yuanhang_daily_price",
+              "stock",
+              "trade_calendar"
+            ],
+            "description": "按观察问题查找股票、只读查看算法、比较历史表现与保存研究判断",
+            "group": "选股",
+            "id": "factor_management",
+            "management": null,
+            "order": 64,
+            "source": "同花顺远航",
+            "title": "因子管理",
+            "top_level": true
           }
         },
         "tasks": {},
@@ -4338,6 +5252,14 @@
           "market_review": {
             "module": "empire.features.market_review.ui",
             "qualname": "ReviewUi"
+          },
+          "stock_screen": {
+            "module": "empire.features.market_review.ui",
+            "qualname": "ReviewUi"
+          },
+          "factor_management": {
+            "module": "empire.features.market_review.ui",
+            "qualname": "ReviewUi"
           }
         }
       },
@@ -4353,7 +5275,9 @@
         "tasks": [],
         "datasets": [],
         "pages": [
-          "market_review"
+          "market_review",
+          "stock_screen",
+          "factor_management"
         ]
       }
     },
@@ -4363,7 +5287,8 @@
       "tests/test_headless_pages.py",
       "tests/integration/test_review_market.py",
       "tests/test_desktop_bridge.py",
-      "tests/integration/test_review_sectors.py"
+      "tests/integration/test_review_sectors.py",
+      "tests/test_stock_screen.py"
     ]
   },
   {
@@ -5850,7 +6775,8 @@
               "index.prices.query",
               "market_margin.query",
               "mysql.store",
-              "fx.daily.query"
+              "fx.daily.query",
+              "fx678_calendar.query"
             ]
           },
           "ui.observation_calendar": {
@@ -5885,6 +6811,86 @@
             "source": "同花顺 / 巨潮资讯",
             "title": "多指标观察日历",
             "top_level": true
+          },
+          "index_events": {
+            "cache_policy": "lru",
+            "catalogued": false,
+            "category": "研究分析",
+            "database_tables": [
+              "trade_calendar",
+              "yuanhang_index_daily_price",
+              "yuanhang_index"
+            ],
+            "description": "对照指数日K、布林带和规则推算的衍生品到期日",
+            "group": "研究分析",
+            "id": "index_events",
+            "management": null,
+            "order": 65,
+            "source": "同花顺 / 巨潮资讯",
+            "title": "指数事件图",
+            "top_level": true
+          },
+          "cycle_comparison": {
+            "cache_policy": "lru",
+            "catalogued": false,
+            "category": "研究分析",
+            "database_tables": [
+              "trade_calendar",
+              "yuanhang_index_daily_price",
+              "yuanhang_index"
+            ],
+            "description": "创业板指三轮调整的阶段高点、反弹和政策节点",
+            "group": "研究分析",
+            "id": "cycle_comparison",
+            "management": null,
+            "order": 66,
+            "source": "同花顺 / 巨潮资讯 / 复盘资料",
+            "title": "产业行情对照",
+            "top_level": true
+          },
+          "viewpoint": {
+            "cache_policy": "lru",
+            "catalogued": false,
+            "category": "研究分析",
+            "database_tables": [
+              "trade_calendar",
+              "yuanhang_index_daily_price",
+              "world_index_daily_price",
+              "world_index_price_year"
+            ],
+            "description": "按里昂指南窗口对照恒生指数、A 股指数和行业表现",
+            "group": "研究分析",
+            "id": "viewpoint",
+            "management": null,
+            "order": 67,
+            "source": "中信里昂 / 同花顺 / 巨潮资讯",
+            "title": "里昂马年指南对照",
+            "top_level": true
+          },
+          "theme_observation": {
+            "cache_policy": "lru",
+            "catalogued": false,
+            "category": "研究分析",
+            "database_tables": [
+              "theme_daily",
+              "theme_detail",
+              "theme_category",
+              "theme_stock",
+              "theme_stock_reason",
+              "stock",
+              "finance_news",
+              "yuanhang_daily_price",
+              "yuanhang_limit_member",
+              "trade_calendar"
+            ],
+            "description": "按专题对照事件、题材分类、个股关联与收盘行情",
+            "group": "研究分析",
+            "id": "theme_observation",
+            "management": null,
+            "order": 68,
+            "source": "开盘啦 / 新浪 / 同花顺 / 参考图谱",
+            "title": "题材观察",
+            "top_level": true
           }
         },
         "tasks": {},
@@ -5906,6 +6912,22 @@
           "observation_calendar": {
             "module": "empire.features.observation_calendar.ui",
             "qualname": "ObservationUi"
+          },
+          "index_events": {
+            "module": "empire.features.observation_calendar.ui",
+            "qualname": "ObservationUi"
+          },
+          "cycle_comparison": {
+            "module": "empire.features.observation_calendar.ui",
+            "qualname": "ObservationUi"
+          },
+          "viewpoint": {
+            "module": "empire.features.observation_calendar.ui",
+            "qualname": "ObservationUi"
+          },
+          "theme_observation": {
+            "module": "empire.features.observation_calendar.ui",
+            "qualname": "ObservationUi"
           }
         }
       },
@@ -5915,7 +6937,11 @@
           "ui.observation_calendar"
         ],
         "pages": [
-          "observation_calendar"
+          "observation_calendar",
+          "theme_observation",
+          "viewpoint",
+          "cycle_comparison",
+          "index_events"
         ],
         "tasks": [],
         "datasets": [],
@@ -5928,7 +6954,9 @@
     "design": "docs/observation-calendar-plan.md",
     "tests": [
       "tests/test_observation_calendar.py",
-      "tests/test_headless_pages.py"
+      "tests/test_headless_pages.py",
+      "tests/test_index_events.py",
+      "tests/test_theme_observation.py"
     ]
   },
   {
@@ -6869,5 +7897,728 @@
       "tests/test_etf_adjustment_math.py",
       "tests/integration/test_etf_adjustment_archive.py"
     ]
+  },
+  {
+    "path": "additive.repo_market",
+    "before": null,
+    "design": "docs/yuanhang-repo.md",
+    "tests": [
+      "tests/test_repo_market.py",
+      "tests/integration/test_repo_market_pipeline.py"
+    ],
+    "after": {
+      "semantic": {
+        "plugins": {
+          "collector.repo_market_daily": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.repo_market_daily",
+            "name": "国债逆回购日终",
+            "provides": [
+              "collector.repo_market_daily"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "repo_market.daily.query",
+              "archive.confirmation",
+              "dataset.catalog"
+            ]
+          },
+          "collector.repo_market_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.repo_market_live",
+            "name": "国债逆回购盘中",
+            "provides": [
+              "collector.repo_market_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "repo_market.latest.query"
+            ]
+          },
+          "data.repo_market_daily": {
+            "autostart": true,
+            "description": "",
+            "id": "data.repo_market_daily",
+            "name": "国债逆回购日线查询",
+            "provides": [
+              "repo_market.daily.query"
+            ],
+            "requires": [
+              "mysql.store"
+            ]
+          },
+          "data.repo_market_latest": {
+            "autostart": true,
+            "description": "",
+            "id": "data.repo_market_latest",
+            "name": "国债逆回购盘中查询",
+            "provides": [
+              "repo_market.latest.query"
+            ],
+            "requires": [
+              "redis.store"
+            ]
+          },
+          "ui.repo_market": {
+            "autostart": true,
+            "description": "",
+            "id": "ui.repo_market",
+            "name": "国债逆回购行情浏览",
+            "provides": [
+              "ui.pages.repo_market"
+            ],
+            "requires": []
+          }
+        },
+        "datasets": {
+          "yuanhang_repo_market_daily_v1": {
+            "datasets": [
+              "yuanhang.repo_market.daily"
+            ],
+            "fingerprint_version": {
+              "observed_index": 0,
+              "parts": [
+                "utc"
+              ],
+              "source_indices": []
+            },
+            "mode": "incremental",
+            "projects": {
+              "ths-repo-daily-v1": "ths-repo-daily",
+              "ths-repo-live-v1": "ths-repo-live"
+            },
+            "schema_version": 1,
+            "stale_outcome": "complete"
+          }
+        },
+        "tasks": {
+          "ths-repo-daily": {
+            "capability": "collector.repo_market_daily",
+            "category": "债券数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "16:35",
+              "description": "北京时间16:35补历史并核对近期修订。",
+              "interval_seconds": 86400,
+              "mode": "daily"
+            },
+            "description": "沪深18个品种的已收盘日K及年化利率",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-repo-daily",
+            "interval_seconds": 86400,
+            "name": "国债逆回购行情（日终）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "个品种"
+          },
+          "ths-repo-live": {
+            "capability": "collector.repo_market_live",
+            "category": "债券数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "每轮结束60秒后采样，Redis只留最新值。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "沪深18个品种的完整最新利率快照",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-repo-live",
+            "interval_seconds": 86400,
+            "name": "国债逆回购行情（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "个品种"
+          }
+        },
+        "pages": {
+          "repo_market": {
+            "cache_policy": "lru",
+            "catalogued": true,
+            "category": "债券数据",
+            "database_tables": [
+              "repo_daily_price",
+              "repo_price_year"
+            ],
+            "description": "沪深18个品种的日K与盘中最新报价",
+            "group": "数据浏览",
+            "id": "repo_market",
+            "management": {
+              "context": {
+                "day": "",
+                "end": "",
+                "event_key": "",
+                "index_code": "",
+                "source": "",
+                "start": "",
+                "task_id": "ths-repo-daily",
+                "unified_code": ""
+              },
+              "page_id": "collection"
+            },
+            "order": 55,
+            "source": "同花顺远航版",
+            "title": "国债逆回购行情",
+            "top_level": false
+          }
+        }
+      },
+      "bindings": {
+        "plugins": {
+          "collector.repo_market_daily": {
+            "module": "empire.features.repo_market.tasks",
+            "qualname": "DailyCollector"
+          },
+          "collector.repo_market_live": {
+            "module": "empire.features.repo_market.tasks",
+            "qualname": "LiveCollector"
+          },
+          "data.repo_market_daily": {
+            "module": "empire.features.repo_market.tasks",
+            "qualname": "PriceQuery"
+          },
+          "data.repo_market_latest": {
+            "module": "empire.features.repo_market.tasks",
+            "qualname": "LatestQuery"
+          },
+          "ui.repo_market": {
+            "module": "empire.features.repo_market.ui",
+            "qualname": "RepoMarketUiPlugin"
+          }
+        },
+        "datasets": {
+          "yuanhang_repo_market_daily_v1": {
+            "module": "empire.features.repo_market.dataset",
+            "qualname": ""
+          }
+        },
+        "pages": {
+          "repo_market": {
+            "module": "empire.features.repo_market.ui",
+            "qualname": "RepoMarketUiPlugin"
+          }
+        }
+      },
+      "order": {
+        "plugins": [
+          "data.repo_market_daily",
+          "data.repo_market_latest",
+          "collector.repo_market_daily",
+          "collector.repo_market_live",
+          "ui.repo_market"
+        ],
+        "startup": [
+          "data.repo_market_daily",
+          "data.repo_market_latest",
+          "collector.repo_market_daily",
+          "collector.repo_market_live",
+          "ui.repo_market"
+        ],
+        "tasks": [
+          "ths-repo-daily",
+          "ths-repo-live"
+        ],
+        "datasets": [
+          "yuanhang_repo_market_daily_v1"
+        ],
+        "pages": [
+          "repo_market"
+        ]
+      }
+    }
+  },
+  {
+    "path": "additive.pbc_buyout",
+    "before": null,
+    "after": {
+      "semantic": {
+        "plugins": {
+          "data.pbc_buyout": {
+            "autostart": true,
+            "description": "",
+            "id": "data.pbc_buyout",
+            "name": "央行买断式逆回购查询",
+            "provides": [
+              "pbc_buyout.query"
+            ],
+            "requires": [
+              "mysql.store"
+            ]
+          },
+          "collector.pbc_buyout": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.pbc_buyout",
+            "name": "央行买断式逆回购招标公告",
+            "provides": [
+              "collector.pbc_buyout"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "archive.confirmation",
+              "pbc_buyout.query",
+              "collection.records"
+            ]
+          }
+        },
+        "datasets": {
+          "pbc_buyout_tender_v1": {
+            "datasets": [
+              "pbc.buyout_tender"
+            ],
+            "fingerprint_version": {
+              "observed_index": 0,
+              "parts": [
+                "utc"
+              ],
+              "source_indices": []
+            },
+            "mode": "incremental",
+            "projects": {
+              "pbc-buyout-tenders-v1": "pbc-buyout-tenders"
+            },
+            "schema_version": 1,
+            "stale_outcome": "complete"
+          }
+        },
+        "tasks": {
+          "pbc-buyout-tenders": {
+            "capability": "collector.pbc_buyout",
+            "category": "宏观数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "北京时间18:00检查招标公告。",
+              "interval_seconds": 86400,
+              "mode": "daily"
+            },
+            "description": "逐笔保存央行招标计划、操作日及到期依据",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "pbc-buyout-tenders",
+            "interval_seconds": 86400,
+            "name": "央行买断式逆回购招标公告",
+            "parallel_downloads": true,
+            "rate_group": "pbc",
+            "source_name": "中国人民银行",
+            "unit_name": "份公告"
+          }
+        },
+        "pages": {}
+      },
+      "bindings": {
+        "plugins": {
+          "data.pbc_buyout": {
+            "module": "empire.features.pbc_buyout.query",
+            "qualname": "BuyoutQuery"
+          },
+          "collector.pbc_buyout": {
+            "module": "empire.features.pbc_buyout.collector",
+            "qualname": "BuyoutCollector"
+          }
+        },
+        "datasets": {
+          "pbc_buyout_tender_v1": {
+            "module": "empire.features.pbc_buyout.dataset",
+            "qualname": ""
+          }
+        },
+        "pages": {}
+      },
+      "order": {
+        "plugins": [
+          "data.pbc_buyout",
+          "collector.pbc_buyout"
+        ],
+        "datasets": [
+          "pbc_buyout_tender_v1"
+        ],
+        "tasks": [
+          "pbc-buyout-tenders"
+        ],
+        "pages": [],
+        "startup": [
+          "data.pbc_buyout",
+          "collector.pbc_buyout"
+        ]
+      }
+    },
+    "design": "docs/pbc-buyout.md",
+    "tests": [
+      "tests/test_pbc_buyout.py",
+      "tests/integration/test_pbc_buyout_pipeline.py"
+    ]
+  },
+  {
+    "path": "additive.fx678_calendar",
+    "before": null,
+    "after": {
+      "semantic": {
+        "datasets": {
+          "fx678_calendar_week_v1": {
+            "datasets": [
+              "fx678.calendar_week"
+            ],
+            "fingerprint_version": {
+              "observed_index": 0,
+              "parts": [
+                "utc"
+              ],
+              "source_indices": []
+            },
+            "mode": "incremental",
+            "projects": {
+              "fx678-calendar-v1": "fx678-calendar"
+            },
+            "schema_version": 1,
+            "stale_outcome": "complete"
+          }
+        },
+        "pages": {},
+        "plugins": {
+          "collector.fx678_calendar": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.fx678_calendar",
+            "name": "汇通财经周历",
+            "provides": [
+              "collector.fx678_calendar"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "dataset.catalog",
+              "archive.confirmation",
+              "fx678_calendar.query",
+              "collection.records"
+            ]
+          },
+          "data.fx678_calendar": {
+            "autostart": true,
+            "description": "",
+            "id": "data.fx678_calendar",
+            "name": "汇通财经周历查询",
+            "provides": [
+              "fx678_calendar.query"
+            ],
+            "requires": [
+              "mysql.store"
+            ]
+          }
+        },
+        "tasks": {
+          "fx678-calendar": {
+            "capability": "collector.fx678_calendar",
+            "category": "宏观数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "每小时更新近期数据和未来两周排期。",
+              "interval_seconds": 3600,
+              "mode": "interval"
+            },
+            "description": "各地区财经数据、大事和假期",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "fx678-calendar",
+            "interval_seconds": 86400,
+            "name": "全球财经周历",
+            "parallel_downloads": true,
+            "rate_group": "fx678",
+            "source_name": "汇通财经",
+            "unit_name": "周"
+          }
+        }
+      },
+      "bindings": {
+        "datasets": {
+          "fx678_calendar_week_v1": {
+            "module": "empire.features.fx678_calendar.dataset",
+            "qualname": ""
+          }
+        },
+        "pages": {},
+        "plugins": {
+          "collector.fx678_calendar": {
+            "module": "empire.features.fx678_calendar.collector",
+            "qualname": "CalendarCollector"
+          },
+          "data.fx678_calendar": {
+            "module": "empire.features.fx678_calendar.query",
+            "qualname": "CalendarQuery"
+          }
+        }
+      },
+      "order": {
+        "plugins": [
+          "data.fx678_calendar",
+          "collector.fx678_calendar"
+        ],
+        "startup": [
+          "data.fx678_calendar",
+          "collector.fx678_calendar"
+        ],
+        "pages": [],
+        "datasets": [
+          "fx678_calendar_week_v1"
+        ],
+        "tasks": [
+          "fx678-calendar"
+        ]
+      }
+    },
+    "design": "docs/fx678-calendar.md",
+    "tests": [
+      "tests/test_fx678_calendar.py",
+      "tests/integration/test_fx678_calendar_pipeline.py"
+    ]
+  },
+  {
+    "path": "additive.us_ai",
+    "before": null,
+    "design": "docs/yuanhang-us-ai.md",
+    "tests": [
+      "tests/test_us_ai.py",
+      "tests/integration/test_us_ai_pipeline.py"
+    ],
+    "after": {
+      "semantic": {
+        "plugins": {
+          "collector.us_ai_daily": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.us_ai_daily",
+            "name": "美股AI核心股日终",
+            "provides": [
+              "collector.us_ai_daily"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "us_ai.daily.query",
+              "archive.confirmation",
+              "dataset.catalog"
+            ]
+          },
+          "collector.us_ai_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.us_ai_live",
+            "name": "美股AI核心股盘中",
+            "provides": [
+              "collector.us_ai_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "us_ai.latest.query"
+            ]
+          },
+          "data.us_ai_daily": {
+            "autostart": true,
+            "description": "",
+            "id": "data.us_ai_daily",
+            "name": "美股AI核心股日线查询",
+            "provides": [
+              "us_ai.daily.query"
+            ],
+            "requires": [
+              "mysql.store"
+            ]
+          },
+          "data.us_ai_latest": {
+            "autostart": true,
+            "description": "",
+            "id": "data.us_ai_latest",
+            "name": "美股AI核心股盘中查询",
+            "provides": [
+              "us_ai.latest.query"
+            ],
+            "requires": [
+              "redis.store"
+            ]
+          },
+          "ui.us_ai": {
+            "autostart": true,
+            "description": "",
+            "id": "ui.us_ai",
+            "name": "美股AI核心股行情浏览",
+            "provides": [
+              "ui.pages.us_ai"
+            ],
+            "requires": []
+          }
+        },
+        "datasets": {
+          "yuanhang_us_ai_daily_v1": {
+            "datasets": [
+              "yuanhang.us_ai.daily"
+            ],
+            "fingerprint_version": {
+              "observed_index": 0,
+              "parts": [
+                "utc"
+              ],
+              "source_indices": []
+            },
+            "mode": "incremental",
+            "projects": {
+              "ths-us-ai-daily-v1": "ths-us-ai-daily",
+              "ths-us-ai-live-v1": "ths-us-ai-live"
+            },
+            "schema_version": 1,
+            "stale_outcome": "complete"
+          }
+        },
+        "tasks": {
+          "ths-us-ai-daily": {
+            "capability": "collector.us_ai_daily",
+            "category": "股票数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "07:00",
+              "description": "北京时间07:00补历史并核对近期修订。",
+              "interval_seconds": 86400,
+              "mode": "daily"
+            },
+            "description": "美股12只核心股的已收盘日K",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-us-ai-daily",
+            "interval_seconds": 86400,
+            "name": "美股AI核心股行情（日终）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "只股票"
+          },
+          "ths-us-ai-live": {
+            "capability": "collector.us_ai_live",
+            "category": "股票数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "每轮结束60秒后采样，Redis只留最新值。",
+              "interval_seconds": 60,
+              "mode": "interval"
+            },
+            "description": "美股12只核心股的完整行情快照",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-us-ai-live",
+            "interval_seconds": 86400,
+            "name": "美股AI核心股行情（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "只股票"
+          }
+        },
+        "pages": {
+          "us_ai": {
+            "cache_policy": "lru",
+            "catalogued": true,
+            "category": "股票数据",
+            "database_tables": [
+              "us_ai_daily_price",
+              "us_ai_price_year"
+            ],
+            "description": "美股12只核心股的日K与盘中最新报价",
+            "group": "数据浏览",
+            "id": "us_ai",
+            "management": {
+              "context": {
+                "day": "",
+                "end": "",
+                "event_key": "",
+                "index_code": "",
+                "source": "",
+                "start": "",
+                "task_id": "ths-us-ai-daily",
+                "unified_code": ""
+              },
+              "page_id": "collection"
+            },
+            "order": 55,
+            "source": "同花顺远航版",
+            "title": "美股AI核心股行情",
+            "top_level": false
+          }
+        }
+      },
+      "bindings": {
+        "plugins": {
+          "collector.us_ai_daily": {
+            "module": "empire.features.us_ai.tasks",
+            "qualname": "DailyCollector"
+          },
+          "collector.us_ai_live": {
+            "module": "empire.features.us_ai.tasks",
+            "qualname": "LiveCollector"
+          },
+          "data.us_ai_daily": {
+            "module": "empire.features.us_ai.tasks",
+            "qualname": "PriceQuery"
+          },
+          "data.us_ai_latest": {
+            "module": "empire.features.us_ai.tasks",
+            "qualname": "LatestQuery"
+          },
+          "ui.us_ai": {
+            "module": "empire.features.us_ai.ui",
+            "qualname": "UsAiUiPlugin"
+          }
+        },
+        "datasets": {
+          "yuanhang_us_ai_daily_v1": {
+            "module": "empire.features.us_ai.dataset",
+            "qualname": ""
+          }
+        },
+        "pages": {
+          "us_ai": {
+            "module": "empire.features.us_ai.ui",
+            "qualname": "UsAiUiPlugin"
+          }
+        }
+      },
+      "order": {
+        "plugins": [
+          "data.us_ai_daily",
+          "data.us_ai_latest",
+          "collector.us_ai_daily",
+          "collector.us_ai_live",
+          "ui.us_ai"
+        ],
+        "startup": [
+          "data.us_ai_daily",
+          "data.us_ai_latest",
+          "collector.us_ai_daily",
+          "collector.us_ai_live",
+          "ui.us_ai"
+        ],
+        "tasks": [
+          "ths-us-ai-daily",
+          "ths-us-ai-live"
+        ],
+        "datasets": [
+          "yuanhang_us_ai_daily_v1"
+        ],
+        "pages": [
+          "us_ai"
+        ]
+      }
+    }
   }
 ]

@@ -134,3 +134,29 @@ async def test_listed_initial_partial_capital_has_explicit_gap_only_with_exact_e
     if isinstance(error, IncompleteFinancialHistory):
         assert error.yuanhang_diagnostics['node'] == 'node002'
         assert error.yuanhang_diagnostics['security'] == code
+
+
+@pytest.mark.parametrize('financial', [False, True])
+@pytest.mark.parametrize('candidate,state,match,accepted', [
+    (True, '2', True, True), (False, '2', True, False),
+    (True, '0', True, False), (True, '2', False, False),
+])
+async def test_empty_removed_security_requires_matching_exit(monkeypatch, financial, candidate, state, match, accepted):
+    c = collector(monkeypatch)
+    code = '688121.SH'
+    c.financial = financial
+    c.plans[code] = {'mode': 'financial' if financial else 'range'}
+    if candidate:
+        c.exit_candidates.add(code)
+    async def request(method, url, **kwargs):
+        row = dict(SECUCODE=code if match else '688122.SH', SECURITY_CODE=code[:6] if match else '688122',
+                   LISTING_DATE='2021-09-06 00:00:00', LISTING_STATE=state)
+        return httpx.Response(200, json=dict(success=True, result=dict(count=1, pages=1, data=[row])))
+    c.http = prefetch_http(request=request)
+    monkeypatch.setattr(listing_scope, 'wait_for_capacity', AsyncMock())
+    monkeypatch.setattr(module, 'fetch_history', AsyncMock(side_effect=EmptyHistoryResponse(1, 211 if financial else 210)))
+    if accepted:
+        assert await c.fetch((code, 'node001', '2026-12-04')) == availability.ExitedSecurity(code)
+    else:
+        with pytest.raises(ValueError):
+            await c.fetch((code, 'node001', '2026-12-04'))

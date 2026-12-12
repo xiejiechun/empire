@@ -2,14 +2,40 @@
 from asyncio import sleep
 from time import monotonic
 
+from empire.contracts.request_retry import request_timeout
 from empire.features.yuanhang.node_diagnostics import snapshot
+from empire.plugins.infra.routing import LOCAL_ROUTE, PROXY_FALLBACK, USE_PROXY
 
 
 class NodeUnavailableError(ValueError):
     """A bounded selection window elapsed; the collector owns retry policy."""
 
 
-async def select_node(identity, preferred, failures, *, last_error=None, required_node=None, diagnostics=None):
+class RouteFailures:
+    """Transport-only exclusions for one native request across account-bound routes."""
+
+    def __init__(self, retries):
+        self.nodes = set()
+        self.deadline = monotonic() + request_timeout(retries)
+
+    def switch(self, node):
+        if node == LOCAL_ROUTE or not USE_PROXY.get() or not PROXY_FALLBACK.get():
+            return False
+        if monotonic() >= self.deadline or len(self.nodes) >= 1000:
+            raise TimeoutError("远航请求切换出口达到上限")
+        self.nodes.add(node)
+        return True
+
+
+async def select_node(identity, preferred, failures, *, last_error=None, required_node=None, diagnostics=None, excluded=()):
+    if not USE_PROXY.get():
+        if required_node not in (None, LOCAL_ROUTE):
+            raise ValueError("直连任务不能使用代理设备身份")
+        return LOCAL_ROUTE
+    if required_node == LOCAL_ROUTE:
+        if not PROXY_FALLBACK.get():
+            raise ValueError("仅代理任务不能使用本机身份")
+        return LOCAL_ROUTE
     # The shared pool's maximum transport cooldown is 120 seconds. Allow its
     # five-second discovery tick, without bypassing leases or scanning Redis.
     deadline = monotonic() + 125
@@ -19,7 +45,12 @@ async def select_node(identity, preferred, failures, *, last_error=None, require
     while True:
         profiles = await identity.get_profiles()
         provisioned = {code for code, profile in profiles.items() if profile.provisioned}
-        nodes = provisioned & identity.online_codes()
+        nodes = (provisioned & identity.online_codes()).difference(excluded)
+        if required_node is None and PROXY_FALLBACK.get() and not nodes:
+            pool = identity.pool
+            if pool.directory_unreadable or pool.directory_limited or (pool.invalid and not pool.entries):
+                raise NodeUnavailableError("远航代理目录无法核实，保留当前断点")
+            return LOCAL_ROUTE
         if required_node is not None:
             nodes &= {required_node}
         if nodes:

@@ -29,3 +29,29 @@ def verify(root, evidence, tables):
                      json.loads((root / 'sql/business-schema.json').read_text('utf-8')), expected)
     if actual != expected:
         raise ValueError('Measured table DDL, physical shape or dataset ownership changed; remeasurement required')
+# Whole ownership-resource bindings from older measurements can survive additions
+# when removing only newly owned tables reconstructs the exact measured bytes.
+def preserves_ownership(resource, checksum, ownership, measured_tables):
+    if resource != "sql/business-schema.json":
+        return False
+    import copy
+
+    original = copy.deepcopy(ownership)
+    groups = original["dataset_table_groups"]
+    for dataset in reversed(list(groups)):
+        added = groups[dataset]
+        if set(added).intersection(measured_tables):
+            break
+        if any(set(added).intersection(tables) for owner,tables in groups.items() if owner != dataset):
+            break
+        del groups[dataset], original["dataset_tables"][dataset]
+        for table in added:
+            for field in ("fixed_sources","primary_keys","required_columns","source_overrides"):
+                original[field].pop(table,None)
+            for field in ("tables","primary_key_exemptions"):
+                if table in original[field]:
+                    original[field].remove(table)
+        body = json.dumps(original,ensure_ascii=False,indent=2)+"\n"
+        if any(hashlib.sha256(body.replace("\n",ending).encode()).hexdigest()==checksum for ending in ("\n","\r\n")):
+            return True
+    return False

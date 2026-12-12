@@ -1337,7 +1337,7 @@
       "initial": "逐证券补齐当前股票池资料，校验来源身份和发行字段。",
       "incremental": "补新增证券和缺失资料，每七天回查当前池；保留已归档退市证券资料。 无缺项、未到七天且范围证明一致时直接结束，不重复入队完成清单。",
       "limits": "以来源当前可见数据为准，不承诺完整旧版本回放。",
-      "recovery": "下载或校验失败不推进对应断点；Redis仍在时按本任务断点恢复，已入队数据由统一归档器重放。Redis重启后丢失未归档消息与临时断点，按下列专项说明从SQL证据或来源重新建立范围，不能把丢失状态当作完成。",
+      "recovery": "每轮固定有序证券名单，中断按原名单续采，新股留到下一轮。旧断点缺名单且摘要不匹配时，确认原批次已入队页归档后按当前池和SQL资料自动重排，保留七天回查和完整核验要求。Redis丢失后按SQL资料及范围证明重建。",
       "fresh": "逐只重查当前股票池的上市及发行资料；保留已有记录及已入队消息。",
       "job_key": "ths-listings-v1",
       "datasets": [
@@ -1607,7 +1607,7 @@
       "end": "保留来源当季末预披露报告期；从默认期与最近已结束季度较早者之后逐日补查至北京时间当天，包含结束日；其他未来日期拒绝",
       "initial": "先当前股票池；无历史发现证明的证券各一次目录请求，合并来源报告期目录与SQL已知期，再逐完整报告期请求并按证券组装入队。",
       "incremental": "近期两个自然年重点复查，旧报告期最长90天轮换。新证券或缺少历史发现/报告期证明保守完整核验；有界SQL内容核对后仅重组受影响证券，内容未变证券不入队。每轮最终清单提交各期实际核验时间。",
-      "limits": "以来源当前可见数据为准，不承诺完整旧版本回放。 运行记录统计实际HTTP尝试、重试及已观察字节，失败和取消也保留；不保存成功响应正文。",
+      "limits": "以来源当前可见数据为准，不承诺完整旧版本回放。 运行记录统计实际HTTP尝试、重试及已观察字节，失败和取消也保留；不保存成功响应正文。 分红列表返回 -1009「cache语句执行超时」且无结果集时，重试同一报告期，与网络重试共用预算。",
       "recovery": "下载或校验失败不推进对应断点；Redis仍在时按本任务断点恢复，已入队数据由统一归档器重放。Redis重启后丢失未归档消息与临时断点，按下列专项说明从SQL证据或来源重新建立范围，不能把丢失状态当作完成。",
       "fresh": "从当前来源完整范围重新核验，保留已归档历史；普通采集优先续跑已入队断点。",
       "job_key": "tdx-dividends-v1",
@@ -2806,7 +2806,7 @@
             {
               "name": "code",
               "value": "当前股票池六位代码",
-              "meaning": "一次完整HTML全部栏目和隐藏详情，无日期/分页参数；独立股票共享有界预取"
+              "meaning": "一次完整HTML全部栏目和隐藏详情，无日期/分页参数；独立股票共享有界预取；页面证券代码及名称均为空时按一致的响应链接代码归属"
             }
           ]
         }
@@ -3027,7 +3027,7 @@
       "end": "本轮交易日历给出的最新已结束交易日",
       "initial": "当前沪深北A股固定集合，每证券完整响应校验后统一入队并等待整轮归档。",
       "incremental": "优先核验最近10个正式交易日，长停牌包含已知成交锚点；近期归档后另批处理最多64只证券的初始化/历史缺口。取消20交易日全历史轮转。同截止近期已核验且无缺口0业务请求；窗口外修订仅已知异常或显式核验发现。",
-      "recovery": "未完成批次保留原身份、已入队页号及待归档数据；旧断点通过migrate_yuanhang_ten_day.py显式转换。Redis丢失从SQL完整覆盖恢复，只补受影响范围，不因缓存丢失重下全部历史。 本轮首个来源请求前压缩冻结证券名单；名单增删后按原批次、位置、部分计划及截止日续采并确认整轮归档，下一轮采用最新名单。旧断点没有名单证明且摘要不符仍须显式维护，不丢弃已入队批次。",
+      "recovery": "未完成批次保留原身份、已入队页号及待归档数据；旧断点通过migrate_yuanhang_ten_day.py显式转换。Redis丢失从SQL完整覆盖恢复，只补受影响范围，不因缓存丢失重下全部历史。 本轮首个来源请求前压缩冻结证券名单；名单增删后按原批次、位置、部分计划及截止日续采并确认整轮归档，下一轮采用最新名单。退出当前池且未部分入队的证券，如原生历史不可用并经精确上市资料确认状态2，保留历史、计入退出数量并继续，不发布空覆盖。旧断点没有名单证明且摘要不符仍须显式维护，不丢弃已入队批次。",
       "fresh": "重新核实当前池历史，不删除已有事实；已有入队消息仍由统一归档重放。 每轮重新检查延期证券，不生成空历史业务行、不删除既存历史。",
       "limits": "固定节点身份仅支持代理，不自动借用账号或直连；按公共任务request_retries预算执行传输重试（默认2），源拒绝及冷却不换身份绕过。 原生空响应或严格验证的单表一个或多个总股本/流通股本历史点（字段恰好1/402/407，无权息、缺自由流通股，402须正数，407可为0或明确NULL），只在辅助元数据明确未上市/上市日晚于截止日且正式库无历史时延期；未知、失败或矛盾不推进。 规范5仅合并完整日线字段表的相邻同日精确重复，先验证完整帧声明行数和字节边界；同日冲突、部分字段重复和日期倒序仍失败。年度点数按独立交易日计算，正常仍一次完整响应，规则升级显式完整重核。 区间契约6只替换已证明日期，完整年度仍按契约5校验；日期级版本拒绝旧覆盖且允许不相交旧区间。批量历史、长连接复用尚未验证；短区间减少正文和入队，并非必然减少每股请求数。 原生连接裸TimeoutError、认证超时、代理连接异常及每次125秒选点超时共用request_retries预算；首次加配置次数重试，额度未尽继续选点。初始暂无在线节点也走此路径；有其他健康身份节点优先切换，各用自己的固定身份，保留冷却和租约，协议和内容错误仍失败。 部分股本延期保留首末日期、点数和缺失字段；已上市初始缺口仅限单点且来源日期等于上市日，多点缺字段仍失败，不生成完整股本证明。",
       "job_key": "ths-yuanhang-prices-v1",
@@ -3114,9 +3114,9 @@
       "end": "金融保留至2100-12-31的生效点",
       "initial": "当前沪深北A股固定集合，每证券完整响应校验后统一入队并等待整轮归档。",
       "incremental": "每日一次每证券211联合全序列；同日同截止同股票池完成后不重复请求，用户从头采集仍明确重核。金融时效独立于日线，不由价格变动猜测事件。",
-      "recovery": "Redis存活从未入队位置继续；响应改变重发该证券，Redis丢失重新核实全池，不凭最大日期完成。 本轮首个来源请求前压缩冻结证券名单；名单增删后按原批次、位置、部分计划及截止日续采并确认整轮归档，下一轮采用最新名单。旧断点没有名单证明且摘要不符仍须显式维护，不丢弃已入队批次。 同日来源缺口只重试原延期集合；中断重试跨日先完成原计划，已结束缺口轮的新日恢复正常每日核验。",
+      "recovery": "Redis存活从未入队位置继续；响应改变重发该证券，Redis丢失重新核实全池，不凭最大日期完成。 本轮首个来源请求前压缩冻结证券名单；名单增删后按原批次、位置、部分计划及截止日续采并确认整轮归档，下一轮采用最新名单。退出当前池且未部分入队的证券，如原生历史不可用并经精确上市资料确认状态2，保留历史、计入退出数量并继续，不发布空覆盖。旧断点没有名单证明且摘要不符仍须显式维护，不丢弃已入队批次。 同日来源缺口只重试原延期集合；中断重试跨日先完成原计划，已结束缺口轮的新日恢复正常每日核验。",
       "fresh": "重新核实当前池历史，不删除已有事实；已有入队消息仍由统一归档重放。 每轮重新检查延期证券，不生成空历史业务行、不删除既存历史。",
-      "limits": "固定节点身份仅支持代理，不自动借用账号或直连；按公共任务request_retries预算执行传输重试（默认2），源拒绝及冷却不换身份绕过。 原生空响应或严格验证的单表一个或多个总股本/流通股本历史点（字段恰好1/402/407，无权息、缺自由流通股，402须正数，407可为0或明确NULL），只在辅助元数据明确未上市/上市日晚于截止日且正式库无历史时延期；未知、失败或矛盾不推进。 规范5沿用同日不同分量事件，纯缩股负比例仅接受其余分量全0；普通流通股明确NULL保留日期，另外两口径仍须正数。事件按日期及event_key双键分页；同日多事件不可裁定时阻断复权，不合并或任选。 HX double仅将精确全FF及符号位空值标记解为缺失；流通股本保留NULL，其他非有限值拒绝。 原生连接裸TimeoutError、认证超时、代理连接异常及每次125秒选点超时共用request_retries预算；首次加配置次数重试，额度未尽继续选点。初始暂无在线节点也走此路径；有其他健康身份节点优先切换，各用自己的固定身份，保留冷却和租约，协议和内容错误仍失败。 部分股本延期保留首末日期、点数和缺失字段；已上市初始缺口仅限单点且来源日期等于上市日，多点缺字段仍失败，不生成完整股本证明。 严格字段省略经上市核查不能延期时，按原request_retries预算换健康节点和新连接；每证券每轮至多一次必要上市核查，耗尽保留原省略错误，任意坏帧不扩大重试。",
+      "limits": "固定节点身份仅支持代理，不自动借用账号或直连；按公共任务request_retries预算执行传输重试（默认2），源拒绝及冷却不换身份绕过。 原生空响应或严格验证的单表一个或多个总股本/流通股本历史点（字段恰好1/402/407，无权息、缺自由流通股，402须正数，407可为0或明确NULL），只在辅助元数据明确未上市/上市日晚于截止日且正式库无历史时延期；未知、失败或矛盾不推进。 规范5沿用同日不同分量事件，纯缩股负比例仅接受其余分量全0；普通流通股明确NULL保留日期，另外两口径仍须正数。事件按日期及event_key双键分页；同日多事件不可裁定时阻断复权，不合并或任选。 HX double仅将精确全FF及符号位空值标记解为缺失；流通股本保留NULL，其他非有限值拒绝。 原生连接裸TimeoutError、认证超时、代理连接异常及每次125秒选点超时共用request_retries预算；首次加配置次数重试，额度未尽继续选点。初始暂无在线节点也走此路径；有其他健康身份节点优先切换，各用自己的固定身份，保留冷却和租约，协议和内容错误仍失败。 部分股本延期保留首末日期、点数和缺失字段；已上市初始缺口仅限单点且来源日期等于上市日，多点缺字段仍失败，不生成完整股本证明。 严格字段省略经上市核查不能延期时，按原request_retries预算换健康节点和新连接；每证券每轮至多一次必要上市核查，耗尽保留原省略错误，任意坏帧不扩大重试。 普通流通股明确为零时按0股保存，源NULL保留未知。总股本与自由流通股须为正数。",
       "job_key": "ths-yuanhang-financial-v1",
       "source_file": "src/empire/features/yuanhang/collector.py",
       "scope": "当前股票池沪深北A股；退出池保留历史，不宣称历史退市池已覆盖。",
@@ -3155,7 +3155,7 @@
         "yuanhang_limit_member"
       ],
       "start": "正式A股日历1990-12-19；空响应不证明源最早边界",
-      "end": "盘中当天Redis采样；15:30后核验最近已结束交易日",
+      "end": "15:30后核验最近已结束交易日",
       "initial": "完整日历范围逐池补缺；原因按五池证券日并集消重。",
       "incremental": "最近10个正式交易日优先；近期归档后，下一轮先检查当天半小时复核，再补最多64个历史缺失日期。取消20交易日历史轮转。16:00至21:00每30分钟复核当天完整池，包含最后窗口；错过只补最新窗口。",
       "recovery": "未完成批次保留原身份、已入队页号及待归档数据；旧断点通过migrate_yuanhang_ten_day.py显式转换。Redis丢失从SQL完整覆盖恢复，只补受影响范围，不因缓存丢失重下全部历史。",
@@ -3176,8 +3176,7 @@
         "远航版涨跌停分析",
         "采集进度与运行记录",
         "查看结果"
-      ],
-      "intraday_pool": "limit_up_pool"
+      ]
     },
     "ths-yuanhang-sprint-limit-up": {
       "requests": [
@@ -3199,7 +3198,7 @@
         "yuanhang_limit_member"
       ],
       "start": "正式A股日历1990-12-19；空响应不证明源最早边界",
-      "end": "盘中当天Redis采样；15:30后核验最近已结束交易日",
+      "end": "15:30后核验最近已结束交易日",
       "initial": "完整日历范围逐池补缺；原因按五池证券日并集消重。",
       "incremental": "最近10个正式交易日优先；近期归档后，下一轮先检查当天半小时复核，再补最多64个历史缺失日期。取消20交易日历史轮转。16:00至21:00每30分钟复核当天完整池，包含最后窗口；错过只补最新窗口。",
       "recovery": "未完成批次保留原身份、已入队页号及待归档数据；旧断点通过migrate_yuanhang_ten_day.py显式转换。Redis丢失从SQL完整覆盖恢复，只补受影响范围，不因缓存丢失重下全部历史。",
@@ -3220,8 +3219,7 @@
         "远航版涨跌停分析",
         "采集进度与运行记录",
         "查看结果"
-      ],
-      "intraday_pool": "sprint_limit_up"
+      ]
     },
     "ths-yuanhang-connect-broad-pool": {
       "requests": [
@@ -3243,7 +3241,7 @@
         "yuanhang_limit_member"
       ],
       "start": "正式A股日历1990-12-19；空响应不证明源最早边界",
-      "end": "盘中当天Redis采样；15:30后核验最近已结束交易日",
+      "end": "15:30后核验最近已结束交易日",
       "initial": "完整日历范围逐池补缺；原因按五池证券日并集消重。",
       "incremental": "最近10个正式交易日优先；近期归档后，下一轮先检查当天半小时复核，再补最多64个历史缺失日期。取消20交易日历史轮转。16:00至21:00每30分钟复核当天完整池，包含最后窗口；错过只补最新窗口。",
       "recovery": "未完成批次保留原身份、已入队页号及待归档数据；旧断点通过migrate_yuanhang_ten_day.py显式转换。Redis丢失从SQL完整覆盖恢复，只补受影响范围，不因缓存丢失重下全部历史。",
@@ -3264,8 +3262,7 @@
         "远航版涨跌停分析",
         "采集进度与运行记录",
         "查看结果"
-      ],
-      "intraday_pool": "connect_broad_pool"
+      ]
     },
     "ths-yuanhang-open-limit-up-pool": {
       "requests": [
@@ -3287,7 +3284,7 @@
         "yuanhang_limit_member"
       ],
       "start": "正式A股日历1990-12-19；空响应不证明源最早边界",
-      "end": "盘中当天Redis采样；15:30后核验最近已结束交易日",
+      "end": "15:30后核验最近已结束交易日",
       "initial": "完整日历范围逐池补缺；原因按五池证券日并集消重。",
       "incremental": "最近10个正式交易日优先；近期归档后，下一轮先检查当天半小时复核，再补最多64个历史缺失日期。取消20交易日历史轮转。16:00至21:00每30分钟复核当天完整池，包含最后窗口；错过只补最新窗口。",
       "recovery": "未完成批次保留原身份、已入队页号及待归档数据；旧断点通过migrate_yuanhang_ten_day.py显式转换。Redis丢失从SQL完整覆盖恢复，只补受影响范围，不因缓存丢失重下全部历史。",
@@ -3308,8 +3305,7 @@
         "远航版涨跌停分析",
         "采集进度与运行记录",
         "查看结果"
-      ],
-      "intraday_pool": "open_limit_up_pool"
+      ]
     },
     "ths-yuanhang-limit-down-pool": {
       "requests": [
@@ -3331,7 +3327,7 @@
         "yuanhang_limit_member"
       ],
       "start": "正式A股日历1990-12-19；空响应不证明源最早边界",
-      "end": "盘中当天Redis采样；15:30后核验最近已结束交易日",
+      "end": "15:30后核验最近已结束交易日",
       "initial": "完整日历范围逐池补缺；原因按五池证券日并集消重。",
       "incremental": "最近10个正式交易日优先；近期归档后，下一轮先检查当天半小时复核，再补最多64个历史缺失日期。取消20交易日历史轮转。16:00至21:00每30分钟复核当天完整池，包含最后窗口；错过只补最新窗口。",
       "recovery": "未完成批次保留原身份、已入队页号及待归档数据；旧断点通过migrate_yuanhang_ten_day.py显式转换。Redis丢失从SQL完整覆盖恢复，只补受影响范围，不因缓存丢失重下全部历史。",
@@ -3352,8 +3348,7 @@
         "远航版涨跌停分析",
         "采集进度与运行记录",
         "查看结果"
-      ],
-      "intraday_pool": "limit_down_pool"
+      ]
     },
     "ths-yuanhang-reason": {
       "requests": [
@@ -3456,7 +3451,7 @@
         {
           "url": "http://page2.tdx.com.cn:7615/TQLEX?Entry=CWServ.tdxsj_rzrq_gg",
           "method": "POST",
-          "purpose": "每股一次完整融资融券历史",
+          "purpose": "个股融资融券近期更新与完整核验",
           "parameters": [
             {
               "name": "Params[0:2]",
@@ -3485,8 +3480,8 @@
             },
             {
               "name": "Params[6]",
-              "value": "10000",
-              "meaning": "用户指定每页10000条；总数超限拒绝冒充完整"
+              "value": "30 / 10000",
+              "meaning": "日常最近30条，不核对全历史总数；首次、重新采集或日期接不上时取10000条并核对总数"
             }
           ]
         }
@@ -3498,8 +3493,8 @@
       "start": "每证券来源最早可得日期，无统一起点",
       "end": "本轮北京时间日期以内的来源全部记录",
       "initial": "每股一个完整历史响应，校验后原子入队，整轮成功归档清队才完成。",
-      "incremental": "每天19:30每股完整历史核验，差异入库；不是来源增量。相同业务零DML，热摘要免SQL。",
-      "recovery": "按已入队证券索引继续，失败不跳过。未完成轮次名单变化先保留断点，显式维护核实旧名单摘要、连续已完成前缀和全批成功归档后，只续未完成证券；不匹配拒绝。Redis丢失后新一轮完整核验，SQL保留已归档内容。",
+      "incremental": "普通采集每只已建档证券请求第一页最近30条，不比较来源全历史总数。来源有时额外返回第31条，校验整页后只更新最新30条。若返回日期包含已存最新日期，按日期新增和修订，保留其他历史。已建档且历史为空时，空页可确认；从空历史转为有记录、已有记录却返回空页或最新日期接不上时，仅对该股追加一次完整请求。首次建档和“重新采集”使用10000条，并校验总数、页码、日期唯一性和倒序。",
+      "recovery": "每轮固定有序证券名单，中断按原名单续采，新股留到下一轮。旧断点先按完整摘要还原旧名单；无法还原时确认已入队页归档，再按最新名单和原模式重排。Redis丢失后从SQL证券头恢复近期更新。",
       "fresh": "从第一只证券重新核验；已经等待归档时先完成原轮。",
       "limits": "每股10000条与共享响应上限同时约束；不推断未返回日期为零，无公布时间或历史版本。最早偿还值按页面零前值计算并标注。 运行记录统计实际HTTP尝试、重试及已观察字节，失败和取消也保留；不保存成功响应正文。",
       "job_key": "tdx-margin-v1",
@@ -3654,15 +3649,15 @@
         "graymarket_daily"
       ],
       "start": "2026-05-11",
-      "end": "盘中当前交易日仅Redis；日终截至15:30后已结束日期",
+      "end": "15:30后核验最近已结束交易日",
       "initial": "按SQL覆盖和正式日历补历史缺口，每轮最多5日；近期三日优先，完整入队后整轮确认。",
-      "incremental": "默认固定间隔60秒，从上一轮结束起等待，任务不重叠；已保存的合法计划优先。北京时间交易日09:25–11:30、13:00–15:05采集当天完整榜单，仅在内容变化时新增Redis快照，不写MySQL。每天15:30后的首轮先核验最近3个正式交易日并归档；交易日随后在16:00、16:30……21:00每30分钟复核当天完整日榜，含21:00最后窗口，以接收延迟数据或修订。程序晚开或前轮延迟只处理最新到期窗口，不补发所有错过窗口；21:00窗口可在当天21:00后的下一可运行轮次补做。近期及到期窗口成功归档后，后续轮次从2026-05-11起按正式日历和SQL完整覆盖补缺，每轮最多5个历史缺失交易日；较早且已完整归档的历史不自动轮转重查。未完成日终批次优先恢复，归档成功后才标记复核完成；无到期复核、无缺口的轮次不请求来源。休市日不采当天榜单；15:30前非盘中时段不请求，15:30后仍可复核近期及补历史缺口。",
-      "recovery": "Redis存活时复用原日终计划和收盘窗口恢复；归档完成后补记窗口，避免重复近期复核，历史补缺不推进收盘标记。Redis丢失依据SQL补缺，盘中历史不可重建。",
-      "fresh": "盘中重新采样；收盘重核近三日，不删除历史。",
+      "incremental": "每天15:30后的首轮先核验最近3个正式交易日并归档；交易日随后在16:00、16:30……21:00每30分钟复核当天完整日榜，含21:00最后窗口，以接收延迟数据或修订。程序晚开或前轮延迟只处理最新到期窗口，不补发所有错过窗口；21:00窗口可在当天21:00后的下一可运行轮次补做。近期及到期窗口成功归档后，后续轮次从2026-05-11起按正式日历和SQL完整覆盖补缺，每轮最多5个历史缺失交易日；较早且已完整归档的历史不自动轮转重查。未完成日终批次优先恢复，归档成功后才标记复核完成；无到期复核、无缺口的轮次不请求来源。",
+      "recovery": "Redis存活时复用原日终计划和收盘窗口恢复；归档完成后补记窗口，避免重复近期复核，历史补缺不推进收盘标记。Redis丢失依据SQL补缺。",
+      "fresh": "收盘重新核验近三个交易日。",
       "limits": "模型估算，不是实际暗盘成交。无历史公布时刻；早期修订需显式核验。单日最多10000条、4MiB正文、480000字节压缩消息。",
       "job_key": "eastmoney-graymarket-v1",
       "source_file": "src/empire/features/graymarket/collector.py",
-      "scope": "沪深北个股资金榜；盘中Redis区间采样、已结束日结构化归档。",
+      "scope": "沪深北个股已结束日资金榜。",
       "source": "eastmoney",
       "fingerprint_source": "eastmoney",
       "datasets": [
@@ -3726,13 +3721,13 @@
       "latest_key": "fx:latest"
     },
     "ths-fx-daily": {
-      "start": "日线按来源year/start目录；实时从当前采样开始",
-      "end": "日线09:00后仅昨天及更早，09:00前额外延后一日；实时最新响应",
-      "initial": "十二品种实时各一次；日线逐完整年份初始化",
-      "incremental": "实时每轮结束60秒后覆盖；日线每日09:00集中处理近30自然日修订及缺年",
-      "recovery": "实时Redis丢失重新请求；日线据SQL年度证明及近期日期恢复，失败不推进断点",
-      "fresh": "实时重新采样；日线显式重查全部来源年份接收较早修订",
-      "limits": "不采分钟历史；来源日线标签非历史可用时点；time/updateTime单独保留，不承诺成交新鲜度",
+      "start": "初始化取远航原生实际起点；维护为最近30自然日并覆盖最后已归档日期",
+      "end": "北京时间09:00起截至昨天，09:00前再延后一日",
+      "initial": "固定十二品种各一个有界完整日K响应，按年校验并归档",
+      "incremental": "每日09:00每品种一次有界区间，保留以前已归档历史",
+      "recovery": "保留原批次已入队页面，Redis丢失根据SQL最近日期和年度覆盖恢复；区间缺已归档日期保留缺口",
+      "fresh": "显式请求完整远航日K范围核对较早历史",
+      "limits": "远航原生认证，缺口不补价；网页实时、近期和年度响应不参与日终核验。每个完整响应解码上限2 MiB、25000个来源日。",
       "scope": "USDIND USDCNY USDCNH XAUUSD EURUSD GBPUSD USDCAD USDCHF USDHKD AUDUSD USDJPY USDSGD",
       "source": "ths",
       "fingerprint_source": "ths",
@@ -3753,31 +3748,24 @@
       "source_file": "src/empire/features/fx/collector.py",
       "requests": [
         {
-          "url": "https://d.10jqka.com.cn/v4/line/wh_{symbol}/01/{unit}.js",
-          "method": "GET",
-          "purpose": "来源日K线年度及近期窗口，与独立当日行核验日期和目录",
+          "url": "tls://10jqka.com.cn:443",
+          "method": "STREAM",
+          "purpose": "通过已登录会话的96服务读取远航版外汇日K图",
           "parameters": [
             {
-              "name": "symbol",
-              "value": "USDIND USDCNY USDCNH XAUUSD EURUSD GBPUSD USDCAD USDCHF USDHKD AUDUSD USDJPY USDSGD",
-              "meaning": "固定十二品种白名单"
+              "name": "market/code",
+              "value": "UFXB/{code}",
+              "meaning": "USDIND USDCNY USDCNH XAUUSD EURUSD GBPUSD USDCAD USDCHF USDHKD AUDUSD USDJPY USDSGD"
             },
             {
-              "name": "unit",
-              "value": "last或year目录1900～2100",
-              "meaning": "最近行情或完整年份"
-            }
-          ]
-        },
-        {
-          "url": "https://d.10jqka.com.cn/v6/line/wh_{symbol}/01/today.js",
-          "method": "GET",
-          "purpose": "官方图表独立当日行，仅证明日期及目录边界，未结束时不归档",
-          "parameters": [
+              "name": "id/period/datatype",
+              "value": "210/16384/1,7,8,9,11",
+              "meaning": "日线日期、开高低收"
+            },
             {
-              "name": "symbol",
-              "value": "USDIND USDCNY USDCNH XAUUSD EURUSD GBPUSD USDCAD USDCHF USDHKD AUDUSD USDJPY USDSGD",
-              "meaning": "与近期及年度相同的固定十二品种身份"
+              "name": "start/end",
+              "value": "YYYYMMDD",
+              "meaning": "已结束近期区间或完整历史的起止日期"
             }
           ]
         }
@@ -4155,7 +4143,7 @@
       "incremental": "份额近5交易日，净值近10交易日并按SQL覆盖补长停机缺口；每月有界旧区间核验",
       "recovery": "Redis存活按原子入队断点；丢失从SQL内容绑定证明恢复，不重下全池历史",
       "fresh": "有界重核当前计划单元，不删范围外历史",
-      "limits": "源端空值保留；收益不是净值，币种和非申赎变动未知不计估算",
+      "limits": "近期严格校验的合法空集记来源缺项，不写空份额或覆盖证明；继续其他日期并清队，下轮重查；解析及分页异常仍失败。收益、币种和非申赎变动未知不计估算",
       "job_key": "sse-etf-shares-v1",
       "source_file": "src/empire/features/etf_fundamentals/collector.py",
       "scope": "完整来源日期集合，不按当前目录截断",
@@ -4211,7 +4199,7 @@
       "incremental": "份额近5交易日，净值近10交易日并按SQL覆盖补长停机缺口；每月有界旧区间核验",
       "recovery": "Redis存活按原子入队断点；丢失从SQL内容绑定证明恢复，不重下全池历史",
       "fresh": "有界重核当前计划单元，不删范围外历史",
-      "limits": "源端空值保留；收益不是净值，币种和非申赎变动未知不计估算",
+      "limits": "近期严格校验的合法空集记来源缺项，不写空份额或覆盖证明；继续其他日期并清队，下轮重查；解析及分页异常仍失败。收益、币种和非申赎变动未知不计估算",
       "job_key": "szse-etf-shares-v1",
       "source_file": "src/empire/features/etf_fundamentals/collector.py",
       "scope": "完整来源日期集合，不按当前目录截断",
@@ -4350,7 +4338,7 @@
       "incremental": "每轮结束12小时；发现表完整一份、公告索引必要页；月内复用已验证正文，按月重审",
       "recovery": "原子入队断点续跑；Redis丢失按SQL正文证明补缺及公平轮转，不全池历史重下",
       "fresh": "重新核验当前计划的有界单元，不删除范围外历史",
-      "limits": "PDF解析超时保留失败断点，记录证券/公告/文件摘要及解析环节，不重试正文或填零；公告日取索引披露日，无精确时刻；当前修订不支持严格历史版本；深市折算快照未确认排除。PDF原文32MiB/256页、文本2MiB/单页32768字，独立解析最多2进程，各256MiB/CPU10秒/墙钟60秒；仅完整EOF且startxref指向xref前1～16字节空白可在内存精确校准，仍strict=True并核对Catalog及完整页树；页树最多1024节点/64层，全部Kids引用唯一遍历并与解析页集核对，声明Count不作截断上限；输出编码后最多6MiB，超限不输出正文；加密、扫描无文本、其他损坏、超限失败，临时文件按确切身份清理，不进Redis或SQL PDF与ETF上市公告共享两解析进程；直接解释器命令参数启动不依赖父端启动pickle；子进程入口开始/完成时刻及有界共享内存区分及时完成和迟完成，错误区分启动/解析/退出阶段。每单元结果预算14MiB+32字节，取消回收实际解析进程及映射后释放资源；真实60秒超时仍失败。",
+      "limits": "PDF解析超时保留失败断点，记录证券/公告/文件摘要及解析环节，不重试正文或填零；公告日取索引披露日，无精确时刻；当前修订不支持严格历史版本；深市折算快照未确认排除。PDF原文32MiB/256页、文本2MiB/单页32768字，独立解析最多2进程，各256MiB/CPU20秒/墙钟60秒；仅完整EOF且startxref指向xref前1～16字节空白可在内存精确校准，仍strict=True并核对Catalog及完整页树；页树最多1024节点/64层，全部Kids引用唯一遍历并与解析页集核对，声明Count不作截断上限；输出编码后最多6MiB，超限不输出正文；加密、扫描无文本、其他损坏、超限失败，临时文件按确切身份清理，不进Redis或SQL PDF与ETF上市公告共享两解析进程；直接解释器命令参数启动不依赖父端启动pickle；子进程入口开始/完成时刻及有界共享内存区分及时完成和迟完成，错误区分启动/解析/退出阶段。每单元结果预算14MiB+32字节，取消回收实际解析进程及映射后释放资源；真实60秒超时仍失败。",
       "job_key": "ttjj-etf-adjustments-v1",
       "source_file": "src/empire/features/etf_fundamentals/adjustment_collector.py",
       "scope": "完整证券年度前缀",
@@ -4414,6 +4402,755 @@
               "name": "notice_id",
               "value": "AN公告ID",
               "meaning": "已核实证券归属的索引ID，按来源模板一一关联原文；共享FilePolicy完整下载及PDF签名校验"
+            }
+          ]
+        }
+      ]
+    },
+    "ths-yuanhang-limit-up-pool-live": {
+      "requests": [
+        {
+          "url": "http://dq.10jqka.com.cn/fuyao/pc_hevo_ztjj/focus_limit_up/v1/change-table",
+          "method": "GET",
+          "purpose": "完整日期池有序分页",
+          "parameters": [
+            {
+              "name": "date/strategy/filter/limit/page/orderField/orderType",
+              "value": "YYYYMMDD/limit_up_pool/HS,GEM2STAR,ST/100/从1/code/1",
+              "meaning": "逐页收齐源总数并校验业务键集合"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "start": "从首次实际盘中采样开始",
+      "end": "当前交易日",
+      "initial": "采集当天一个完整快照",
+      "incremental": "交易日09:25–11:30、13:00–15:05采样，默认每轮结束等待60秒；内容变化才新增快照。",
+      "recovery": "Redis丢失后从当前时刻采样，过去盘中快照无法补建。",
+      "fresh": "在采样时段重新采集完整快照",
+      "limits": "每份快照最多72小时，每项目最多2048份或32MiB。分页采样覆盖一个时间区间。",
+      "job_key": "ths-yuanhang-limit-up-pool-live-v1",
+      "source_file": "src/empire/features/yuanhang_limits/collector.py",
+      "scope": "当天完整池",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.limits.limit_up_pool"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_limits_limit_up_pool_v1"
+      ],
+      "topics": [
+        "远航版涨跌停分析",
+        "采集进度与运行记录",
+        "查看结果"
+      ],
+      "intraday_pool": "limit_up_pool",
+      "storage_mode": "snapshots"
+    },
+    "ths-yuanhang-sprint-limit-up-live": {
+      "requests": [
+        {
+          "url": "http://dq.10jqka.com.cn/fuyao/pc_hevo_ztjj/focus_limit_up/v1/change-table",
+          "method": "GET",
+          "purpose": "完整日期池有序分页",
+          "parameters": [
+            {
+              "name": "date/strategy/filter/limit/page/orderField/orderType",
+              "value": "YYYYMMDD/sprint_limit_up/HS,GEM2STAR,ST/100/从1/code/1",
+              "meaning": "逐页收齐源总数并校验业务键集合"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "start": "从首次实际盘中采样开始",
+      "end": "当前交易日",
+      "initial": "采集当天一个完整快照",
+      "incremental": "交易日09:25–11:30、13:00–15:05采样，默认每轮结束等待60秒；内容变化才新增快照。",
+      "recovery": "Redis丢失后从当前时刻采样，过去盘中快照无法补建。",
+      "fresh": "在采样时段重新采集完整快照",
+      "limits": "每份快照最多72小时，每项目最多2048份或32MiB。分页采样覆盖一个时间区间。",
+      "job_key": "ths-yuanhang-sprint-limit-up-live-v1",
+      "source_file": "src/empire/features/yuanhang_limits/collector.py",
+      "scope": "当天完整池",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.limits.sprint_limit_up"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_limits_sprint_limit_up_v1"
+      ],
+      "topics": [
+        "远航版涨跌停分析",
+        "采集进度与运行记录",
+        "查看结果"
+      ],
+      "intraday_pool": "sprint_limit_up",
+      "storage_mode": "snapshots"
+    },
+    "ths-yuanhang-connect-broad-pool-live": {
+      "requests": [
+        {
+          "url": "http://dq.10jqka.com.cn/fuyao/pc_hevo_ztjj/focus_limit_up/v1/change-table",
+          "method": "GET",
+          "purpose": "完整日期池有序分页",
+          "parameters": [
+            {
+              "name": "date/strategy/filter/limit/page/orderField/orderType",
+              "value": "YYYYMMDD/connect_broad_pool/HS,GEM2STAR,ST/100/从1/code/1",
+              "meaning": "逐页收齐源总数并校验业务键集合"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "start": "从首次实际盘中采样开始",
+      "end": "当前交易日",
+      "initial": "采集当天一个完整快照",
+      "incremental": "交易日09:25–11:30、13:00–15:05采样，默认每轮结束等待60秒；内容变化才新增快照。",
+      "recovery": "Redis丢失后从当前时刻采样，过去盘中快照无法补建。",
+      "fresh": "在采样时段重新采集完整快照",
+      "limits": "每份快照最多72小时，每项目最多2048份或32MiB。分页采样覆盖一个时间区间。",
+      "job_key": "ths-yuanhang-connect-broad-pool-live-v1",
+      "source_file": "src/empire/features/yuanhang_limits/collector.py",
+      "scope": "当天完整池",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.limits.connect_broad_pool"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_limits_connect_broad_pool_v1"
+      ],
+      "topics": [
+        "远航版涨跌停分析",
+        "采集进度与运行记录",
+        "查看结果"
+      ],
+      "intraday_pool": "connect_broad_pool",
+      "storage_mode": "snapshots"
+    },
+    "ths-yuanhang-open-limit-up-pool-live": {
+      "requests": [
+        {
+          "url": "http://dq.10jqka.com.cn/fuyao/pc_hevo_ztjj/focus_limit_up/v1/change-table",
+          "method": "GET",
+          "purpose": "完整日期池有序分页",
+          "parameters": [
+            {
+              "name": "date/strategy/filter/limit/page/orderField/orderType",
+              "value": "YYYYMMDD/open_limit_up_pool/HS,GEM2STAR,ST/100/从1/code/1",
+              "meaning": "逐页收齐源总数并校验业务键集合"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "start": "从首次实际盘中采样开始",
+      "end": "当前交易日",
+      "initial": "采集当天一个完整快照",
+      "incremental": "交易日09:25–11:30、13:00–15:05采样，默认每轮结束等待60秒；内容变化才新增快照。",
+      "recovery": "Redis丢失后从当前时刻采样，过去盘中快照无法补建。",
+      "fresh": "在采样时段重新采集完整快照",
+      "limits": "每份快照最多72小时，每项目最多2048份或32MiB。分页采样覆盖一个时间区间。",
+      "job_key": "ths-yuanhang-open-limit-up-pool-live-v1",
+      "source_file": "src/empire/features/yuanhang_limits/collector.py",
+      "scope": "当天完整池",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.limits.open_limit_up_pool"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_limits_open_limit_up_pool_v1"
+      ],
+      "topics": [
+        "远航版涨跌停分析",
+        "采集进度与运行记录",
+        "查看结果"
+      ],
+      "intraday_pool": "open_limit_up_pool",
+      "storage_mode": "snapshots"
+    },
+    "ths-yuanhang-limit-down-pool-live": {
+      "requests": [
+        {
+          "url": "http://dq.10jqka.com.cn/fuyao/pc_hevo_ztjj/focus_limit_up/v1/change-table",
+          "method": "GET",
+          "purpose": "完整日期池有序分页",
+          "parameters": [
+            {
+              "name": "date/strategy/filter/limit/page/orderField/orderType",
+              "value": "YYYYMMDD/limit_down_pool/HS,GEM2STAR,ST/100/从1/code/1",
+              "meaning": "逐页收齐源总数并校验业务键集合"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "start": "从首次实际盘中采样开始",
+      "end": "当前交易日",
+      "initial": "采集当天一个完整快照",
+      "incremental": "交易日09:25–11:30、13:00–15:05采样，默认每轮结束等待60秒；内容变化才新增快照。",
+      "recovery": "Redis丢失后从当前时刻采样，过去盘中快照无法补建。",
+      "fresh": "在采样时段重新采集完整快照",
+      "limits": "每份快照最多72小时，每项目最多2048份或32MiB。分页采样覆盖一个时间区间。",
+      "job_key": "ths-yuanhang-limit-down-pool-live-v1",
+      "source_file": "src/empire/features/yuanhang_limits/collector.py",
+      "scope": "当天完整池",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.limits.limit_down_pool"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_limits_limit_down_pool_v1"
+      ],
+      "topics": [
+        "远航版涨跌停分析",
+        "采集进度与运行记录",
+        "查看结果"
+      ],
+      "intraday_pool": "limit_down_pool",
+      "storage_mode": "snapshots"
+    },
+    "eastmoney-graymarket-live": {
+      "requests": [
+        {
+          "url": "https://quotederivates.eastmoney.com/datacenter/darktrade",
+          "method": "GET",
+          "purpose": "当前交易日完整个股资金榜",
+          "parameters": [
+            {
+              "name": "version/cver",
+              "value": "101/100",
+              "meaning": "页面正式版本"
+            },
+            {
+              "name": "date",
+              "value": "当天YYYYMMDD",
+              "meaning": "北京时间当天交易日期"
+            },
+            {
+              "name": "StartPage",
+              "value": "1至100",
+              "meaning": "页码"
+            },
+            {
+              "name": "NumPerPage",
+              "value": "100",
+              "meaning": "最大每页100"
+            },
+            {
+              "name": "sortflag/desc",
+              "value": "16/1",
+              "meaning": "已实测来源获取顺序；不将金额单调当作分页完整证明"
+            },
+            {
+              "name": "market/datetype",
+              "value": "空字符串",
+              "meaning": "个股榜"
+            }
+          ]
+        }
+      ],
+      "tables": [],
+      "start": "从首次实际盘中采样开始",
+      "end": "当前交易日",
+      "initial": "采集当天一个完整快照",
+      "incremental": "交易日09:25–11:30、13:00–15:05采样，默认每轮结束等待60秒；内容变化才新增快照。",
+      "recovery": "Redis丢失后从当前时刻采样，过去盘中快照无法补建。",
+      "fresh": "在采样时段重新采集完整快照",
+      "limits": "每份快照最多72小时，每项目最多2048份或32MiB。分页采样覆盖一个时间区间。",
+      "job_key": "eastmoney-graymarket-live-v1",
+      "source_file": "src/empire/features/graymarket/collector.py",
+      "scope": "当天沪深北个股完整资金榜",
+      "source": "eastmoney",
+      "fingerprint_source": "eastmoney",
+      "datasets": [
+        "graymarket.eastmoney_day"
+      ],
+      "fingerprint_namespaces": [
+        "eastmoney_graymarket_v1"
+      ],
+      "topics": [
+        "东方财富明盘暗盘资金榜",
+        "采集进度与运行记录",
+        "查看结果"
+      ],
+      "storage_mode": "snapshots"
+    },
+    "ths-commodity-daily": {
+      "start": "初始化按原生接口可用历史日期",
+      "end": "北京时间09:00后至昨天，之前延后一日",
+      "initial": "每品种完整历史、按年独立归档",
+      "incremental": "近30自然日与持久年度断点补缺",
+      "recovery": "从最早未入队单元恢复；Redis丢失读取SQL年度覆盖",
+      "fresh": "复核九品种可用历史和修订",
+      "limits": "来源原始价格；成交量额可空；无来源成交时刻时只展示本地采样时间",
+      "scope": "HG0W GC0W CL0Y AUUSDO AGUSDO BRN0Y WBS0Y ag9999 au9999",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.commodity.daily"
+      ],
+      "tables": [
+        "commodity_daily_price",
+        "commodity_price_year"
+      ],
+      "topics": [
+        "远航环球商品行情"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_commodity_daily_v1"
+      ],
+      "job_key": "ths-commodity-daily-v1",
+      "source_file": "src/empire/features/commodity/collector.py",
+      "requests": [
+        {
+          "url": "tls://10jqka.com.cn:443",
+          "method": "STREAM",
+          "purpose": "从登录会话公布的对应市场服务读取原生行情；认证与站点频控共用既有远航路径",
+          "parameters": [
+            {
+              "name": "id",
+              "value": "210",
+              "meaning": "日K历史"
+            },
+            {
+              "name": "market",
+              "value": "UCXF UNXF UCMC UCMS UCFS",
+              "meaning": "九商品原生市场"
+            },
+            {
+              "name": "datatype",
+              "value": "1,7,8,9,11,13,19",
+              "meaning": "来源日K和量额"
+            }
+          ]
+        }
+      ]
+    },
+    "ths-commodity-live": {
+      "start": "来源当前完整最新行情",
+      "end": "本轮采样",
+      "initial": "按五个市场分组采样",
+      "incremental": "每轮结束60秒后再次采样",
+      "recovery": "Redis丢失后下一轮恢复完整快照",
+      "fresh": "重新采样完整九品种",
+      "limits": "来源原始价格；成交量额可空；无来源成交时刻时只展示本地采样时间",
+      "scope": "HG0W GC0W CL0Y AUUSDO AGUSDO BRN0Y WBS0Y ag9999 au9999",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.commodity.daily"
+      ],
+      "tables": [],
+      "topics": [
+        "远航环球商品行情"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_commodity_daily_v1"
+      ],
+      "job_key": "ths-commodity-live-v1",
+      "source_file": "src/empire/features/commodity/collector.py",
+      "requests": [
+        {
+          "url": "tls://10jqka.com.cn:443",
+          "method": "STREAM",
+          "purpose": "从登录会话公布的对应市场服务读取原生行情；认证与站点频控共用既有远航路径",
+          "parameters": [
+            {
+              "name": "id",
+              "value": "200",
+              "meaning": "盘口快照"
+            },
+            {
+              "name": "market",
+              "value": "UCXF UNXF UCMC UCMS UCFS",
+              "meaning": "九商品原生市场"
+            },
+            {
+              "name": "datatype",
+              "value": "5,55,6,7,8,9,10,13,19",
+              "meaning": "身份及报价"
+            }
+          ]
+        }
+      ],
+      "storage_mode": "latest",
+      "latest_key": "commodity:latest"
+    },
+    "ths-world-index-daily": {
+      "start": "初始化按原生接口可用历史日期",
+      "end": "北京时间09:00后至昨天，之前延后一日",
+      "initial": "每品种完整历史、按年独立归档",
+      "incremental": "近30自然日与持久年度断点补缺",
+      "recovery": "从最早未入队单元恢复；Redis丢失读取SQL年度覆盖",
+      "fresh": "复核28项可用历史和修订",
+      "limits": "来源原始价格；成交量额可空；无来源成交时刻时只展示本地采样时间",
+      "scope": "DJI YM0Y IXIC SPX IBOV MXX GSPTSE XAX FCHI GDAXI AEX RTS BFX MIB ATX IBEX SENSEX NZ50 AORD KS11 TWII NK0W N225 HSZS XIN9 CN0Y HSCEI HSCCI",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.world_index.daily"
+      ],
+      "tables": [
+        "world_index_daily_price",
+        "world_index_price_year"
+      ],
+      "topics": [
+        "远航环球指数行情"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_world_index_daily_v1"
+      ],
+      "job_key": "ths-world-index-daily-v1",
+      "source_file": "src/empire/features/world_index/tasks.py",
+      "requests": [
+        {
+          "url": "tls://10jqka.com.cn:443",
+          "method": "STREAM",
+          "purpose": "从登录会话公布的对应市场服务读取原生行情；认证与站点频控共用既有远航路径",
+          "parameters": [
+            {
+              "name": "id",
+              "value": "210",
+              "meaning": "日K历史"
+            },
+            {
+              "name": "market",
+              "value": "UFII UCTF UCMN UHKI",
+              "meaning": "日终四个原生市场"
+            },
+            {
+              "name": "datatype",
+              "value": "1,7,8,9,11,13,19",
+              "meaning": "来源日K和量额"
+            }
+          ]
+        }
+      ]
+    },
+    "ths-world-index-live": {
+      "start": "来源当前完整最新行情",
+      "end": "本轮采样",
+      "initial": "按三个市场分组采样",
+      "incremental": "每轮结束60秒后再次采样",
+      "recovery": "Redis丢失后下一轮恢复完整快照",
+      "fresh": "重新采样完整24项",
+      "limits": "最新价缺失时保留品种，涨跌额与涨幅留空；成交量额可空；无来源成交时刻时只展示本地采样时间",
+      "scope": "DJI YM0Y IXIC SPX IBOV MXX GSPTSE XAX FCHI GDAXI AEX RTS BFX MIB ATX IBEX SENSEX NZ50 AORD KS11 TWII NK0W N225 HSZS",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.world_index.daily"
+      ],
+      "tables": [],
+      "topics": [
+        "远航环球指数行情"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_world_index_daily_v1"
+      ],
+      "job_key": "ths-world-index-live-v1",
+      "source_file": "src/empire/features/world_index/tasks.py",
+      "requests": [
+        {
+          "url": "tls://10jqka.com.cn:443",
+          "method": "STREAM",
+          "purpose": "从登录会话公布的对应市场服务读取原生行情；认证与站点频控共用既有远航路径",
+          "parameters": [
+            {
+              "name": "id",
+              "value": "200",
+              "meaning": "盘口快照"
+            },
+            {
+              "name": "market",
+              "value": "UFII UCTF UCMN",
+              "meaning": "三地区指数原生市场"
+            },
+            {
+              "name": "datatype",
+              "value": "5,55,6,7,8,9,10,13,19",
+              "meaning": "身份及报价"
+            }
+          ]
+        }
+      ],
+      "storage_mode": "latest",
+      "latest_key": "world_index:latest"
+    },
+    "ths-repo-daily": {
+      "start": "初始化按原生接口可用历史日期",
+      "end": "北京时间16:30后截至当天，之前截至昨天",
+      "initial": "每品种完整历史、按年独立归档",
+      "incremental": "近30自然日与持久年度断点补缺",
+      "recovery": "从最早未入队单元恢复；Redis丢失读取SQL年度覆盖",
+      "fresh": "重新核验18品种历史区间",
+      "limits": "来源年化百分比利率、成交量额；快照采样时间不代表成交日期。",
+      "scope": "204001 204002 204003 204004 204007 204014 204028 204091 204182 131810 131811 131800 131809 131801 131802 131803 131805 131806",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.repo_market.daily"
+      ],
+      "tables": [
+        "repo_daily_price",
+        "repo_price_year"
+      ],
+      "topics": [
+        "远航国债逆回购行情"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_repo_market_daily_v1"
+      ],
+      "job_key": "ths-repo-daily-v1",
+      "source_file": "src/empire/features/repo_market/tasks.py",
+      "requests": [
+        {
+          "url": "tls://10jqka.com.cn:443",
+          "method": "STREAM",
+          "purpose": "从登录会话公布的对应市场服务读取原生行情；认证与站点频控共用既有远航路径",
+          "parameters": [
+            {
+              "name": "id",
+              "value": "210",
+              "meaning": "日K历史"
+            },
+            {
+              "name": "market",
+              "value": "USHD USZD",
+              "meaning": "沪深债券原生市场"
+            },
+            {
+              "name": "datatype",
+              "value": "1,7,8,9,11,13,19",
+              "meaning": "来源日K和量额"
+            }
+          ]
+        }
+      ]
+    },
+    "ths-repo-live": {
+      "start": "来源当前完整最新行情",
+      "end": "本轮采样",
+      "initial": "按沪深两个市场分别批量读取并合并完整快照",
+      "incremental": "每轮结束60秒后再次采样",
+      "recovery": "Redis丢失后下一轮恢复完整快照",
+      "fresh": "重新核验18品种最新完整集合",
+      "limits": "来源年化百分比利率、成交量额；快照采样时间不代表成交日期。",
+      "scope": "204001 204002 204003 204004 204007 204014 204028 204091 204182 131810 131811 131800 131809 131801 131802 131803 131805 131806",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.repo_market.daily"
+      ],
+      "tables": [],
+      "topics": [
+        "远航国债逆回购行情"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_repo_market_daily_v1"
+      ],
+      "job_key": "ths-repo-live-v1",
+      "source_file": "src/empire/features/repo_market/tasks.py",
+      "requests": [
+        {
+          "url": "tls://10jqka.com.cn:443",
+          "method": "STREAM",
+          "purpose": "从登录会话公布的对应市场服务读取原生行情；认证与站点频控共用既有远航路径",
+          "parameters": [
+            {
+              "name": "id",
+              "value": "200",
+              "meaning": "盘口快照"
+            },
+            {
+              "name": "market",
+              "value": "USHD USZD",
+              "meaning": "沪深债券原生市场"
+            },
+            {
+              "name": "datatype",
+              "value": "5,55,6,7,8,9,10,13,19",
+              "meaning": "身份及报价"
+            }
+          ]
+        }
+      ],
+      "storage_mode": "latest",
+      "latest_key": "repo_market:latest"
+    },
+    "pbc-buyout-tenders": {
+      "job_key": "pbc-buyout-tenders-v1",
+      "source_file": "src/empire/features/pbc_buyout/collector.py",
+      "source": "pbc",
+      "fingerprint_source": "pbc",
+      "datasets": [
+        "pbc.buyout_tender"
+      ],
+      "tables": [
+        "pbc_buyout_tender"
+      ],
+      "topics": [
+        "央行买断式逆回购招标公告"
+      ],
+      "fingerprint_namespaces": [
+        "pbc_buyout_tender_v1"
+      ],
+      "start": "栏目最早可见的逐笔买断式招标公告",
+      "end": "本轮最新公告",
+      "initial": "扫描完整目录，下载每份买断式招标公告。",
+      "incremental": "每天核对目录，下载缺失和链接变化的公告，并轮查一份历史正文。",
+      "recovery": "恢复已入队断点，Redis丢失时对照SQL公告编号和链接补缺。",
+      "fresh": "重新核验完整目录及全部买断式招标正文。",
+      "limits": "仅招标计划；名义到期日为拟操作日加期限天数，顺延以银行间结算安排为准。",
+      "scope": "中国人民银行公开市场买断式逆回购招标公告",
+      "requests": [
+        {
+          "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125431/5492845/index.html",
+          "method": "GET",
+          "purpose": "逐页核对目录，并按栏目链接读取匹配标题的正文",
+          "parameters": []
+        }
+      ]
+    },
+    "fx678-calendar": {
+      "job_key": "fx678-calendar-v1",
+      "source_file": "src/empire/features/fx678_calendar/collector.py",
+      "source": "fx678",
+      "fingerprint_source": "fx678",
+      "datasets": [
+        "fx678.calendar_week"
+      ],
+      "tables": [
+        "fx678_calendar_event",
+        "fx678_calendar_week"
+      ],
+      "topics": [
+        "全球财经周历"
+      ],
+      "fingerprint_namespaces": [
+        "fx678_calendar_week_v1"
+      ],
+      "start": "2001年6月25日所在周",
+      "end": "北京时间今天加14天所在周",
+      "initial": "从最近周向历史补齐，按三个栏目核对。",
+      "incremental": "每小时补缺，核对上周至展望末周和一周更早历史。",
+      "recovery": "恢复已入队周断点；断点丢失后对照已归档周补缺。",
+      "fresh": "重新核实声明范围内各周。",
+      "limits": "历史回溯值可能经过修订；假期只有所属周。",
+      "scope": "全部国家和地区的财经数据、财经大事件和假期预告",
+      "requests": [
+        {
+          "url": "https://rl.fx678.com/index_week/20261028.html",
+          "method": "GET",
+          "purpose": "读取完整一周；正文日期不一致时复核同周另一个日期地址。",
+          "parameters": []
+        }
+      ]
+    },
+    "ths-us-ai-live": {
+      "start": "来源当前完整最新行情",
+      "end": "本轮采样",
+      "initial": "按纳斯达克、纽交所分别批量读取，核齐全部证券后更新",
+      "incremental": "每轮结束60秒后再次采样",
+      "recovery": "Redis丢失后下一轮恢复完整快照",
+      "fresh": "重新核验12只股票的完整最新报价",
+      "limits": "日线为来源价格和量额，盘中时间为采样时间，复权口径及报价延迟待核。",
+      "scope": "NVDA、AMD、AVGO、MRVL、MU、MSFT、AMZN、GOOGL、META、TSM、ANET、VRT",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.us_ai.daily"
+      ],
+      "tables": [],
+      "topics": [
+        "远航美股AI核心股行情"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_us_ai_daily_v1"
+      ],
+      "job_key": "ths-us-ai-live-v1",
+      "source_file": "src/empire/features/us_ai/tasks.py",
+      "requests": [
+        {
+          "url": "tls://10jqka.com.cn:443",
+          "method": "STREAM",
+          "purpose": "从登录会话公布的对应市场服务读取原生行情；认证与站点频控共用既有远航路径",
+          "parameters": [
+            {
+              "name": "id",
+              "value": "200",
+              "meaning": "盘口快照"
+            },
+            {
+              "name": "market",
+              "value": "UNQQ UNYN",
+              "meaning": "纳斯达克与纽交所原生市场"
+            },
+            {
+              "name": "datatype",
+              "value": "5,55,6,7,8,9,10,13,19",
+              "meaning": "身份及报价"
+            }
+          ]
+        }
+      ],
+      "storage_mode": "latest",
+      "latest_key": "us_ai:latest"
+    },
+    "ths-us-ai-daily": {
+      "start": "初始化按原生接口可用历史日期",
+      "end": "美东16:30后截至当天，之前截至昨天",
+      "initial": "每品种完整历史、按年独立归档",
+      "incremental": "近30自然日与持久年度断点补缺",
+      "recovery": "从最早未入队单元恢复；Redis丢失读取SQL年度覆盖",
+      "fresh": "重新核验12只股票的日线区间",
+      "limits": "日线为来源价格和量额，盘中时间为采样时间，复权口径及报价延迟待核。",
+      "scope": "NVDA、AMD、AVGO、MRVL、MU、MSFT、AMZN、GOOGL、META、TSM、ANET、VRT",
+      "source": "ths_yuanhang",
+      "fingerprint_source": "ths_yuanhang",
+      "datasets": [
+        "yuanhang.us_ai.daily"
+      ],
+      "tables": [
+        "us_ai_daily_price",
+        "us_ai_price_year"
+      ],
+      "topics": [
+        "远航美股AI核心股行情"
+      ],
+      "fingerprint_namespaces": [
+        "yuanhang_us_ai_daily_v1"
+      ],
+      "job_key": "ths-us-ai-daily-v1",
+      "source_file": "src/empire/features/us_ai/tasks.py",
+      "requests": [
+        {
+          "url": "tls://10jqka.com.cn:443",
+          "method": "STREAM",
+          "purpose": "从登录会话公布的对应市场服务读取原生行情；认证与站点频控共用既有远航路径",
+          "parameters": [
+            {
+              "name": "id",
+              "value": "210",
+              "meaning": "日K历史"
+            },
+            {
+              "name": "market",
+              "value": "UNQQ UNYN",
+              "meaning": "纳斯达克与纽交所原生市场"
+            },
+            {
+              "name": "datatype",
+              "value": "1,7,8,9,11,13,19",
+              "meaning": "来源日K和量额"
             }
           ]
         }

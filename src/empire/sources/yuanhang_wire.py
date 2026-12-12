@@ -12,6 +12,9 @@ class EmptyHistoryResponse(ValueError):
         super().__init__('Yuanhang empty response needs separate security and absence evidence')
         self.instance, self.request_id = instance, request_id
 
+    def __reduce__(self):
+        return type(self), (self.instance, self.request_id)
+
 
 def snappy_block(data: bytes, limit: int, reserve=None) -> bytes:
     """Decode raw Snappy, checking the advertised size before allocating output."""

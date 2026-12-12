@@ -23,8 +23,8 @@ async def until(predicate):
 
 @pytest.fixture
 async def database():
-    mysql = MySQLPlugin(load_config()["mysql"])
     namespace = "empire:test:sql-isolation:" + uuid4().hex
+    mysql = MySQLPlugin(load_config()["mysql"], namespace)
     await mysql.start(None)
     try:
         yield mysql, SettingsStore(mysql, namespace)
@@ -37,6 +37,18 @@ async def database():
         await mysql.stop()
 
 
+async def test_saved_read_capacity_applies_on_restart(database):
+    from empire.contracts.download_settings import DEFAULTS
+    mysql, settings = database
+    assert mysql.read_engine.pool.size() == mysql.read_lane.workers == 4
+    await settings.save("download", "global", {**DEFAULTS, "mysql_read_workers": 6})
+    assert mysql.read_lane.workers == 4
+    await mysql.stop()
+    await mysql.start(None)
+    assert mysql.read_engine.pool.size() == mysql.read_lane.workers == 6
+    assert mysql.read_lane.limit == 22
+
+
 async def test_slow_browsing_cannot_exhaust_write_connections(database):
     mysql, settings = database
 
@@ -44,9 +56,9 @@ async def test_slow_browsing_cannot_exhaust_write_connections(database):
         with mysql.read_engine.connect() as conn:
             return conn.execute(text("SELECT SLEEP(2)")).scalar_one()
 
-    reads = [asyncio.create_task(mysql.read(slow_read)) for _ in range(2)]
+    reads = [asyncio.create_task(mysql.read(slow_read)) for _ in range(mysql.read_lane.workers)]
     try:
-        await until(lambda: mysql.read_engine.pool.checkedout() == 2)
+        await until(lambda: mysql.read_engine.pool.checkedout() == mysql.read_lane.workers)
         async with asyncio.timeout(1):
             await settings.save("test", "config", {"saved": True})
             assert await settings.load("test") == {"config": {"saved": True}}

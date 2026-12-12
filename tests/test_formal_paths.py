@@ -1,7 +1,7 @@
 import pytest
 
 from empire.plugins.collection.control import validate_policy
-from empire.plugins.infra.proxy_pool import parse_endpoint
+from empire.plugins.infra.proxy_endpoint import parse_endpoint
 
 
 def test_runtime_rejects_retired_minutes():

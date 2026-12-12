@@ -238,6 +238,12 @@
       "市场复盘",
       "查看结果"
     ],
+    "factor_management": [
+      "查看结果"
+    ],
+    "stock_screen": [
+      "查看结果"
+    ],
     "hot_list": [
       "通达信个股龙虎榜"
     ],
@@ -249,6 +255,18 @@
     ],
     "graymarket": [
       "东方财富明盘暗盘资金榜"
+    ],
+    "theme_observation": [
+      "查看结果"
+    ],
+    "viewpoint": [
+      "查看结果"
+    ],
+    "cycle_comparison": [
+      "查看结果"
+    ],
+    "index_events": [
+      "多指标观察日历"
     ],
     "observation_calendar": [
       "多指标观察日历",
@@ -293,6 +311,22 @@
     ],
     "etf_adjustments": [
       "ETF折算与计价依据"
+    ],
+    "commodity": [
+      "远航环球商品行情",
+      "查看结果"
+    ],
+    "world_index": [
+      "远航环球指数行情",
+      "查看结果"
+    ],
+    "repo_market": [
+      "远航国债逆回购行情",
+      "查看结果"
+    ],
+    "us_ai": [
+      "远航美股AI核心股行情",
+      "查看结果"
     ]
   },
   "guides": [
@@ -347,7 +381,9 @@
     "docs/ths-yuanhang-indices.md",
     "docs/ths-yuanhang-etf.md",
     "docs/etf-shares-nav-implementation-plan.md",
-    "docs/etf-fundamentals.md"
+    "docs/etf-fundamentals.md",
+    "docs/pbc-buyout.md",
+    "docs/fx678-calendar.md"
   ],
   "tasks": {
     "tdx-listing-status": [
@@ -640,6 +676,66 @@
     ],
     "ttjj-etf-adjustments": [
       "ETF折算与计价依据"
+    ],
+    "ths-yuanhang-limit-up-pool-live": [
+      "远航版涨跌停分析",
+      "采集进度与运行记录",
+      "查看结果"
+    ],
+    "ths-yuanhang-sprint-limit-up-live": [
+      "远航版涨跌停分析",
+      "采集进度与运行记录",
+      "查看结果"
+    ],
+    "ths-yuanhang-connect-broad-pool-live": [
+      "远航版涨跌停分析",
+      "采集进度与运行记录",
+      "查看结果"
+    ],
+    "ths-yuanhang-open-limit-up-pool-live": [
+      "远航版涨跌停分析",
+      "采集进度与运行记录",
+      "查看结果"
+    ],
+    "ths-yuanhang-limit-down-pool-live": [
+      "远航版涨跌停分析",
+      "采集进度与运行记录",
+      "查看结果"
+    ],
+    "eastmoney-graymarket-live": [
+      "东方财富明盘暗盘资金榜",
+      "采集进度与运行记录",
+      "查看结果"
+    ],
+    "ths-commodity-daily": [
+      "远航环球商品行情"
+    ],
+    "ths-commodity-live": [
+      "远航环球商品行情"
+    ],
+    "ths-world-index-daily": [
+      "远航环球指数行情"
+    ],
+    "ths-world-index-live": [
+      "远航环球指数行情"
+    ],
+    "ths-repo-daily": [
+      "远航国债逆回购行情"
+    ],
+    "ths-repo-live": [
+      "远航国债逆回购行情"
+    ],
+    "pbc-buyout-tenders": [
+      "央行买断式逆回购招标公告"
+    ],
+    "fx678-calendar": [
+      "全球财经周历"
+    ],
+    "ths-us-ai-daily": [
+      "远航美股AI核心股行情"
+    ],
+    "ths-us-ai-live": [
+      "远航美股AI核心股行情"
     ]
   },
   "storage": {
@@ -649,7 +745,10 @@
         "sources": [
           "src/empire/features/stocks/dataset.py",
           "src/empire/features/stocks/query.py",
-          "src/empire/features/holders/planning.py"
+          "src/empire/features/holders/planning.py",
+          "src/empire/features/market_review/volume_comparison.py",
+          "src/empire/features/market_review/screener.py",
+          "src/empire/features/market_review/chart.py"
         ]
       },
       "stock_listing": {
@@ -679,7 +778,11 @@
           "src/empire/features/calendar/dataset.py",
           "src/empire/features/calendar/query.py",
           "src/empire/features/market_review/query.py",
-          "src/empire/features/market_review/market.py"
+          "src/empire/features/market_review/market.py",
+          "src/empire/features/market_review/factor_research.py",
+          "src/empire/features/market_review/volume_comparison.py",
+          "src/empire/features/market_review/screener.py",
+          "src/empire/features/market_review/chart.py"
         ]
       },
       "suspension_event": {
@@ -1057,7 +1160,12 @@
           "src/empire/sources/yuanhang_ranges.py",
           "scripts/migrate_yuanhang_ranges.py",
           "src/empire/features/market_review/market.py",
-          "src/empire/features/market_review/promotion.py"
+          "src/empire/features/market_review/promotion.py",
+          "src/empire/features/market_review/breadth.py",
+          "src/empire/features/market_review/factor_research.py",
+          "src/empire/features/market_review/volume_comparison.py",
+          "src/empire/features/market_review/screener.py",
+          "src/empire/features/market_review/chart.py"
         ]
       },
       "yuanhang_price_year": {
@@ -1088,6 +1196,7 @@
           "src/empire/features/yuanhang/repository.py",
           "src/empire/features/yuanhang/dataset.py",
           "src/empire/features/yuanhang/query.py",
+          "src/empire/features/market_review/factor_formula.py",
           "scripts/yuanhang_financial_schema.py"
         ]
       },
@@ -1169,7 +1278,8 @@
         "sources": [
           "src/empire/features/margin/contract.py",
           "src/empire/features/margin/dataset.py",
-          "src/empire/features/margin/query.py"
+          "src/empire/features/margin/query.py",
+          "src/empire/features/market_review/factor_formula.py"
         ]
       },
       "industry_margin_day": {
@@ -1355,6 +1465,97 @@
           "src/empire/features/etf_fundamentals/adjustment_read.py",
           "src/empire/features/etf_fundamentals/adjustment_query.py"
         ]
+      },
+      "commodity_daily_price": {
+        "topic": "MySQL commodity_daily_price",
+        "sources": [
+          "src/empire/features/commodity/contract.py",
+          "src/empire/features/commodity/dataset.py",
+          "src/empire/features/commodity/query.py"
+        ]
+      },
+      "commodity_price_year": {
+        "topic": "MySQL commodity_price_year",
+        "sources": [
+          "src/empire/features/commodity/contract.py",
+          "src/empire/features/commodity/dataset.py",
+          "src/empire/features/commodity/query.py"
+        ]
+      },
+      "world_index_daily_price": {
+        "topic": "MySQL world_index_daily_price",
+        "sources": [
+          "src/empire/features/world_index/contract.py",
+          "src/empire/features/world_index/dataset.py",
+          "src/empire/features/world_index/tasks.py"
+        ]
+      },
+      "world_index_price_year": {
+        "topic": "MySQL world_index_price_year",
+        "sources": [
+          "src/empire/features/world_index/contract.py",
+          "src/empire/features/world_index/dataset.py",
+          "src/empire/features/world_index/tasks.py"
+        ]
+      },
+      "repo_daily_price": {
+        "topic": "MySQL repo_daily_price",
+        "sources": [
+          "src/empire/features/repo_market/contract.py",
+          "src/empire/features/repo_market/dataset.py",
+          "src/empire/features/repo_market/tasks.py"
+        ]
+      },
+      "repo_price_year": {
+        "topic": "MySQL repo_price_year",
+        "sources": [
+          "src/empire/features/repo_market/contract.py",
+          "src/empire/features/repo_market/dataset.py",
+          "src/empire/features/repo_market/tasks.py"
+        ]
+      },
+      "pbc_buyout_tender": {
+        "topic": "MySQL pbc_buyout_tender",
+        "sources": [
+          "src/empire/features/pbc_buyout/collector.py",
+          "src/empire/features/pbc_buyout/source.py",
+          "src/empire/features/pbc_buyout/dataset.py",
+          "src/empire/features/pbc_buyout/query.py"
+        ]
+      },
+      "fx678_calendar_week": {
+        "topic": "MySQL fx678_calendar_week",
+        "sources": [
+          "src/empire/features/fx678_calendar/collector.py",
+          "src/empire/features/fx678_calendar/source.py",
+          "src/empire/features/fx678_calendar/dataset.py",
+          "src/empire/features/fx678_calendar/query.py"
+        ]
+      },
+      "fx678_calendar_event": {
+        "topic": "MySQL fx678_calendar_event",
+        "sources": [
+          "src/empire/features/fx678_calendar/collector.py",
+          "src/empire/features/fx678_calendar/source.py",
+          "src/empire/features/fx678_calendar/dataset.py",
+          "src/empire/features/fx678_calendar/query.py"
+        ]
+      },
+      "us_ai_daily_price": {
+        "topic": "MySQL us_ai_daily_price",
+        "sources": [
+          "src/empire/features/us_ai/contract.py",
+          "src/empire/features/us_ai/dataset.py",
+          "src/empire/features/us_ai/tasks.py"
+        ]
+      },
+      "us_ai_price_year": {
+        "topic": "MySQL us_ai_price_year",
+        "sources": [
+          "src/empire/features/us_ai/contract.py",
+          "src/empire/features/us_ai/dataset.py",
+          "src/empire/features/us_ai/tasks.py"
+        ]
       }
     },
     "redis": {
@@ -1368,7 +1569,10 @@
           "src/empire/plugins/pipeline/ingest.py",
           "src/empire/plugins/pipeline/archive.py",
           "src/empire/plugins/pipeline/archive_queue.py",
-          "src/empire/diagnostics/redis_evidence.py"
+          "src/empire/diagnostics/redis_evidence.py",
+          "src/empire/plugins/pipeline/archive_aggregate.py",
+          "src/empire/plugins/infra/collection_state.py",
+          "src/empire/plugins/infra/archive_confirmation.py"
         ]
       },
       "checkpoint": {
@@ -1378,7 +1582,7 @@
         ],
         "sources": [
           "src/empire/plugins/pipeline/ingest.py",
-          "src/empire/plugins/pipeline/archive.py",
+          "src/empire/plugins/pipeline/archive_aggregate.py",
           "src/empire/features/capital_actions/query.py",
           "src/empire/diagnostics/redis_evidence.py",
           "src/empire/features/capital_actions/preparation.py"
@@ -1393,7 +1597,8 @@
           "src/empire/plugins/pipeline/fingerprints.py",
           "src/empire/plugins/pipeline/archive.py",
           "src/empire/features/capital_actions/preparation.py",
-          "src/empire/features/suspensions/coverage.py"
+          "src/empire/features/suspensions/coverage.py",
+          "src/empire/plugins/pipeline/archive_aggregate.py"
         ]
       },
       "fingerprint-expiry": {
@@ -1414,7 +1619,7 @@
         ],
         "sources": [
           "src/empire/features/stocks/dataset.py",
-          "src/empire/plugins/pipeline/archive.py",
+          "src/empire/plugins/pipeline/archive_aggregate.py",
           "src/empire/features/stocks/confirmation.py"
         ]
       },
@@ -1425,7 +1630,7 @@
         ],
         "sources": [
           "src/empire/features/stocks/dataset.py",
-          "src/empire/plugins/pipeline/archive.py",
+          "src/empire/plugins/pipeline/archive_aggregate.py",
           "src/empire/features/stocks/confirmation.py"
         ]
       },
@@ -1535,16 +1740,7 @@
       "router-mapping": {
         "topic": "Redis router-mapping",
         "patterns": [
-          "router:proxies:by-code"
-        ],
-        "sources": [
-          "src/empire/plugins/infra/proxy_pool.py"
-        ]
-      },
-      "router-directory": {
-        "topic": "Redis router-directory",
-        "patterns": [
-          "router:proxies:device"
+          "routerproxy:proxies:by-code"
         ],
         "sources": [
           "src/empire/plugins/infra/proxy_pool.py"
@@ -1660,6 +1856,49 @@
           "src/empire/features/yuanhang_etf/latest.py",
           "src/empire/features/yuanhang_etf/live.py"
         ]
+      },
+      "commodity-latest": {
+        "topic": "Redis commodity-latest",
+        "patterns": [
+          "<namespace>:commodity:latest"
+        ],
+        "sources": [
+          "src/empire/features/commodity/latest.py",
+          "src/empire/features/commodity/collector.py"
+        ]
+      },
+      "world_index-latest": {
+        "topic": "Redis world_index-latest",
+        "patterns": [
+          "<namespace>:world_index:latest"
+        ],
+        "sources": [
+          "src/empire/features/world_index/tasks.py",
+          "src/empire/features/commodity/latest.py",
+          "src/empire/features/commodity/collector.py"
+        ]
+      },
+      "repo_market-latest": {
+        "topic": "Redis repo_market-latest",
+        "patterns": [
+          "<namespace>:repo_market:latest"
+        ],
+        "sources": [
+          "src/empire/features/repo_market/tasks.py",
+          "src/empire/features/commodity/latest.py",
+          "src/empire/features/commodity/collector.py"
+        ]
+      },
+      "us_ai-latest": {
+        "topic": "Redis us_ai-latest",
+        "patterns": [
+          "<namespace>:us_ai:latest"
+        ],
+        "sources": [
+          "src/empire/features/us_ai/tasks.py",
+          "src/empire/features/commodity/latest.py",
+          "src/empire/features/commodity/collector.py"
+        ]
       }
     },
     "redis_constructors": {
@@ -1721,11 +1960,8 @@
         ]
       },
       "src/empire/plugins/infra/proxy_pool.py": {
-        "'router:proxies:by-code'": [
+        "'routerproxy:proxies:by-code'": [
           "router-mapping"
-        ],
-        "'router:proxies:device'": [
-          "router-directory"
         ]
       },
       "src/empire/plugins/infra/redis_store.py": {
@@ -1745,9 +1981,6 @@
         ]
       },
       "src/empire/plugins/pipeline/archive.py": {
-        "f\"{self.redis.prefix}:checkpoint:{first['envelope'].job_key}\"": [
-          "checkpoint"
-        ],
         "f'{self.redis.prefix}:archive:progress:{envelope.job_key}'": [
           "archive-progress"
         ]
@@ -1825,6 +2058,19 @@
       "src/empire/features/yuanhang_etf/latest.py": {
         "f'{store.prefix}:yuanhang:etf:latest'": [
           "yuanhang-etf-latest"
+        ]
+      },
+      "src/empire/features/commodity/latest.py": {
+        "f'{self.store.prefix}:{self.market.LATEST_KEY}'": [
+          "commodity-latest",
+          "world_index-latest",
+          "repo_market-latest",
+          "us_ai-latest"
+        ]
+      },
+      "src/empire/plugins/pipeline/archive_aggregate.py": {
+        "f\"{worker.redis.prefix}:checkpoint:{first['envelope'].job_key}\"": [
+          "checkpoint"
         ]
       }
     }

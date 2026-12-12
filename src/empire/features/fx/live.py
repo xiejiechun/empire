@@ -55,7 +55,7 @@ class FxLiveCollector(Transport):
                           completed_units=0, unavailable_codes=[], source_gap_units=0,
                           storage='redis_only', notice='')
         async def download(code, *, reservation):
-            return await self.fetch(code, 'live', reservation=reservation)
+            return await self.fetch(code, reservation=reservation)
         try:
             async with prefetch_units(self, codes, download, url=BASE, domains=('10jqka.com.cn',), item_name='汇率品种') as reads:
                 async for i, read in reads:

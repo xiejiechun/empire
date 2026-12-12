@@ -18,7 +18,7 @@ from empire.features.yuanhang_limits.intraday import pool_maintenance
 ])
 async def test_recent_and_today_have_priority_over_bounded_backfill(pool, recent, due, backfill, expected):
     day = '2026-11-02'
-    c = LimitCollector(pool, scope='recent', intraday=True)
+    c = LimitCollector(pool, scope='recent', maintenance=True)
     c.ingest = SimpleNamespace(checkpoint=AsyncMock(return_value=dict(revision=0, cursor={})))
     c.live_store = SimpleNamespace(close_slot=AsyncMock(return_value=None if due else day + 'T19:00+08:00'),
                                   mark_close_slot=AsyncMock())
@@ -38,7 +38,7 @@ async def test_recent_and_today_have_priority_over_bounded_backfill(pool, recent
 
 @pytest.mark.parametrize('pool', POOLS)
 async def test_interrupted_history_resumes_its_scope_without_marking_new_day(pool):
-    c = LimitCollector(pool, scope='recent', intraday=True)
+    c = LimitCollector(pool, scope='recent', maintenance=True)
     c.ingest = SimpleNamespace(checkpoint=AsyncMock(return_value=dict(revision=4,
         cursor=dict(phase='fetch', scope='backfill', cutoff='2026-10-30'))))
     c.live_store = SimpleNamespace(maintenance_day=AsyncMock(), mark_maintenance=AsyncMock())
@@ -51,7 +51,7 @@ async def test_interrupted_history_resumes_its_scope_without_marking_new_day(poo
 
 @pytest.mark.parametrize('pool', POOLS)
 async def test_failure_never_marks_either_scope_complete(pool):
-    c = LimitCollector(pool, scope='recent', intraday=True)
+    c = LimitCollector(pool, scope='recent', maintenance=True)
     c.ingest = SimpleNamespace(checkpoint=AsyncMock(return_value=dict(revision=0, cursor={})))
     c.live_store = SimpleNamespace(maintenance_day=AsyncMock(return_value=None), mark_maintenance=AsyncMock())
     c.query = SimpleNamespace(collection_plan=AsyncMock(return_value=dict(cutoff='2026-11-02', units=['2026-11-02'])))

@@ -48,8 +48,8 @@ class DownloadSettingsPlugin:
         return self.buffer_budget
 
     async def save_limits(self, values):
-        if not isinstance(values, dict) or set(values) != {'max_parallel_downloads', 'buffer_budget_bytes'}:
-            raise ValueError('仅允许修改同时下载数和下载缓冲上限')
+        if not isinstance(values, dict) or set(values) != {'max_parallel_downloads', 'buffer_budget_bytes', 'mysql_read_workers'}:
+            raise ValueError('请填写同时下载数、下载临时内存上限和数据库同时读取数')
         async with self.lock:
             merged = validate_settings({**self.saved, **values})
             if self.store is None:

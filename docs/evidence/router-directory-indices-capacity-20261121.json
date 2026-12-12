@@ -1,0 +1,986 @@
+{
+  "run_id": "372ea39d7cf44308a6140fac7973e3a3",
+  "subject": "indices",
+  "started_at": "2026-11-21T08:04:09.906270+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "bindings": {
+    "src/empire/features/yuanhang_indices/audits.py": "9fe7b5551bbd5c72b59d8da5fd72aff11a9e471504b8afe1fe61e0a1c5a38c4d",
+    "src/empire/features/yuanhang_indices/bundle.py": "922d90a2ba1e71f2b99514ec09e176a651a1155ebb8c7e9978dfcf0c7e3a0671",
+    "src/empire/features/yuanhang_indices/catalog_collector.py": "022618a06ffa61d31ee66376e3352bd4e206e2d7bbae0b6cae4399a09edf17ea",
+    "src/empire/features/yuanhang_indices/catalog_dataset.py": "b622f042cbe0a95cf27017834ff23a75d2713e4c111a4796a8e70508ecb99e68",
+    "src/empire/features/yuanhang_indices/collector_support.py": "38888964d04061e99da0df13fec98915eaed7bea3f5981e1101cc532264aed4e",
+    "src/empire/features/yuanhang_indices/contract.py": "3ff9bb46ec3cef00ef6737c8ff77b548d5fd7809d4ab6de47ea770ab99cb3fc0",
+    "src/empire/features/yuanhang_indices/members_source.py": "6ce14ff7e7c47fd1c3c7dfccc613421fa88ffe96ea4982e10e58130e245e4485",
+    "src/empire/features/yuanhang_indices/member_collector.py": "f6bac718ca094318034c9cd7ad6d34567b92e8e467d1955a32b098963aa9ab30",
+    "src/empire/features/yuanhang_indices/member_dataset.py": "b6336c2a34d67a5e0d959a6bc303b6f3b15c24da533b55623857d990b46ed47f",
+    "src/empire/features/yuanhang_indices/native.py": "cf2cf486aea77886f9b6710e03ee7667153520a844907e830fd975ac2a990779",
+    "src/empire/features/yuanhang_indices/price_audit.py": "0d489000639d9760c9542a6514d5efdfc6c3af8e92c18ac6ec380a016e6ab959",
+    "src/empire/features/yuanhang_indices/price_collector.py": "1695631600791ebff0c7620475dc10471188330aef9e6b2c30d6b3892194673e",
+    "src/empire/features/yuanhang_indices/price_dataset.py": "63516c791d669b7397b201356cd08bba49e49d0a6309c58f2ea7281dc8a2d959",
+    "src/empire/features/yuanhang_indices/price_query.py": "29b1438a62304407cd7768111fdd19727ed2389035b0548ff598134b517be5de",
+    "src/empire/features/yuanhang_indices/price_reads.py": "f808c5d083c9fb4ae97debb48893fd7d527392da2e69a71852ce6ca0ca50cb29",
+    "src/empire/features/yuanhang_indices/quality.py": "babf38b0ea7d94b79d67fc847a96bff579b3cd9bbbc67df2df777693cbfe66ca",
+    "src/empire/features/yuanhang_indices/query.py": "c6806e6a3e8bc056230dc8b20c71715e101742806d3c68d22851b7274c2344cb",
+    "src/empire/features/yuanhang_indices/ui.py": "b0bbdce9a75ce000749d4ab9cdca022bd08dc741a1ae59a1f18a880ee344b336",
+    "src/empire/features/yuanhang_indices/__init__.py": "13d0078dabe443133f958473aad50605f16ca4ae4a8671970b1296ab4cd3e3c0",
+    "scripts/measure_yuanhang_indices.py": "6ab74f6c36e2ea9c12b0d50874e8812b7285f96f02e6e646e8acf9b0bb90965a",
+    "scripts/capacity_session.py": "ff6839898d756dbd2686a627555a08152cc3b2b1b52222dfdcc91a953b263583",
+    "src/empire/plugins/infra/collection_state_unit.py": "6e57e8dcce3f343f04b8061341e50d9547e42deae85418472a488361f9267559",
+    "src/empire/sources/yuanhang_ranges.py": "9cc46cbb84f2887769b42afab8cd74fd46794572f278bd5054fdeb97a09d327b"
+  },
+  "schema_objects": {
+    "yuanhang_index": {
+      "ddl_sha256": "ea2759930744471eb70b6a2baf4eb0e4eeb031d67c10215cfe6c50416e162059",
+      "shape": {
+        "columns": {
+          "index_code": {
+            "type": "char(6) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "name": {
+            "type": "varchar(100) collate \"utf8mb4_unicode_ci\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "native_market": {
+            "type": "char(4) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "active": {
+            "type": "tinyint",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "index_code"
+        ],
+        "indexes": {},
+        "checks": {
+          "ck_yhi_code": "regexp_like(index_code,'^[0-9a-z]{6}$')",
+          "ck_yhi_market": "(native_marketin('ushi','uszi','usti'))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "index_code"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.index.catalog": {
+            "tables": [
+              "yuanhang_index"
+            ],
+            "primary": "yuanhang_index"
+          }
+        }
+      }
+    },
+    "ths_index_member_state": {
+      "ddl_sha256": "b3a36e280c1d9a276f556605dd6804cf3b5b6d13b0a983cfc3e630cdeea2ef7c",
+      "shape": {
+        "columns": {
+          "index_code": {
+            "type": "char(6) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "available": {
+            "type": "tinyint",
+            "nullable": false,
+            "unsigned": false
+          },
+          "member_count": {
+            "type": "integer",
+            "nullable": true,
+            "unsigned": true
+          },
+          "member_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "index_code"
+        ],
+        "indexes": {},
+        "checks": {
+          "ck_thsi_member_state": "(((available=false)and(member_countisnull))or((available=true)and(member_count>0)and(member_count<10000)))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ths",
+        "primary_keys": [
+          "index_code"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "ths.index.members": {
+            "tables": [
+              "ths_index_member_state",
+              "ths_index_member"
+            ],
+            "primary": "ths_index_member_state"
+          }
+        }
+      }
+    },
+    "ths_index_member": {
+      "ddl_sha256": "5c439b305c31e6dd11306b0df94ec2bec4331ea7169f00d7a9ca738be551adfc",
+      "shape": {
+        "columns": {
+          "index_code": {
+            "type": "char(6) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "source_code": {
+            "type": "varchar(12) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "name": {
+            "type": "varchar(100) collate \"utf8mb4_unicode_ci\"",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "index_code",
+          "source_code"
+        ],
+        "indexes": {
+          "ix_thsi_security": {
+            "columns": [
+              "unified_code",
+              "index_code"
+            ],
+            "expressions": null,
+            "unique": false
+          },
+          "ix_thsi_source_security": {
+            "columns": [
+              "source_code",
+              "index_code"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {
+          "ck_thsi_member_code": "regexp_like(source_code,'^[0-9]{5,6}$')",
+          "ck_thsi_member_unified": "((unified_codeisnull)orregexp_like(unified_code,'^[0-9]{6}[.](sh|sz|bj)$'))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ths",
+        "primary_keys": [
+          "index_code",
+          "source_code"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "ths.index.members": {
+            "tables": [
+              "ths_index_member_state",
+              "ths_index_member"
+            ],
+            "primary": "ths_index_member_state"
+          }
+        }
+      }
+    },
+    "yuanhang_index_daily_price": {
+      "ddl_sha256": "dfa138e82566d539141af5694135d529799468591b1e2bf4bde1f43c97e2c062",
+      "shape": {
+        "columns": {
+          "index_code": {
+            "type": "char(6) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "trade_date": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "open": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "high": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "low": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "close": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "volume": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "amount": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "index_code",
+          "trade_date"
+        ],
+        "indexes": {
+          "ix_index_price_date": {
+            "columns": [
+              "trade_date",
+              "index_code"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {}
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "index_code",
+          "trade_date"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.index.price.range": {
+            "tables": [
+              "yuanhang_index_daily_price",
+              "yuanhang_index_price_year"
+            ],
+            "primary": "yuanhang_index_daily_price"
+          }
+        }
+      }
+    },
+    "yuanhang_index_price_year": {
+      "ddl_sha256": "eff5c27c660a4a39503d41d2123a49e59211ea5b6895ca5301eb5e7c82afb961",
+      "shape": {
+        "columns": {
+          "index_code": {
+            "type": "char(6) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "quote_year": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "native_market": {
+            "type": "char(4) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "row_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "first_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "last_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "key_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "content_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "verified_through": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "contract_version": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "index_code",
+          "quote_year"
+        ],
+        "indexes": {},
+        "checks": {
+          "ck_yhi_year": "((quote_yearbetween1900and2100)and(row_count<=366))",
+          "ck_yhi_year_dates": "(((row_count=0)and(first_dateisnull)and(last_dateisnull))or((row_count>0)and(first_dateisnotnull)and(last_dateisnotnull)and(first_date<=last_date)))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "index_code",
+          "quote_year"
+        ],
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.index.price.range": {
+            "tables": [
+              "yuanhang_index_daily_price",
+              "yuanhang_index_price_year"
+            ],
+            "primary": "yuanhang_index_daily_price"
+          }
+        }
+      }
+    }
+  },
+  "ddl_scopes": {
+    "yuanhang_index": "ea2759930744471eb70b6a2baf4eb0e4eeb031d67c10215cfe6c50416e162059",
+    "ths_index_member_state": "b3a36e280c1d9a276f556605dd6804cf3b5b6d13b0a983cfc3e630cdeea2ef7c",
+    "ths_index_member": "5c439b305c31e6dd11306b0df94ec2bec4331ea7169f00d7a9ca738be551adfc",
+    "yuanhang_index_daily_price": "dfa138e82566d539141af5694135d529799468591b1e2bf4bde1f43c97e2c062",
+    "yuanhang_index_price_year": "eff5c27c660a4a39503d41d2123a49e59211ea5b6895ca5301eb5e7c82afb961"
+  },
+  "measurements": {
+    "catalog_p95_ms": 5.1713999710045755,
+    "members_p95_ms": 1.9307000329717994,
+    "reverse_p95_ms": 18.741699983365834,
+    "member_cursor_p95_ms": 1.94540002848953,
+    "index_range_p95_ms": 1.746599969919771,
+    "cross_date_p95_ms": 4.940500017255545,
+    "content_audit_seconds": 2.0682784999953583,
+    "catalog_import_seconds": 0.09254909999435768,
+    "member_import_seconds": 1.8432461000047624,
+    "price_import_seconds": 10.28236630000174,
+    "allocated_bytes": 30359552,
+    "unit_python_peak_bytes": 1267583
+  },
+  "limits": {
+    "catalog_p95_ms": 50,
+    "members_p95_ms": 50,
+    "reverse_p95_ms": 50,
+    "member_cursor_p95_ms": 50,
+    "index_range_p95_ms": 50,
+    "cross_date_p95_ms": 50,
+    "catalog_import_seconds": 2,
+    "member_import_seconds": 20,
+    "price_import_seconds": 30,
+    "allocated_bytes": 268435456,
+    "unit_python_peak_bytes": 16777216,
+    "content_audit_seconds": 30
+  },
+  "queries": {
+    "catalog": {
+      "first_ms": 6.038699997588992,
+      "warm_ms": [
+        4.741900018416345,
+        4.120800003875047,
+        4.13509999634698,
+        4.511400009505451,
+        3.9159000152722,
+        4.385899985209107,
+        4.6227999846450984,
+        4.6255000052042305,
+        4.627900023479015,
+        4.079700040165335,
+        4.0960999904200435,
+        4.528900026343763,
+        4.141900048125535,
+        5.1713999710045755,
+        3.978900029323995,
+        4.195300047285855,
+        4.649000009521842,
+        4.301199980545789,
+        3.970899968408048,
+        5.637300026137382
+      ],
+      "returned_rows": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "encoded_bytes": [
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844,
+        16844
+      ]
+    },
+    "members": {
+      "first_ms": 2.2701999987475574,
+      "warm_ms": [
+        1.7678000149317086,
+        1.4886000426486135,
+        1.8035999964922667,
+        1.9159999792464077,
+        1.4886999852024019,
+        1.442900043912232,
+        1.443499990273267,
+        1.5829000039957464,
+        1.3599999947473407,
+        1.4777000178582966,
+        1.7485999851487577,
+        1.6060000052675605,
+        1.4358999906107783,
+        1.77060003625229,
+        1.6187000437639654,
+        1.9307000329717994,
+        1.9478999893181026,
+        1.7538999672979116,
+        1.4199999859556556,
+        1.621800009161234
+      ],
+      "returned_rows": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "encoded_bytes": [
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327
+      ]
+    },
+    "reverse": {
+      "first_ms": 17.238100001122802,
+      "warm_ms": [
+        17.831700039096177,
+        15.208999975584447,
+        15.620999969542027,
+        19.344499974977225,
+        18.042500014416873,
+        16.916199994739145,
+        14.593100000638515,
+        12.878000037744641,
+        17.605600005481392,
+        17.90680002886802,
+        18.741699983365834,
+        18.390599987469614,
+        17.440699972212315,
+        13.525099959224463,
+        14.725900022312999,
+        14.951599994674325,
+        18.599100003484637,
+        17.981700017116964,
+        14.818399969954044,
+        13.050999958068132
+      ],
+      "returned_rows": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "encoded_bytes": [
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364,
+        41364
+      ]
+    },
+    "member_cursor": {
+      "first_ms": 1.6475000302307308,
+      "warm_ms": [
+        1.5796999796293676,
+        1.8858000403270125,
+        1.94540002848953,
+        1.8479999853298068,
+        1.8690999713726342,
+        1.891199965029955,
+        1.6385999624617398,
+        1.878199982456863,
+        1.6229000175371766,
+        1.5440999995917082,
+        1.737200014758855,
+        1.624799973797053,
+        1.8474999815225601,
+        1.8034999957308173,
+        1.5584999928250909,
+        1.6038999892771244,
+        2.018400002270937,
+        1.8963999464176595,
+        1.7970000044442713,
+        1.6863999771885574
+      ],
+      "returned_rows": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "encoded_bytes": [
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327,
+        41327
+      ]
+    },
+    "index_range": {
+      "first_ms": 1.7584999441169202,
+      "warm_ms": [
+        1.5514999977312982,
+        1.0997999925166368,
+        1.2269000289961696,
+        1.5987000078894198,
+        1.1756999883800745,
+        1.6502999933436513,
+        1.2673999881371856,
+        1.1978000402450562,
+        1.287899969611317,
+        1.4785000239498913,
+        1.2466000043787062,
+        1.186200010124594,
+        1.2288999860174954,
+        1.118500018492341,
+        1.7268999945372343,
+        1.3883999781683087,
+        1.3293999945744872,
+        1.746599969919771,
+        1.1541999992914498,
+        1.789500005543232
+      ],
+      "returned_rows": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "encoded_bytes": [
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124,
+        28124
+      ]
+    },
+    "cross_date": {
+      "first_ms": 7.124199997633696,
+      "warm_ms": [
+        4.982299986295402,
+        4.068200010806322,
+        4.372499999590218,
+        4.063599975779653,
+        4.2845000280067325,
+        3.337100031785667,
+        4.100600024685264,
+        4.940500017255545,
+        3.7361999857239425,
+        3.5593000357039273,
+        3.335899964440614,
+        3.5203000297769904,
+        3.8019000203348696,
+        4.631299991160631,
+        4.425899998750538,
+        3.4289000323042274,
+        3.9080000133253634,
+        4.027599992696196,
+        4.2826999560929835,
+        3.9949999772943556
+      ],
+      "returned_rows": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "encoded_bytes": [
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534,
+        56534
+      ]
+    }
+  },
+  "explain": {
+    "source_reverse": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "ths_index_member",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "ix_thsi_source_security",
+        "key": "ix_thsi_source_security",
+        "key_len": "14",
+        "ref": "const",
+        "rows": 100,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ],
+    "unified_reverse": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "ths_index_member",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "ix_thsi_security",
+        "key": "ix_thsi_security",
+        "key_len": "12",
+        "ref": "const",
+        "rows": 100,
+        "filtered": 100.0,
+        "Extra": null
+      }
+    ],
+    "index_range": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "yuanhang_index_daily_price",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY,ix_index_price_date",
+        "key": "PRIMARY",
+        "key_len": "9",
+        "ref": null,
+        "rows": 69,
+        "filtered": 100.0,
+        "Extra": "Using where"
+      }
+    ],
+    "cross_date": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "yuanhang_index_daily_price",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "ix_index_price_date",
+        "key": "ix_index_price_date",
+        "key_len": "3",
+        "ref": null,
+        "rows": 26972,
+        "filtered": 100.0,
+        "Extra": "Using index condition"
+      }
+    ]
+  },
+  "allocation": [
+    {
+      "table_name": "collection_state",
+      "data_length": 1114112,
+      "index_length": 0
+    },
+    {
+      "table_name": "ths_index_member",
+      "data_length": 6832128,
+      "index_length": 8421376
+    },
+    {
+      "table_name": "ths_index_member_state",
+      "data_length": 16384,
+      "index_length": 0
+    },
+    {
+      "table_name": "yuanhang_index",
+      "data_length": 81920,
+      "index_length": 0
+    },
+    {
+      "table_name": "yuanhang_index_daily_price",
+      "data_length": 11026432,
+      "index_length": 2637824
+    },
+    {
+      "table_name": "yuanhang_index_price_year",
+      "data_length": 229376,
+      "index_length": 0
+    }
+  ],
+  "conditions": {
+    "sample": "1000 synthetic catalogue identities,100000 member relations,100000 signed/nullable daily facts",
+    "cache": "first query separately; 20 warm repeats; buffer pool not flushed, not a cold-disk claim",
+    "memory": "tracemalloc maximum member unit, not process/MySQL RSS"
+  },
+  "correctness": {
+    "repeat_member_dml": 0,
+    "revision_member_dml": 2,
+    "repeat_price_dml": 0,
+    "revision_price_dml": 2,
+    "all_content_and_keys_audited": true
+  },
+  "reviewed_tradeoffs": "五表结构化，来源暂无与未知分开；两条成员反查索引及双向日K索引。100000行放大证明所测规模，580×36年空间仍是预算；日K状态按单指数有界读写，详细审计读取正文。",
+  "input_identity_verified": true,
+  "checked_at": "2026-11-21T08:04:25.314858+00:00",
+  "database": "empire_capacity_372ea39d7cf44308a6140fac7973e3a3_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 2,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

@@ -25,7 +25,7 @@ def configured(stocks=None):
     c.records = SimpleNamespace(sanitize_text=str, add_error=AsyncMock())
     c.session = SimpleNamespace(headers=lambda _: {})
     c.http = prefetch_http(request=AsyncMock(side_effect=lambda method, url, **kw:
-        httpx.Response(200, content=source().replace('value="601139"', 'value="' + url.split('/')[-2] + '"').encode('gb18030'))))
+        httpx.Response(200, request=httpx.Request('GET', url), content=source().replace('value="601139"', 'value="' + url.split('/')[-2] + '"').encode('gb18030'))))
     return c
 
 
@@ -59,7 +59,7 @@ async def test_failure_retains_first_unpublished_security_and_resume_does_not_wa
     stocks = [STOCK, {**STOCK, 'code': '601140', 'unified_code': '601140.SH'}]
     c = configured(stocks)
     request = c.http.request.side_effect
-    c.http.request.side_effect = lambda method, url, **kw: (httpx.Response(200, content=bad_body)
+    c.http.request.side_effect = lambda method, url, **kw: (httpx.Response(200, request=httpx.Request(method, url), content=bad_body)
         if '601140/' in url else request(method, url, **kw))
     with pytest.raises(ValueError):
         await c.execute()

@@ -84,7 +84,7 @@ class Backend extends EventEmitter {
                 this.request("request.cancel", { request_id: id }).catch(
                   () => {},
                 );
-            }, 30000);
+            }, ["stocks.research", "stocks.compare_volume"].includes(operation) ? 300000 : 30000);
       this.pending.set(id, { resolve, reject, timer, scope });
       try {
         this.child.stdin.write(

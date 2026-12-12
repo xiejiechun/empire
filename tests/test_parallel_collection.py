@@ -10,8 +10,9 @@ from test_sina_universe import Source, collector, row
 
 from empire.contracts.download import STOCK_RESPONSE
 from empire.plugins.infra.capacity import capacity
-from empire.plugins.infra.http import HttpService, RateGroup
+from empire.plugins.infra.http import HttpService
 from empire.plugins.infra.proxy_pool import ProxyPool
+from empire.plugins.infra.rate_rules import RateGroup
 from empire.plugins.infra.routing import USE_PROXY, site_policy
 
 
@@ -154,7 +155,7 @@ async def test_fifty_device_routing_is_concurrent_bounded_and_tracks_removal():
     directory = Directory()
     now = time.monotonic()
     directory.mapping = {f"node{i:03}": directory_entry(
-        f"node{i:03}", f"socks5h://u:p@localhost:{31000+i}", f"203.0.113.{i+1}") for i in range(50)}
+        f"node{i:03}", f"proxy{31000+i}.test", f"203.0.113.{i+1}") for i in range(50)}
     directory.expires = {raw: now + 180 for raw in directory.mapping.values()}
     active, peak, used = 0, 0, set()
 
@@ -196,7 +197,7 @@ async def test_same_exit_ip_shares_site_rate_and_concurrency_across_devices():
     directory = Directory()
     now = time.monotonic()
     values = {
-        code: json.dumps({"code": code, "proxy": f"socks5h://u:p@localhost:{port}",
+        code: json.dumps({"code": code, "collector": dict(host=f"proxy{port}.test", port=18888, protocols=["http"]), "centerId": "center-01",
                           "exit_ip": "223.73.162.16"})
         for code, port in (("node001", 31001), ("node002", 31002))
     }

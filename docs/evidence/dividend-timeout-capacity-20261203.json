@@ -1,0 +1,291 @@
+{
+  "checked_at": "2026-12-03T13:41:04.849746+00:00",
+  "run_id": "a412c21e503a4428bf1ddd01caa820dd",
+  "passed": true,
+  "pipeline_verified": true,
+  "cleanup": {
+    "shutdown": true,
+    "sql": true,
+    "redis": true,
+    "sql_lock": true,
+    "connections": true,
+    "instance_lock": true
+  },
+  "conditions": "本轮完整冻结股票池，正式来源报告期计划；保留旧历史；原SQLLane连续10次查询最大值",
+  "reviewed_tradeoffs": "原业务表/索引/来源协议不变；容量通过不代表来源消失的旧方案已裁定，也不替代随机30严格实采",
+  "bindings": {
+    "src/empire/features/capital_actions/bundle.py": "488d9cb12e5e30be4f2e6715aae9b8e8d4d2cd8ef05dbd0b3a146d0dde4190b2",
+    "src/empire/features/capital_actions/codec.py": "42e769dda18eaad469b72664c53ba407601c9d551139445fd9a29cae3b4cc1f6",
+    "src/empire/features/capital_actions/contract.py": "9b4fee242c072cef61b6d9b18b9d465a5beef20e5afde9985c102784c11046e3",
+    "src/empire/features/capital_actions/dataset.py": "4768c69726c449430c45cef42cf77a95b6021d8d652944899615cc793bfde0a4",
+    "src/empire/features/capital_actions/distribution.py": "21d214908187532ddbda2ce4d2c3993b11c7a4ee112c35153f4cc35740cf6d51",
+    "src/empire/features/capital_actions/distribution_text.py": "ef7ef030f5c87230da13bc19ebee4ebe4fd3a8496fab699e1bf708c899224971",
+    "src/empire/features/capital_actions/dividends_collector.py": "706ded08b1b5b89694386ca6a21e68390b632d230005b39e0400d69714e2048b",
+    "src/empire/features/capital_actions/dividend_discovery.py": "6a7be917ab1c8cc7dcde121f645bf49d774e85744acd16f3e324408390ad92ab",
+    "src/empire/features/capital_actions/dividend_history.py": "cec43c475bfe31eb0275552cfc891dabb9485882a9a97339464df5a03d7398eb",
+    "src/empire/features/capital_actions/dividend_maintenance.py": "3be9c331f0a1b8c1b76e01f9735e0e0d3123ec5bbc08f5a515285d0eb08a4220",
+    "src/empire/features/capital_actions/dividend_parser.py": "c5136c0963d173f87d73bd7e01c37bc28bbc19e9edf0071415d9935f8d33435c",
+    "src/empire/features/capital_actions/dividend_yield.py": "48249cedacd505f58f3b80988cad093a7ee903f46887f11d9925f0143c62469d",
+    "src/empire/features/capital_actions/event_rules.py": "555ef0e56360e341e1f3a52a607ae7d7f46d3ee9343a7ecca6d898875f37f413",
+    "src/empire/features/capital_actions/fields.py": "2e22a3e91d642c67c50a5f09865e2fa7991db0e0ccc27d59884664be3fa57012",
+    "src/empire/features/capital_actions/issues_collector.py": "62f9e6122a73af486d474213d737322a4dc8a057194d5b96f1e2ac5895a186e0",
+    "src/empire/features/capital_actions/issue_candidates.py": "303cf4d89ee202d10e79200fd7b8f9f6360369bc3f06f95eb59373f895d10c6c",
+    "src/empire/features/capital_actions/issue_contract.py": "4480bb10bacc29656cc74e89cfe223a72eacc75eb8dd07012692797325473e00",
+    "src/empire/features/capital_actions/issue_prefetch.py": "83b89469d6b6806cce9142c2999ae33d904b23c75e49637ab6da91932243e249",
+    "src/empire/features/capital_actions/issue_source.py": "9d81b288275a4487c3b62654bda749c4614ef8926d926142f38f1c9b7c956685",
+    "src/empire/features/capital_actions/lifecycle.py": "23a57d9495f33266880ac0d23258de117cf0868a382bafd8f58432861e8071e4",
+    "src/empire/features/capital_actions/ordering.py": "6cb99949ae9187378b32c92c85ddda3bf544b8db2038d227f295346231d16ffa",
+    "src/empire/features/capital_actions/parser.py": "ed273769526310d6247a39fd9fb8ce3e0e4221e2dd768b8150956a8d5493ff55",
+    "src/empire/features/capital_actions/preparation.py": "51fd84b330b0262425238151d7ea614ef567acdb5c1e73e97328f20a4c31b3ba",
+    "src/empire/features/capital_actions/query.py": "4dcddb21d58bec763d3c3f26470fd5325d83ad327d0208f4793e4c544ced59f2",
+    "src/empire/features/capital_actions/recovery.py": "0c3c385097356179529ead0dd7ead9766492b63dc7a4e4fc927346f42df703f6",
+    "src/empire/features/capital_actions/rights_collector.py": "a4625a7e2e1f87f90a95a4c3ad898ec01c262166af57e7af45944771d9b700bf",
+    "src/empire/features/capital_actions/source.py": "4fa66d9e159baeb69fcaba238bf5362b08ebde0e1d34edb3c654b408a5ae0747",
+    "src/empire/features/capital_actions/source_protocol.py": "6cc2a689d89ea0775bd2b528df62810e8ec1fbcf64691dca0ad2b4d816f0efdb",
+    "src/empire/features/capital_actions/ui.py": "f2fd0ba7946638b3267ae1a2dc052dc9548e4d3ad566e4a2b4729cccce7be71b",
+    "src/empire/features/capital_actions/validation.py": "e460199cd5bba3e4a1112ed6435c5b8cdfb2a711bdd5e9cf34c6114bd75646c6",
+    "src/empire/features/capital_actions/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sql/business-schema.json": "c934fe400d89f7ecc6c1939556d9d09c107735c33d3f2e00c606a163da229039",
+    "scripts/measure_dividend_capacity.py": "98de0974d2320f6b64657b050d31b5c8546af4b637131bc8dd1d8462d6936904",
+    "scripts/dividend_capacity.py": "989ac65206a45c33fd13cb2f6d6a3915ee66d7149c40945a40f6d2839f12ca62",
+    "scripts/source_test_storage.py": "5f044e771c539da9021ba0316cbbadba822c867a1c4fd8d5b2e362ef60699c8d",
+    "scripts/source_verification.py": "256755e5d92c23373de0ebb117ab1c7d0d56d48b0e5f92cb3c32d4a1aa8c3663"
+  },
+  "measurements": {
+    "payload_bytes": 23502084,
+    "maximum_payload_bytes": 447,
+    "source_rows": 58783,
+    "planned_periods": 591,
+    "query_p95_upper_ms": 3.5396000021137297,
+    "sql_rows": 56471,
+    "query_p95_ms": 3.5396000021137297
+  },
+  "limits": {
+    "source_rows": 100000,
+    "planned_periods": 1000,
+    "payload_bytes": 134217728,
+    "maximum_payload_bytes": 65536,
+    "query_p95_upper_ms": 1500
+  },
+  "scope_review": {
+    "source_report": "build/financial-dividends-real-capacity-bounded.json",
+    "full_schema_binding": "c698a2560475b6c02cae4aa10590efa7a9070a24228672475f4385035de3562c",
+    "max_prefetch": 4,
+    "routing": {
+      "proxy_requests": 594
+    },
+    "pending": 0
+  },
+  "schema_objects": {
+    "dividend_plan": {
+      "ddl_sha256": "6cdb5cf668ebfb2e6030ca5a82762af4dc8224c8ac084659e2eac2d7eedd53d1",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "record_key": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "name": {
+            "type": "varchar(100) collate \"utf8mb4_unicode_ci\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "event_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "payload": {
+            "type": "json",
+            "nullable": false,
+            "unsigned": false
+          },
+          "content_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "record_key"
+        ],
+        "indexes": {
+          "ix_event_date": {
+            "columns": [
+              "event_date",
+              "unified_code",
+              "unified_code",
+              "record_key"
+            ],
+            "expressions": null,
+            "unique": false
+          },
+          "ix_security_date": {
+            "columns": [
+              "unified_code",
+              "event_date"
+            ],
+            "expressions": null,
+            "unique": false
+          },
+          "ix_security_order": {
+            "columns": [
+              "unified_code",
+              "unified_code",
+              "record_key"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {}
+      },
+      "ownership": {
+        "fixed_sources": "tdx",
+        "primary_keys": [
+          "record_key"
+        ],
+        "source_overrides": null,
+        "required_columns": [
+          "unified_code"
+        ],
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "dividends.unit": {
+            "tables": [
+              "dividend_plan"
+            ],
+            "primary": "dividend_plan"
+          }
+        }
+      }
+    },
+    "collection_state": {
+      "ddl_sha256": "0ec76b8e85e3f111e0463c991ae608f2c004982dee7622eabfc36ebcefe00c24",
+      "shape": {
+        "columns": {
+          "namespace": {
+            "type": "varchar(160) collate \"utf8mb4_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "project_id": {
+            "type": "varchar(100) collate \"utf8mb4_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "source": {
+            "type": "varchar(80) collate \"utf8mb4_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "dataset": {
+            "type": "varchar(80) collate \"utf8mb4_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "payload": {
+            "type": "json",
+            "nullable": false,
+            "unsigned": false
+          },
+          "updated_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "namespace",
+          "project_id"
+        ],
+        "indexes": {},
+        "checks": {}
+      },
+      "ownership": {
+        "fixed_sources": null,
+        "primary_keys": null,
+        "source_overrides": null,
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": true,
+        "schema": 1,
+        "datasets": {}
+      }
+    },
+    "stock": {
+      "ddl_sha256": "9f95f7ebf35bb2db74ea22428755867c8d6352e88410a76d275531eec2fbe434",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "name": {
+            "type": "varchar(100) collate \"utf8mb4_bin\"",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code"
+        ],
+        "indexes": {},
+        "checks": {}
+      },
+      "ownership": {
+        "fixed_sources": "sina",
+        "primary_keys": [
+          "unified_code"
+        ],
+        "source_overrides": [
+          "sina",
+          "ths"
+        ],
+        "required_columns": null,
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "stock.universe.start": {
+            "tables": [
+              "stock"
+            ],
+            "primary": "stock"
+          },
+          "stock.universe.page": {
+            "tables": [
+              "stock"
+            ],
+            "primary": "stock"
+          },
+          "stock.universe.complete": {
+            "tables": [
+              "stock"
+            ],
+            "primary": "stock"
+          }
+        }
+      }
+    }
+  },
+  "ddl_scopes": {
+    "dividend_plan": "6cdb5cf668ebfb2e6030ca5a82762af4dc8224c8ac084659e2eac2d7eedd53d1",
+    "collection_state": "0ec76b8e85e3f111e0463c991ae608f2c004982dee7622eabfc36ebcefe00c24",
+    "stock": "9f95f7ebf35bb2db74ea22428755867c8d6352e88410a76d275531eec2fbe434"
+  }
+}

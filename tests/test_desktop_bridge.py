@@ -89,12 +89,15 @@ async def test_resource_status_uses_projected_live_services():
 
     registry = Registry()
     registry.values.update({
-        'download.settings': SimpleNamespace(snapshot=AsyncMock(return_value={'saved': {}})),
+        'download.settings': SimpleNamespace(snapshot=AsyncMock(return_value={
+            'saved': {'mysql_read_workers': 6}, 'active': None, 'pending_restart': False})),
+        'mysql.store': SimpleNamespace(read_lane=SimpleNamespace(workers=4)),
         'dataset.catalog': SimpleNamespace(compute_lane=SimpleNamespace(health=lambda: {'active': 1, 'waiting': 2})),
         'archive.worker': SimpleNamespace(health=lambda: dict(ready_pending=3, staging_batches=4,
             blocked=False, blocked_projects=['one'], queue_sample_age_seconds=7, internal='omitted')),
     })
     result = await execute(SimpleNamespace(manager=SimpleNamespace(registry=registry)), 'resources.read', {})
+    assert result['active'] == {'mysql_read_workers': 4} and result['pending_restart']
     assert result['compute'] == {'active': 1, 'waiting': 2}
     assert result['archive'] == dict(ready_pending=3, staging_batches=4, blocked=False,
                                      blocked_project_count=1, queue_sample_age_seconds=7)
@@ -158,9 +161,11 @@ def test_task_list_progress_for_all_visible_active_tasks_only():
         return SimpleNamespace(health=lambda: dict(completed_units=29, total_units=100,
                                                    status='running', secret='excluded'))
     control = SimpleNamespace(definitions=specs, state={'jobs': jobs},
+                              route_activity={'0': {'proxy': 2, 'direct': 0}, '1': {'direct': 1}},
                               context=SimpleNamespace(optional=optional))
     rows = task_page(control, limit=2)['rows']
     assert calls == ['0', '1']
+    assert [row['routes'] for row in rows] == [['proxy'], ['direct']]
     assert all(row['progress']['completed_units'] == 29 for row in rows)
     assert all('secret' not in row['progress'] for row in rows)
 

@@ -1,0 +1,68 @@
+{
+  "checked_at": "2026-11-28T13:54:56.175317+00:00",
+  "bindings": {
+    "src/empire/features/industry_margin/contract.py": "7698ac401b13faf71fbc08b31e19068c923044a0fe421d7d2b0a0c3adf3271ba",
+    "src/empire/features/industry_margin/source.py": "08e22fb1b5692a7fa277094f9b4532d289eb94071f7ed72b7efe98020dd5b893",
+    "src/empire/features/industry_margin/dataset.py": "13fab2d4800de3ce699352a07c220a393877f30770917ef425a508f599acdef3",
+    "src/empire/features/industry_margin/query.py": "075ecb85001c33013c45b30adc4394a69cde9863988659f074a67c309663d932",
+    "scripts/measure_industry_margin.py": "2099d0ea7d14fe1ea6241d6fae2f3f76edb584a6eee2b74c712ab509dcd95798"
+  },
+  "ddl_scopes": {
+    "industry_margin_day": "06b34d830a547f7feffa448e825e2c3c2f42ac52203a79011ce78288a3ecc5d7",
+    "industry_margin_daily": "b93b26918fc2e353ce6d31c3a56a0af6d5643a16df58dfcad491d76af0dab50f"
+  },
+  "measurements": {
+    "import_seconds": 1.633408399997279,
+    "max_unit_seconds": 0.03344340005423874,
+    "repeated_business_dml": 0,
+    "page_p95_ms": 2.5110999122262,
+    "history_p95_ms": 4.72630001604557,
+    "allocated_bytes": 3096576,
+    "peak_python_bytes": 361900,
+    "page_bytes": 67250,
+    "history_bytes": 26112
+  },
+  "limits": {
+    "import_seconds": 60,
+    "max_unit_seconds": 1,
+    "repeated_business_dml": 0,
+    "page_p95_ms": 100,
+    "history_p95_ms": 1000,
+    "allocated_bytes": 33554432,
+    "peak_python_bytes": 134217728,
+    "page_bytes": 262144,
+    "history_bytes": 262144
+  },
+  "conditions": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "mysql": {
+      "server_uuid": "fb86f6e8-eb31-11f1-971a-380525361d4e",
+      "server_port": 13348,
+      "version": "8.4.9",
+      "innodb_flush_log_at_trx_commit": 2,
+      "sync_binlog": 1,
+      "log_bin": 0,
+      "client_port": 13348
+    },
+    "synthetic": true,
+    "dates": 400,
+    "rows": 12226,
+    "allocation": [
+      {
+        "TABLE_NAME": "industry_margin_daily",
+        "DATA_LENGTH": 2637824,
+        "INDEX_LENGTH": 393216
+      },
+      {
+        "TABLE_NAME": "industry_margin_day",
+        "DATA_LENGTH": 65536,
+        "INDEX_LENGTH": 0
+      }
+    ],
+    "cache": "first query not forced cold; nine subsequent warm; maximum bounds P95",
+    "actual_sample": "5% source verification recorded separately",
+    "peak": "tracemalloc not RSS"
+  },
+  "reviewed_tradeoffs": "Typed daily source facts; complete-date aggregate proof; no business JSON; 31-day bounded audit batches.",
+  "projected_five_year_bytes": 13930286
+}

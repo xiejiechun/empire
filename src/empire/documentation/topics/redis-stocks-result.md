@@ -17,6 +17,8 @@ snapshot_id、status、row_count、expected_count、error_text、finished_at、s
 
 ## 读写与关联
 
+回执写入失败时，统一归档器对同版本的已确认整份快照补写结果，再按消息 ID 清队。
+
 确认股票整轮状态时与 committed、SQL 状态和待归档消息共同判断。这个结果不是授权跳过 SQL 或清队的内容证明。
 
 ## 保留与恢复
@@ -27,6 +29,6 @@ Empire Redis 采用纯内存模式。Redis 服务或电脑重启丢失本库内�
 
 ## 维护与相关说明
 
-实现归属：`datasets/stocks.py`、`pipeline/archive.py`、`infra/archive_confirmation.py`。查询诊断有界且脱敏；维护按确切项目/来源/ID执行，不清空共享 Redis。
+实现归属：`features/stocks/dataset.py`、`pipeline/archive_aggregate.py`、`infra/archive_confirmation.py`。查询诊断有界且脱敏；维护按确切项目/来源/ID执行，不清空共享 Redis。
 
 [股票列表](help:股票列表)、[数据库职责与查阅](help:数据库职责与查阅)

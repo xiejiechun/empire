@@ -93,15 +93,3 @@ async def test_all_unavailable_round_does_not_claim_complete():
     c.store.save.assert_not_awaited()
     assert c.stats['unavailable_codes'] == c.selected_codes
     c.records.add_error.assert_not_awaited()
-
-
-async def test_daily_unrelated_quote_cannot_substitute_native_day_validation():
-    c = collector()
-    original = c.http.request.side_effect
-    c.http.request.side_effect = lambda method, url, **kw: (
-        httpx.Response(200, content=empty('USDCNH').encode()) if '/today.js' in url
-        else original(method, url, **kw))
-    with pytest.raises(ValueError, match='JSONP身份不符'):
-        await c.execute()
-    assert not c.ingest.events
-    c.records.add_error.assert_awaited_once()

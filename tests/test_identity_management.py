@@ -148,3 +148,24 @@ async def test_interrupted_unknown_and_redis_failure_are_not_success():
     with pytest.raises(ConnectionError):
         async with service.runs.operation('a', 'application'):
             pytest.fail('Must not send after Redis intent failure')
+
+async def test_directory_presence_is_independent_of_health_registration_and_pagination():
+    from empire.plugins.infra.routing import LOCAL_ROUTE
+
+    service = make_service()
+    await service.registry.ensure(['absent', 'cold', LOCAL_ROUTE])
+    service.pool.entries = {code: endpoint(code) for code in ['cold', 'new']}
+    service.pool.entries['cold'].cooldown = float('inf')
+    query = adapter(service, Records())
+    page = await query.snapshot(0, 2)
+    assert page['online_count'] == 2 and page['profile_count'] == 3 and page['total'] == 4
+    assert [(r['code'], r['directory_status']) for r in page['rows']] == [('cold', 'cooling'), ('new', 'online')]
+    assert page['rows'][1]['registration'] == '待建档'
+    assert 'cold' not in service.online_codes()
+    rows = (await query.snapshot(2, 2))['rows']
+    assert {r['code']: r['directory_status'] for r in rows} == {LOCAL_ROUTE: 'local', 'absent': 'offline'}
+    service.pool.directory_unreadable = True
+    page = await query.snapshot(0, 10)
+    assert page['online_count'] is None
+    assert {r['directory_status'] for r in page['rows']} == {'local', 'unknown'}
+    assert not service.http.calls

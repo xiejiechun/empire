@@ -97,6 +97,16 @@ class MarginDataPlugin:
 
         return await self.mysql.read(read)
 
+    async def latest_dates(self):
+        def read():
+            with self.mysql.read_engine.connect() as conn:
+                heads = conn.execute(text(
+                    "SELECT unified_code,last_date FROM margin_security WHERE contract_version=:contract"
+                ), {"contract": CONTRACT})
+                return {code: day.isoformat() if day else None for code, day in heads}
+
+        return await self.mysql.read(read)
+
     async def browse(self, code="", start="", end="", after=None, limit=200, order=None):
         if (
             not isinstance(code, str)
@@ -244,17 +254,17 @@ class MarginDataPlugin:
             CheckEvidence(key, "pass" if ok else "fail", message)
             for key, ok, message in (
                 ("fields", valid, f"{requirement}来源必需数值、单位与日期核验；范围内{count}条"),
-                ("keys", valid, "证券/日期唯一，SQL集合摘要与完整来源证明一致"),
+                ("keys", valid, "证券/日期唯一，SQL集合摘要与已归档历史一致"),
                 (
                     "coverage",
                     valid,
-                    f"核验{securities}只证券的来源完整响应；未返回日期不推断为零或具备资格",
+                    f"核验{securities}只证券的归档历史；未返回日期不推断为零或具备资格",
                 ),
                 ("quality", valid, "保留来源数值；派生偿还与比例按页面公式，最早记录边界单独标识"),
                 (
                     "freshness",
                     valid and fresh,
-                    "SQL完整核验时间3天内；来源最新交易日不保证等于今天",
+                    "SQL证券确认时间3天内；来源最新交易日不保证等于今天",
                 ),
             )
         ) + (

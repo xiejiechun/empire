@@ -1,0 +1,28 @@
+.context-sidebar .obs-menu {display:flex;flex-direction:column;gap:18px;padding:8px;min-height:0}
+.obs-menu ul {margin:0;padding:0;list-style:none}
+.obs-sections section+section {margin-top:18px;border-top:1px solid var(--border);padding-top:12px}
+.obs-sections h3 {margin:4px 9px 8px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.08em}
+.obs-entry {margin:2px 0}
+.obs-entry-row,.obs-storage-toggle {display:flex;align-items:center}
+.obs-menu button {color:inherit;background:transparent;border:0;cursor:pointer;border-radius:6px;font:inherit}
+.obs-entry-row,.obs-children [data-current]{border-radius:7px}
+.obs-menu [data-current=true]{background:var(--selected);color:var(--blue);box-shadow:inset 3px 0 var(--blue)}
+.obs-menu [data-branch=true]{color:var(--blue);font-weight:600}
+.obs-entry-row:hover,.obs-children [data-current=false]:hover,.obs-storage-toggle:hover {background:var(--hover)}
+.obs-menu .obs-link {display:flex;align-items:center;gap:9px;padding:10px 7px;min-width:0;flex:1;text-align:left;font-size:13px}
+.obs-link span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.obs-menu .obs-disclose,.obs-menu .obs-store {padding:4px;color:var(--muted);font-size:11px}
+.obs-store {opacity:0}.obs-entry-row:is(:hover,:focus-within) .obs-store{opacity:1}
+.obs-disclose[aria-expanded=true] svg,.obs-storage-toggle[aria-expanded=true]>.anticon:last-child svg{transform:rotate(90deg)}
+.obs-children{margin:2px 0 6px 15px;border-left:1px solid var(--border-strong);padding-left:8px}
+.obs-children .obs-link{width:100%}
+.obs-storage{margin-top:auto;padding-top:10px;border-top:1px solid var(--border)}
+.obs-menu .obs-storage-toggle{padding:8px;gap:7px;width:100%;font-size:12px;color:var(--muted)}
+.obs-storage-toggle small{margin-left:auto}.obs-storage-toggle>.anticon:last-child{font-size:9px}
+.rail-mode .context-sidebar .obs-menu{padding:6px 3px}
+.rail-mode .obs-menu :is(h3,.obs-link span:not(.anticon),.obs-store,.obs-disclose,.obs-storage-toggle span:not(.anticon),.obs-storage-toggle small,.obs-storage-toggle>.anticon:last-child){display:none}
+.rail-mode .obs-menu .obs-link,.rail-mode .obs-storage-toggle{justify-content:center}
+.rail-mode .obs-children{margin:0;padding:0;border:0}
+@media(hover:none){.obs-store{opacity:1}}
+@media(max-width:900px){.review-body:not(.rail-mode) .context-sidebar:has(.obs-menu){width:180px}.context-sidebar:has(.obs-menu) .sidebar-title strong{display:block}}
+.review-body:not(.rail-mode) .obs-children[data-open=false]{display:none}

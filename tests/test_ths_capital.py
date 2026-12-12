@@ -55,6 +55,21 @@ def source(*, quantity='100万股', duplicate=False):
         box('connect', '关联交易', related), box('freeze', '质押解冻', freeze)]) + '<!-- F10 Content End --></body></html>'
 
 
+def test_blank_identity_uses_only_exact_response_url():
+    blank = source().replace('value="601139">', 'value=""><input id="stockName" value="">')
+    scoped = dict(STOCK, response_url='https://basic.10jqka.com.cn/601139/capital.html')
+    assert parse(blank.encode('gb18030'), scoped) == parse(source().encode('gb18030'), STOCK)
+    for body, stock in [
+        (blank, STOCK),
+        (blank, dict(scoped, response_url='https://basic.10jqka.com.cn/601140/capital.html')),
+        (blank.replace('id="stockCode" value=""', 'id="stockCode" value="601140"'), scoped),
+        (blank.replace('id="stockName" value=""', 'id="stockName" value="其他证券"'), scoped),
+        (blank.replace('id="stockName"', 'id="other"'), scoped),
+    ]:
+        with pytest.raises(ValueError, match='证券身份不符'):
+            parse(body.encode('gb18030'), stock)
+
+
 def test_complete_details_foreign_currency_estimates_and_partial_releases():
     result = parse(source().encode('gb18030'), STOCK, date(2026, 10, 16))
     rows = result['rows']

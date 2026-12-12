@@ -4,6 +4,7 @@ import { command, Data, useQuery } from "./api";
 import { QueryNotice } from "./shared";
 
 const labels: Record<string, string> = {
+  mysql_read_workers: "数据库同时读取数",
   max_parallel_downloads: "同时下载数",
   buffer_budget_bytes: "下载临时内存上限",
 };
@@ -28,10 +29,10 @@ export default function Resources() {
   const live = q.error ? null : q.data?.live;
   const compute = q.error ? null : q.data?.compute;
   const archive = q.error ? null : q.data?.archive;
-  return <section aria-label="下载资源设置">
+  return <section aria-label="共享资源设置">
     <QueryNotice query={q} />
     {q.data?.pending_restart && <Alert type="warning" title="配置已保存，正常退出并重新打开软件后生效" />}
-    <p>所有采集任务共用这两个上限。通常保持当前设置即可，调高上限不一定会加快采集。</p>
+    <p>数据库同时读取数默认 4 个，另可排队 16 项。修改后正常重启生效。</p>
     <Form form={form} layout="vertical" onValuesChange={() => { version.current++; setDirty(true); }}>
       <div className="resource-grid">
         {fields.map((f: Data) => <div key={f.key}>
@@ -47,7 +48,7 @@ export default function Resources() {
       : "下载运行状态暂不可用"}</p>
     {live?.effective_download_window != null && <p role="status">
       当前有效下载窗口：{live.effective_download_window} · 等待准入：{live.download_admission_waiting}
-      {live.download_feedback_reason ? ` · ${live.download_feedback_reason}，暂缓新增下载` : ""}
+      {live.download_feedback_reason ? ` · ${live.download_feedback_reason}，已临时降低下载并发` : ""}
     </p>}
     <p role="status">{isCount(compute?.active) && isCount(compute?.waiting)
       ? `后台解析与校验：正在处理 ${compute.active} 项 · 等待 ${compute.waiting} 项`

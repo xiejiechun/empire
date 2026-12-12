@@ -16,6 +16,13 @@ const path = require("node:path"),
     const p = await app.firstWindow();
     p.setDefaultTimeout(6000);
     await p.getByRole("button", { name: "执行计划", exact: true }).click();
+    await p.getByText("每天定时", { exact: true }).click();
+    await p.getByRole("button", { name: "添加时间点" }).click();
+    await p.getByLabel("执行时间 2").fill("18:45");
+    await p.getByRole("button", { name: "添加时间点" }).click();
+    await p.getByLabel("执行时间 3").fill("18:00");
+    await p.getByRole("button", { name: "添加时间点" }).click();
+    await p.getByRole("button", { name: /删\s*除/ }).last().click();
     const retry = p.getByLabel("请求失败重试次数");
     await retry.fill("100");
     await p.getByRole("button", { name: "保存计划", exact: true }).click();
@@ -35,6 +42,8 @@ const path = require("node:path"),
     assert.equal(await p.getByLabel("请求失败重试次数").inputValue(), "99");
     await p.getByRole("button", { name: /撤\s*销/ }).click();
     assert.equal(await p.getByLabel("请求失败重试次数").inputValue(), "100");
+    assert.deepEqual(await p.locator('input[type="time"]').evaluateAll(inputs => inputs.map(input => input.value)),
+      ["18:00", "18:30", "18:45"]);
     await p.locator(".ant-drawer-close").click();
     await p.waitForTimeout(400);
     await p.getByRole("button", { name: "任务更多操作" }).click();

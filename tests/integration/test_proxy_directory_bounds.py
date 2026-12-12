@@ -18,20 +18,18 @@ pytestmark = [pytest.mark.integration, pytest.mark.skipif(
 async def test_directory_capacity_limits_and_candidate_recheck():
     client = create_client(load_config()['redis'])
     prefix = 'empire:test:directory-bound:' + uuid4().hex
-    mapping, leases = prefix + ':mapping', prefix + ':leases'
-    pool = ProxyPool(client, mapping_key=mapping, directory_key=leases,
+    mapping = prefix + ':mapping'
+    pool = ProxyPool(client, mapping_key=mapping,
                      client_factory=lambda _: httpx.AsyncClient())
 
     async def populate(count, padding=0):
-        seconds, micros = await client.time()
-        deadline = seconds + micros / 1000000 + 300
-        values = {f'n{i}': json.dumps({'code': f'n{i}', 'proxy': 'u:private@localhost:9',
+        values = {f'n{i}': json.dumps({'code': f'n{i}', 'collector': dict(host='localhost', port=18888, protocols=['http']), 'centerId': 'center-01',
             'exit_ip': str(IPv4Address(0x0A000001 + i)), 'padding': 'x' * padding})
                   for i in range(count)}
         async with client.pipeline(transaction=True) as pipe:
-            pipe.delete(mapping, leases)
+            pipe.delete(mapping)
             pipe.hset(mapping, mapping=values)
-            pipe.zadd(leases, {raw: deadline for raw in values.values()})
+            pipe.hexpire(mapping, 300, *values)
             await pipe.execute()
 
     try:
@@ -47,7 +45,7 @@ async def test_directory_capacity_limits_and_candidate_recheck():
         entry = await pool.acquire(site='test', fallback=True, device_code='n0')
         await pool.release(entry, site='test')
         # Unknown inventory must not silently authorize a direct connection.
-        empty = ProxyPool(client, mapping_key=mapping, directory_key=leases)
+        empty = ProxyPool(client, mapping_key=mapping)
         await empty.refresh()
         with pytest.raises(httpx.ProxyError, match='5000'):
             await empty.acquire(fallback=True)
@@ -57,11 +55,11 @@ async def test_directory_capacity_limits_and_candidate_recheck():
         assert pool.directory_limited
         # Oversize individual entries are invalid, never returned as raw bodies.
         await populate(1, padding=4096)
-        result = await client.eval(DIRECTORY, 2, mapping, leases)
+        result = await client.eval(DIRECTORY, 1, mapping)
         assert result == ['n0', '', result[2]]
         await pool.refresh()
         assert pool.invalid == 1 and not pool.entries and not pool.directory_limited
     finally:
         await pool.close()
-        await client.delete(mapping, leases)
+        await client.delete(mapping)
         await client.aclose()

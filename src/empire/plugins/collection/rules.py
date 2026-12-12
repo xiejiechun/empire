@@ -23,7 +23,7 @@ def validate_rules(document):
                 raise ValueError(f'{ident}: 采集规则缺少 {key}')
         for key in LIST_FIELDS:
             values = rule.get(key)
-            if (not isinstance(values, list) or (not values and not (latest and key == 'tables')) or
+            if (not isinstance(values, list) or (not values and not ((latest or rule.get('storage_mode') == 'snapshots') and key == 'tables')) or
                     any(not isinstance(v, str) or not v.strip() for v in values) or
                     len(set(values)) != len(values)):
                 raise ValueError(f'{ident}: 采集规则列表无效 {key}')
@@ -68,11 +68,13 @@ def rule_details(ident, cfg):
         control=f'{ns}:collection:control:v1', tables=rule['tables'],
         state_table='collection_state', state_project=ident,
         settings_table='app_setting', intraday=None)
-    if pool := rule.get('intraday_pool'):
-        prefix = f'{ns}:yuanhang:intraday:{pool}'
+    if rule.get('storage_mode') == 'snapshots':
+        pool = rule.get('intraday_pool')
+        storage.update(queue=None, checkpoint=None, progress=None, fingerprints=[], state_table=None)
+        prefix = f'{ns}:yuanhang:intraday:{pool}' if pool else f'{ns}:graymarket:intraday'
         storage['intraday'] = dict(body=prefix + ':snapshots:<version>',
             keys=[prefix + suffix for suffix in (':snapshots', ':times', ':meta')],
-            note='盘中快照只存 Redis，最多 72 小时且受容量限制；不入归档队列、不写 MySQL。日终数据按下列路径归档。')
+            note='盘中快照只存 Redis，最多 72 小时且受容量限制；不入归档队列、不写 MySQL。')
     if rule.get('storage_mode') == 'latest':
         storage.update(latest=f"{ns}:{rule['latest_key']}", queue=None, checkpoint=None,
             progress=None, fingerprints=[], tables=[], state_table=None)
@@ -89,7 +91,7 @@ def verify_registry(manager, tasks, tables, topics, *, rules=None):
         spec = tasks[ident]
         plugin = manager.entries[manager.providers[spec.capability]].plugin
         if rule.get('intraday_pool') != (getattr(plugin, 'pool', None)
-                                       if getattr(plugin, 'intraday', False) else None):
+                                       if getattr(plugin, 'live', False) else None):
             raise ValueError(f'{ident}: 盘中存储声明不一致')
         bound = [c for c in contributions if ident in c.projects.values()]
         if (rule['job_key'] != plugin.job_key or

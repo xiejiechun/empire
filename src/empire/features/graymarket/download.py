@@ -20,6 +20,8 @@ from empire.plugins.collectors.support import record_error_safely, wait_for_capa
 class GraymarketDownload:
     """Mixin for the collector; does not own HTTP clients, queues or SQL."""
 
+    project_id = PROJECT
+
     async def read_page(self, stamp, page, *, reservation=None):
         await wait_for_capacity(self.ingest, self.stats)
         response = await self.http.request(
@@ -28,7 +30,7 @@ class GraymarketDownload:
             params=params(stamp, page),
             headers=HEADERS,
             allowed_domains=DOMAINS,
-            project_id=PROJECT,
+            project_id=self.project_id,
             policy=self.http.response_policy("generic"),
             max_retries=self.request_retries,
             reservation=reservation,
@@ -50,7 +52,7 @@ class GraymarketDownload:
                 exc.diagnostic_recorded = await record_error_safely(
                     self.records,
                     self.stats,
-                    PROJECT,
+                    self.project_id,
                     exc,
                     stage="source_validation",
                     unavailable_message="资金榜诊断暂不可用",

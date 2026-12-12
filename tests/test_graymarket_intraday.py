@@ -48,6 +48,40 @@ def test_dataset_refuses_live_archive(clock, accepted):
             GraymarketDataset().normalize(envelope)
 
 
+@pytest.mark.parametrize("hour,in_session", [(10, True), (16, False)])
+@pytest.mark.parametrize("live_project", [True, False])
+async def test_split_projects_dispatch_only_their_own_storage(monkeypatch, hour, in_session, live_project):
+    from empire.features.graymarket import intraday
+    from empire.features.graymarket.bundle import bundle
+    from empire.features.graymarket.collector import GraymarketCollector
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 11, 3, hour, tzinfo=CHINA)
+
+    owners = [item.value for item in bundle({"redis": {}}).plugins
+              if isinstance(item.value, GraymarketCollector)]
+    owner = next(c for c in owners if c.live == live_project)
+    fixture, state, events = collector()
+    owner.http, owner.query, owner.ingest, owner.records = fixture.http, fixture.query, fixture.ingest, fixture.records
+    owner.query.trading_dates.return_value = ["2026-11-03"]
+    owner.query.maintenance_plan = AsyncMock(return_value=[])
+    owner.live_store = SimpleNamespace(maintenance=AsyncMock(return_value=None),
+                                       save=AsyncMock(return_value={"changed": True}))
+    async def publish(project, commit):
+        assert project == "eastmoney-graymarket-live"
+        return await commit()
+    owner.ingest.publish_volatile = AsyncMock(side_effect=publish)
+    monkeypatch.setattr(intraday, "datetime", Clock)
+    result = await owner.execute()
+    assert result["storage"] == ("redis_only" if live_project and in_session else "none")
+    assert owner.ingest.checkpoint.await_count == int(not live_project and not in_session)
+    assert owner.ingest.publish_volatile.await_count == int(live_project and in_session)
+    assert all(call.kwargs["project_id"] == owner.project_id for call in owner.http.request.await_args_list)
+    assert state["revision"] == 0 and not events
+
+
 async def test_close_priority_then_bounded_backfill_and_no_work(monkeypatch):
     from empire.features.graymarket import intraday
     class Clock(datetime):
@@ -116,7 +150,7 @@ async def test_live_to_daily_and_idle_clear_storage_and_previous_metrics():
 
 async def test_daily_failure_is_recorded_once_through_dispatch(monkeypatch):
     c, _, _ = collector()
-    c.intraday = True
+    c.maintenance = True
     async def dispatch(collector, **kwargs):
         return await collector._execute(sample_dates=[], **kwargs)
     monkeypatch.setattr("empire.features.graymarket.intraday.dispatch", dispatch)

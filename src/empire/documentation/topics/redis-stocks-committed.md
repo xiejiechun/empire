@@ -17,6 +17,8 @@
 
 ## 读写与关联
 
+本批回执有效且消息已清队后，采集才确认整轮完成。回执写入失败时，同一已确认版本的分页和完成消息重放可补回回执。
+
 股票界面“更新于”取 SQL publication 的最后实际变化；本键代表最近成功核验。它不是业务摘要，不能据其直接删除待归档数据。
 
 ## 保留与恢复
@@ -27,6 +29,6 @@ Empire Redis 采用纯内存模式。Redis 服务或电脑重启丢失本库内�
 
 ## 维护与相关说明
 
-实现归属：`datasets/stocks.py`、`pipeline/archive.py`、`infra/archive_confirmation.py`。查询诊断有界且脱敏；维护按确切项目/来源/ID执行，不清空共享 Redis。
+实现归属：`features/stocks/dataset.py`、`pipeline/archive_aggregate.py`、`infra/archive_confirmation.py`。查询诊断有界且脱敏；维护按确切项目/来源/ID执行，不清空共享 Redis。
 
 [MySQL stock](help:MySQL%20stock)、[数据库职责与查阅](help:数据库职责与查阅)

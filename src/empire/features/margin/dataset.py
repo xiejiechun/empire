@@ -20,18 +20,19 @@ from empire.features.margin.contract import (
     unpack,
     validate,
 )
+from empire.features.margin.source import WINDOW
 from empire.plugins.infra.collection_state import confirmed_page
 
 
-def read_rows(conn, code, *, lock=False):
+def read_rows(conn, code, *, lock=False, limit=10001):
     records = conn.execute(
         text(
             "SELECT trade_date,"
             + ",".join(FIELDS)
-            + " FROM margin_daily WHERE unified_code=:code ORDER BY trade_date DESC LIMIT 10001"
+            + " FROM margin_daily WHERE unified_code=:code ORDER BY trade_date DESC LIMIT :limit"
             + (" FOR UPDATE" if lock else "")
         ),
-        dict(code=code),
+        dict(code=code, limit=limit),
     ).all()
     return [
         [r[0].isoformat(), *[number(v, optional=i < 3) for i, v in enumerate(r[1:])]]
@@ -44,11 +45,17 @@ class MarginDataset:
     PROJECT, JOB = PROJECT, JOB
     FINGERPRINT_NAMESPACE = "tdx_margin_v1"
     FINGERPRINT_VERSION = ArchiveVersion(("utc",), observed_index=0)
+    STATE_UNIT_FIELD = "observed"
+
+    @staticmethod
+    def state_unit(data):
+        return data["code"]
 
     def normalize(self, envelope):
         p = envelope.raw_payload
         if (
-            set(p) != {"page", "code", "through", "rows"}
+            set(p) - {"recent"} != {"page", "code", "through", "rows"}
+            or ("recent" in p and p["recent"] is not True)
             or type(p["page"]) is not int
             or p["page"] < 1
         ):
@@ -57,15 +64,18 @@ class MarginDataset:
         if p["through"] > envelope.observed_at.astimezone(CHINA).date().isoformat():
             raise ValueError("融资融券消息观测日期超前")
         rows = validate(unpack(p["rows"]), p["through"])
+        if p.get("recent") and len(rows) > WINDOW:
+            raise ValueError("融资融券近期窗口超限")
         return {**p, "rows": rows, "row_count": len(rows)}
 
     def canonical_payload(self, envelope, data):
-        return {**{k: data[k] for k in ("page", "code", "through")}, "rows": pack(data["rows"])}
+        return {**{k: data[k] for k in ("page", "code", "through", "recent") if k in data},
+                "rows": pack(data["rows"])}
 
     def fingerprint_plan(self, envelope, data):
         return self.FINGERPRINT_NAMESPACE, {
             data["code"]: (
-                data["rows"],
+                {"recent": data["rows"]} if data.get("recent") else data["rows"],
                 [envelope.observed_at.astimezone(UTC).isoformat(timespec="microseconds")],
             )
         }
@@ -81,7 +91,19 @@ class MarginDataset:
         outcome = dict(status="complete", row_count=len(rows), written_count=0, confirmed=[])
         if stamp < previous:
             return outcome
+        if data.get("recent"):
+            latest = read_rows(conn, code, lock=True, limit=WINDOW)
+            if latest == rows:
+                outcome["confirmed"] = [code]
+                return outcome
         old = {r[0]: r for r in read_rows(conn, code, lock=True)}
+        if data.get("recent"):
+            if old and max(old) not in {r[0] for r in rows}:
+                raise ValueError("近期融资融券数据未与归档历史衔接")
+            if not old and rows:
+                raise ValueError("近期融资融券数据缺少归档基线")
+            merged = {**old, **{r[0]: r for r in rows}}
+            rows = [merged[d] for d in sorted(merged, reverse=True)]
         new = {r[0]: r for r in rows}
         # Complete source snapshot owns only this security, never another key.
         removed = old.keys() - new.keys()

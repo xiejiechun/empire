@@ -8,6 +8,21 @@ from empire.sources.yuanhang_wire import EmptyHistoryResponse
 
 
 @dataclass(frozen=True)
+class ExitedSecurity:
+    code: str
+
+
+async def confirm_exit(collector, code, reservation):
+    response = await download_listing_page(collector, 1, supplemental_symbol=code,
+        profile='stocks', reservation=reservation, confirm_exit=True)
+    try:
+        await response.consume()
+    finally:
+        response.close()
+    return ExitedSecurity(code)
+
+
+@dataclass(frozen=True)
 class DeferredSecurity:
     code: str
     listing_date: str | None

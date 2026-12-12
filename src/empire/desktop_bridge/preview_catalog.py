@@ -17,6 +17,28 @@ class View:
 
 
 def _views(task):
+    if task == "fx678-calendar":
+        return [View(kind, title, "fx678_calendar.query", "browse",
+                     fixed={"category":kind}, filters=("start","end"))
+                for kind,title in (("data","财经数据"),("event","财经大事"),("holiday","假期预告"))]
+    if task == "pbc-buyout-tenders":
+        return [View("records", "买断式逆回购招标公告", "pbc_buyout.query", "browse", filters=("start", "end"))]
+    if task == 'ths-us-ai-daily':
+        return [View('records','美股AI核心股历史日K','us_ai.daily.query','browse')]
+    if task == 'ths-repo-daily':
+        return [View('records','逆回购历史日K','repo_market.daily.query','browse')]
+    if task == 'ths-us-ai-live':
+        return [View('latest','美股AI核心股最新行情','us_ai.latest.query','browse',mode='snapshot',filters=('code',))]
+    if task == 'ths-repo-live':
+        return [View('latest','逆回购最新行情','repo_market.latest.query','browse',mode='snapshot',filters=('code',))]
+    if task == 'ths-world-index-daily':
+        return [View('records','指数历史日K','world_index.daily.query','browse')]
+    if task == 'ths-world-index-live':
+        return [View('latest','指数最新行情','world_index.latest.query','browse',mode='snapshot',filters=('code',))]
+    if task == 'ths-commodity-daily':
+        return [View('records','商品历史日K','commodity.daily.query','browse')]
+    if task == 'ths-commodity-live':
+        return [View('latest','商品最新行情','commodity.latest.query','browse',mode='snapshot',filters=('code',))]
     if task == 'ttjj-etf-adjustments':
         return [View(kind, title, 'etf.adjustments.query', 'browse', fixed={'kind': kind})
                 for kind, title in (('events', '折算与分红'), ('basis', '计价依据'), ('coverage', '事件覆盖'))]
@@ -35,10 +57,11 @@ def _views(task):
     if task == "ths-fx-daily":
         return [View("records", "历史日K线", "fx.daily.query", "browse")]
 
-    if task == "eastmoney-graymarket":
+    if task == "eastmoney-graymarket-live":
         return [View("live", "盘中资金榜", "graymarket.query", "browse_live", "live",
-                     fixed={"pool": "graymarket"}, filters=("day", "code")),
-                View("records", "已归档日榜", "graymarket.query", "browse")]
+                     fixed={"pool": "graymarket"}, filters=("day", "code"))]
+    if task == "eastmoney-graymarket":
+        return [View("records", "已归档日榜", "graymarket.query", "browse")]
     if task == "ths-market-margin":
         return [View("records", "已归档数据", "market_margin.query", "browse", filters=("search", "start", "end"))]
     if task == "tdx-industry-margin":
@@ -239,7 +262,7 @@ def _views(task):
             ],
         ]
     if task.startswith("ths-yuanhang-"):
-        pool = task.removeprefix("ths-yuanhang-").replace("-", "_")
+        pool = task.removeprefix("ths-yuanhang-").removesuffix("-live").replace("-", "_")
         if pool == "reason":
             return [
                 View(
@@ -251,8 +274,8 @@ def _views(task):
                     filters=("security", "day"),
                 )
             ]
-        return [
-            View(
+        if not task.endswith("-live"):
+            return [View(
                 "daily",
                 "日终池",
                 "yuanhang.limits.query",
@@ -260,8 +283,8 @@ def _views(task):
                 "pool",
                 fixed={"pool": pool},
                 filters=("day",),
-            ),
-            View(
+            )]
+        return [View(
                 "live",
                 "盘中快照",
                 "yuanhang.limits.query",

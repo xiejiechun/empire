@@ -1,0 +1,69 @@
+.theme-observe {--ocean:color-mix(in srgb,#287780 84%,var(--text));--wash:color-mix(in srgb,var(--ocean) 8%,var(--surface));padding:16px clamp(12px,2.4vw,38px) 48px;height:100%;overflow:auto;color:var(--text);background:var(--canvas)}
+.theme-observe :is(h2,h3,h4,p,dl,dd,ol){margin:0}
+.theme-observe p{line-height:1.6}.theme-observe small,.to-note,.to-source,.to-path{color:var(--muted)}
+.to-bar,.theme-observe nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.to-bar{margin-bottom:12px}.to-bar h2,.to-path{margin-right:auto}.to-path{font-size:12px}
+.to-bar .ant-select{width:min(295px,100%)}.theme-observe nav[aria-label="自选专题"]{margin:12px 0}
+.to-head{display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid var(--border);border-top:3px solid var(--ocean);background:linear-gradient(110deg,var(--surface) 50%,var(--wash));border-radius:8px;padding:clamp(16px,2vw,30px)}
+.to-head h2{font-size:clamp(26px,2.5vw,40px);line-height:1.18;letter-spacing:.02em}.to-head p{margin:9px 0}
+.to-market{display:grid;grid-template-columns:auto auto;align-items:baseline;gap:8px 14px;border-left:1px solid var(--border-strong);padding-left:20px;white-space:nowrap}
+.to-market dt{font-size:12px;color:var(--muted)}.to-market dd{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.to-index{position:sticky;top:-16px;z-index:1;background:var(--canvas);border-bottom:1px solid var(--border);padding:7px 0;margin-bottom:12px}
+.to-index button{cursor:pointer;border:0;border-radius:5px;padding:6px 12px;background:var(--surface);color:var(--text)}
+.to-index button:is(:hover,:focus-visible){background:var(--selected);color:var(--blue)}
+.theme-chapter{margin:20px 0;scroll-margin-top:48px}.theme-chapter h3{font-size:19px;margin-bottom:9px}
+.climate-anchors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+dl.climate-anchors{margin:10px 0}.climate-anchors div{border:1px solid var(--border);border-top:2px solid #ab873d;border-radius:6px;background:var(--surface);padding:12px 14px}
+.climate-anchors dt,.to-source,.to-note{font-size:12px}.climate-anchors dd{font-size:clamp(21px,1.7vw,28px);font-weight:650;color:var(--ocean);margin:4px 0}
+.to-anchor{border-left:2px solid var(--ocean);padding:5px 10px;margin:7px 0;background:var(--surface)}
+.to-chain{display:flex;align-items:stretch;flex-wrap:wrap;padding:12px;list-style:none;gap:8px;background:var(--wash);border-radius:7px}
+.to-chain li{flex:1;position:relative;min-width:95px;text-align:center;font-weight:600;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:10px 12px}
+.to-chain li+li::before{content:"›";position:absolute;left:-8px;color:var(--ocean)}
+.to-branch{padding:9px 12px}.to-branch strong{margin-right:12px;color:var(--ocean)}
+.to-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px;margin:12px 0}
+.to-grid article{min-width:0;border:1px solid var(--border);border-radius:7px;background:var(--surface);overflow:hidden}
+.to-grid article:first-child{grid-column:1/-1}.to-grid h4{font-size:16px;padding:12px 14px;background:var(--wash);border-bottom:1px solid var(--border)}
+.to-grid article p{padding:8px 14px;font-size:13px}
+.to-scroll{overflow:auto}.to-grid table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.to-grid :is(td,th){text-align:left;padding:8px 10px;border-top:1px solid var(--border);line-height:1.45}
+.to-grid thead th{font-size:12px;color:var(--muted)}.to-grid th,.to-grid td:nth-child(2),.to-grid td:nth-child(3){white-space:nowrap}
+.to-grid :is(td,th):is(:nth-child(2),:nth-child(3)){text-align:right}
+.to-grid td:last-child{min-width:105px;overflow-wrap:anywhere}.to-grid small{display:block;font-weight:400}
+.to-rise{color:#cc4b43}.to-fall{color:#27854d}.dark .to-rise{color:#fa8881}.dark .to-fall{color:#77ce96}
+@media(max-width:1150px){.to-head{flex-wrap:wrap;gap:10px}.to-market{border:0;padding:0;grid-template-columns:repeat(4,auto)}}
+.climate-monitor{padding:14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--ocean);border-radius:7px}
+.climate-monitor header,.trend-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.climate-monitor header b{color:var(--ocean)}.climate-monitor details,.theme-original{margin:9px 0}.climate-monitor summary,.theme-original summary{cursor:pointer}
+.trend-controls{margin:10px 0}.equity-trend{width:85px;text-align:right;color:var(--ocean)}.equity-trend svg{display:block;width:100%}
+.to-grid:has(.equity-trend){grid-template-columns:repeat(auto-fit,minmax(min(100%,570px),1fr))}
+.climate-monitor blockquote{margin:12px 0;padding:9px 12px;background:var(--wash);border-left:2px solid var(--ocean)}
+.enso-workspace{max-width:1500px;margin:auto}
+.enso-mast{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px;background:var(--wash);border-radius:8px;border-left:4px solid var(--ocean)}
+.enso-mast h2{font-size:32px;line-height:1.15}.enso-mast p{margin-top:5px;color:var(--muted)}
+.enso-mast dl{display:grid;grid-template-columns:auto auto;gap:4px 14px;font-variant-numeric:tabular-nums}
+.enso-mast dt{color:var(--muted)}.enso-mast dd{font-weight:600;text-align:right}
+.enso-workspace .ant-tabs-nav{margin-bottom:12px}.enso-history header{display:flex;align-items:baseline;gap:15px;flex-wrap:wrap}
+.enso-history h3,.enso-now h3{font-size:20px}.enso-history>p,.enso-history>small{color:var(--muted);margin:6px 0 12px;display:block}
+.enso-compare-picks,.enso-compare-grid,.enso-now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.enso-compare-picks>div,.enso-plot,.enso-ledger,.enso-equity-pair,.enso-now aside{border:1px solid var(--border);border-radius:7px;background:var(--surface);padding:12px 16px;min-width:0}
+.enso-compare-picks>div{border-top:3px solid var(--ocean)}.enso-compare-picks>div+div{border-top-color:#ad7730}
+.enso-compare-picks label{font-weight:600;margin-right:12px}.enso-compare-picks .ant-select{min-width:min(230px,100%);max-width:100%}.enso-compare-picks p{margin-top:8px}
+.enso-compare-grid{grid-template-columns:minmax(0,3fr) minmax(265px,2fr)}
+.enso-plot{margin:0}.enso-plot figcaption,.enso-ledger h4{font-size:16px;font-weight:600}
+.enso-plot figcaption small{font-size:12px}.enso-plot svg{width:100%;max-height:235px}.enso-plot text{fill:var(--muted);font-size:11px}
+.enso-ledger>div{max-height:235px;overflow:auto}.enso-history table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.enso-history :is(th,td){padding:5px 8px;border-bottom:1px solid var(--border);text-align:right}.enso-history :is(th,td):first-child{text-align:left}
+.enso-ledger thead{position:sticky;top:0;background:var(--surface)}.enso-ledger button{border:0;background:none;color:var(--text);padding:2px;cursor:pointer}
+.enso-ledger button[aria-pressed=true]{color:var(--blue);font-weight:650}.enso-history summary,.enso-now summary{cursor:pointer}
+.enso-equity-pair{overflow:auto}.enso-equity-pair p{margin:8px 0}.enso-now{grid-template-columns:minmax(0,3fr) minmax(220px,2fr);align-items:start}
+.enso-rules ol{padding:8px 5px 8px 24px;line-height:1.75}
+@media(max-width:1100px){.enso-compare-grid,.enso-now{grid-template-columns:1fr}}
+
+.enso-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12px}.enso-legend span::before{content:"";display:inline-block;width:20px;margin-right:5px;vertical-align:middle;border-top:2px solid var(--ocean)}.enso-legend span+span::before{border-top:2px dashed #ad7730}
+.enso-horizon,.enso-reading,.enso-ledger .enso-ledger-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.enso-horizon{margin:12px 0;padding:10px 12px;border-radius:6px;background:var(--wash)}.enso-horizon span{font-size:13px}
+.enso-plot svg[role=slider]{height:205px;cursor:crosshair;display:block}.enso-plot svg:focus-visible{outline:2px solid var(--blue)}
+.enso-reading{padding:8px 10px;margin:3px 0 10px;background:var(--wash);font-variant-numeric:tabular-nums}
+.enso-ledger .enso-ledger-tools{justify-content:space-between;overflow:visible;margin:0 0 7px}.enso-ledger-tools .ant-input-affix-wrapper{max-width:112px}
+.enso-equity-pair .ant-checkbox-wrapper{margin:3px 0 10px}
+.enso-nearest{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 12px}.enso-nearest strong{color:var(--ocean)}

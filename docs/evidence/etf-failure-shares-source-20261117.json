@@ -1,0 +1,163 @@
+{
+  "run_id": "dd2c6929ad694abc96183c90a4933140",
+  "subject": "indices",
+  "started_at": "2026-11-17T13:56:09.109767+00:00",
+  "passed": false,
+  "measurements_complete": true,
+  "errors": [
+    {
+      "stage": "input_identity",
+      "type": "ValueError"
+    }
+  ],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "feature": "etf-failure-share-source",
+  "sample": [
+    "2005-01-28",
+    "2026-11-16",
+    "2026-11-17"
+  ],
+  "population": 5313,
+  "selection": "fixed-complete-market-date-regressions",
+  "routes": {
+    "proxy_requests": 12
+  },
+  "units": [
+    {
+      "project": "sse-etf-shares",
+      "status": "source_gap",
+      "pending_dates": [
+        "2026-11-17"
+      ],
+      "proofs": {
+        "2026-11-16": {
+          "count": 948,
+          "hash": "15cf7cf6f578e87ffb53e069bdf480e4983c875513b4af70d7a9a7509be3d61d"
+        },
+        "2005-01-28": {
+          "count": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "2026-11-17": {
+          "count": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "stats": {
+        "status": "stopped",
+        "network_costs": {
+          "http_attempts": 6,
+          "native_attempts": 0,
+          "native_queries": 0,
+          "authentication_http_attempts": 0,
+          "native_auth_exchanges": 0,
+          "retries": 0,
+          "observed_wire_bytes": 237181,
+          "observed_body_bytes": 237181,
+          "native_decoded_bytes": 0
+        },
+        "requests": 6,
+        "response_bytes": 237181,
+        "wire_bytes": 237181,
+        "collected": 948,
+        "queued_messages": 0,
+        "queued_bytes": 0,
+        "error": "",
+        "notice": "近期ETF份额来源暂无记录：2026-11-17；未写空份额或覆盖证明，有效数据已归档，下轮重查。",
+        "source_gap_units": 1,
+        "total_units": 3,
+        "download_item_name": "ETF完整来源单元",
+        "download_window_limit": 41,
+        "download_buffer_capacity": 655,
+        "download_concurrency": 0,
+        "download_pending_pages": 0,
+        "download_ready_pages": 0,
+        "download_failed_pages": 0,
+        "download_buffer_limited": false,
+        "download_wait_reason": "idle",
+        "completed_units": 2,
+        "pages": 2
+      },
+      "queue": 0,
+      "errors": 0
+    },
+    {
+      "project": "szse-etf-shares",
+      "status": "source_gap",
+      "pending_dates": [
+        "2026-11-17"
+      ],
+      "proofs": {
+        "2005-01-28": {
+          "count": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "2026-11-17": {
+          "count": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "2026-11-16": {
+          "count": 772,
+          "hash": "adc610fc75dc86e0953ad7692d36a472007797c37ac457ddc1b3322da4d01ec5"
+        }
+      },
+      "stats": {
+        "status": "stopped",
+        "network_costs": {
+          "http_attempts": 6,
+          "native_attempts": 0,
+          "native_queries": 0,
+          "authentication_http_attempts": 0,
+          "native_auth_exchanges": 0,
+          "retries": 0,
+          "observed_wire_bytes": 42858,
+          "observed_body_bytes": 42858,
+          "native_decoded_bytes": 0
+        },
+        "requests": 6,
+        "response_bytes": 42858,
+        "wire_bytes": 42858,
+        "collected": 772,
+        "queued_messages": 0,
+        "queued_bytes": 0,
+        "error": "",
+        "notice": "近期ETF份额来源暂无记录：2026-11-17；未写空份额或覆盖证明，有效数据已归档，下轮重查。",
+        "source_gap_units": 1,
+        "total_units": 3,
+        "download_item_name": "ETF完整来源单元",
+        "download_window_limit": 41,
+        "download_buffer_capacity": 655,
+        "download_concurrency": 0,
+        "download_pending_pages": 0,
+        "download_ready_pages": 0,
+        "download_failed_pages": 0,
+        "download_buffer_limited": false,
+        "download_wait_reason": "idle",
+        "completed_units": 2,
+        "pages": 2
+      },
+      "queue": 0,
+      "errors": 0
+    }
+  ],
+  "pending": 0,
+  "input_identity_verified": false,
+  "checked_at": "2026-11-17T13:56:24.680049+00:00",
+  "database": "empire_capacity_dd2c6929ad694abc96183c90a4933140_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

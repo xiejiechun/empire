@@ -71,6 +71,9 @@ def parse_directory(kind, body):
 
 
 def parse(kind, body, period=None, security=''):
+    if (kind == 'earnings_report' and isinstance(body, dict) and type(body.get('ErrorCode')) is int
+            and body['ErrorCode'] == -1009 and body.get('ErrorInfo') == 'cache语句执行超时'):
+        raise ValueError('通达信财报解读请求失败（-1009：来源 cache语句执行超时）')
     if kind == 'shareholder_changes':
         return parse_changes(body, period)
     meta_columns = (['stype', 'bgq', 'page'] if kind == 'earnings_forecast' else

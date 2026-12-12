@@ -11,7 +11,7 @@
 - 上交所 `https://query.sse.com.cn/commonQuery.do`，`STAT_DATE` 精确日期，普通 ETF 的 `sqlId=COMMON_SSE_ZQPZ_ETFZL_XXPL_ETFGM_SEARCH_L`；交易货币基金另用 `COMMON_SSE_ZQPZ_ETFZL_XXPL_ETFGM_JYXJJ_SEARCH_L`。分页1000，必须收齐 total、页数与唯一代码，两个集合不得交叠；单位万份精确乘10000。2026-11-16分别924、24条。没有发布时间/确认标志，不伪造。
 - 深交所 `https://www.szse.cn/api/report/ShowReport`，`CATALOGID=scsj_fund_jjgm&jjlb=ETF&txtStart=D&txtEnd=D&SHOWTYPE=xlsx`；配套 `/data?SHOWTYPE=JSON` 首屏核对recordcount及首屏身份。JSON固定20条，规模为两位小数的万份（已核实历史截断与较新四舍五入两种展示）；XLSX明确“基金规模(份)”，保存XLSX的精确份额，不能将JSON乘10000当精确原值。2026-11-16完整XLSX772条。每日期两请求，比逐页39请求更省；不保存文件原件。ZIP/XML设解压、成员、行、列和正文上限。说明T日晚参考，以T+1早更新为准；仅次日请求作为复核观察，不能冒充来源最终版本标志。
 - 天天基金 `https://api.fund.eastmoney.com/f10/lsjz`，`fundCode/pageIndex/pageSize=20/startDate/endDate`，Referer为对应 `jjjz_CODE.html`。完整七列由 `FSRQ,DWJZ,LJJZ,JZZZL,SGZT,SHZT,FHSP`组成。FundType 004/005且非511880按收益展示；当前SYType标签保存，**不倒推历史收益基数**。SDATE、NAVTYPE及分红附加标记保留。币种、历史收益基数和非申赎份额变动未经证实，均保持未知，不能据代码或当前名称补人民币、100份或零折算。
-- 空响应必须有合法完整响应契约。旧日明确空集表示“来源未返回”，不是该日没有ETF；最近五个交易日的空份额响应暂不发布，保留待补。SSE2005/2010和SZSE2005/2010/2015固定反例为空，SSE2015和两所2020均有值；不能据此宣称确定源站第一天。历史候选从首只ETF成立日期2004-12-30开始逐日核验，完整性只承诺已请求并验证的日期范围；不对未核验的更早日期作结论。
+- 空响应必须有合法完整响应契约。旧日明确空集表示“来源未返回”，不是该日没有ETF；最近五个交易日严格校验的合法空份额响应不发布事实或完整日证明，断点保存pending_dates，继续其余独立日期；整轮已入队消息全部确认后以source_gap结束，下一轮由SQL覆盖重新规划并重查缺项。解析、分页或导出异常仍失败且不越过。SSE2005/2010和SZSE2005/2010/2015固定反例为空，SSE2015和两所2020均有值；不能据此宣称确定源站第一天。历史候选从首只ETF成立日期2004-12-30开始逐日核验，完整性只承诺已请求并验证的日期范围；不对未核验的更早日期作结论。
 
 ## 存储设计卡
 

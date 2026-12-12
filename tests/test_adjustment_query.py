@@ -9,6 +9,7 @@ from empire.bootstrap import build_manager
 from empire.contracts.preparation import ComputationContribution
 from empire.features.adjustment.query import AdjustmentDataPlugin, resolve_security
 from empire.features.capital_actions.event_rules import ActionError
+from empire.features.etf_fundamentals.adjustment_contract import DATASET as ETF_SHARE_ADJUSTMENTS
 from empire.features.preparation.catalog import BY_ID
 
 
@@ -38,7 +39,8 @@ def test_calculation_registration_is_not_a_collector_or_archive():
         checks = prep.development(c, {}, '尚未运行测试', '计算')
         assert all(x['status'] == 'pass' for x in checks[:3])
         assert all(x['status'] == 'unknown' for x in checks[3:5])
-    assert not any('adjustment' in dataset for dataset in manager.entries['dataset.astock'].plugin.datasets)
+    datasets = manager.entries['dataset.astock'].plugin.datasets
+    assert {d for d in datasets if 'adjustment' in d or 'adjusted_prices' in d} <= {ETF_SHARE_ADJUSTMENTS}
 
 
 async def test_preparation_missing_scope_does_not_scan_all_history():

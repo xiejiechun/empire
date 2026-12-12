@@ -1,23 +1,15 @@
 """Small task-owned publication/auth helpers; shared infrastructure owns I/O."""
-import asyncio
 from datetime import datetime
 from functools import partial
 
-import httpx
-
 from empire.contracts.data import make_envelope
-from empire.contracts.request_cost import add_cost
-from empire.contracts.request_retry import retry_delay
-from empire.features.yuanhang.node_selection import select_node
+from empire.features.yuanhang.authenticated import authenticated
 from empire.features.yuanhang_indices.contract import PROJECTS, SOURCES
 from empire.plugins.collectors.support import (
     publish_with_capacity,
     record_error_safely,
     wait_for_archive,
-    wait_for_capacity,
 )
-from empire.plugins.infra.sensitive_request import SensitiveRequestError
-from empire.sources.yuanhang_auth import AuthenticationError, IdleConnectionError
 
 
 class Publisher:
@@ -63,40 +55,7 @@ class Publisher:
         self.stats.update(status='complete', error='')
         return cursor
 
-    async def authenticated(self, operation, *, reservation=None):
-        from empire.plugins.infra.routing import USE_PROXY
-        if not USE_PROXY.get():
-            raise ValueError('远航原生指数需要启用代理并绑定已有节点身份')
-        failures, preferred, previous = {}, None, None
-        for attempt in range(self.request_retries + 1):
-            node = await select_node(self.identity, preferred, failures, last_error=previous)
-            session = await self.identity.login(node, project_id=self.project_id)
-            try:
-                for renewal in range(2):
-                    try:
-                        await wait_for_capacity(self.ingest, self.stats)
-                        result = await operation(session, reservation=reservation)
-                        self.identity.sessions.confirm(node, session)
-                        return result
-                    except AuthenticationError as exc:
-                        if renewal or exc.stage != 'native-login' or exc.code is None:
-                            if renewal:
-                                self.identity.sessions.reject(node, session)
-                            raise
-                        session = await self.identity.login(node, project_id=self.project_id, rejected=session)
-            except IdleConnectionError:
-                if attempt >= self.request_retries:
-                    raise
-                preferred = node
-                add_cost('retries')
-                await asyncio.sleep(retry_delay(attempt + 1))
-            except (httpx.TransportError, SensitiveRequestError, TimeoutError) as exc:
-                if attempt >= self.request_retries or isinstance(exc, SensitiveRequestError) and not exc.retryable_transport:
-                    raise
-                failures[node] = failures.get(node, 0) + 1
-                preferred, previous = node, exc
-                add_cost('retries')
-                await asyncio.sleep(retry_delay(attempt + 1))
+    authenticated = authenticated
 
     async def report_failure(self, exc, stage):
         self.stats.update(status='error', error=self.records.sanitize_text(exc))

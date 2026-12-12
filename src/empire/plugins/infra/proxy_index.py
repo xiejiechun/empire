@@ -96,7 +96,7 @@ class ExitIndex:
     def sync(self, entries, retired):
         self.exits = {}
         for entry in entries.values():
-            self.exits.setdefault(entry.exit_ip, {})[entry.code] = entry
+            self.exits.setdefault(entry.egress_identity, {})[entry.code] = entry
         self.retiring = {e.code for e in retired if e.busy}
         self.health.clear()
         self.health_timers.clear()
@@ -154,15 +154,15 @@ class ExitIndex:
             site.compact(now)
 
     def reserve(self, entry, site):
-        self.busy[site][entry.exit_ip] = self.busy[site].get(entry.exit_ip, 0) + 1
-        self.site(site).update(entry.exit_ip, monotonic())
+        self.busy[site][entry.egress_identity] = self.busy[site].get(entry.egress_identity, 0) + 1
+        self.site(site).update(entry.egress_identity, monotonic())
 
     def release(self, entry, site):
-        count = self.busy[site].get(entry.exit_ip, 0) - 1
+        count = self.busy[site].get(entry.egress_identity, 0) - 1
         if count > 0:
-            self.busy[site][entry.exit_ip] = count
+            self.busy[site][entry.egress_identity] = count
         else:
-            self.busy[site].pop(entry.exit_ip, None)
+            self.busy[site].pop(entry.egress_identity, None)
         if not entry.busy:
             self.retiring.discard(entry.code)
-        self.changed(entry.exit_ip)
+        self.changed(entry.egress_identity)

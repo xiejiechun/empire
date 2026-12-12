@@ -50,14 +50,21 @@ def idle(collector, notice):
     return dict(phase="complete", storage="none", queued_messages=0)
 
 
-async def dispatch(collector, *, fresh, baseline_revision):
+async def sample(collector):
     now = datetime.now(CHINA)
     stamp = now.date().isoformat()
     trading = await collector.query.trading_dates(stamp, stamp)
     mode = session_phase(now, int(stamp in trading))
     if mode == "live":
         return await collect_live(collector, now)
-    if mode == "idle":
+    return idle(collector, "当前不在盘中采样时段")
+
+
+async def dispatch(collector, *, fresh, baseline_revision):
+    now = datetime.now(CHINA)
+    stamp = now.date().isoformat()
+    trading = await collector.query.trading_dates(stamp, stamp)
+    if session_phase(now, int(stamp in trading)) != "daily":
         return idle(collector, "非盘中采样或收盘维护时段")
     state = await collector.ingest.checkpoint(collector.job_key)
     cursor = state["cursor"]

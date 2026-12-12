@@ -1,0 +1,77 @@
+.rc-heading,.rc-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.historical-reader .rc-market{margin-top:20px}.rc-heading small{font-size:12px}.rc-lines{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:10px}
+.rc-lines article{padding:12px 13px;border-top:2px solid var(--sea)}.rc-lines h4{font-size:14px;min-height:2.9em;line-height:1.4}
+.rc-lines strong{font-size:26px;line-height:1.2}.rc-lines p{font-size:12px;color:var(--muted)}.rc-positive{color:#bd473c}.rc-negative{color:#29774e}.dark .rc-positive{color:#ef9086}.dark .rc-negative{color:#81cba0}
+.rc-bar{height:7px;position:relative;background:var(--hover);margin:7px 0 10px}.rc-bar:after{content:"";position:absolute;left:50%;top:-2px;height:11px;border-left:1px solid var(--muted)}.rc-bar i{position:absolute;height:100%}.rc-pos{left:50%;background:#c77365}.rc-neg{right:50%;background:#649f7e}
+.research-cards .rc-bottom{border-top:1px solid var(--rule);padding:10px 0;margin-top:14px}
+.theme-observe.rc-detail{height:auto;overflow:visible;background:transparent;padding:0}.rc-detail>h3,.rc-detail>details{margin:18px 0 6px}
+
+.rc-lines article{min-width:0;border:1px solid var(--border);background:var(--surface);border-radius:6px}.rc-lines footer{font-size:12px;color:var(--muted);margin-top:6px}.rc-lines h4{font-size:14px}.rc-detail>h3,.rc-detail>details{margin:18px 0 6px}
+.historical-reader{--analog-line:#117b79;--sea:var(--analog-line);--paper:var(--surface);max-width:1500px;margin:auto;font-variant-numeric:tabular-nums}
+.dark .historical-reader{--analog-line:#71d2c6}
+.investment-view {
+  margin-bottom: 18px; border: 1px solid var(--border); border-top: 4px solid var(--analog-line);
+  border-radius: 8px; background: var(--surface); overflow: hidden;
+}
+.investment-view header, .investment-stock {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px;
+}
+.investment-view header {padding: 15px 20px; border-bottom: 1px solid var(--border)}
+.investment-view h2 {font-size: clamp(22px, 2.1vw, 32px); line-height: 1.5}
+.investment-view h3 {font-size: 17px}
+.investment-date, .investment-view details, .investment-list p, .investment-list label {
+  font-size: 12px; line-height: 1.65; color: var(--muted);
+}
+.investment-body {display: grid; grid-template-columns: minmax(235px, 32%) minmax(0, 1fr)}
+.investment-list, .investment-company {padding: 14px 20px; min-width: 0}
+.investment-list {background: var(--wash); display: grid; align-content: start; gap: 7px}
+.investment-list button {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px;
+  width: 100%; text-align: left; cursor: pointer; background: var(--surface); color: var(--text);
+  font: inherit; border: 1px solid var(--border); border-radius: 4px; padding: 7px 9px;
+}
+.investment-list button[aria-pressed=true] {border-color: var(--analog-line)}
+.investment-list button span {font-size: 12px; color: var(--analog-line)}
+.investment-list label {display: grid; gap: 3px; margin-top: 2px}
+.investment-metrics {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 10px 0 12px}
+.investment-metrics div {border-left: 2px solid var(--border); padding-left: 10px}
+.investment-metrics strong,.investment-metrics span {display: block}
+.investment-metrics strong {font-size: clamp(18px,1.7vw,25px)}
+.investment-metrics span {font-size: 12px; color: var(--muted)}
+.investment-company dl>div {display: grid; grid-template-columns: 86px 1fr; gap: 8px; font-size: 13px; padding: 5px 0; border-top: 1px solid var(--border)}
+.investment-company dt {font-weight: 600}.investment-company summary {cursor: pointer; margin-top: 6px}
+.investment-company .investment-disclosure,.investment-missing {padding: 7px 10px; background: var(--wash); margin-bottom: 8px; font-size: 12px}
+.investment-company .investment-disclosure summary {margin: 0; font-weight: 600; color: var(--analog-line)}
+@media(max-width:830px) {
+  .investment-body {grid-template-columns: 1fr}
+  .investment-list,.investment-company,.investment-view header {padding: 12px}
+}
+.analog-study{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.analog-lead{background:#123e47;color:#f4f5f1;padding:20px clamp(15px,2vw,34px);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.analog-lead p,.analog-lead .analog-latest small{color:#c4dbd8;font-size:12px}
+.analog-lead h2{font-size:clamp(27px,3vw,43px);font-family:"Source Han Serif SC","SimSun",serif;letter-spacing:.025em;line-height:1.3}
+.analog-lead h2 em{font-style:normal;color:#f0d49b;font-variant-numeric:lining-nums tabular-nums}
+.analog-latest{text-align:right}.analog-latest strong{display:block;font-size:clamp(25px,2.3vw,38px);font-weight:550}
+.analog-body{display:grid;grid-template-columns:minmax(185px,22%) minmax(0,1fr)}
+.analog-selector{border-right:1px solid var(--border);background:var(--wash);padding:18px 14px}
+.analog-selector h3,.analog-after h3,.study-sources h3{font-size:16px}.analog-selector p{font-size:12px;color:var(--muted);margin:4px 0 12px}
+.analog-selector button{display:block;width:100%;color:var(--text);background:transparent;text-align:left;cursor:pointer;padding:10px 12px;border:1px solid transparent;border-bottom-color:var(--border);font:inherit}
+.analog-selector button[aria-pressed=true]{background:var(--surface);border:1px solid var(--border-strong);border-left:4px solid var(--analog-line);border-radius:5px;padding-left:9px}
+.analog-selector button:hover,.analog-selector button:focus-visible{background:var(--hover)}.analog-selector button small,.analog-selector button span{display:block;font-size:12px;color:var(--muted)}
+.analog-selector button b{display:block;font-size:clamp(20px,1.6vw,26px);margin:2px 0;font-weight:600}
+.analog-selector button.analog-more,.study-sources button{color:var(--analog-line);font-weight:600}
+.analog-focus{min-width:0;padding:18px clamp(14px,2vw,29px)}
+.analog-plot{margin:0}.analog-plot figcaption{font-size:18px;font-weight:650}.analog-plot figcaption small{font-size:12px;font-weight:400;margin-left:8px}
+.analog-key,.analog-read{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px}
+.analog-key{margin-top:6px}.analog-key span::before{content:"";display:inline-block;width:20px;margin-right:6px;vertical-align:middle;border-top:3px solid var(--analog-line)}
+.analog-key span+span::before{border-top:2px dashed #ad8134}
+.analog-plot svg{display:block;width:100%;height:clamp(190px,15vw,255px);cursor:crosshair;margin-top:6px}
+.analog-plot svg:focus-visible{outline:2px solid var(--blue)}.analog-plot svg text{fill:var(--muted);font-size:11px}.analog-grid{stroke:var(--border-strong)}
+.analog-read{border-block:1px solid var(--border);padding:7px 0;color:var(--muted)}.analog-read b{color:var(--text)}
+.analog-after{margin-top:13px}.analog-after ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);padding:0;margin-top:8px;gap:8px}
+.analog-after li{border-left:2px solid #b59760;padding-left:10px}.analog-after strong{display:block;font-size:20px}.analog-after p{font-size:12px;color:var(--muted)}
+.analog-study footer{padding:8px 18px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
+.study-sources{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}.study-sources section{display:grid;align-content:start;gap:6px;border-top:2px solid var(--border-strong);padding:10px 3px}
+.study-sources p{font-size:13px;line-height:1.55}.study-sources button{justify-self:start;background:transparent;border:0;padding:3px 0;cursor:pointer}.study-chain{margin:16px 0}.study-chain summary{cursor:pointer}.rc-detail{font-variant-numeric:tabular-nums}
+@media(max-width:1150px){.rc-lines{grid-template-columns:repeat(3,minmax(0,1fr))}.analog-body{grid-template-columns:190px minmax(0,1fr)}}
+@media(max-width:860px){.analog-body,.study-sources{grid-template-columns:1fr}.analog-selector{border-right:0;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px}.analog-selector h3,.analog-selector p{width:100%;margin:0}.analog-selector button{width:auto;flex:1 1 100px}.rc-lines{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -25,8 +25,8 @@ ipcMain.handle("read", (_e, op, p) => {
   if (op === "tasks.list")
     return {
       rows: process.env.EMPIRE_QA_PROGRESS ? [
-        {...row,state:'running',progress:{completed_units:29,total_units:100}},
-        {...row,id:'ths-holders',name:'前十大股东',state:'running',progress:{completed_units:54,total_units:100}},
+        {...row,state:'running',routes:['proxy'],progress:{completed_units:29,total_units:100}},
+        {...row,id:'ths-holders',name:'前十大股东',state:'running',routes:['direct'],progress:{completed_units:54,total_units:100}},
       ] : [{ ...row, enabled: policy.enabled }],
       total: 1,
       offset: 0,
@@ -38,6 +38,10 @@ ipcMain.handle("read", (_e, op, p) => {
       id: p.ident,
       policy,
       active,
+      archive_metrics: process.env.EMPIRE_QA_LONG_RUN ? {
+        since:1793232000,checked:12,equal:0,stale:0,missing:12,changed:0,
+        sql_successes:12,sql_attempts:12,written:12,sql_batch_sizes:{12:1},batch_end_reasons:{available:1},
+      } : null,
       last_status: active ? "running" : "complete",
       unit_name: "只证券",
       progress: { completed_units: process.env.EMPIRE_QA_PROGRESS ? 29 : 2, total_units: process.env.EMPIRE_QA_PROGRESS ? 100 : 10 },

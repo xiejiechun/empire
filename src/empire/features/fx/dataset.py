@@ -33,7 +33,7 @@ def normalize(envelope):
             or set(p) != {'page', 'code', 'year', 'mode', 'source_count', 'start', 'end', 'rows'}
             or type(p['page']) is not int or not 1 <= p['page'] <= 10000
             or type(p['year']) is not int or not 1900 <= p['year'] <= 2100
-            or p['mode'] not in ('full', 'recent') or type(p['source_count']) is not int
+            or p['mode'] not in ('full', 'native_full', 'recent') or type(p['source_count']) is not int
             or not 1 <= p['source_count'] <= 366):
         raise ValueError('汇率日线归档契约无效；实时任务不得发布归档消息')
     code = symbol(p['code'])
@@ -42,7 +42,7 @@ def normalize(envelope):
     if (envelope.business_key != ident or day(p['start']) > rows[0][0]
             or rows[-1][0] > day(p['end']) or p['end'] > closed_through(envelope.observed_at)
             or len(rows) > p['source_count']
-            or p['mode'] == 'full' and (len(rows) != p['source_count']
+            or p['mode'] in ('full', 'native_full') and (len(rows) != p['source_count']
                 or p['start'][:4] == str(p['year']) and rows[0][0] != p['start'])):
         raise ValueError('汇率年度集合、日期或已结束边界不符')
     return {**p, 'identity': ident, 'row_count': len(rows)}
@@ -83,7 +83,9 @@ def write(conn, envelope, data):
         return outcome
     old = {r[0]: r for r in sql_rows(conn, code, year)}
     incoming = {r[0]: r for r in data['rows']}
-    new = incoming if data['mode'] == 'full' else {**old, **incoming}
+    new = incoming if data['mode'] in ('full', 'native_full') else {**old, **incoming}
+    if data['mode'] == 'native_full' and not old.keys() <= new.keys():
+        raise ValueError('远航日K缺少已归档日期，保留原历史')
     if len(new) != data['source_count'] or data['mode'] == 'recent' and not head:
         raise ValueError('汇率近期合并不能证明完整年度，须补取完整年度')
     removed = [dict(code=identity(code), day=d) for d in old.keys() - new.keys()]

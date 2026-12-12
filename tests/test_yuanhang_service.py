@@ -26,7 +26,7 @@ class Source(Http):
 
 def make_service():
     registry = ProfileRegistry(Settings(), Protection())
-    pool = SimpleNamespace(entries={})
+    pool = SimpleNamespace(entries={}, directory_unreadable=False, directory_limited=False, invalid=0)
     return IdentityService(registry, pool, Source(None))
 
 
@@ -162,6 +162,7 @@ async def test_cancel_during_application_does_not_register_again_after_restart()
     entered = asyncio.Event()
 
     async def request(*args, **kwargs):
+        await kwargs.pop("before_send")()
         entered.set()
         await asyncio.Future()
 
@@ -184,6 +185,7 @@ async def test_concurrent_services_issue_only_one_application():
     request = service.http.request
 
     async def delayed(*args, **kwargs):
+        await kwargs.pop("before_send")()
         entered.set()
         await release.wait()
         return await request(*args, **kwargs)
@@ -284,3 +286,58 @@ async def test_running_monitor_discovers_arrival_without_restart():
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
         await service.close()
+
+@pytest.mark.parametrize("login_fails", [False, True])
+async def test_manual_recovery_uses_one_fixed_request_even_if_login_fails(monkeypatch, login_fails):
+    service = make_service()
+    profile = (await service.registry.ensure(['a']))['a']
+    await service.registry.transition('a', 'unrequested', 'requested')
+    original = await service.registry.transition('a', 'requested', 'unknown')
+    with pytest.raises(ValueError, match='在线'):
+        await service.recover('a', profile.profile_id)
+    service.pool.entries['a'] = endpoint('a')
+    logins = []
+
+    async def login(http, saved, *, project_id):
+        assert USE_PROXY.get() and not PROXY_FALLBACK.get()
+        logins.append(saved.code)
+        if login_fails:
+            raise ValueError('login failed')
+        return SimpleNamespace(proxy_code=saved.code)
+
+    monkeypatch.setattr(module, 'login_profile', login)
+    results = await asyncio.gather(*(service.recover('a', profile.profile_id) for _ in range(2)),
+                                   return_exceptions=True)
+    assert sum(isinstance(result, dict) for result in results) == int(not login_fails)
+    saved = (await service.registry.load())['a']
+    assert saved.registration == 'ready' and saved.recovery_at
+    assert saved.creation == original.creation and saved.profile_id == profile.profile_id
+    assert logins == ['a'] and len(service.http.calls) == 1
+
+
+async def test_presend_failure_preserves_eligibility_and_sent_recovery_is_consumed():
+    service = make_service()
+    source = service.http
+    service.pool.entries['a'] = endpoint('a')
+
+    async def before_dispatch(*args, **kwargs):
+        raise TimeoutError()
+
+    service.http = SimpleNamespace(request=before_dispatch)
+    await service.reconcile()
+    assert (await service.registry.load())['a'].registration == 'unrequested'
+    service.http = Http(b'broken')
+    await service.reconcile()
+    profile = (await service.registry.load())['a']
+    assert profile.registration == 'unknown' and not profile.recovery_at
+    service.http = SimpleNamespace(request=before_dispatch)
+    with pytest.raises(module.ApplicationDeferred):
+        await service.recover('a', profile.profile_id)
+    assert not (await service.registry.load())['a'].recovery_at
+    service.http = Http(b'broken')
+    with pytest.raises(ValueError):
+        await service.recover('a', profile.profile_id)
+    restarted = IdentityService(service.registry, service.pool, source)
+    with pytest.raises(ValueError, match='重试过'):
+        await restarted.recover('a', profile.profile_id)
+    assert not source.calls

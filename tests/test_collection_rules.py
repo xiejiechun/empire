@@ -70,11 +70,17 @@ def test_rule_storage_addresses_follow_config_without_leaking_credentials():
     for ident in collection_rules():
         value = rule_details(ident, cfg)
         s = value['storage']
-        if ident in ('ths-fx-live', 'ths-yuanhang-etf-latest'):
-            assert s['latest'] == 'custom:test:' + ('fx:latest' if ident == 'ths-fx-live' else 'yuanhang:etf:latest')
+        latest_keys = {'ths-fx-live': 'fx:latest', 'ths-yuanhang-etf-latest': 'yuanhang:etf:latest',
+                       'ths-commodity-live': 'commodity:latest', 'ths-world-index-live': 'world_index:latest', 'ths-repo-live': 'repo_market:latest', 'ths-us-ai-live': 'us_ai:latest'}
+        if ident in latest_keys:
+            assert s['latest'] == 'custom:test:' + latest_keys[ident]
             assert s['queue'] is None and s['checkpoint'] is None and not s['tables']
             assert s['state_table'] is None and not s['fingerprints']
             assert 'SECRET' not in json.dumps(value)
+            continue
+        if value.get('storage_mode') == 'snapshots':
+            assert s['intraday'] and not s['tables'] and s['queue'] is None
+            assert s['checkpoint'] is None and s['state_table'] is None
             continue
         assert s['queue'] == 'custom:test:ingest'
         assert s['checkpoint'] == 'custom:test:checkpoint:' + value['job_key']
@@ -84,7 +90,7 @@ def test_rule_storage_addresses_follow_config_without_leaking_credentials():
     financial = rule_details('ths-yuanhang-financial', cfg)['storage']
     assert financial['fingerprints'] == [
         'custom:test:archive:fingerprints:v1:ths_yuanhang_history_v2:ths_yuanhang:financial']
-    pool = rule_details('ths-yuanhang-limit-up-pool', cfg)['storage']['intraday']
+    pool = rule_details('ths-yuanhang-limit-up-pool-live', cfg)['storage']['intraday']
     assert pool['body'] == 'custom:test:yuanhang:intraday:limit_up_pool:snapshots:<version>'
     assert '不写 MySQL' in pool['note']
     assert rule_details('ths-yuanhang-reason', cfg)['storage']['intraday'] is None

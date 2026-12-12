@@ -51,12 +51,17 @@ DAMAGE = ["json", "deep-json", "array", "status", "snapshot", "time", "timezone"
           "future", "count", "boolean", "unfinished", "finish-before-start"]
 
 
+def empty_queue(**responses):
+    client = SimpleNamespace(xrevrange=AsyncMock(return_value=[]), get=AsyncMock(**responses))
+    return SimpleNamespace(prefix="test", stream="test:ingest", client=client)
+
+
 @pytest.mark.parametrize("kind", DAMAGE)
 async def test_invalid_committed_marker_falls_back_to_sql_confirmation(kind):
     plugin = ArchiveConfirmationPlugin({"stocks.snapshot": stock_status})
     value = marker()
     raw = damage(value, kind)
-    plugin.redis = SimpleNamespace(prefix="test", client=SimpleNamespace(get=AsyncMock(return_value=raw)))
+    plugin.redis = empty_queue(return_value=raw)
     plugin.mysql = SimpleNamespace(control=AsyncMock(return_value={"progress": value}))
     assert await plugin.stock_status(
         "sina", "sina-universe-v1", "sina-stocks", value["snapshot_id"]) == value
@@ -66,7 +71,7 @@ async def test_invalid_committed_marker_falls_back_to_sql_confirmation(kind):
 async def test_valid_markers_keep_fast_status_and_invalid_result_is_safe():
     plugin = ArchiveConfirmationPlugin({"stocks.snapshot": stock_status})
     value = marker()
-    plugin.redis = SimpleNamespace(prefix="test", client=SimpleNamespace(get=AsyncMock(return_value=json.dumps(value))))
+    plugin.redis = empty_queue(return_value=json.dumps(value))
     plugin.mysql = SimpleNamespace(read=AsyncMock(side_effect=AssertionError("valid cache status must not read SQL")))
     assert await plugin.stock_status(
         "sina", "sina-universe-v1", "sina-stocks", value["snapshot_id"]) == value
@@ -80,8 +85,7 @@ async def test_missing_marker_uses_sql_progress_then_valid_invalid_result():
     plugin = ArchiveConfirmationPlugin({"stocks.snapshot": stock_status})
     value = {**marker(), "status": "invalid", "row_count": 0, "expected_count": 0,
              "started_at": None, "error_text": "已确认分页缺失"}
-    plugin.redis = SimpleNamespace(prefix="test", client=SimpleNamespace(get=AsyncMock(
-        side_effect=[None, json.dumps(value)])))
+    plugin.redis = empty_queue(side_effect=[None, json.dumps(value)])
     plugin.mysql = SimpleNamespace(control=AsyncMock(return_value={"progress": {}}))
     assert await plugin.stock_status(
         "sina", "sina-universe-v1", "sina-stocks", value["snapshot_id"]) == value
@@ -91,7 +95,7 @@ async def test_whole_second_marker_uses_the_current_auto_precision_contract():
     plugin = ArchiveConfirmationPlugin({"stocks.snapshot": stock_status})
     value = marker()
     value["started_at"] = datetime.fromisoformat(value["started_at"]).replace(microsecond=0).isoformat()
-    plugin.redis = SimpleNamespace(prefix="test", client=SimpleNamespace(get=AsyncMock(return_value=json.dumps(value))))
+    plugin.redis = empty_queue(return_value=json.dumps(value))
     plugin.mysql = SimpleNamespace(read=AsyncMock(side_effect=AssertionError("valid marker should be usable")))
     assert await plugin.stock_status(
         "sina", "sina-universe-v1", "sina-stocks", value["snapshot_id"]) == value

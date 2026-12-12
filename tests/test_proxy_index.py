@@ -5,8 +5,8 @@ from time import monotonic
 
 import pytest
 
+from empire.plugins.infra.proxy_endpoint import Endpoint
 from empire.plugins.infra.proxy_index import ExitIndex
-from empire.plugins.infra.proxy_pool import Endpoint
 
 
 def entries(count):
@@ -103,7 +103,7 @@ async def test_shared_deadline_wakes_one_and_bound_identity_has_separate_timer()
 
 
 def test_oversize_candidate_rejected_without_body():
-    from empire.plugins.infra.proxy_pool import parse_endpoint
+    from empire.plugins.infra.proxy_endpoint import parse_endpoint
     raw = json.dumps({'code': 'x', 'proxy': 'u:secret@localhost:1', 'exit_ip': '10.0.0.1',
                       'extra': 'a' * 4096})
     with pytest.raises(ValueError) as caught:

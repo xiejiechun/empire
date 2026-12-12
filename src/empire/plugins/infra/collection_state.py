@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from sqlalchemy import text
 
 from empire.core.time import mysql_time
-from empire.plugins.infra.collection_state_unit import read_unit, save_unit
+from empire.plugins.infra.collection_state_unit import UnitStateBatch, read_unit, save_unit
 
 
 def read_state(connection, namespace, project_id, source, *, lock=False):
@@ -46,7 +46,8 @@ def confirmed_page(envelope, data, previous):
 
 
 class CollectionState:
-    def __init__(self, mysql, namespace):
+    def __init__(self, mysql, namespace, archive=None):
+        self.archive = archive
         self.mysql, self.namespace = mysql, namespace
 
     def read(self, source, project_id):
@@ -82,23 +83,31 @@ class CollectionState:
             value = await self.mysql.control(self.read_progress, source, project_id)
         if value.get("batch_id") == batch_id and (
                 value.get("status") == "invalid" or value.get("page", 0) >= page):
-            if value.get("status") == "complete" and await self._pending_batch(
+            if value.get("status") == "complete" and await self.pending_batch(
                     redis, source, job_key, batch_id):
                 return None
             return value
         return None
 
-    @staticmethod
-    async def _pending_batch(redis, source, job_key, batch_id):
+    async def pending_batch(self, redis, source, job_key, batch_id):
         """A last-page marker is not proof that earlier messages were removed.
 
         Scan the existing Stream in bounded windows only after the final marker
         is available; no second queue/index or per-page SQL queries are needed.
         Publishers have finished this batch before requesting completion.
         """
+        if self.archive is not None:
+            indexed = await self.archive.indexed_pending(source, job_key, batch_id)
+            if indexed is not None:
+                return indexed
+        # No publisher can append to this batch now. Unrelated traffic must not
+        # keep a recovery scan chasing a moving tail.
+        tail = await redis.client.xrevrange(redis.stream, count=1)
+        if not tail:
+            return False
         start = "-"
         while True:
-            records = await redis.client.xrange(redis.stream, min=start, max="+", count=32)
+            records = await redis.client.xrange(redis.stream, min=start, max=tail[0][0], count=32)
             if not records:
                 return False
             for _, fields in records:
@@ -114,13 +123,35 @@ class CollectionState:
                     return True
             start = "(" + records[-1][0]
 
-    def writer(self, catalog, full_data):
+    def batch(self, catalog, records):
+        first = records[0]['envelope']
+        if not catalog.mapping(first).batch_state_units:
+            return None
+        scopes = []
+        for record in records:
+            env = record['envelope']
+            if (env.dataset, env.job_key, env.source, env.batch_id) != (
+                    first.dataset, first.job_key, first.source, first.batch_id):
+                raise ValueError('局部状态合写跨项目或批次')
+            scope = catalog.state_unit(env, record['normalized'])
+            if scope is None or scope[0] == 'manifest':
+                return None
+            scopes.append(scope)
+        section = scopes[0][1]
+        if any(other != section for _, other in scopes):
+            return None
+        return UnitStateBatch([unit for unit, _ in scopes], section)
+
+    def writer(self, catalog, full_data, dataset, batch=None, last=False):
         def archive(connection, envelope, data):
             project = catalog.project_id(envelope)
-            unit = catalog.state_unit(envelope, data)
-            dataset = catalog.fingerprint_plan(envelope, data)[0]
-            if unit is not None:
-                previous, exists = read_unit(connection, self.namespace, project, envelope.source, unit)
+            scope = catalog.state_unit(envelope, data)
+            if batch is not None:
+                unit, section = scope
+                previous = batch.read(connection, self.namespace, project, envelope.source, unit)
+            elif scope is not None:
+                unit, section = scope
+                previous, exists = read_unit(connection, self.namespace, project, envelope.source, unit, section)
             else:
                 previous = read_state(connection, self.namespace, project, envelope.source, lock=True)
             outcome = catalog.write(connection, envelope, {**data, "archive_state": previous,
@@ -128,11 +159,15 @@ class CollectionState:
             # Rejected versions cannot advance either persisted progress or publication.
             if outcome["confirmed"] or not data.get("rows"):
                 payload = catalog.archive_state(envelope, full_data, outcome, previous)
-                if unit is not None:
+                if batch is not None:
+                    batch.stage(unit, payload)
+                elif scope is not None:
                     save_unit(connection, self.namespace, project, envelope.source, dataset,
-                              unit, payload, previous, exists)
+                              unit, payload, previous, exists, section)
                 else:
                     save_state(connection, self.namespace, project, envelope.source,
                                dataset, payload, previous)
+            if batch is not None and last:
+                batch.flush(connection, self.namespace, project, envelope.source, dataset)
             return outcome
         return archive

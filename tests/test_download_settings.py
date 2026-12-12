@@ -2,6 +2,7 @@
 import asyncio
 import copy
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest
@@ -34,18 +35,18 @@ async def test_simple_limits_preserve_guards_and_active_owner(stored_context):
     original = {**DEFAULTS, 'generic_response_bytes': 8 * MiB, 'file_concurrency': 10}
     await plugin.save(original)
     plugin.activate(original)
-    result = await plugin.save_limits({'max_parallel_downloads': 64, 'buffer_budget_bytes': 256 * MiB})
+    result = await plugin.save_limits({'mysql_read_workers': 6, 'max_parallel_downloads': 64, 'buffer_budget_bytes': 256 * MiB})
     assert result['pending_restart'] and result['active'] == original
-    assert result['saved'] == {**original, 'max_parallel_downloads': 64, 'buffer_budget_bytes': 256 * MiB}
+    assert result['saved'] == {**original, 'mysql_read_workers': 6, 'max_parallel_downloads': 64, 'buffer_budget_bytes': 256 * MiB}
     before = copy.deepcopy(result)
     with pytest.raises(ValueError):
-        await plugin.save_limits({'max_parallel_downloads': 64, 'buffer_budget_bytes': 0})
+        await plugin.save_limits({'mysql_read_workers': 6, 'max_parallel_downloads': 64, 'buffer_budget_bytes': 0})
     with pytest.raises(ValueError):
         await plugin.save_limits({**original, 'file_concurrency': 1})
     assert await plugin.snapshot() == before
     database.failure = RuntimeError('SQL unavailable')
     with pytest.raises(RuntimeError, match='SQL unavailable'):
-        await plugin.save_limits({'max_parallel_downloads': 32, 'buffer_budget_bytes': 256 * MiB})
+        await plugin.save_limits({'mysql_read_workers': 6, 'max_parallel_downloads': 32, 'buffer_budget_bytes': 256 * MiB})
     assert await plugin.snapshot() == before
 
 
@@ -77,9 +78,15 @@ def stored_context(monkeypatch):
                 "redis.store": SimpleNamespace(prefix="empire:test-settings", client=Permits()),
                 "collection.records": None, "proxy.pool": None,
                 "archive.worker": SimpleNamespace(metrics=SimpleNamespace(projects={}),
-                    health=lambda: dict(status='ok', ready_pending=0, ready_oldest_ms=None))}
+                    download_pressure=AsyncMock(return_value=dict(status='ok', ready_pending=0, ready_oldest_ms=None)))}
     return database, services, SimpleNamespace(get=services.__getitem__, optional=services.get,
         spawn=lambda coroutine, **kwargs: asyncio.create_task(coroutine))
+
+
+def test_old_resource_settings_keep_values_and_default_read_workers():
+    previous = {key: value for key, value in DEFAULTS.items() if key != 'mysql_read_workers'}
+    previous['max_parallel_downloads'] = 73
+    assert validate_settings(previous) == {**previous, 'mysql_read_workers': 4}
 
 
 def test_valid_defaults_are_copied_and_old_profile_caps_do_not_set_budget_floor():
@@ -320,7 +327,7 @@ async def test_stale_archive_monitor_preserves_known_partial_batches_and_throttl
     await settings.start(context)
     services['download.settings'] = settings
     advance, observed = asyncio.Queue(), asyncio.Queue()
-    clock, pending = 0, 5
+    clock, unread_age = 100, None
     real_sleep = asyncio.sleep
 
     async def sleep(seconds):
@@ -331,17 +338,17 @@ async def test_stale_archive_monitor_preserves_known_partial_batches_and_throttl
         else:
             await real_sleep(seconds)
 
-    async def xlen(stream):
-        if pending is None:
-            raise ConnectionError('owned test connection unavailable')
-        return pending
-
     monkeypatch.setattr(http_module, 'monotonic', lambda: clock)
+    monkeypatch.setattr(http_module, 'time', lambda: clock)
     monkeypatch.setattr(http_module.asyncio, 'sleep', sleep)
-    services['redis.store'].stream = 'test:stream'
-    services['redis.store'].client.xlen = xlen
-    services['archive.worker'].health = lambda: dict(status='ok', ready_pending=0,
-        ready_oldest_ms=None, indexed_messages=5, staging_batches=1, queue_sample_age_seconds=4)
+    worker = services['archive.worker']
+
+    async def pressure():
+        oldest = (clock - unread_age) * 1000 if unread_age is not None else None
+        return dict(status='ok', ready_pending=int(oldest is not None), ready_oldest_ms=oldest,
+                    unscanned_oldest_ms=oldest, staging_batches=1, queue_sample_age_seconds=8)
+
+    worker.download_pressure.side_effect = pressure
     plugin = HttpPlugin({})
     await plugin.start(context)
     gate = plugin.service.admission
@@ -358,14 +365,40 @@ async def test_stale_archive_monitor_preserves_known_partial_batches_and_throttl
         return await asyncio.wait_for(observed.get(), 2)
 
     try:
-        assert (await tick())['monitored']  # Known partial batch needs its remaining pages.
-        pending = 6
+        assert (await tick())['pending'] == 0  # Known partial batch needs its remaining pages.
+        unread_age = 1
+        for _ in range(9):
+            assert not (await tick())['scan_stalled']
+        assert gate.limit == 128
+        unread_age = 6
         for _ in range(3):
-            assert not (await tick())['monitored']
-        assert gate.limit == 96 and gate.ceiling == 128
-        pending = None
+            assert (await tick())['scan_stalled']
+        assert gate.limit == 96 and gate.reason == '归档扫描滞后'
+        services['ingest.publish'] = SimpleNamespace(has_buffer_headroom=AsyncMock(return_value=True))
+        for _ in range(12):
+            assert (await tick())['redis_headroom']
+        assert gate.limit > 96 and not gate.reason
+        worker.metrics.projects['active'] = {'acknowledged': 3}
+        assert not (await tick())['scan_stalled']
+        worker.download_pressure.side_effect = ConnectionError('owned test connection unavailable')
         assert not (await tick())['monitored']
         assert not plugin.monitor.done()  # A transient Redis error must not kill feedback.
+        worker.download_pressure.side_effect = pressure
+        unread_age = None
+        assert (await tick())['pending'] == 0 and not gate.reason
+        # Reproduce the reported one-slot window with twelve queued requests.
+        gate.limit = 1
+        await gate.acquire("site", "one")
+        waiters = [asyncio.create_task(gate.acquire("site", "many")) for _ in range(12)]
+        await real_sleep(0)
+        assert gate.snapshot()["download_admission_waiting"] == 12
+        unread_age = 1
+        for _ in range(12):
+            await tick()
+        await asyncio.wait_for(asyncio.gather(*waiters), 2)
+        assert gate.limit >= 13 and gate.active == 13 and not gate.reason
+        for _ in range(gate.active):
+            gate.release()
     finally:
         await plugin.stop()
         await settings.stop()

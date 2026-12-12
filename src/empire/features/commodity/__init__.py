@@ -1,0 +1,1 @@
+"""Yuanhang global commodity quotes."""

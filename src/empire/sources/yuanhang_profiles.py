@@ -3,8 +3,10 @@ import base64
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 from uuid import UUID, uuid4
 
+from empire.plugins.infra.routing import LOCAL_ROUTE
 from empire.sources.yuanhang_auth import ClientDevice
 from empire.sources.yuanhang_identity import GuestIdentity
 from empire.sources.yuanhang_recipe import creation_recipe, timestamp, validate_recipe
@@ -14,6 +16,8 @@ MAX_NODES, MAX_BYTES = 1000, 4 * 1024 * 1024
 
 
 def node_code(code):
+    if code == LOCAL_ROUTE:
+        return code
     if not isinstance(code, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', code):
         raise ValueError('远航身份绑定需要有效的代理设备code')
     return code
@@ -28,6 +32,8 @@ class NodeProfile:
     registration: str = 'unrequested'
     creation: dict = field(default_factory=dict, repr=False)
     rejection_code: int | None = None
+
+    recovery_at: str | None = None
 
     @property
     def provisioned(self):
@@ -53,7 +59,7 @@ class ProfileRegistry:
             for code, value in data['profiles'].items():
                 node_code(code)
                 if (not {'profile_id', 'registration', 'creation'} <= value.keys()
-                        or set(value) - {'profile_id', 'registration', 'protected', 'rejection_code', 'creation'}):
+                        or set(value) - {'profile_id', 'registration', 'protected', 'rejection_code', 'creation', 'recovery_at'}):
                     raise ValueError
                 ident = value['profile_id']
                 if str(UUID(ident)) != ident or ident in ids:
@@ -69,6 +75,10 @@ class ProfileRegistry:
                         or ('rejection_code' in value and
                             (state != 'rejected' or type(value['rejection_code']) is not int))):
                     raise ValueError
+                recovery = value.get('recovery_at')
+                if recovery is not None:
+                    if not isinstance(recovery, str) or datetime.fromisoformat(recovery).tzinfo is None:
+                        raise ValueError
                 identity = None
                 if 'protected' in value:
                     raw = base64.b64decode(value['protected'], validate=True)
@@ -83,7 +93,7 @@ class ProfileRegistry:
                     accounts.add(account)
                     identity = GuestIdentity(account, password)
                 result[code] = NodeProfile(code, ident, identity, device, state,
-                                           value['creation'], value.get('rejection_code'))
+                                           value['creation'], value.get('rejection_code'), recovery)
             return result
         except (ValueError, TypeError, KeyError, AttributeError):
             raise ValueError('远航节点身份配置损坏、版本待迁移或无法解密；保留原配置，不重新分配') from None
@@ -146,8 +156,9 @@ class ProfileRegistry:
         saved = await self.settings.mutate(KIND, KEY, update)
         return self._read(saved)[code]
 
-    async def transition(self, code, expected, state, *, rejection_code=None):
-        if (expected, state) not in {('unrequested', 'requested'), ('requested', 'rejected'),
+    async def transition(self, code, expected, state, *, rejection_code=None, recovery_profile=None):
+        recovery = (expected, state) == ('unknown', 'requested') and recovery_profile is not None
+        if not recovery and (expected, state) not in {('unrequested', 'requested'), ('requested', 'rejected'),
                                     ('requested', 'unknown')}:
             raise ValueError('不允许重置或轮换游客申请状态')
 
@@ -157,7 +168,12 @@ class ProfileRegistry:
                 raise ValueError('节点身份申请状态已变化，不重复申请')
             values = dict(old['profiles'])
             values[code] = {**values[code], 'registration': state}
-            if state == 'requested':
+            if recovery:
+                profile = profiles[code]
+                if profile.profile_id != recovery_profile or profile.recovery_at is not None:
+                    raise ValueError('档案已变化或该节点已经重试过')
+                values[code]['recovery_at'] = timestamp()
+            elif state == 'requested':
                 values[code]['creation'] = {**values[code]['creation'], 'requested_at': timestamp()}
             if rejection_code is not None:
                 values[code]['rejection_code'] = rejection_code

@@ -7,6 +7,8 @@ const path=require('node:path'),assert=require('node:assert/strict');
  try{
   const p=await app.firstWindow();
   await p.getByText('更多运行信息',{exact:true}).click();
+  await p.getByText('12 单元 × 1 次',{exact:true}).waitFor();
+  await p.getByText('本次就绪单元已处理 1 次',{exact:true}).waitFor();
   await p.getByText('运行详情底部标记',{exact:true}).waitFor();
   await p.waitForTimeout(400);
   for(const [width,height] of [[1366,768],[1920,1080],[3440,1369]]){

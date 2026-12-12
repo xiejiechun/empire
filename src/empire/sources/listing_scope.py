@@ -14,7 +14,7 @@ LISTING_URL = 'https://datacenter.eastmoney.com/api/data/v1/get'
 LISTING_COLUMNS = 'SECUCODE,SECURITY_CODE,LISTING_DATE,LISTING_STATE'
 
 
-def parse_listing_page(payload, page):
+def parse_listing_page(payload, page, *, exited_symbol=None):
     if not isinstance(payload, dict) or payload.get('success') is not True:
         raise ValueError('当前证券上市日期目录请求未成功')
     result = payload.get('result')
@@ -31,8 +31,11 @@ def parse_listing_page(payload, page):
         if not isinstance(row, dict) or set(row) != set(LISTING_COLUMNS.split(',')):
             raise ValueError('上市日期目录字段变更')
         symbol, code = row['SECUCODE'], row['SECURITY_CODE']
+        exited = exited_symbol is not None and symbol == exited_symbol and row['LISTING_STATE'] == '2'
+        if exited_symbol is not None and not exited:
+            raise ValueError('退出名单证券的身份或来源状态未经确认')
         if (not isinstance(symbol, str) or not isinstance(code, str) or not code.isdigit()
-                or len(code) != 6 or symbol[:6] != code or row['LISTING_STATE'] not in ('0', '9')):
+                or len(code) != 6 or symbol[:6] != code or (not exited and row['LISTING_STATE'] not in ('0', '9'))):
             raise ValueError('上市日期证券身份或当前上市状态无效')
         split_unified_code(symbol)
         if row['LISTING_STATE'] == '9' and row['LISTING_DATE'] is None:
@@ -44,14 +47,16 @@ def parse_listing_page(payload, page):
             raise ValueError('上市日期缺失或格式无效')
         listed = datetime.strptime(row['LISTING_DATE'], '%Y-%m-%d %H:%M:%S').date()
         today = datetime.now(CHINA).date()
-        if (row['LISTING_STATE'] == '0' and not date(1990, 1, 1) <= listed <= today
+        if (row['LISTING_STATE'] in ('0', '2') and not date(1990, 1, 1) <= listed <= today
                 or row['LISTING_STATE'] == '9' and not today <= listed <= today + timedelta(days=LISTING_LOOKAHEAD_DAYS)):
             raise ValueError('上市日期不可信')
         clean.append((symbol, listed))
     return result['count'], result['pages'], clean
 
 
-async def download_listing_page(collector, page, *, reservation=None, supplemental_symbol=None, profile='generic'):
+async def download_listing_page(collector, page, *, reservation=None, supplemental_symbol=None, profile='generic', confirm_exit=False):
+    if confirm_exit and not supplemental_symbol:
+        raise ValueError('退出名单核验需要精确证券身份')
     await wait_for_capacity(collector.ingest, collector.stats)
     response = await collector.http.request('GET', LISTING_URL, allowed_domains=('eastmoney.com',),
         project_id=collector.project_id, policy=collector.http.response_policy(profile),
@@ -63,7 +68,8 @@ async def download_listing_page(collector, page, *, reservation=None, supplement
 
     async def consume():
         payload = json.loads(response.content)
-        parsed = parse_listing_page(payload, page)
+        parsed = (parse_listing_page(payload, page, exited_symbol=supplemental_symbol) if confirm_exit
+                  else parse_listing_page(payload, page))
         if not supplemental_symbol and any(row['LISTING_STATE'] != '0' for row in payload['result']['data']):
             raise ValueError('已上市目录返回了其他状态')
         if supplemental_symbol and (parsed[:2] != (1, 1) or len(parsed[2]) != 1

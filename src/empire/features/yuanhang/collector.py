@@ -12,7 +12,12 @@ from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_cost import add_cost, measured_run
 from empire.contracts.request_retry import retry_delay
 from empire.core.time import CHINA
-from empire.features.yuanhang.availability import DeferredSecurity, resolve_empty
+from empire.features.yuanhang.availability import (
+    DeferredSecurity,
+    ExitedSecurity,
+    confirm_exit,
+    resolve_empty,
+)
 from empire.features.yuanhang.contract import (
     FINANCIAL_DATASET,
     FINANCIAL_JOB,
@@ -24,7 +29,7 @@ from empire.features.yuanhang.contract import (
 )
 from empire.features.yuanhang.frozen_scope import encode_scope, resume_scope
 from empire.features.yuanhang.node_diagnostics import failure
-from empire.features.yuanhang.node_selection import NodeUnavailableError, select_node
+from empire.features.yuanhang.node_selection import NodeUnavailableError, RouteFailures, select_node
 from empire.plugins.collection.unit_prefetch import prefetch_units
 from empire.plugins.collectors.support import (
     publish_with_capacity,
@@ -32,7 +37,6 @@ from empire.plugins.collectors.support import (
     wait_for_archive,
     wait_for_capacity,
 )
-from empire.plugins.infra.routing import USE_PROXY
 from empire.plugins.infra.sensitive_request import SensitiveRequestError
 from empire.sources.yuanhang_auth import AuthenticationError, IdleConnectionError
 from empire.sources.yuanhang_client import fetch_history
@@ -63,6 +67,7 @@ class YuanhangCollector:
         self.request_retries, self.selected_codes = 2, None
         self.stats = dict(status='stopped', collected=0)
         self.plans = {}
+        self.exit_candidates = set()
 
     async def start(self, context):
         self.http, self.ingest = context.get('http.fetch'), context.get('ingest.publish')
@@ -91,12 +96,15 @@ class YuanhangCollector:
         null_observations = []
         partial_rejected = False
         diagnostics = dict(security=code, through=through, retry_limit=self.request_retries, failures=[])
-        for attempt in range(self.request_retries + 1):
+        routes = RouteFailures(self.request_retries)
+        attempt = -1
+        while attempt < self.request_retries:
+            attempt += 1
             diagnostics.update(attempt=attempt + 1, attempt_limit=self.request_retries + 1,
                                remaining_retries=self.request_retries - attempt)
             try:
                 node = await select_node(self.identity, preferred, failures, last_error=last_error,
-                                         diagnostics=diagnostics)
+                                         diagnostics=diagnostics, excluded=routes.nodes)
             except NodeUnavailableError:
                 if attempt >= self.request_retries:
                     raise
@@ -128,6 +136,8 @@ class YuanhangCollector:
                 self.stats['financial_null_retries'] = self.stats.get('financial_null_retries', 0) + 1
                 await asyncio.sleep(retry_delay(attempt + 1))
             except (EmptyHistoryResponse, IncompleteFinancialHistory) as exc:
+                if code in self.exit_candidates:
+                    return await confirm_exit(self, code, reservation)
                 if plan.get('mode') == 'range':
                     raise ValueError('远航区间含已知成交日仍返回空响应；保留断点，不转为成功或全历史') from exc
                 if isinstance(exc, IncompleteFinancialHistory):
@@ -162,10 +172,16 @@ class YuanhangCollector:
             except (httpx.TransportError, SensitiveRequestError, TimeoutError) as exc:
                 diagnostics['failures'] = (diagnostics['failures'] + [failure(node, exc, attempt + 1)])[-5:]
                 exc.yuanhang_diagnostics = dict(diagnostics)
-                if (isinstance(exc, SensitiveRequestError) and not exc.retryable_transport
-                        or attempt >= self.request_retries):
+                if isinstance(exc, SensitiveRequestError) and not exc.retryable_transport:
                     raise
                 failures[node] = failures.get(node, 0) + 1
+                if routes.switch(node):
+                    last_error = exc
+                    add_cost('retries')
+                    attempt -= 1
+                    continue
+                if attempt >= self.request_retries:
+                    raise
                 add_cost('retries')
                 last_error = exc
                 self.stats['node_transport_retries'] = self.stats.get('node_transport_retries', 0) + 1
@@ -241,8 +257,6 @@ class YuanhangCollector:
         stage = 'plan'
         try:
             self.stats.update(logical_history_requests=0, response_bytes=0, decoded_bytes=0)
-            if not USE_PROXY.get():
-                raise ValueError('远航节点身份要求代理，请在任务中启用代理；无法绑定本机直连身份')
             state = await self.ingest.checkpoint(self.job_key)
             cursor = state['cursor']
             if cursor and not self.financial and cursor.get('contract') != 2:
@@ -253,6 +267,7 @@ class YuanhangCollector:
             # catalogue. Resume its proved batch before validating a new one.
             active_frozen = ('scope_codes' in cursor and cursor.get('phase') in ('collecting', 'awaiting_archive'))
             codes, through = await self.query.collection_scope(None if active_frozen else self.selected_codes)
+            current_codes = codes
             scope = digest(codes)
             today = datetime.now(CHINA).date().isoformat()
             if (not fresh and cursor.get('phase') == 'complete' and cursor.get('scope_hash') == scope
@@ -280,8 +295,12 @@ class YuanhangCollector:
                 cursor = {}
             if 'plans' in cursor or 'work_codes' in cursor:
                 raise ValueError('远航旧版整池计划断点需通过显式维护入口转换，保留原断点')
+            self.exit_candidates = set()
             if cursor:
-                codes = resume_scope(cursor, codes)
+                codes = resume_scope(cursor, current_codes)
+                self.exit_candidates = set(codes).difference(current_codes)
+                if cursor.get('current_plan'):
+                    self.exit_candidates.discard(codes[cursor['next_index']])
                 scope = cursor['scope_hash']
             if not cursor:
                 cursor = dict(phase='collecting', scope_hash=scope, through=through,
@@ -360,7 +379,14 @@ class YuanhangCollector:
                         self.stats['response_bytes'] += getattr(snapshot, 'response_bytes', 0)
                         self.stats['decoded_bytes'] += getattr(snapshot, 'decoded_bytes', 0)
                         code = codes[i]
-                        if isinstance(snapshot, DeferredSecurity):
+                        if isinstance(snapshot, ExitedSecurity):
+                            if snapshot.code != code or code not in self.exit_candidates:
+                                raise ValueError('退出名单证券与原批次位置不一致')
+                            histories = []
+                            cursor['deferred'].pop(code, None)
+                            cursor = {**cursor, 'exited_units': cursor.get('exited_units', 0) + 1,
+                                      'last_exited_security': code}
+                        elif isinstance(snapshot, DeferredSecurity):
                             if snapshot.code != code or snapshot.through != cursor['through']:
                                 raise ValueError('远航上市前范围证据身份或截止日不一致')
                             histories = []

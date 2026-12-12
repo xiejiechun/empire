@@ -53,6 +53,8 @@ class ArchiveMetrics:
         self.projects = {}
         self.timings = {}
         self.timing_enabled = True
+        self.batch_sizes = {}
+        self.batch_ends = {}
 
     def reset(self, projects):
         self.since = datetime.now(UTC).isoformat()
@@ -60,6 +62,18 @@ class ArchiveMetrics:
             missing=0, sql_attempts=0, sql_successes=0, written=0,
             acknowledged=0, deleted=0) for project in projects}
         self.timings = {}
+        self.batch_sizes.clear()
+        self.batch_ends.clear()
+
+    def committed_batch(self, project, size):
+        if project in self.projects:
+            counts = self.batch_sizes.setdefault(project, {})
+            counts[size] = counts.get(size, 0) + 1
+
+    def batch_end(self, project, reason):
+        if project in self.projects:
+            counts = self.batch_ends.setdefault(project, {})
+            counts[reason] = counts.get(reason, 0) + 1
 
     @contextmanager
     def span(self, project, phase):
@@ -87,4 +101,6 @@ class ArchiveMetrics:
         tick = int(monotonic())
         timings = {phase: {f'{seconds}s': window.snapshot(tick, seconds) for seconds in (10, 300)}
                    for phase, window in self.timings.get(project, {}).items()}
-        return dict(since=self.since, **row, timings=timings)
+        return dict(since=self.since, **row, timings=timings,
+                    sql_batch_sizes=dict(self.batch_sizes.get(project, {})),
+                    batch_end_reasons=dict(self.batch_ends.get(project, {})))

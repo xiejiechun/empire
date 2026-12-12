@@ -28,7 +28,7 @@ jobs 按 task_id 保存 policy、next_due、active、last_status、error、notic
 | policy.enabled | 是否允许新的手动或计划执行；暂停同时禁用计划。 |
 | policy.mode | manual 仅手动；interval 完成后等待间隔；daily 北京时间每日执行。 |
 | policy.interval_seconds | 每次结束后等待 1～2592000 秒（最多 30 天）；股票及日历预设 86400 秒，新闻预设 60 秒。旧分钟配置仅通过维护入口转换，不改变已有下次执行时间；运行时只接受秒。新任务使用插件推荐计划，已保存配置优先。 |
-| policy.daily_time | HH:MM，初始 18:00，按北京时间解释。 |
+| policy.daily_time | 北京时间 HH:MM，可用英文逗号分隔多个时点，去重并升序保存；单时点格式不变，初始 18:00。 |
 | policy.request_retries | 单请求额外重试 0～100 次，初始 2，保留已有设置，下次运行生效；指数YYYY临时404也使用相同预算，其他来源默认规则不变。 |
 | policy.use_proxy / policy.proxy_fallback / policy.archived | 代理优先 / 允许直连回退 / 已归档任务标记；默认代理与回退均 true，归档任务禁止新执行。 |
 | next_due | 下次执行的 Unix 秒时间戳；手动或禁用时为 null。 |
@@ -51,6 +51,8 @@ jobs 按 task_id 保存 policy、next_due、active、last_status、error、notic
 远航任务的result.network_costs为固定九个非负整数：http_attempts（HTTP实际发送尝试）、native_attempts（原生路由连接交换尝试，可能连接失败）、native_queries（已进入发送的行情查询）、authentication_http_attempts（HTTP认证尝试，是http_attempts子集）、native_auth_exchanges（原生认证交换）、retries（重试/故障切换事件）、observed_wire_bytes（已观察接收字节，不含HTTP头和网络协议头）、observed_body_bytes（HTTP解码正文）、native_decoded_bytes（成功解码的原生表字节）。失败和暂停仍保留已发生计数，旧记录缺失不补零；不同协议层计数不直接相加。仅运行内累加，沿用本键history期限与清理，不增加物理键或保存端点、凭据、正文。
 
 ## 读写与关联
+
+采集树的“代”“直”从本轮内存中的在途请求读取，不持久化到控制状态。
 
 policy 从 app_setting 加载为运行副本；合法已保存值优先，不按重启覆盖用户策略。next_due 从任务结束后计算，同任务不重叠。运行历史不进入 ingest。
 

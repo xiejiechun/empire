@@ -9,6 +9,17 @@ from empire.features.yuanhang import node_selection as module
 from empire.sources.yuanhang_service import IdentityService
 
 
+@pytest.fixture(autouse=True)
+def proxy_only_selection():
+    from empire.plugins.infra.routing import PROXY_FALLBACK, USE_PROXY
+    use, fallback = USE_PROXY.set(True), PROXY_FALLBACK.set(False)
+    try:
+        yield
+    finally:
+        PROXY_FALLBACK.reset(fallback)
+        USE_PROXY.reset(use)
+
+
 def identity():
     return SimpleNamespace(get_profiles=AsyncMock(return_value={
         'one': SimpleNamespace(provisioned=True),

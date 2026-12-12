@@ -76,3 +76,22 @@ def test_source_suspension_can_lack_market_context_without_losing_margin_facts()
     rows = parse(body, "2026-10-30")
     assert rows[0][1:4] == [None, None, None]
     assert rows[0][4:] == ["200", "20", "5", "1"]
+
+
+def test_recent_page_validates_extra_boundary_and_ignores_full_total():
+    from datetime import date, timedelta
+    body = response()
+    page = body["ResultSets"][0]
+    rows = [[1, 2, 3, (date(2026, 10, 28) - timedelta(days=i)).strftime("%Y%m%d"),
+             4, 5, 6, 7] for i in range(31)]
+    page.update(Count=31, Content=rows)
+    body["ResultSets"][2]["Content"] = [[4048]]
+    result = parse(body, "2026-10-30", 30)
+    assert len(result) == 30 and result[-1][0] == "2026-09-29"
+    rows[-1] = rows[-2]
+    with pytest.raises(ValueError):
+        parse(body, "2026-10-30", 30)
+    rows.append(rows[-1])
+    page["Count"] = len(rows)
+    with pytest.raises(ValueError):
+        parse(body, "2026-10-30", 30)

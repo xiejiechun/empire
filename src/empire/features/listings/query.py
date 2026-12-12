@@ -1,7 +1,7 @@
 """Typed bounded SQL queries; coverage checks identities and canonical contents."""
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 
 from empire.contracts.business_schema import schema_contract
 from empire.contracts.plugin import PluginManifest
@@ -41,18 +41,24 @@ class ListingDataPlugin:
         await self.mysql.require_schema(*schema_contract(TABLE, *COLUMNS, 'content_hash', 'contract_version', 'version_observed_at'))
         return {'listings.query': self}
 
-    def _plan(self, conn):
+    def _plan(self, conn, scope_codes=None):
         import re
         state = read_state(conn, self.namespace, PROJECT, 'ths')
-        values = conn.execute(text('SELECT s.unified_code,s.name,l.listing_date,l.content_hash,l.contract_version '
-            'FROM stock s LEFT JOIN stock_listing l USING(unified_code) ORDER BY s.unified_code LIMIT 15001')).mappings().all()
-        keys = [r['unified_code'] for r in values]
-        if not keys or len(keys) > 15000 or len(set(keys)) != len(keys):
-            raise ValueError('当前股票池为空、重复或超限')
+        if scope_codes is None:
+            values = conn.execute(text('SELECT s.unified_code,s.name,l.listing_date,l.content_hash,l.contract_version '
+                'FROM stock s LEFT JOIN stock_listing l USING(unified_code) ORDER BY s.unified_code LIMIT 15001')).mappings().all()
+            if not values or len(values) > 15000:
+                raise ValueError('当前股票池为空或超限')
+        else:
+            # The caller already owns the frozen order, including removed securities.
+            query = text("SELECT unified_code,listing_date,content_hash,contract_version FROM stock_listing "
+                         "WHERE unified_code IN :codes").bindparams(bindparam("codes", expanding=True))
+            values = conn.execute(query, {"codes": scope_codes}).mappings().all()
         stocks, existing = [], set()
         for r in values:
             market, code = split_unified_code(r['unified_code'])
-            stocks.append(dict(market=market, code=code, name=r['name']))
+            if scope_codes is None:
+                stocks.append(dict(market=market, code=code, name=r['name']))
             unit = market + ':' + code
             proof = state.get('units', {}).get(unit, {})
             if (not unusable_proof(proof) and r['listing_date'] and re.fullmatch('[0-9a-f]{64}', r['content_hash'] or '')
@@ -62,10 +68,10 @@ class ListingDataPlugin:
         proof = state.get('manifest', {}) if state.get('contract_version') == CONTRACT else {}
         return stocks, existing, proof
 
-    async def plan(self):
+    async def plan(self, scope_codes=None):
         def read():
             with self.mysql.read_engine.begin() as conn:
-                return self._plan(conn)
+                return self._plan(conn, scope_codes)
         return await self.mysql.read(read)
 
     async def list_records(self, code='', start='', end='', after=None, limit=200, order=None):

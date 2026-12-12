@@ -12,6 +12,10 @@ from empire.sources.yuanhang_sessions import NodeSessions
 
 
 def collector(monkeypatch):
+    # These node-rotation fixtures model a proxy-only collection run.
+    from empire.plugins.infra.routing import PROXY_FALLBACK, USE_PROXY
+    USE_PROXY.set(True)
+    PROXY_FALLBACK.set(False)
     c = module.YuanhangCollector()
     c.http, c.ingest = object(), object()
     c.identity = SimpleNamespace(
@@ -210,3 +214,24 @@ async def test_null_retry_uses_remaining_transport_budget_and_next_node(monkeypa
     monkeypatch.setattr(module, 'fetch_history', fetch)
     assert await c.fetch(('002346.SZ', 'node001', '2026-11-05')) == 'complete'
     assert [call.args[0] for call in c.identity.login.await_args_list] == ['node001', 'node002', 'node001']
+
+async def test_exhausted_native_devices_switch_identity_even_with_zero_retries(monkeypatch):
+    from empire.plugins.infra.routing import LOCAL_ROUTE, PROXY_FALLBACK
+    c = collector(monkeypatch)
+    c.identity.pool = SimpleNamespace(directory_unreadable=False, directory_limited=False, invalid=0)
+    c.request_retries = 0
+    token = PROXY_FALLBACK.set(True)
+    nodes = []
+
+    async def read(node, *args, **kwargs):
+        nodes.append(node)
+        if node != LOCAL_ROUTE:
+            raise httpx.ConnectError("fixture")
+        return "local snapshot"
+
+    c.fetch_authenticated = read
+    try:
+        assert await c.fetch(("000001.SZ", "node001", "2026-11-20")) == "local snapshot"
+        assert nodes == ["node001", "node002", LOCAL_ROUTE]
+    finally:
+        PROXY_FALLBACK.reset(token)

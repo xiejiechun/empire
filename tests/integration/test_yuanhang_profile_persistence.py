@@ -77,6 +77,7 @@ async def test_automatic_service_commits_intent_before_source_and_restart_is_rea
 
     class Source:
         async def request(self, *args, **kwargs):
+            await kwargs['before_send']()
             code = kwargs['proxy_code']
             # A separate SQL read must see committed intent before source I/O.
             profile = (await registry.load())[code]
@@ -164,6 +165,7 @@ async def test_sql_unknown_is_retained_while_other_nodes_provision_across_restar
 
     class Source:
         async def request(self, *args, **kwargs):
+            await kwargs['before_send']()
             code = kwargs['proxy_code']
             assert (await registry.load())[code].registration == 'requested'
             requests.append(code)

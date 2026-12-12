@@ -320,3 +320,69 @@ async def test_query_timeout_exhaustion_preserves_cursor_and_resumes(pipeline, m
         assert service.buffer_budget.used == 0
     finally:
         await service.close()
+
+
+async def test_backlogged_distinct_securities_share_transaction_and_rollback_together(pipeline, monkeypatch):
+    from empire.features.hot_list.contract import JOB
+
+    manager, c, q, store = pipeline
+    archive = manager.registry.get("archive.worker")
+    stamp = datetime.now(UTC)
+    codes = [CODE, "600001.SH", "600002.SH"]
+    envelopes = [
+        c.envelope({"batch_id": "batch-order", "pages": page}, "directory", code, "",
+                   dict(dates=[DATE], through=DATE), stamp)
+        for page, code in enumerate(codes, 1)
+    ]
+    transaction = archive.mysql.archive
+
+    async def fail_after_writes(records):
+        assert [r["normalized"]["code"] for r in records] == codes
+        original = records[-1]["writer"]
+
+        def fail(conn, envelope, data):
+            original(conn, envelope, data)
+            raise RuntimeError("private transaction rollback probe")
+
+        await transaction([*records[:-1], {**records[-1], "writer": fail}])
+
+    # Hold the existing coordinator while installing the three durable input
+    # messages. Only the test-owned Redis stream is used.
+    archive.mysql.archive = AsyncMock(side_effect=fail_after_writes)
+    monkeypatch.setattr(archive, "request_flush", lambda: None)
+    state = await c.ingest.checkpoint(JOB)
+    try:
+        async with archive.lock:
+            await c.ingest.publish_page(envelopes, job_key=JOB,
+                                        expected_revision=state["revision"], cursor={"pages": 3})
+        with pytest.raises(RuntimeError, match="private transaction rollback probe"):
+            await archive.flush()
+        archive.mysql.archive.assert_awaited_once()
+        assert await store.client.xlen(store.stream) == 3
+        assert not (await q.browse())["rows"]
+        assert await q.state() == {}
+        archive.mysql.archive = AsyncMock(wraps=transaction)
+        put = archive.fingerprints.put
+        monkeypatch.setattr(archive.fingerprints, "put", AsyncMock(side_effect=RuntimeError("post-commit")))
+        with pytest.raises(RuntimeError, match="post-commit"):
+            await archive.flush()
+        archive.mysql.archive.assert_awaited_once()
+        assert len(archive.mysql.archive.await_args.args[0]) == 3
+        committed = await q.state()
+        assert set(committed["units"]) == set(codes) and committed["progress"]["page"] == 3
+        assert await store.client.xlen(store.stream) == 3
+        monkeypatch.setattr(archive.fingerprints, "put", put)
+        statements = []
+        def capture(conn, cursor, sql, *args):
+            if sql.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE")):
+                statements.append(sql)
+        event.listen(archive.mysql.archive_engine, "before_cursor_execute", capture)
+        try:
+            await archive.flush()
+        finally:
+            event.remove(archive.mysql.archive_engine, "before_cursor_execute", capture)
+        assert not statements and await q.state() == committed
+        assert {r["unified_code"] for r in (await q.browse())["rows"]} == set(codes)
+        assert await store.client.xlen(store.stream) == 0
+    finally:
+        archive.mysql.archive = transaction

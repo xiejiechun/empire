@@ -17,7 +17,7 @@ from empire.core.config import load_config
 from empire.core.time import CHINA
 from empire.features.ths_capital.contract import DATASET, JOB, PROJECT, TABLES
 from empire.features.ths_capital.dataset import read_window
-from empire.features.ths_capital.source import parse
+from empire.features.ths_capital.source import page_url, parse
 from empire.features.ths_capital.transport import SCHEMA, pack
 from tests.prefetch_source import prefetch_http
 from tests.test_ths_capital import STOCK, source
@@ -36,7 +36,7 @@ async def capital():
         with q.mysql.engine.begin() as conn:
             conn.execute(text('INSERT INTO stock(unified_code,name) VALUES(:code,:name)'), dict(code=STOCK['unified_code'], name=STOCK['name']))
         c.session = type('Session', (), {'headers': lambda *a: {}})()
-        c.http = prefetch_http(request=AsyncMock(side_effect=lambda *a, **kw: httpx.Response(200, content=feed['text'].encode('gb18030'))))
+        c.http = prefetch_http(request=AsyncMock(side_effect=lambda method, url, **kw: httpx.Response(200, request=httpx.Request(method, url), content=feed['text'].encode('gb18030'))))
         c.http.buffer_budget = c.catalog.compute_budget
         yield m, c, q, store, feed
     finally:
@@ -58,8 +58,10 @@ async def collect(c):
 async def test_spawned_large_source_through_formal_archive_and_detail(capital):
     m, c, q, store, feed = capital
     feed['text'] = feed['text'].replace('项目完整&lt;br&gt;简介', '完整详情' * 3000)
+    feed['text'] = feed['text'].replace('value="601139">', 'value=""><input id="stockName" value="">')
     await collect(c)
-    expected = parse(feed['text'].encode('gb18030'), STOCK, datetime.now(CHINA).date())
+    subject = dict(STOCK, response_url=page_url(STOCK['code']))
+    expected = parse(feed['text'].encode('gb18030'), subject, datetime.now(CHINA).date())
     row = expected['rows']['capital_project'][0]
     actual = await q.detail('capital_project', row['record_key'])
     assert {key: actual[key] for key in row} == row

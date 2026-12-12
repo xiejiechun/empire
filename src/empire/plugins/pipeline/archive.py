@@ -12,12 +12,14 @@ from uuid import uuid4
 from empire.contracts.data import Envelope, UnsupportedSchema
 from empire.contracts.plugin import PluginContext, PluginManifest
 from empire.core.identity import safe_project_id
-from empire.core.time import mysql_time
 from empire.plugins.infra.collection_state import CollectionState
 from empire.plugins.infra.sql_lane import settle
+from empire.plugins.pipeline.archive_aggregate import flush_aggregate
 from empire.plugins.pipeline.archive_metrics import ArchiveMetrics
 from empire.plugins.pipeline.archive_queue import (
+    INDEX_STATE,
     SCAN_WINDOW,
+    STREAM_PRESSURE,
     TAIL_ID,
     ArchiveIndexFull,
     ArchiveLimits,
@@ -154,6 +156,17 @@ class ArchivePlugin:
     @property
     def blocked_projects(self):
         return set(self.isolated.values())
+
+    async def indexed_pending(self, source, job_key, batch_id):
+        """Use the disposable index only at an exact, fully classified Stream boundary."""
+        queue = self.queue
+        if queue.cutoff is not None or self.blocked or self.isolated:
+            return None
+        tail, length = await self.redis.client.eval(INDEX_STATE, 1, self.redis.stream)
+        if (self.queue is not queue or self.blocked or self.isolated or queue.cutoff is not None
+                or tail != queue.stable_cutoff or length != len(queue.ids)):
+            return None
+        return (source, job_key, batch_id) in queue.batches
 
     async def _recheck_isolated(self, force):
         if not self.isolated or (not force and monotonic() < self.isolation_retry):
@@ -315,76 +328,6 @@ class ArchivePlugin:
                 return records
         return records
 
-    async def _load_rows(self, records: list[dict]) -> list[dict]:
-        """Only one validated batch (at most 100,000 rows) enters working memory."""
-        selected = {}
-        result = []
-        for record in records:
-            page = record["normalized"].get("page")
-            if page is not None:
-                selected.setdefault(page, record["id"])
-            elif self.catalog.is_complete(record["envelope"]) and not result:
-                result.append(record)
-        ids = list(selected.values())
-        for offset in range(0, len(ids), 20):
-            if self.stop_event.is_set():
-                return None
-            async with self.redis.client.pipeline(transaction=False) as pipe:
-                for ident in ids[offset:offset + 20]:
-                    pipe.xrange(self.redis.stream, min=ident, max=ident, count=1)
-                pages = await pipe.execute()
-            for page in pages:
-                if not page:
-                    raise RuntimeError("待归档分页在读取期间消失，保留其余数据等待检查")
-                ident, fields = page[0]
-                envelope = Envelope.model_validate_json(fields["envelope"])
-                result.append({"id": ident, "envelope": envelope.model_copy(update={"raw_payload": {}}),
-                               "normalized": self.catalog.normalize(envelope)})
-        return result
-
-    async def _abandoned_partial(self, records: list[dict]) -> bool:
-        first = records[0]
-        state = await self.redis.client.hget(
-            f"{self.redis.prefix}:checkpoint:{first['envelope'].job_key}", "cursor"
-        )
-        try:
-            cursor = json.loads(state) if state else {}
-            if not isinstance(cursor, dict) or not cursor.get("snapshot_id") or not cursor.get("started_at"):
-                return False
-            timestamp = datetime.fromisoformat(cursor["started_at"])
-            if timestamp.tzinfo is None:
-                return False
-            started = mysql_time(timestamp)
-            namespace = self.catalog.namespace(first["envelope"])
-            self.catalog.fingerprint_version(namespace).key([
-                started.isoformat(timespec="microseconds"), cursor["snapshot_id"]])
-        except (ValueError, TypeError, OverflowError):
-            # A broken/newer-looking checkpoint is not permission to discard pages.
-            return False
-        previous = first["normalized"]
-        newer = (cursor["snapshot_id"] != previous["snapshot_id"]
-                 and (started, cursor["snapshot_id"]) > (previous["started_at"], previous["snapshot_id"]))
-        if not newer:
-            return False
-        # The scan has a fixed upper bound. Completion may have arrived after that
-        # bound but before the new checkpoint. Check the durable tail before removing
-        # any old pages. Once this newer checkpoint exists, CAS prevents the old
-        # producer from adding further messages, so this tail view is sufficient.
-        tail = await self.redis.client.eval(TAIL_ID, 1, self.redis.stream)
-        if not tail:
-            return True
-        # No second unbounded tail scan. Capture the tail AFTER the new checkpoint
-        # and wait for the shared scanner to cross that fence before deleting.
-        if stream_number(tail) > stream_number(self.queue.stable_cutoff):
-            batch = self.queue.ids.get(records[0]["id"])
-            if batch:
-                batch.checked = False
-                batch.dirty = True
-                self.queue.dirty.add(batch)
-            self.queue.more_scan = True
-            return False
-        return True
-
     async def _history(self, project: str, batch: str, status: str, started: str,
                        *, processed_count: int | None = None, written_count: int | None = None,
                        error: str = "", stable: bool = False) -> None:
@@ -404,18 +347,6 @@ class ArchivePlugin:
         if written_count is not None:
             record["written_count"] = written_count
         return record
-
-    async def _aggregate_result(self, envelope, batch: str, status: str,
-                      *, count: int = 0, error: str = "", started_at=None) -> None:
-        value = json.dumps({
-            "snapshot_id": batch, "status": status, "row_count": count,
-            "expected_count": count, "error_text": error, "finished_at": now(),
-            "started_at": started_at.isoformat() if started_at else None,
-        }, ensure_ascii=False)
-        keys = self.catalog.aggregate_result_keys(envelope, self.redis.prefix)
-        if status == "complete" and started_at:
-            await self.redis.client.set(keys["committed"], value)
-        await self.redis.client.set(keys["result"], value)
 
     async def _incremental_result(self, envelope, page, status, count=0, error=""):
         value = json.dumps({"batch_id": envelope.batch_id, "page": page, "status": status,
@@ -438,14 +369,20 @@ class ArchivePlugin:
     async def _flush_incremental(self, records, project):
         """Independent business pages archive in order without SQL staging tables."""
         if len(records) == 1:
+            contribution = self.catalog.mapping(records[0]['envelope'])
+            self.metrics.batch_end(project, 'available' if contribution.batch_independent else 'single_unit')
             return await self._flush_units(records, project)
-        group, identities, size, rows = [], set(), 0, 0
+        group, identities, conflicts, size, rows = [], set(), set(), 0, 0
         for record in records:
             if self.stop_event.is_set():
                 return
             envelope = record['envelope']
-            independent = (self.catalog.mapping(envelope).batch_independent and not record.get('invalid')
-                           and record['normalized'].get('unit') != 'manifest')
+            contribution = self.catalog.mapping(envelope)
+            normalized = record.get('normalized', {})
+            conflict_field = contribution.batch_conflict_field
+            conflict = normalized.get(conflict_field) if conflict_field else None
+            independent = (contribution.batch_independent and not record.get('invalid')
+                           and normalized.get('unit') != 'manifest' and (not conflict_field or bool(conflict)))
             namespace, plan = ((record['namespace'], record['plan']) if 'hashes' in record else
                                self.catalog.fingerprint_plan(envelope, record['normalized'])
                                if independent else ('', {}))
@@ -453,18 +390,36 @@ class ArchivePlugin:
             count = record.get('normalized', {}).get('row_count', 0)
             byte_count = record.get('normalized_bytes', 0)
             scope = (envelope.dataset, self.catalog.fingerprint_source(envelope))
-            if group and (not independent or not group[0]['independent']
-                    or scope != group[0]['scope'] or identities.intersection(plan)
-                    or len(group) >= self.limits.unit_batch_size
-                    or size + byte_count > 4 * 1024 * 1024 or rows + count > 10000):
+            reason = ''
+            if group:
+                if not independent or not group[0]['independent']:
+                    reason = 'single_unit'
+                elif scope != group[0]['scope']:
+                    reason = 'dataset_or_source'
+                elif identities.intersection(plan) or conflict in conflicts:
+                    reason = 'identity_conflict'
+                elif len(group) >= self.limits.unit_batch_size:
+                    reason = 'unit_limit'
+                elif size + byte_count > 4 * 1024 * 1024:
+                    reason = 'byte_limit'
+                elif rows + count > 10000:
+                    reason = 'row_limit'
+            if reason:
+                self.metrics.batch_end(project, reason)
                 await self._flush_units(group, project)
-                group, identities, size, rows = [], set(), 0, 0
+                group, identities, conflicts, size, rows = [], set(), set(), 0, 0
             record.update(independent=independent, scope=scope)
             group.append(record)
             identities.update(plan)
+            if conflict is not None:
+                conflicts.add(conflict)
             size += byte_count
             rows += count
         if group and not self.stop_event.is_set():
+            reason = ('unit_limit' if len(group) >= self.limits.unit_batch_size else
+                      'byte_limit' if size >= 4 * 1024 * 1024 else
+                      'row_limit' if rows >= 10000 else 'available')
+            self.metrics.batch_end(project, reason)
             await self._flush_units(group, project)
 
     async def _flush_units(self, records, project):
@@ -507,81 +462,6 @@ class ArchivePlugin:
         return (await archive_units(self, [dict(envelope=envelope, normalized=data,
                                                namespace=namespace, plan=plan)]))[0]
 
-    async def _flush_aggregate(self, records, project, current):
-        first = records[0]
-        source, batch = first["envelope"].source, first["envelope"].batch_id
-        ids = [record["id"] for record in records]
-        started = now()
-        invalid = next((record["invalid"] for record in records if "invalid" in record), None)
-        keys = self.catalog.aggregate_result_keys(first["envelope"], self.redis.prefix)
-        saved = await self.redis.client.get(keys["result"])
-        saved_result = json.loads(saved) if saved else {}
-        if (saved_result.get("snapshot_id") == batch
-                and saved_result.get("status") == "invalid"):
-            invalid = invalid or saved_result.get("error_text") or "已核验为无效批次"
-        if invalid:
-            await self._aggregate_result(first["envelope"], batch, "invalid", error=invalid)
-            await self._history(project, batch, "invalid", started, error=invalid, stable=True)
-            await self.acknowledge(ids)
-            return
-        if (not any(self.catalog.is_complete(record["envelope"]) for record in records)
-                and await self._abandoned_partial(records)):
-            await self._history(project, batch, "superseded", started,
-                                error="重新采集已替代此前未完成的临时进度", stable=True)
-            await self.acknowledge(ids)
-            return
-        # Only the validated, expiring fingerprint or SQL state can
-        # prove a replay. stocks:committed is UI progress, not evidence.
-        namespace = self.catalog.namespace(first["envelope"])
-        proof = await self.fingerprints.get(namespace, self.catalog.fingerprint_source(first['envelope']), ["current"])
-        previous = proof["current"]["version"] if proof else None
-        complete = any(self.catalog.is_complete(record["envelope"]) for record in records)
-        has_pages = any("page" in record["normalized"] for record in records)
-        if previous is None and (not complete or not has_pages):
-            if source not in current:
-                state = await self.mysql.control(self.states.read_aggregate, self.catalog, first['envelope'], project)
-                current[source] = state.get("version")
-            previous = current[source]
-        incoming = [first["normalized"]["started_at"].isoformat(timespec="microseconds"), batch]
-        if previous and self.catalog.fingerprint_version(namespace).compare(incoming, previous) <= 0:
-            # Existing committed rows prove a replay or superseded incomplete run.
-            await self._history(project, batch, "replayed" if batch == previous[1]
-                                else "superseded", started, stable=True)
-            await self.acknowledge(ids)
-            return
-        try:
-            data = self.catalog.assemble(records, include_rows=False)
-        except ValueError as exc:
-            await self.records.add_error(
-                project, stage="archive.assemble", error=str(exc),
-                raw_body=json.dumps([record["normalized"] for record in records],
-                                    ensure_ascii=False, default=str),
-                metadata={"snapshot_id": batch, "stream_ids": ids},
-                record_id=f"batch-{batch}",
-            )
-            await self._aggregate_result(first["envelope"], batch, "invalid", error=str(exc))
-            await self._history(project, batch, "invalid", started, error=str(exc), stable=True)
-            await self.acknowledge(ids)
-            self.stats["errors"] += 1
-            return
-        if data is None:
-            return
-        loaded = await self._load_rows(records)
-        if loaded is None:
-            return
-        data = self.catalog.assemble(loaded)
-        outcome = await self._archive_data(first["envelope"], data)
-        # Every await after commit may fail: the unchanged stream is safely replayable.
-        if outcome["status"] != "superseded":
-            await self._aggregate_result(first["envelope"], batch, "complete",
-                                         count=data["expected_count"], started_at=data["started_at"])
-        await self._history(project, batch, outcome["status"], started,
-                            processed_count=outcome["row_count"],
-                            written_count=outcome.get("written_count"), stable=True)
-        await self.acknowledge(ids)
-        self.stats["archived"] += len(ids)
-        self.stats.update(last_success=now())
-
     async def _process_batch(self, batch, current):
         width = self.limits.unit_batch_size if batch.batch_independent else 1
         ids = list(islice(batch.ids, width)) if batch.incremental else list(batch.ids)
@@ -599,7 +479,7 @@ class ArchivePlugin:
                 if batch.incremental:
                     await self._flush_incremental(records, batch.project)
                 else:
-                    await self._flush_aggregate(records, batch.project, current)
+                    await flush_aggregate(self, records, batch.project, current)
             self.stats['last_project'] = batch.project
         except Exception as exc:
             failed = True
@@ -617,6 +497,43 @@ class ArchivePlugin:
             self.queue.reschedule(batch, failed=failed)
         return None
 
+    async def _run_ready(self):
+        failures, current, running = [], {}, {}
+        units, began = 0, monotonic()
+        try:
+            while True:
+                within_budget = not units or (monotonic() - began) * 1000 < self.limits.work_time_ms
+                while (within_budget and not self.stop_event.is_set() and not self.blocked
+                       and units < self.limits.work_max_units and len(running) < 4):
+                    projects = self.blocked_projects | {b.project for b in running.values()}
+                    domains = set().union(*(b.domains for b in running.values()))
+                    batch = self.queue.take(projects, domains)
+                    if batch is None:
+                        break
+                    task = asyncio.create_task(self._process_batch(batch, current))
+                    running[task] = batch
+                    units += 1
+                if not running:
+                    break
+                done, _ = await asyncio.wait(running, return_when=asyncio.FIRST_COMPLETED)
+                for task in done:
+                    del running[task]
+                    failure = task.result()
+                    if failure is not None:
+                        failures.append(failure)
+        finally:
+            for task in running:
+                task.cancel()
+            if running:
+                try:
+                    await settle(asyncio.gather(*running, return_exceptions=True))
+                finally:
+                    # A task cancelled before its first instruction cannot reschedule itself.
+                    for task, batch in running.items():
+                        if task.cancelled() and batch.project not in self.queue.delayed:
+                            self.queue.schedule(batch)
+        return failures, units, began
+
     async def flush(self, *, retry_failed=True) -> None:
         """One bounded scheduling quantum; remaining work wakes the resident loop."""
         async with self.lock:
@@ -632,55 +549,21 @@ class ArchivePlugin:
             except Exception:
                 self.stats["scan_failed"] = True
                 raise
+            self.stats.update(self._ready_pressure())
+            self.queue_sample_time = monotonic()
             self.queue.recheck(retry_failed=retry_failed)
-            failures, current = [], {}
-            units, began = 0, monotonic()
-            while not self.stop_event.is_set() and units < self.limits.work_max_units:
-                if units and (monotonic() - began) * 1000 >= self.limits.work_time_ms:
-                    break
-                selected, projects, domains = [], set(), set()
-                # One coordinator owns all claims. A project and any shared
-                # table/cache domain remain exclusive through ACK and reschedule.
-                for _ in range(min(4, self.limits.work_max_units - units)):
-                    batch = self.queue.take(self.blocked_projects | projects, domains)
-                    if batch is None:
-                        break
-                    selected.append(batch)
-                    projects.add(batch.project)
-                    domains.update(batch.domains)
-                if not selected:
-                    break
-                units += len(selected)
-                tasks = [asyncio.create_task(self._process_batch(batch, current)) for batch in selected]
-                completed = asyncio.gather(*tasks, return_exceptions=True)
-                try:
-                    outcomes = await asyncio.shield(completed)
-                except BaseException:
-                    for task in tasks:
-                        task.cancel()
-                    # SQLLane retains real transaction ownership; repeated
-                    # cancellation cannot free this wave's claims early.
-                    await settle(completed)
-                    raise
-                failures.extend(outcome for outcome in outcomes if isinstance(outcome, Exception))
-                if self.blocked and failures:
-                    raise failures[0]
+            failures, units, began = await self._run_ready()
             if index_error and self.indexed_count >= self.queue.limit:
                 self.stats["scan_failed"] = True
                 failures.append(index_error)
-            ready = [batch for batch in self.queue.batches.values()
-                     if batch.project not in self.blocked_projects and (batch.incremental or batch.complete)]
             self.stats.update(pending=await self.redis.client.xlen(self.redis.stream),
-                ready_pending=sum(len(batch.ids) for batch in ready),
-                ready_oldest_ms=min((stream_number(next(iter(batch.ids)))[0] for batch in ready if batch.ids),
-                                    default=None),
+                **self._ready_pressure(),
                 staging_batches=sum(not b.incremental and not b.complete for b in self.queue.batches.values()),
                 indexed_messages=len(self.queue.ids), indexed_batches=len(self.queue.batches),
                 ready_projects=sum(p not in self.queue.delayed and p not in self.blocked_projects
                                    for p in self.queue.ready),
                 retry_projects=len(self.queue.delayed),
                 work_units=units, work_elapsed_ms=round((monotonic() - began) * 1000, 2))
-            self.queue_sample_time = monotonic()
             if self.queue.more_scan or any(p not in self.blocked_projects and p not in self.queue.delayed
                                           for p in self.queue.ready):
                 self.wake_event.set()
@@ -691,6 +574,34 @@ class ArchivePlugin:
                 self.stats.update(status="degraded", error="部分项目数据契约不兼容，消息保留等待恢复")
             elif not self.queue.delayed:
                 self.stats.update(status="ok", error="")
+
+    def _ready_pressure(self):
+        blocked = self.blocked_projects
+        ready = [b for b in self.queue.batches.values()
+                 if b.project not in blocked and (b.incremental or b.complete) and b.ids]
+        return dict(ready_pending=sum(len(b.ids) for b in ready),
+                    ready_oldest_ms=min((stream_number(next(iter(b.ids)))[0] for b in ready), default=None))
+
+    async def download_pressure(self):
+        stats = self.health()
+        if ('ready_pending' in stats and stats['queue_sample_age_seconds'] <= 3
+                and not (self.queue.more_scan or stats.get('scan_failed') or self.blocked)):
+            return stats
+        # A slow transaction can outlive a scan. Measure the unclassified tail
+        # without reading its payload into Python or interfering with the worker.
+        ready = self._ready_pressure()
+        indexed = self.indexed_count
+        length, first = await self.redis.client.eval(STREAM_PRESSURE, 1, self.redis.stream, self.queue.cursor)
+        if first:
+            unread_ms = stream_number(first)[0]
+            ready['ready_pending'] += max(1, length - indexed)
+            oldest = ready['ready_oldest_ms']
+            ready['ready_oldest_ms'] = min(oldest, unread_ms) if oldest is not None else unread_ms
+            stats['unscanned_oldest_ms'] = unread_ms
+        elif length > indexed:
+            # An inconsistent index cannot prove that the remaining stream is staged.
+            raise RuntimeError('待归档数量与扫描位置不一致')
+        return {**stats, **ready}
 
     async def stop(self) -> None:
         self.stop_event.set()

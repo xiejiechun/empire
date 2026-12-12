@@ -328,7 +328,7 @@ async function main() {
     }
     const statement = catalog.find((t) => t.id === "ths-income");
     if (!live) {
-      const funds = catalog.find(t => t.id === "eastmoney-graymarket");
+      const funds = catalog.find(t => t.id === "eastmoney-graymarket-live");
       const preview = await selectTask(funds);
       await preview.getByRole("tab", { name: "盘中资金榜", exact: true }).click();
       await preview.getByRole("button", { name: "查看今天", exact: true }).click();
@@ -347,7 +347,7 @@ async function main() {
       assert.equal(await preview.getByLabel("证券代码", { exact: true }).inputValue(), "123456");
       await preview.getByText("筛选已修改，查询后生效", { exact: true }).waitFor();
       const calls = await app.evaluate(() => globalThis.previewQaCalls);
-      const last = calls.filter(c => c.op === "preview.read" && c.ident === "eastmoney-graymarket").at(-1);
+      const last = calls.filter(c => c.op === "preview.read" && c.ident === "eastmoney-graymarket-live").at(-1);
       assert.notEqual(last.filters.code, "123456", "Refresh must not submit the draft");
       assert.equal(JSON.parse(last.cursor), null, "Refresh must return to first page");
       await preview.getByRole("button", { name: "展开预览", exact: true }).click();

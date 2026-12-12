@@ -90,8 +90,7 @@
 | [rate-total](../src/empire/plugins/ui/storage_reference.md#redis-rate-total) | `<namespace>:rate:<group>:total` |
 | [rate-proxy](../src/empire/plugins/ui/storage_reference.md#redis-rate-proxy) | `<namespace>:rate:<group>:proxy:<exit_ip_hash>` |
 | [preparation-report](../src/empire/plugins/ui/storage_reference.md#redis-preparation-report) | `<namespace>:preparation:report:<scope_digest>` |
-| [router-mapping](../src/empire/plugins/ui/storage_reference.md#redis-router-mapping) | `router:proxies:by-code` |
-| [router-directory](../src/empire/plugins/ui/storage_reference.md#redis-router-directory) | `router:proxies:device` |
+| [router-mapping](../src/empire/plugins/ui/storage_reference.md#redis-router-mapping) | `routerproxy:proxies:by-code` |
 
 ## 边界与维护
 

@@ -271,5 +271,7 @@ class DatasetPlugin:
         return self.mapping(envelope).mapping.archive_state(envelope, data, outcome, previous)
 
     def state_unit(self, envelope, data):
-        declaration = getattr(self.mapping(envelope).mapping, 'state_unit', None)
-        return declaration(data) if declaration else None
+        mapping = self.mapping(envelope).mapping
+        declaration = getattr(mapping, 'state_unit', None)
+        unit = declaration(data) if declaration else None
+        return (unit, getattr(mapping, 'STATE_UNIT_FIELD', 'units')) if unit is not None else None

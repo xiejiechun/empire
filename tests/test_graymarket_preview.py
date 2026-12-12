@@ -24,7 +24,8 @@ async def live(code="", cursor=None):
 
 
 def test_today_live_is_default_and_financial_formats_are_explicit():
-    current, archive = catalog("eastmoney-graymarket")
+    [current] = catalog("eastmoney-graymarket-live")
+    [archive] = catalog("eastmoney-graymarket")
     assert current["id"] == "live" and current["defaults"]["day"]
     assert current["today_filter"] == "day"
     assert current["default_order"] == dict(field="dark_flow", direction="desc")
@@ -74,7 +75,7 @@ async def test_bridge_forwards_code_and_snapshot_context(snapshot):
     async def method(filters, after, code, order):
         return await intraday_query.browse_live(SimpleNamespace(optional=lambda _: object()), filters, after, order, code)
     result = await read(SimpleNamespace(get=lambda _: SimpleNamespace(browse_live=method)),
-        "eastmoney-graymarket", "live", dict(day="2026-11-04", code="000001"),
+        "eastmoney-graymarket-live", "live", dict(day="2026-11-04", code="000001"),
         order=dict(field="dark_flow", direction="desc"))
     assert result["storage"] == "Redis 盘中快照"
     assert result["total"] == 1 and result["context"]["source_total"] == 201

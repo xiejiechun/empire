@@ -27,7 +27,7 @@ MySQL 保存正式业务、每项目一条已确认状态和用户配置；Redis
 | 运行副本与有界记录 | [Redis collection-control](help:Redis%20collection-control)、[Redis archives](help:Redis%20archives)、[Redis errors](help:Redis%20errors) | 任务控制与共享记录服务 |
 | 访问许可与冷却 | [Redis rate-site](help:Redis%20rate-site)、[Redis rate-total](help:Redis%20rate-total)、[Redis rate-proxy](help:Redis%20rate-proxy) | 共享 HTTP 服务 |
 | 数据准备报告 | [Redis preparation-report](help:Redis%20preparation-report) | PreparationCache |
-| 代理映射与租约 | [Redis router-mapping](help:Redis%20router-mapping)、[Redis router-directory](help:Redis%20router-directory) | 外部 RouterProxy；Empire 只读 |
+| 代理映射与租约 | [Redis router-mapping](help:Redis%20router-mapping) | 外部 RouterProxy；Empire 只读 |
 
 ## 保留与恢复
 
@@ -81,7 +81,6 @@ MySQL 保存正式业务、每项目一条已确认状态和用户配置；Redis
 - [Redis rate-proxy](help:Redis%20rate-proxy)：网站每出口 IP 许可
 - [Redis preparation-report](help:Redis%20preparation-report)：数据准备四项检查结果
 - [Redis router-mapping](help:Redis%20router-mapping)：外部代理设备映射
-- [Redis router-directory](help:Redis%20router-directory)：外部代理租约目录
 
 [文档分工与更新](help:文档分工与更新)
 

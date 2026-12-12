@@ -35,7 +35,7 @@ async def run(args):
         report = dict(applied=args.apply, retention_hours=72, projects={})
         with engine.begin() as conn:
             for pool in POOLS:
-                ident = project(pool)
+                ident = project(pool) + '-live'
                 raw = conn.execute(text('SELECT payload FROM app_setting WHERE namespace=:ns '
                     "AND kind='task' AND setting_key=:key FOR UPDATE"), dict(ns=namespace, key=ident)).scalar_one_or_none()
                 old = json.loads(raw) if isinstance(raw, str) else raw

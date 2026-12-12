@@ -19,7 +19,7 @@ from empire.plugins.infra.routing import site_policy
 from empire.plugins.infra.settings import SettingsStore
 
 CAPACITY_KEYS = frozenset(("planned_exit_devices", "max_parallel_downloads"))
-PRE_CAPACITY_KEYS = frozenset(DEFAULTS) - CAPACITY_KEYS
+PRE_CAPACITY_KEYS = frozenset(DEFAULTS) - CAPACITY_KEYS - {"mysql_read_workers"}
 
 
 def upgrade_download_settings(value):

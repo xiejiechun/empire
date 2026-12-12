@@ -1,0 +1,1 @@
+"""Yuanhang global index dashboard."""

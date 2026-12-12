@@ -15,14 +15,14 @@ from sqlalchemy import event, text
 from empire.core.config import load_config
 from empire.plugins.infra.collection_state import read_state
 from empire.plugins.infra.collection_state_unit import read_unit, save_unit
-from empire.plugins.infra.mysql_store import make_engine
+from empire.plugins.infra.mysql_store import initialize_database, make_engine
 
 pytestmark = [pytest.mark.integration, pytest.mark.skipif(
     os.environ.get('EMPIRE_UPGRADE_DRILL') != '1', reason='Explicit isolated drill opt-in required')]
 
 
 @pytest.fixture
-def isolated_db():
+def isolated_db(request):
     production = load_config()['mysql']
     path = os.environ.get('EMPIRE_UPGRADE_MYSQL_SETTINGS')
     if not path:
@@ -47,6 +47,10 @@ def isolated_db():
             for statement in sql.split(';'):
                 if statement.strip():
                     conn.execute(text(statement))
+        if getattr(request, 'param', None) == 'all_registered_tables':
+            # Preflight checks every registered table. IF NOT EXISTS preserves
+            # the legacy source columns under test and adds subsequently introduced tables.
+            initialize_database(settings)
         yield engine
     finally:
         if engine:
@@ -168,6 +172,7 @@ def test_initial_unit_state_and_owner_validation(isolated_db):
             read_unit(conn, 'test', 'ths-income', 'tdx', 'SZ:000001')
 
 
+@pytest.mark.parametrize('isolated_db', ['all_registered_tables'], indirect=True)
 def test_preflight_is_read_only_allowlisted_and_rejects_extra_source(isolated_db):
     from scripts.migrate_business_schema import inspect_database
     with isolated_db.begin() as conn:

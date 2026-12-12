@@ -25,7 +25,7 @@ def bundle(cfg):
                     "个股融资融券",
                     "collector.tdx_margin",
                     "tdx",
-                    "每股一次10000条完整历史；融资、融券与页面派生指标",
+                    "每股最近30条；首次及重新采集核验完整历史",
                     category="融资融券",
                     source_name="通达信",
                     parallel_downloads=True,
@@ -33,11 +33,12 @@ def bundle(cfg):
                     default_schedule=TaskDefaults(
                         "daily",
                         daily_time="19:30",
-                        description="每天北京时间19:30完整核验，每股一个响应；不重叠。",
+                        description="每天北京时间19:30更新近期融资融券记录；不重叠。",
                     ),
                     fresh_description="重新从第一只证券核验全部历史；未完成入队轮次先确认归档。",
                 ),
             ),
         ),
-        datasets=(O(6100, DatasetContribution(MarginDataset(), "incremental", {JOB: PROJECT})),),
+        datasets=(O(6100, DatasetContribution(MarginDataset(), "incremental", {JOB: PROJECT},
+                                             batch_independent=True, archive_tables=("margin_security", "margin_daily"))),),
     )

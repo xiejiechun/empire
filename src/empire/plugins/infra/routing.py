@@ -9,8 +9,11 @@ from empire.contracts.download_settings import MAX_PARALLEL_DOWNLOADS
 from empire.plugins.infra.capacity import capacity
 from empire.plugins.infra.request_activity import wait_for_admission
 
+# Outside the alphabet allowed for Redis device codes.
+LOCAL_ROUTE = "@local"
 USE_PROXY = ContextVar("empire_use_proxy", default=False)
 PROXY_FALLBACK = ContextVar("empire_proxy_fallback", default=True)
+ROUTE_ACTIVITY = ContextVar("empire_route_activity", default=None)
 ROUTE_COUNTS = ContextVar("empire_route_counts", default=None)
 
 
@@ -60,9 +63,12 @@ def site_policy(value, existing=None):
 
 
 async def routed_request(service, method, url, allowed, *, excluded_proxies=None,
-                         exchange=None, proxy_code=None, **kwargs):
+                         exchange=None, proxy_code=None, before_send=None, **kwargs):
     """Every attempt/redirect obtains fresh total and egress permits."""
-    if proxy_code is not None:
+    local_identity = proxy_code == LOCAL_ROUTE
+    if local_identity and USE_PROXY.get() and not PROXY_FALLBACK.get():
+        raise RuntimeError("仅代理任务不能使用本机身份")
+    if proxy_code is not None and not local_identity:
         if not isinstance(proxy_code, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', proxy_code):
             raise ValueError('固定代理设备编号无效')
         if not USE_PROXY.get() or service.pool is None:
@@ -80,7 +86,7 @@ async def routed_request(service, method, url, allowed, *, excluded_proxies=None
             await wait_for_admission(service, stats, "site")
             continue
         entry = None
-        if USE_PROXY.get():
+        if USE_PROXY.get() and not local_identity:
             if service.pool is None:
                 if not PROXY_FALLBACK.get():
                     raise RuntimeError("代理池未就绪，且当前任务禁止本机直连")
@@ -133,6 +139,8 @@ async def routed_request(service, method, url, allowed, *, excluded_proxies=None
                     # Redis remains the authority; the local deadline is a
                     # conservative scheduling hint and never grants permission.
                     service.pool.defer(entry, group.name, interval)
+                if before_send is not None:
+                    await before_send()
                 stats["requests"] += 1
                 service.recent_requests[group.name].add()
                 kind = "proxy_requests" if entry else "direct_requests"
@@ -146,23 +154,30 @@ async def routed_request(service, method, url, allowed, *, excluded_proxies=None
                         counts["fallback_requests"] = counts.get("fallback_requests", 0) + 1
                 if entry:
                     entry.requests += 1
+                activity = ROUTE_ACTIVITY.get()
+                route_name = "proxy" if entry else "direct"
+                if activity is not None:
+                    activity[route_name] = activity.get(route_name, 0) + 1
                 try:
                     client = entry.client if entry else service.client
                     response = (await exchange(entry) if exchange is not None else
                                 await service.transfer(client, method, url, key=key, stats=stats, **kwargs))
                 except httpx.TransportError as exc:
                     if entry:
-                        service.pool.failed(entry)
-                        raise ProxyRouteError(entry.code,
+                        switched = service.pool.failed(entry)
+                        raise ProxyRouteError(entry.code + "@" + entry.protocol if switched else entry.code,
                             f"代理设备 {entry.code} 请求失败（{type(exc).__name__}），已临时隔离"
                         ) from None
                     raise
+                finally:
+                    if activity is not None:
+                        activity[route_name] -= 1
                 stats["last_status"] = getattr(response, "status_code", None)
                 if entry:
                     if getattr(response, "status_code", None) == 407:
-                        service.pool.failed(entry)
+                        switched = service.pool.failed(entry)
                         response.close()
-                        raise ProxyRouteError(entry.code, f"代理设备 {entry.code} 认证失败，已临时隔离")
+                        raise ProxyRouteError(entry.code + "@" + entry.protocol if switched else entry.code, f"代理设备 {entry.code} 认证失败，已临时隔离")
                     entry.failures = 0
                 return response
         finally:

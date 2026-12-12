@@ -1,0 +1,228 @@
+{
+  "bindings": {
+    "src/empire/features/fx678_calendar/source.py": "9f5a19145955a2a2aa100cee5154fb8a0115b3ef714be7b589046fa296f0cc1a",
+    "src/empire/features/fx678_calendar/dataset.py": "22decd65a0111fe660734294b7c912355066f1cd3ef852dab216b478a8b985b0",
+    "src/empire/features/fx678_calendar/query.py": "19617b13fd184312e50dfc36006a0900f6b9c32de7fc92be97241b838386dbd3",
+    "src/empire/features/fx678_calendar/chart.py": "9dad8aec7bfc1c0ceabb3386dd0b157d61d7afcd99701373f749cad7fbafdaff"
+  },
+  "ddl_scopes": {
+    "fx678_calendar_event": "90f8da1058dedb83dec9e40187f2ddd2a16455e9c689703d0deb7e63a069fc82",
+    "fx678_calendar_week": "3d37894657208954af77cabcc8177cb5e4cfc276819b7b9e06538dd39f57ed97"
+  },
+  "schema_objects": {
+    "fx678_calendar_event": {
+      "ddl_sha256": "90f8da1058dedb83dec9e40187f2ddd2a16455e9c689703d0deb7e63a069fc82",
+      "shape": {
+        "columns": {
+          "week_start": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "row_no": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": false
+          },
+          "row_hash": {
+            "type": "char(64) collate \"utf8mb4_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "category": {
+            "type": "varchar(8) collate \"utf8mb4_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "event_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "clock": {
+            "type": "varchar(60) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "region": {
+            "type": "varchar(120) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "title": {
+            "type": "text collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "period": {
+            "type": "varchar(255) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "unit": {
+            "type": "varchar(100) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "indicator_id": {
+            "type": "varchar(40) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "importance": {
+            "type": "smallint",
+            "nullable": true,
+            "unsigned": false
+          },
+          "previous": {
+            "type": "varchar(255) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "unrevised": {
+            "type": "varchar(255) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "forecast": {
+            "type": "varchar(255) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "actual": {
+            "type": "varchar(255) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          },
+          "location": {
+            "type": "varchar(512) collate \"utf8mb4_bin\"",
+            "nullable": true,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "week_start",
+          "row_no"
+        ],
+        "indexes": {
+          "ix_fx678_date": {
+            "columns": [
+              "event_date",
+              "region",
+              "indicator_id"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {}
+      },
+      "ownership": {
+        "fixed_sources": "fx678",
+        "primary_keys": [
+          "week_start",
+          "row_no"
+        ],
+        "source_overrides": null,
+        "required_columns": [
+          "week_start",
+          "row_no",
+          "row_hash",
+          "category",
+          "event_date",
+          "clock",
+          "region",
+          "title",
+          "period",
+          "unit",
+          "indicator_id",
+          "importance",
+          "previous",
+          "unrevised",
+          "forecast",
+          "actual",
+          "location"
+        ],
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "fx678.calendar_week": {
+            "tables": [
+              "fx678_calendar_event",
+              "fx678_calendar_week"
+            ],
+            "primary": "fx678_calendar_event"
+          }
+        }
+      }
+    },
+    "fx678_calendar_week": {
+      "ddl_sha256": "3d37894657208954af77cabcc8177cb5e4cfc276819b7b9e06538dd39f57ed97",
+      "shape": {
+        "columns": {
+          "week_start": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "row_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": false
+          },
+          "content_hash": {
+            "type": "char(64) collate \"utf8mb4_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "week_start"
+        ],
+        "indexes": {},
+        "checks": {}
+      },
+      "ownership": {
+        "fixed_sources": "fx678",
+        "primary_keys": [
+          "week_start"
+        ],
+        "source_overrides": null,
+        "required_columns": [
+          "week_start",
+          "row_count",
+          "content_hash",
+          "version_observed_at"
+        ],
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "fx678.calendar_week": {
+            "tables": [
+              "fx678_calendar_event",
+              "fx678_calendar_week"
+            ],
+            "primary": "fx678_calendar_event"
+          }
+        }
+      }
+    }
+  },
+  "measurements": {
+    "chart_ms": 95.7,
+    "result_bytes": 50590
+  },
+  "limits": {
+    "chart_ms": 2000,
+    "result_bytes": 2000000
+  },
+  "conditions": "2026-12-04 正式库只读查询 2025-12-04 至 2026-12-18，共 226 个利率、非农和 CPI 事件。",
+  "reviewed_tradeoffs": "日期、地区索引先缩小候选集合；未测所有自定义跨度。"
+}

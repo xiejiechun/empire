@@ -173,9 +173,11 @@ async def test_real_adapters_prefetch_without_crossing_unvalidated_frontier(fami
         await until(lambda: 1 in completed and 2 in completed)
         assert started == [0, 1, 2] and completed == [1, 2]
         assert validations == []
-        if family == 'listing_status':
+        if family in ('listing_status', 'listings'):
             checkpoint = await c.ingest.checkpoint(c.job_key)
             assert checkpoint['cursor']['pages'] == 0 and not c.ingest.events
+            if family == 'listings':
+                assert checkpoint['cursor']['frozen_scope'] and checkpoint['cursor']['index'] == 0
         else:
             assert await c.ingest.checkpoint(c.job_key) == original_state
         assert c.confirmation.page_status.await_count == 0

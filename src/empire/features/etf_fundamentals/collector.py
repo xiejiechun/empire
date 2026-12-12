@@ -7,6 +7,7 @@ import zlib
 from functools import partial
 from uuid import uuid4
 
+from empire.contracts.collector import CollectionSourceGap
 from empire.contracts.data import make_envelope
 from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_cost import measured_run
@@ -124,6 +125,8 @@ class Collector(Downloads):
             queued_messages=0,
             queued_bytes=0,
             error="",
+            notice="",
+            source_gap_units=0,
         )
         stage = "plan"
         try:
@@ -135,7 +138,7 @@ class Collector(Downloads):
                 return state["cursor"]
             if cursor and cursor.get("contract") != CONTRACT:
                 raise ValueError("ETF断点版本改变，须显式维护")
-            if cursor.get("phase") == "complete":
+            if cursor.get("phase") in ("complete", "source_gap"):
                 cursor = {}
             if cursor and cursor.get("scope") != scope:
                 raise ValueError("ETF请求范围与未完成断点冲突")
@@ -172,7 +175,22 @@ class Collector(Downloads):
                         rows, observed = await result.resolve()
                         unit = remaining[offset]
                         if self.source != "ttjj" and not rows and unit["date"] in cursor["recent"]:
-                            raise ValueError("最近交易日ETF份额尚未发布，保留待补")
+                            # This is a validated source absence, never an empty
+                            # business day or a proof of complete coverage.
+                            cursor = {
+                                **cursor,
+                                "index": cursor["index"] + 1,
+                                "pending_dates": [*cursor.get("pending_dates", []), unit["date"]],
+                            }
+                            if cursor["index"] == len(cursor["units"]):
+                                cursor["phase"] = "awaiting_archive"
+                            state = await self.ingest.advance_checkpoint(
+                                job_key=self.job_key,
+                                expected_revision=state["revision"],
+                                cursor=pack_cursor(cursor),
+                            )
+                            self.stats.update(source_gap_units=len(cursor["pending_dates"]))
+                            continue
                         chunks = (
                             years(unit["start"], unit["through"])
                             if self.source == "ttjj"
@@ -250,12 +268,23 @@ class Collector(Downloads):
                     ),
                     retry_seconds=1,
                 )
-            cursor = {**cursor, "phase": "complete"}
+            pending = cursor.get("pending_dates", [])
+            cursor = {**cursor, "phase": "source_gap" if pending else "complete"}
             await self.ingest.advance_checkpoint(
                 job_key=self.job_key, expected_revision=state["revision"], cursor=pack_cursor(cursor)
             )
+            if pending:
+                self.stats.update(
+                    source_gap_units=len(pending),
+                    notice="近期ETF份额来源暂无记录：" + "、".join(pending)
+                    + "；未写空份额或覆盖证明，有效数据已归档，下轮重查。",
+                )
+                raise CollectionSourceGap(self.stats["notice"])
             self.stats["status"] = "complete"
             return pack_cursor(cursor)
+        except CollectionSourceGap:
+            self.stats["status"] = "source_gap"
+            raise
         except asyncio.CancelledError:
             self.stats["status"] = "paused"
             raise

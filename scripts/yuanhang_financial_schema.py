@@ -75,7 +75,10 @@ def financial_revision(conn):
     old_capital['checks']['ck_yuanhang_capital_shares'] = '(shares>0)'
     if actual[tables[0]] not in (old_action, intermediate, expected[tables[0]]):
         raise RuntimeError('原权息表不是已知结构，拒绝修改')
-    if actual[tables[1]] not in (old_capital, expected[tables[1]]):
+    positive_capital = deepcopy(expected[tables[1]])
+    positive_capital['checks']['ck_yuanhang_capital_shares'] = (
+        "(((sharesisnotnull)and(shares>0))or((sharesisnull)and(capital_kind='circulating')))")
+    if actual[tables[1]] not in (old_capital, positive_capital, expected[tables[1]]):
         raise RuntimeError('原股本表不是已知结构，拒绝修改')
     changed, evidence = [], {}
     if actual[tables[0]] != expected[tables[0]]:

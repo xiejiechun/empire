@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Empty, Input, Segmented, Select, Spin, Switch } from 'antd';
 import { ArrowDownOutlined, ArrowUpOutlined, DownOutlined, UpOutlined, CloseOutlined, DownloadOutlined, PlusOutlined, SaveOutlined, SettingOutlined } from '@ant-design/icons';
-import { chinaToday, configuredMetric, exportCsv, metricColor, loadView, saveView, shiftMonth, type Metric, type MonthResult } from './model';
+import { chinaToday, configuredMetric, exportCsv, joinMonthGrids, metricColor, loadView, saveView, shiftMonth, type Metric, type MonthResult } from './model';
 import { useObservation } from './useObservation';
 import { useMonthHistory } from './useMonthHistory';
 import { useLiveRefresh } from './useLiveRefresh';
@@ -30,9 +30,9 @@ export default function ObservationCalendar() {
   const params = { month, index, market: view.market, settings: view.settings, include_top: view.selected.includes('top_amount_share'), include_turnover: view.selected.includes('market_amount'), include_fx: view.selected.filter(k => k.startsWith('fx_')) };
   const result = useObservation<MonthResult>('observation.read', params, !!index);
   const history = useMonthHistory(result.identity, result.data, params);
-  const live = useLiveRefresh(result.identity, result.data ? [...history.months, result.data] : []);
+  const live = useLiveRefresh(result.identity, result.data ? joinMonthGrids([...history.months, result.data]) : []);
   const months = live.months;
-  const detailRows = [...new Map(months.flatMap(m => m.rows).sort((a, b) => Number(a.in_month) - Number(b.in_month)).map(r => [r.date, r])).values()].sort((a, b) => a.date.localeCompare(b.date));
+  const detailRows = months.flatMap(m => m.rows);
   const selected = view.selected.map(k => metrics.find(m => m.key === k)).filter((m): m is Metric => !!m).map(m => configuredMetric(m, view.settings, catalog.data?.markets || [], view.market));
   const indexName = indices.find(i => i.code === index)?.name || '指数';
   const marketName = catalog.data?.markets.find(i => i.code === view.market)?.name || '';

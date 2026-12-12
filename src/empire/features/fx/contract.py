@@ -86,12 +86,5 @@ def price_quality(row):
     return low <= min(op, close) <= max(op, close) <= high
 
 
-def url(code, unit='last'):
-    symbol(code)
-    if unit == 'live':
-        return BASE + f'realhead/wh_{code}/last.js'
-    if unit == 'today':
-        return f'https://d.10jqka.com.cn/v6/line/wh_{code}/01/today.js'
-    if unit != 'last' and (type(unit) is not int or not 1900 <= unit <= 2100):
-        raise ValueError('汇率历史年份无效')
-    return BASE + f'line/wh_{code}/01/{unit}.js'
+def url(code):
+    return BASE + f'realhead/wh_{symbol(code)}/last.js'

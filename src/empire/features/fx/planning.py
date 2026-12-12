@@ -2,31 +2,43 @@
 from datetime import date, timedelta
 
 
-def tail(snapshot):
-    start = (date.fromisoformat(snapshot['end']) - timedelta(days=29)).isoformat()
-    return [r for r in snapshot['rows'] if r[0] >= start]
+class NativeCoverageGap(ValueError):
+    """The chart did not reproduce the existing dates in its requested range."""
 
 
-def full_years(snapshot, heads, *, fresh=False):
-    recent = tail(snapshot)
-    years = []
-    for year, count in sorted(snapshot['years'].items()):
+def chart_start(heads, cutoff, *, fresh=False):
+    if fresh or not heads:
+        return '1900-01-01'
+    years = sorted(map(int, heads))
+    if len(years) != years[-1] - years[0] + 1:
+        return '1900-01-01'
+    latest = max(head['last_date'] for head in heads.values())
+    return (min(date.fromisoformat(cutoff), date.fromisoformat(latest)) - timedelta(days=29)).isoformat()
+
+
+async def native_payloads(query, code, heads, start, cutoff, rows):
+    from itertools import groupby
+
+    by_year = {year: list(values) for year, values in groupby(rows, key=lambda row: row[0][:4])}
+    known = {}
+    for year, head in heads.items():
+        if head['last_date'] < start or year > cutoff[:4]:
+            continue
+        candidates = head['dates']
+        if start < head['dates_from']:
+            candidates = [row[0] for row in await query.history(code, int(year))]
+        expected = {day for day in candidates if start <= day <= cutoff}
+        if not expected <= {row[0] for row in by_year.get(year, ())}:
+            raise NativeCoverageGap(f'{code}: 远航日K缺少已归档日期')
+        known[year] = expected
+    payloads = []
+    for year, points in by_year.items():
         head = heads.get(year)
-        if head and head['last_date'] > snapshot['end']:
-            continue  # A delayed source or early manual cutoff cannot roll SQL back.
-        incoming = {r[0] for r in recent if r[0][:4] == year}
-        need = fresh or not head or head.get('contract_version') != 1
-        if head and not need:
-            if incoming:
-                window_start = recent[0][0]
-                old = set(head.get('dates', ()))
-                # A disappeared date, same-count changed set or gap beyond the
-                # revision window requires a full source year, never a guess.
-                need = (head['last_date'] < window_start
-                        or not {d for d in old if d >= window_start} <= incoming
-                        or head['row_count'] + len(incoming - old) != count)
-            else:
-                need = head['row_count'] != count
-        if need:
-            years.append(int(year))
-    return years
+        if head and head['last_date'] > cutoff:
+            continue
+        full = not head or start <= year + '-01-01'
+        count = len(points) if full else head['row_count'] + sum(
+            row[0] not in known.get(year, ()) for row in points)
+        payloads.append(dict(year=int(year), mode='native_full' if full else 'recent',
+                             source_count=count, start=points[0][0], end=points[-1][0], rows=points))
+    return payloads

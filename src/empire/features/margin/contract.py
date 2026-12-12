@@ -65,8 +65,10 @@ def validate(rows, through):
         if not isinstance(row, list) or len(row) != 8:
             raise ValueError("融资融券行结构无效")
         stamp = day(row[0])
-        if stamp > through or previous is not None and stamp >= previous:
-            raise ValueError("融资融券日期重复、乱序或超出本轮范围")
+        if stamp > through:
+            raise ValueError(f"融资融券交易日 {stamp} 晚于观测上限 {through}")
+        if previous is not None and stamp >= previous:
+            raise ValueError(f"融资融券日期重复或乱序：前一行 {previous}，当前行 {stamp}")
         if any(number(v, optional=i < 3) != v for i, v in enumerate(row[1:])):
             raise ValueError("融资融券数值不是规范十进制")
         previous = stamp

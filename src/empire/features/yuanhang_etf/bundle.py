@@ -16,7 +16,7 @@ from empire.features.yuanhang_etf.ui import EtfUiPlugin
 def bundle(cfg):
     namespace, archive = cfg.get('redis', {}).get('namespace', 'empire'), cfg.get('archive', {})
     catalog, prices, live = CatalogCollector(), PriceCollector(), LiveCollector()
-    titles = ('ETF目录', 'ETF日K', 'ETF最新行情')
+    titles = ('ETF目录', 'ETF行情（日终）', 'ETF行情（盘中）')
     descriptions = ('远航版ETF基金完整动态集合；不混入股票目录',
         '来源不复权日K；最近十交易日优先，每轮另补最多64只ETF历史',
         '沪深ETF基础报价和来源净值，仅Redis最新值；来源报价时间及净值日期未知')

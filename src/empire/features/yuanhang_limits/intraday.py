@@ -52,16 +52,26 @@ async def collect_live(collector, now):
                 changed=result['changed'], stale=result['stale'], queued_messages=0)
 
 
-async def dispatch(collector, *, fresh, baseline_revision):
+async def sample(collector):
     now = datetime.now(CHINA)
     day = now.date().isoformat()
     mode = await phase(collector.query, now)
     if mode == 'live':
         return await collect_live(collector, now)
-    if mode == 'idle':
-        collector.stats.update(status='complete', collected=0, requests=0, response_bytes=0,
-            wire_bytes=0, queued_messages=0, queued_bytes=0, total_units=0, completed_units=0, notice='非采样时段或本日收盘维护已完成')
-        return dict(phase='complete', storage='none', cutoff=day, collected=0, queued_messages=0)
+    return idle(collector, day)
+
+
+def idle(collector, day):
+    collector.stats.update(status='complete', error='', storage='none', collected=0, requests=0,
+        response_bytes=0, wire_bytes=0, queued_messages=0, queued_bytes=0,
+        total_units=0, completed_units=0, notice='当前不在本任务采集时段')
+    return dict(phase='complete', storage='none', cutoff=day, collected=0, queued_messages=0)
+
+
+async def dispatch(collector, *, fresh, baseline_revision):
+    now = datetime.now(CHINA)
+    if await phase(collector.query, now) != 'daily':
+        return idle(collector, now.date().isoformat())
     return await pool_maintenance(collector, now, fresh=fresh, baseline_revision=baseline_revision)
 
 

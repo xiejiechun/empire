@@ -38,6 +38,8 @@ def build_manager(cfg: dict) -> PluginManager:
     bundles = builtin_bundles(cfg)
     handlers = confirmation_handlers(bundles)
     rate_groups = dict(cfg["rate_groups"])
+    rate_groups.setdefault("fx678", {"domains": ["rl.fx678.com"], "min_interval_ms": 2000})
+    rate_groups.setdefault("pbc", {"domains": ["pbc.gov.cn"], "min_interval_ms": 2000})
     rate_groups.setdefault("ths", {"domains": ["10jqka.com.cn"], "min_interval_ms": 2000})
     rate_groups.setdefault('kaipanla', {'domains': ['longhuvip.com'], 'min_interval_ms': 2000})
     rate_groups.setdefault('eastmoney', {'domains': ['eastmoney.com'], 'min_interval_ms': 2000,
@@ -48,7 +50,7 @@ def build_manager(cfg: dict) -> PluginManager:
     platform = (
         OrderedContribution(6300, DatasetPlugin(ordered_contributions(bundles, 'datasets'), compute_operation=compute_event)),
         OrderedContribution(6400, RedisPlugin(cfg["redis"])),
-        OrderedContribution(6500, MySQLPlugin(cfg["mysql"])),
+        OrderedContribution(6500, MySQLPlugin(cfg["mysql"], cfg["redis"].get("namespace", "empire:dev"))),
         OrderedContribution(6600, RecordsPlugin(secrets=tuple(
                     cfg.get(section, {}).get("password", "") for section in ("redis", "mysql")
                 ))),

@@ -156,3 +156,38 @@ async def test_financial_atomic_replacement_future_asof_and_rollback(storage):
     with mysql.engine.begin() as conn:
         conn.execute(text("UPDATE yuanhang_capital SET shares=201 WHERE capital_kind='total'"))
     assert await q.audit_financial(h) == ['capital_content_mismatch']
+
+
+async def test_joined_state_matches_sequential_writes_for_two_years_of_one_security(storage):
+    from empire.plugins.infra.collection_state import CollectionState, read_state
+    from tests.catalog_factory import builtin_catalog
+
+    mysql, _ = storage
+    states = CollectionState(mysql, 'test')
+    catalog = builtin_catalog()
+    histories = annual()
+    events = [envelope(histories[i], page=j+1) for j, i in enumerate((0, 2, 1))]
+    events[-1] = events[-1].model_copy(update={'observed_at': events[0].observed_at - timedelta(hours=1)})
+    records = [dict(envelope=e, normalized=catalog.normalize(e)) for e in events]
+    namespace = catalog.mapping(events[0]).namespace
+    project = catalog.project_id(events[0])
+
+    def run(merged):
+        batch = states.batch(catalog, records) if merged else None
+        with mysql.archive_engine.connect() as conn:
+            transaction = conn.begin()
+            try:
+                results = []
+                for i, record in enumerate(records):
+                    data = record['normalized']
+                    writer = states.writer(catalog, data, namespace, batch, i == len(records)-1)
+                    results.append(writer(conn, record['envelope'], data))
+                payload = read_state(conn, 'test', project, events[0].source)
+                facts = conn.exec_driver_sql('SELECT * FROM yuanhang_daily_price ORDER BY trade_date').all()
+                heads = conn.exec_driver_sql('SELECT * FROM yuanhang_price_year ORDER BY quote_year').all()
+                return payload, facts, heads, results
+            finally:
+                transaction.rollback()
+    expected = run(False)
+    assert expected[0]['progress']['page'] == 2 and len(expected[1]) == 2
+    assert run(True) == expected

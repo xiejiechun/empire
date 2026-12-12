@@ -4,7 +4,7 @@ from empire.contracts.bundle import FeatureBundle, OrderedContribution
 from empire.contracts.dataset import DatasetContribution
 from empire.contracts.task import TaskContribution, TaskDefaults
 from empire.features.hot_list.collector import HotListCollector
-from empire.features.hot_list.contract import JOB, PROJECT
+from empire.features.hot_list.contract import JOB, PROJECT, TABLES
 from empire.features.hot_list.dataset import HotListDataset
 from empire.features.hot_list.query import HotListDataPlugin
 from empire.features.hot_list.ui import HotListUiPlugin
@@ -45,7 +45,9 @@ def bundle(cfg):
         ),
         datasets=(
             OrderedContribution(
-                6000, DatasetContribution(HotListDataset(), "incremental", {JOB: PROJECT})
+                6000, DatasetContribution(HotListDataset(), "incremental", {JOB: PROJECT},
+                                          batch_independent=True, archive_tables=TABLES, batch_conflict_field="code",
+                                          batch_state_units=True)
             ),
         ),
     )

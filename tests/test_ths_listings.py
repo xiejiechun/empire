@@ -208,7 +208,10 @@ def collector():
         state.update(revision=state['revision']+1, cursor=kw['cursor'])
         return copy.deepcopy(state)
     async def advance(**kw):
+        if "scope_codes" in kw:
+            state["scope_codes"] = copy.deepcopy(kw["scope_codes"])
         state.update(revision=state['revision']+1, cursor=kw['cursor'])
+        return copy.deepcopy(state)
     c.ingest = SimpleNamespace(checkpoint=checkpoint, publish_page=publish, advance_checkpoint=advance)
     c.records = SimpleNamespace(sanitize_text=str, record_error=AsyncMock())
     c.query = SimpleNamespace(plan=AsyncMock(return_value=(STOCKS, set(), {})))
@@ -230,9 +233,34 @@ async def test_enqueue_all_before_archive_and_failure_resume(monkeypatch):
         await c.execute()
     assert state['cursor']['index'] == 1 and state['cursor']['pages'] == 1
     c.fetch.side_effect = lambda stock, **options: (parse(source(), stock, '2026-10-06'), datetime.now(UTC), url(stock))
+    added = dict(market='BJ', code='000000', name='新增')
+    c.query.plan.return_value = ([added, STOCKS[0]], set(), {})
     result = await c.execute(baseline_revision=state['revision'])
+    assert c.fetch.await_args.args[0]['code'] == STOCKS[1]['code']
     assert result['phase'] == 'complete' and len(events) == 3
     assert c.fetch.await_count == 3 and c.confirmation.page_status.await_count == 1
+
+    c.query.plan.return_value = ([added, STOCKS[0]], {'SZ:000001'},
+                                 {'refresh_started_at': datetime.now(UTC).isoformat()})
+    c.fetch.reset_mock()
+    c.confirmation.page_status.reset_mock()
+    await c.execute(baseline_revision=state['revision'])
+    assert [call.args[0]['code'] for call in c.fetch.await_args_list] == ['000000']
+
+
+async def test_legacy_listings_replans_from_verified_sql(monkeypatch):
+    c, state = collector()
+    old = dict(phase='fetch', scope_hash=digest(['SZ:000002']), index=1, pages=1,
+               batch_id='b'*32, full_refresh=False)
+    state.update(cursor=old, revision=3)
+    c.query.plan.return_value = (STOCKS, {'SH:600000'}, {'refresh_started_at': datetime.now(UTC).isoformat()})
+    async def publish(ingest, stats, envelopes, **kw):
+        return await ingest.publish_page(envelopes, **kw)
+    monkeypatch.setattr('empire.features.listings.collector.publish_with_capacity', publish)
+    out = await c.execute(baseline_revision=3)
+    assert out['batch_id'] != old['batch_id'] and out['phase'] == 'complete'
+    assert [call.args[0]['code'] for call in c.fetch.await_args_list] == ['000001']
+    assert c.confirmation.page_status.await_args_list[0].args[-2:] == (old['batch_id'], 1)
 
 
 async def test_equal_count_different_pool_cannot_resume(monkeypatch):

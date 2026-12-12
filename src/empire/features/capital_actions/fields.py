@@ -6,10 +6,10 @@ from decimal import Decimal, InvalidOperation
 class TdxSourceError(ValueError):
     """An explicit TDX business error must never be treated as a valid empty unit."""
 
-    def __init__(self, code, operation):
+    def __init__(self, code, operation, reason=None):
         self.source_error_code = code
         info = '数据库执行失败' if code == -1005 else '源站业务错误'
-        super().__init__(f'{operation}请求失败：通达信 ErrorCode={code}，{info}；数据未补齐')
+        super().__init__(f'{operation}请求失败：通达信 ErrorCode={code}，{reason or info}；数据未补齐')
 
 
 def day(value, required=False):

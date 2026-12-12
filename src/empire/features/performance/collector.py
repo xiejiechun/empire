@@ -41,6 +41,7 @@ from empire.plugins.collectors.support import (
     wait_for_capacity,
 )
 from empire.plugins.infra.tdx_maintenance import needs_review
+from empire.sources.tdx_timeout import transient_query_timeout
 
 
 class PerformanceCollector:
@@ -75,7 +76,8 @@ class PerformanceCollector:
             headers={'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
                      'Referer': CHANGES_PAGE if self.kind == 'shareholder_changes' else PAGE},
             allowed_domains=('tdx.com.cn',), project_id=self.project_id,
-            policy=self.http.response_policy('generic'), max_retries=self.request_retries, reservation=reservation)
+            policy=self.http.response_policy('generic'), max_retries=self.request_retries, reservation=reservation,
+            retry_response=transient_query_timeout if self.kind == 'earnings_report' and not directory else None)
         self.stats['requests'] = self.stats.get('requests', 0) + 1
         async def consume():
             try:

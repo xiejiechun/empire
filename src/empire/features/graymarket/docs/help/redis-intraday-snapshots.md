@@ -5,7 +5,7 @@
 
 ## 用途与归属
 
-项目eastmoney-graymarket拥有；IntradayStore唯一读写入口，经统一publish_volatile准入发布，不进入待归档Stream和MySQL。
+盘中项目 eastmoney-graymarket-live 发布资金榜快照；IntradayStore唯一读写入口，经统一publish_volatile准入发布，不进入待归档Stream和MySQL。
 
 ## 结构与身份
 

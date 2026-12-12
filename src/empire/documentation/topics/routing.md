@@ -16,9 +16,11 @@
 
 独立 `infra.proxy_pool` 插件提供 `proxy.pool`，共享 HTTP 插件在每次重试或重定向前重新申请出口与许可。原有来源插件无需分别实现代理逻辑。后台每 5 秒刷新目录，代理分配前还会重新核实。
 
-目录来自同一个 Redis 数据库：`router:proxies:by-code` 的 field 是设备编号，value 是包含 `code`、`proxy`、`exit_ip` 的 JSON；`router:proxies:device` 以相同 JSON 原文为 member、过期 Unix 时间为 score。通过 Redis TIME 原子核实两者，仅采用映射存在且租约未过期的设备。Empire 对这两个 key 只读。
+只读目录 `routerproxy:proxies:by-code` 的 Hash 字段须与 JSON 中的 `code` 一致。每台设备按 `centerId` 选择共享密钥，以 `code` 为账号连接 `collector.host` 和 `collector.port`。所有发布有效入口且已配置中心密钥的在线设备均可参与调度，只使用 `collector.protocols` 声明的协议；仅发布 HTTP 的设备失败时进入冷却。入口撤下或协议变化在分配前复核。“采集出口”列出未参与调度的节点及原因。新连接使用当前三分钟时间槽计算 HMAC-SHA256 密码。分配前原子核对设备映射与有效期，按 `exitIp` 共享站点许可，缺失时按设备编号限速。
 
-连接值支持 `http://`、`https://`、`socks5://` 和 `socks5h://` 前缀，按声明的协议和端口使用。目录必须是包含 code、proxy、exit_ip 的 JSON；其中 proxy 未声明协议时按生产者契约使用 SOCKS5H，原始凭据按字面编码。显式 URL 按声明协议处理。完整 URL 中已编码的凭据不会再次编码；原始凭据只在连接内存中使用，不进入页面、日志、SQL 或运行记录。一个 Hash 字段只能声明一个入口，不根据端口差值猜测其他协议。
+未勾选“优先使用代理”时使用本机宽带；只勾选该项时仅使用目录内代理。两项均勾选时优先使用代理，目录为空或可选代理均连接失败时允许本机直连。代理忙碌或等待站点限速时继续等待。保存后从下一轮起生效。
+
+远航本机直连使用独立的本机游客身份，首次需要直连时申请并加密保存。代理身份仍绑定各自设备。
 
 ## 配置与生效
 

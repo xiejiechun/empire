@@ -41,7 +41,7 @@ def test_added_security_inside_completed_prefix_cannot_skip_or_replay():
 @pytest.mark.parametrize('change', [
     {'phase': 'complete'}, {'phase': 'awaiting_archive'}, {'contract': 2}, {'index': -1},
     {'index': True}, {'index': 2}, {'pages': 0}, {'pages': 30001}, {'collected': -1},
-    {'batch_id': ''}, {'through': '2026-02-30'}, {'securities': 3}, {'scope_hash': 'bad'}, {'extra': True},
+    {'batch_id': ''}, {'through': '2026-02-30'}, {'securities': 3}, {'scope_hash': 'bad'}, {'extra': True}, {'full_history': 1},
 ])
 def test_invalid_checkpoint_is_rejected(change):
     before = {**cursor(), **change}

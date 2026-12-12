@@ -41,6 +41,23 @@ export function shiftMonth(month: string, offset: number) {
   const [year, value] = month.split('-').map(Number);
   return new Date(Date.UTC(year, value - 1 + offset, 1)).toISOString().slice(0, 7);
 }
+export function oniWindow(center: string) {
+  return shiftMonth(center,-1)+" 至 "+shiftMonth(center,1);
+}
+export function joinMonthGrids(months: MonthResult[]): MonthResult[] {
+  return months.map((month, index) => {
+    const nextStart = months[index + 1]?.rows[0]?.date;
+    // Keep a shared week in the newer grid so prepending history preserves the visible dates.
+    const visible = nextStart ? month.rows.filter(day => day.date < nextStart) : month.rows;
+    const previous = months[index - 1];
+    const rows = previous ? visible.map(day => {
+      if (day.in_month || !day.date.startsWith(previous.month)) return day;
+      const ownDay = previous.rows.find(row => row.date === day.date);
+      return ownDay ? { ...ownDay, in_month: false } : day;
+    }) : visible;
+    return { ...month, rows };
+  });
+}
 export function formatValue(value: string | number | null | undefined, unit: string) {
   if (value == null) return '—';
   const number = Number(value);

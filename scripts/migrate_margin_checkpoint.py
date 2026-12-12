@@ -30,7 +30,8 @@ def rebind_scope(cursor, codes, previous_codes):
     validate_pool(codes)
     validate_pool(previous_codes)
     fields = {'phase', 'contract', 'scope_hash', 'batch_id', 'index', 'pages', 'collected', 'securities', 'through'}
-    if (set(cursor) != fields or cursor['contract'] != CONTRACT or cursor['phase'] != 'fetch'
+    if (set(cursor) - {'full_history'} != fields or type(cursor.get('full_history', True)) is not bool
+            or cursor['contract'] != CONTRACT or cursor['phase'] != 'fetch'
             or any(type(cursor[k]) is not int or cursor[k] < 0
                    for k in ('index', 'pages', 'collected', 'securities'))
             or not 0 <= cursor['index'] < cursor['securities'] <= 30000

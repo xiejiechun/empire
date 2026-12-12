@@ -57,14 +57,18 @@ async def archive_units(worker, records):
                 data = {**data, 'rows': pickle.loads(record['rows_pickle'])}
             sql.append(dict(envelope=envelope,
                 normalized=catalog.fingerprint_subset(envelope, data, pending),
-                writer=worker.states.writer(catalog, data)))
+                full_data=data))
     if sql:
+        batch = worker.states.batch(catalog, sql) if len(sql) > 1 else None
+        for i, item in enumerate(sql):
+            item['writer'] = worker.states.writer(catalog, item.pop('full_data'), namespace, batch, i == len(sql) - 1)
         metrics.add(project, sql_attempts=len(sql))
         with metrics.span(project, 'sql'):
             # Any member failure rolls back all SQL members. No cache, progress
             # or ACK is published before this single formal transaction returns.
             results = iter(await worker.mysql.archive(sql))
         metrics.add(project, sql_successes=len(sql))
+        metrics.committed_batch(project, len(sql))
     confirmed_all, outcomes = {}, []
     for outcome, confirmed, calculated, needs_sql, count in prepared:
         if needs_sql:

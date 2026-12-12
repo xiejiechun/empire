@@ -13,13 +13,13 @@ from empire.plugins.infra.routing import PROXY_FALLBACK, ROUTE_COUNTS, USE_PROXY
 async def test_all_failed_devices_are_skipped_without_spending_source_retry_budget(last_route, failure):
     directory = Directory()
     directory.mapping = {f'node{i:03}': directory_entry(f'node{i:03}',
-        f'http://user:secret@localhost:{31000 + i}', f'203.0.113.{i}') for i in range(1, 6)}
+        f'proxy{31000 + i}.test', f'203.0.113.{i}') for i in range(1, 6)}
     directory.expires = {raw: time.monotonic() + 180 for raw in directory.mapping.values()}
     routes = []
 
     def respond(url, request):
-        routes.append(url.rsplit(':', 1)[-1])
-        if last_route == 'proxy' and len(routes) == 5:
+        routes.append(url.split('://')[1].split(':')[0])
+        if last_route == 'proxy' and len(routes) == 9:
             return httpx.Response(200, text='proxy')
         if failure == 'authentication':
             return httpx.Response(407)
@@ -32,8 +32,8 @@ async def test_all_failed_devices_are_skipped_without_spending_source_retry_budg
         response = await get(service, max_retries=0)
         assert response.text == last_route
         response.close()
-        assert sorted(routes) == [str(31000 + i) for i in range(1, 6)]
-        assert counts['proxy_requests'] == 5
+        assert set(routes) == {f"proxy{31000+i}.test" for i in range(1, 6)}
+        assert counts['proxy_requests'] == (9 if last_route == 'proxy' else 10)
         assert counts.get('fallback_requests', 0) == int(last_route == 'direct')
         assert service.global_active == service.buffer_budget.used == 0
         assert all(e.busy == 0 for e in pool.entries.values())
@@ -59,7 +59,7 @@ async def test_exhausted_proxy_only_request_fails_without_direct_or_secret_leak(
         with pytest.raises(httpx.ProxyError, match='禁止本机直连') as caught:
             await get(service, max_retries=0)
         assert 'secret' not in str(caught.value)
-        assert len(routes) == 2 and service.stats['sina'].get('direct_requests', 0) == 0
+        assert len(routes) == 4 and service.stats['sina'].get('direct_requests', 0) == 0
         assert service.global_active == service.buffer_budget.used == 0
     finally:
         USE_PROXY.reset(use)
@@ -83,7 +83,7 @@ async def test_failed_device_is_not_reused_after_cooldown_recovers_during_same_r
     try:
         response = await get(service, max_retries=0)
         response.close()
-        assert len(calls) == 2 and len(set(calls)) == 2
+        assert len(calls) == 4 and len(set(calls)) == 4
         assert service.stats['sina']['fallback_requests'] == 1
     finally:
         USE_PROXY.reset(use)
@@ -109,7 +109,7 @@ async def test_direct_failures_after_failover_still_obey_retry_budget():
         with pytest.raises(httpx.ConnectError, match='direct failed'):
             await get(service, max_retries=1)
         assert direct_calls == 2
-        assert service.stats['sina']['proxy_requests'] == 2
+        assert service.stats['sina']['proxy_requests'] == 4
     finally:
         USE_PROXY.reset(use)
         await service.close()
@@ -121,7 +121,7 @@ async def test_cancel_during_replacement_route_releases_every_permit_and_buffer(
     waiting = asyncio.Event()
 
     async def respond(url, request):
-        if url.endswith('31001'):
+        if 'proxy31001.test' in url:
             raise httpx.ProxyError('failed')
         waiting.set()
         await asyncio.Event().wait()

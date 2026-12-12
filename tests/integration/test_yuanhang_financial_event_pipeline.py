@@ -65,6 +65,27 @@ async def test_explicit_financial_migration_maps_every_old_event_and_preserves_c
     assert await q.audit_financial(p) == []
 
 
+async def test_circulating_zero_migration_preserves_old_unknown_and_other_balances(storage):
+    mysql, q = storage
+    p = payload()
+    with mysql.engine.begin() as conn:
+        archive(conn, envelope(p, financial_unit=True))
+        conn.exec_driver_sql('ALTER TABLE yuanhang_capital DROP CHECK ck_yuanhang_capital_shares, '
+            'ADD CONSTRAINT ck_yuanhang_capital_shares CHECK ((shares IS NOT NULL AND shares > 0) '
+            "OR (shares IS NULL AND capital_kind = 'circulating'))")
+    with mysql.engine.connect() as conn:
+        assert financial_revision(conn)['changed'] == ['yuanhang_capital']
+        assert financial_revision(conn)['changed'] == []
+    assert await q.audit_financial(p) == []
+    with mysql.engine.begin() as conn:
+        conn.exec_driver_sql("UPDATE yuanhang_capital SET shares=0 WHERE capital_kind='circulating' AND shares=80")
+    assert (await q.capital_as_of(CODE, 'circulating', '2019-12-31'))['shares'] == 0
+    assert (await q.capital_as_of(CODE, 'circulating', '2020-01-01'))['shares'] is None
+    for kind in ('total', 'free_float'):
+        with pytest.raises(OperationalError, match='ck_yuanhang_capital_shares'), mysql.engine.begin() as conn:
+            conn.execute(text('UPDATE yuanhang_capital SET shares=0 WHERE capital_kind=:kind'), dict(kind=kind))
+
+
 async def test_unknown_financial_shape_is_rejected_before_any_ddl(storage):
     mysql,_ = storage
     with mysql.engine.begin() as conn:

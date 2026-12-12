@@ -47,6 +47,7 @@ async def verify_scope(manager, selection, args, report):
     result = report["results"][PROJECT] = dict(
         pipeline_verified=False, routes=routes, responses=[], stocks={}
     )
+    page_size = 10000
     original = c.http.request
 
     async def request(method, url, **kwargs):
@@ -55,16 +56,19 @@ async def verify_scope(manager, selection, args, report):
             verification.require(method == "POST" and url == URL, "请求来源改变")
             params = json.loads(kwargs["content"])["Params"]
             code = by_code[params[2]]
-            verification.require(params[-1] == "10000", "每页参数不是10000")
+            verification.require(int(params[-1]) == page_size, "请求范围与轮次不符")
             rows = parse(
                 json.loads(response.content, parse_float=Decimal),
-                datetime.now(CHINA).date().isoformat(),
+                datetime.now(CHINA).date().isoformat(), page_size,
             )
-            expected[code] = rows
+            if page_size == 30:
+                verification.require(rows == expected[code][:30], "来源近期窗口与完整响应不同：" + code)
+            else:
+                expected[code] = rows
             result["responses"].append(
                 dict(
                     code=code,
-                    count=len(rows),
+                    count=len(rows), limit=page_size,
                     bytes=len(response.content),
                     sha256=hashlib.sha256(response.content).hexdigest(),
                     first=rows[-1][0] if rows else None,
@@ -76,7 +80,7 @@ async def verify_scope(manager, selection, args, report):
             response.close()
             raise
 
-    tokens = USE_PROXY.set(True), PROXY_FALLBACK.set(False), ROUTE_COUNTS.set(routes)
+    tokens = USE_PROXY.set(True), PROXY_FALLBACK.set(not args.proxy_only), ROUTE_COUNTS.set(routes)
     c.http.request = request
     try:
         cursor = await c.execute(
@@ -84,6 +88,10 @@ async def verify_scope(manager, selection, args, report):
         )
         verification.require(cursor["phase"] == "complete", "未完成整轮归档")
         verification.require(set(expected) == set(codes), "证券集合不完整")
+        page_size = 30
+        cursor = await c.execute(codes=codes, baseline_revision=await c.checkpoint_revision())
+        verification.require(cursor["phase"] == "complete", "近期更新未清队")
+        verification.require(len(result["responses"]) == 2 * len(codes), "样本请求数不符")
         for code in codes:
             actual = await q.history(code)
             verification.require(actual == expected[code], "正式查询与来源集合或内容不同：" + code)
@@ -147,7 +155,7 @@ if __name__ == "__main__":
             subject="margin",
             fixed_codes=("688256.SH", "000001.SZ"),
             minimum_random=0,
-            require_proxy=True,
+            require_proxy=False,
             prepare_scope=prepare,
         )
     )

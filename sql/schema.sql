@@ -922,7 +922,7 @@ CREATE TABLE IF NOT EXISTS yuanhang_capital (
     shares DECIMAL(28,10) NULL,
     PRIMARY KEY (unified_code,capital_kind,effective_date),
     CONSTRAINT ck_yuanhang_capital_kind CHECK (capital_kind IN ('total','circulating','free_float')),
-    CONSTRAINT ck_yuanhang_capital_shares CHECK ((shares IS NOT NULL AND shares > 0) OR (shares IS NULL AND capital_kind = 'circulating'))
+    CONSTRAINT ck_yuanhang_capital_shares CHECK ((shares IS NOT NULL AND shares > 0) OR (capital_kind = 'circulating' AND (shares IS NULL OR shares = 0)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC;
 
 CREATE TABLE IF NOT EXISTS yuanhang_series_proof (
@@ -1516,4 +1516,164 @@ CREATE TABLE IF NOT EXISTS etf_share_event_year (
     PRIMARY KEY (unified_code,event_year),
     CONSTRAINT ck_etf_event_year_code CHECK (unified_code REGEXP '^[0-9]{6}[.](SH|SZ)$'),
     CONSTRAINT ck_etf_event_year_range CHECK (event_year BETWEEN 2004 AND 2100 AND YEAR(verified_from)=event_year AND YEAR(verified_through)=event_year AND verified_from<=verified_through AND row_count<=1000 AND index_count<=10000 AND unresolved_count<=index_count AND contract_version=1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Global commodity candles from the exact Yuanhang instrument identities.
+CREATE TABLE IF NOT EXISTS commodity_daily_price (
+    unified_code VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    trade_date DATE NOT NULL,
+    open DECIMAL(28,10) NULL,
+    high DECIMAL(28,10) NULL,
+    low DECIMAL(28,10) NULL,
+    close DECIMAL(28,10) NULL,
+    volume DECIMAL(28,10) NULL,
+    amount DECIMAL(28,10) NULL,
+    PRIMARY KEY (unified_code,trade_date),
+    KEY ix_commodity_date (trade_date,unified_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS commodity_price_year (
+    unified_code VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    quote_year SMALLINT UNSIGNED NOT NULL,
+    origin_date DATE NOT NULL,
+    first_date DATE NULL,
+    last_date DATE NULL,
+    row_count SMALLINT UNSIGNED NOT NULL,
+    key_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    content_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    verified_through DATE NOT NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (unified_code,quote_year),
+    CONSTRAINT ck_commodity_year CHECK (row_count<=366 AND YEAR(verified_through)=quote_year)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Daily bars and annual coverage for the global index dashboard.
+CREATE TABLE IF NOT EXISTS world_index_daily_price (
+    unified_code VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    trade_date DATE NOT NULL,
+    open DECIMAL(28,10) NULL,
+    high DECIMAL(28,10) NULL,
+    low DECIMAL(28,10) NULL,
+    close DECIMAL(28,10) NULL,
+    volume DECIMAL(28,10) NULL,
+    amount DECIMAL(28,10) NULL,
+    PRIMARY KEY (unified_code,trade_date),
+    KEY ix_world_index_date (trade_date,unified_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS world_index_price_year (
+    unified_code VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    quote_year SMALLINT UNSIGNED NOT NULL,
+    origin_date DATE NOT NULL,
+    first_date DATE NULL,
+    last_date DATE NULL,
+    row_count SMALLINT UNSIGNED NOT NULL,
+    key_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    content_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    verified_through DATE NOT NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (unified_code,quote_year),
+    CONSTRAINT ck_world_index_year CHECK (row_count<=366 AND YEAR(verified_through)=quote_year)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS repo_daily_price (
+    unified_code VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    trade_date DATE NOT NULL,
+    open DECIMAL(28,10) NULL,
+    high DECIMAL(28,10) NULL,
+    low DECIMAL(28,10) NULL,
+    close DECIMAL(28,10) NULL,
+    volume DECIMAL(28,10) NULL,
+    amount DECIMAL(28,10) NULL,
+    PRIMARY KEY (unified_code,trade_date),
+    KEY ix_repo_market_date (trade_date,unified_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS repo_price_year (
+    unified_code VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    quote_year SMALLINT UNSIGNED NOT NULL,
+    origin_date DATE NOT NULL,
+    first_date DATE NULL,
+    last_date DATE NULL,
+    row_count SMALLINT UNSIGNED NOT NULL,
+    key_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    content_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    verified_through DATE NOT NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (unified_code,quote_year),
+    CONSTRAINT ck_repo_market_year CHECK (row_count<=366 AND YEAR(verified_through)=quote_year)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pbc_buyout_tender (
+    notice_id VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    notice_url VARCHAR(512) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    published_on DATE NOT NULL,
+    operation_on DATE NOT NULL,
+    amount_yi DECIMAL(18,6) NOT NULL,
+    term_months SMALLINT UNSIGNED NOT NULL,
+    term_days SMALLINT UNSIGNED NOT NULL,
+    nominal_due_on DATE NOT NULL,
+    announced_due_on DATE NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (notice_id,term_months),
+    KEY ix_operation (operation_on,notice_id),
+    KEY ix_nominal_due (nominal_due_on,notice_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS fx678_calendar_event (
+    `week_start` DATE NOT NULL,
+    `row_no` SMALLINT NOT NULL,
+    `row_hash` CHAR(64) NOT NULL,
+    `category` VARCHAR(8) NOT NULL,
+    `event_date` DATE NULL,
+    `clock` VARCHAR(60) NULL,
+    `region` VARCHAR(120) NULL,
+    `title` TEXT NULL,
+    `period` VARCHAR(255) NULL,
+    `unit` VARCHAR(100) NULL,
+    `indicator_id` VARCHAR(40) NULL,
+    `importance` SMALLINT NULL,
+    `previous` VARCHAR(255) NULL,
+    `unrevised` VARCHAR(255) NULL,
+    `forecast` VARCHAR(255) NULL,
+    `actual` VARCHAR(255) NULL,
+    `location` VARCHAR(512) NULL,
+    PRIMARY KEY (week_start,row_no),
+    KEY ix_fx678_date (event_date,region,indicator_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS fx678_calendar_week (
+    `week_start` DATE NOT NULL,
+    `row_count` SMALLINT NOT NULL,
+    `content_hash` CHAR(64) NOT NULL,
+    `version_observed_at` DATETIME(6) NOT NULL,
+    PRIMARY KEY (week_start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS us_ai_daily_price (
+    unified_code VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    trade_date DATE NOT NULL,
+    open DECIMAL(28,10) NULL,
+    high DECIMAL(28,10) NULL,
+    low DECIMAL(28,10) NULL,
+    close DECIMAL(28,10) NULL,
+    volume DECIMAL(28,10) NULL,
+    amount DECIMAL(28,10) NULL,
+    PRIMARY KEY (unified_code,trade_date),
+    KEY ix_us_ai_date (trade_date,unified_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS us_ai_price_year (
+    unified_code VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    quote_year SMALLINT UNSIGNED NOT NULL,
+    origin_date DATE NOT NULL,
+    first_date DATE NULL,
+    last_date DATE NULL,
+    row_count SMALLINT UNSIGNED NOT NULL,
+    key_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    content_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    verified_through DATE NOT NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (unified_code,quote_year),
+    CONSTRAINT ck_us_ai_year CHECK (row_count<=366 AND YEAR(verified_through)=quote_year)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -8,12 +8,46 @@ from empire.plugins.collection.rules import rule_details
 
 async def execute(runtime, operation, params):
     registry = runtime.manager.registry
+    if operation == 'stocks.factors':
+        return registry.get('market.review.query').factors()
+    if operation == 'stocks.research':
+        from .preview import wire
+        return wire(await registry.get('market.review.query').research(**params))
+    if operation == 'stocks.compare_volume':
+        from .preview import wire
+        return wire(await registry.get('market.review.query').compare_volume(**params))
+    if operation == 'stocks.chart':
+        from .preview import wire
+        return wire(await registry.get('market.review.query').chart(**params))
+    if operation == 'stocks.screen':
+        from .preview import wire
+        return wire(await registry.get('market.review.query').screen(**params))
     if operation == 'review.market':
         from .preview import wire
         return wire(await registry.get('market.review.query').market(**params))
     if operation.startswith('observation.'):
         from .preview import wire
         service = registry.get('observation.query')
+        if operation == 'observation.overseasPair':
+            return wire(await service.overseas_pair(**params))
+        if operation == 'observation.episodes':
+            return wire(await service.episodes())
+        if operation == 'observation.episodeReturns':
+            return wire(await service.episode_returns(**params))
+        if operation == 'observation.stockCycles':
+            return wire(await service.stock_cycles(**params))
+        if operation == 'observation.remainingReturns':
+            return wire(await service.remaining_returns(**params))
+        if operation == 'observation.climate':
+            return wire(await service.climate())
+        if operation in ('observation.themeDirectory', 'observation.theme'):
+            return wire(await service.thematic(**params))
+        if operation == 'observation.viewpoint':
+            return wire(await service.viewpoint())
+        if operation == 'observation.cycles':
+            return wire(await service.cycles())
+        if operation == 'observation.events':
+            return wire(await service.events(**params))
         if operation == 'observation.catalog':
             return wire(await service.catalog())
         if operation == 'observation.read':
@@ -23,11 +57,16 @@ async def execute(runtime, operation, params):
         raise ValueError('未知观察操作')
     if operation == 'health.read':
         return runtime.snapshot()
+    if operation == 'exits.key.save':
+        pool = registry.get('proxy.pool')
+        await pool.keys.save(params['center'], params['key_hex'])
+        return {'message': '共享密钥已保存，新建连接使用新密钥'}
     if operation == 'exits.read':
         snapshot = await registry.get('proxy.pool').snapshot()
         # Deliberately omit connection addresses as well as credential-bearing objects.
-        keys = ('code', 'exit_ip', 'protocol', 'remaining_seconds', 'cooldown_seconds', 'busy', 'requests', 'failures')
-        return {**{k: snapshot.get(k) for k in ('error', 'online', 'online_egresses', 'waiting', 'invalid')},
+        keys = ('code', 'center', 'exit_ip', 'protocol', 'remaining_seconds', 'cooldown_seconds', 'busy', 'requests', 'failures')
+        return {**{k: snapshot.get(k) for k in ('error', 'online', 'online_egresses', 'waiting', 'invalid', 'unavailable')},
+                'configured_centers': sorted(registry.get('proxy.pool').keys.keys),
                 'devices': [{k: row.get(k) for k in keys} for row in snapshot['devices']]}
     if operation.startswith('resources.'):
         service = registry.get('download.settings')
@@ -51,12 +90,22 @@ async def execute(runtime, operation, params):
                 'waiting': http.buffer_budget.waiting + sum(
                     row.get('waiting_reasons', {}).get('global', 0) for row in http.stats.values()),
             }
-            return {**await service.snapshot(), 'live': live, 'compute': compute, 'archive': archive_metrics,
+            snapshot = await service.snapshot()
+            mysql = registry.optional('mysql.store')
+            if mysql and mysql.read_lane:
+                active = dict(snapshot['active'] or {})
+                workers = mysql.read_lane.workers
+                active['mysql_read_workers'] = workers
+                snapshot.update(active=active, pending_restart=any(
+                    snapshot['saved'][key] != value for key, value in active.items()))
+            return {**snapshot, 'live': live, 'compute': compute, 'archive': archive_metrics,
                     'fields': [asdict(f) for f in FIELDS if f.key in
-                               {'max_parallel_downloads', 'buffer_budget_bytes'}]}
+                               {'max_parallel_downloads', 'buffer_budget_bytes', 'mysql_read_workers'}]}
         if operation == 'resources.save':
             return await service.save_limits(params['values'])
         raise ValueError('未知下载资源操作')
+    if operation == 'identity.yuanhang.recover':
+        return await registry.get('yuanhang.identity').recover(**params)
     if operation.startswith('identities.') or operation == 'identity.service':
         service = registry.get('identities.query')
         if operation == 'identities.catalog':

@@ -6,9 +6,9 @@ from time import monotonic
 from empire.contracts.plugin import PluginManifest
 from empire.core.protected_values import WindowsProtection
 from empire.plugins.collection.identity_runs import IdentityRuns
-from empire.plugins.infra.routing import PROXY_FALLBACK, USE_PROXY
+from empire.plugins.infra.routing import LOCAL_ROUTE, PROXY_FALLBACK, USE_PROXY
 from empire.plugins.infra.settings import SettingsStore
-from empire.sources.yuanhang_client import login_profile, provision_guest
+from empire.sources.yuanhang_client import ApplicationDeferred, login_profile, provision_guest
 from empire.sources.yuanhang_profiles import ProfileRegistry, node_code
 from empire.sources.yuanhang_sessions import NodeSessions
 
@@ -25,6 +25,7 @@ class IdentityService:
         self.next_reload = 0
         self.closed = False
         self.lock = asyncio.Lock()
+        self.local_lock = asyncio.Lock()
         self.reload_lock = asyncio.Lock()
         self.reload_failed = False
         self.inflight = set()
@@ -102,6 +103,8 @@ class IdentityService:
                             self.profiles[code] = await provision_guest(
                                 self.http, self.registry, code, project_id=PROJECT)
                         await self.reload()
+                    except ApplicationDeferred:
+                        continue
                     except Exception:
                         # Never retain exception text containing credentials. Reload
                         # durable intent before allowing any other application.
@@ -121,10 +124,49 @@ class IdentityService:
             PROXY_FALLBACK.reset(tokens[1])
             self.inflight.discard(task)
 
+    async def recover(self, code, profile_id):
+        task = asyncio.current_task()
+        self.inflight.add(task)
+        tokens = USE_PROXY.set(True), PROXY_FALLBACK.set(False)
+        try:
+            async with self.lock:
+                if self.closed or code == LOCAL_ROUTE or code not in self.online_codes():
+                    raise ValueError('恢复需要服务运行且原节点在线、未冷却')
+                try:
+                    async with self.runs.operation(code, 'application'):
+                        await provision_guest(self.http, self.registry, code, project_id=PROJECT,
+                                              recovery_profile=profile_id)
+                finally:
+                    self.next_reload = 0
+                try:
+                    await self.login(code, project_id=PROJECT)
+                except Exception as exc:
+                    raise RuntimeError('账号已保存，登录验证未通过，请查看登录记录') from exc
+                return {'message': '原节点申请成功，已验证登录'}
+        finally:
+            USE_PROXY.reset(tokens[0])
+            PROXY_FALLBACK.reset(tokens[1])
+            self.inflight.discard(task)
+
     async def watch(self):
         while True:
             await self.reconcile()
             await asyncio.sleep(5)
+
+    async def ensure_local_profile(self, project_id):
+        async with self.local_lock:
+            profiles = await self.get_profiles()
+            profile = profiles.get(LOCAL_ROUTE)
+            if profile is None:
+                profiles = await self.registry.ensure([LOCAL_ROUTE])
+                profile = profiles[LOCAL_ROUTE]
+            if not profile.provisioned:
+                async with self.runs.operation(LOCAL_ROUTE, 'application'):
+                    try:
+                        await provision_guest(self.http, self.registry, LOCAL_ROUTE, project_id=project_id)
+                    finally:
+                        self.next_reload = 0
+                await self.reload()
 
     async def login(self, code, *, project_id, rejected=None):
         """Share node sessions across collectors and rounds, renewing on rejection.
@@ -133,11 +175,15 @@ class IdentityService:
         authentication failure. Every auth and later native request is node-bound.
         """
         node_code(code)
+        if code == LOCAL_ROUTE:
+            if USE_PROXY.get() and not PROXY_FALLBACK.get():
+                raise ValueError("仅代理任务不能申请本机身份")
+            await self.ensure_local_profile(project_id)
         if self.closed:
             raise RuntimeError('远航身份服务已停止')
         task = asyncio.current_task()
         self.inflight.add(task)
-        tokens = USE_PROXY.set(True), PROXY_FALLBACK.set(False)
+        tokens = USE_PROXY.set(code != LOCAL_ROUTE), PROXY_FALLBACK.set(False)
         try:
             profiles = await self.get_profiles()
             profile = profiles.get(code)

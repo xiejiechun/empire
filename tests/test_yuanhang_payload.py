@@ -131,7 +131,7 @@ def test_financial_preserves_future_effective_date_for_as_of_query_filtering():
 @pytest.mark.parametrize('change', [
     lambda p: p['capital'].__setitem__(1, p['capital'][0]),
     lambda p: p['capital'].reverse(),
-    lambda p: p['capital'][0].__setitem__(2, '0'),
+    lambda p: p['capital'][1].__setitem__(2, '0'),
     lambda p: p['capital'][0].__setitem__(1, '2101-01-01'),
     lambda p: p.update(native_market='USZA'),
 ])

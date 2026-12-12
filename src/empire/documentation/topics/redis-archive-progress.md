@@ -19,6 +19,8 @@ batch_id、page、status、row_count、error_text、observed_at；同批次不�
 
 ## 读写与关联
 
+整轮入队后还须核实同来源、任务、批次没有待处理消息。归档器索引不可用时按当前队尾分批查验。
+
 page 是来源入队顺序，不必是 HTTP 页码。整轮入队结束后，还必须检查本批次 Stream 无残留；单独最高成功页不能证明完成。缺失时只读 SQL progress 作后备。
 
 ## 保留与恢复

@@ -56,7 +56,9 @@ def period_plan(latest, historical=()):
 
 def parse_period(body, period, capacity=CAPACITY):
     if isinstance(body, dict) and type(body.get('ErrorCode')) is int and body['ErrorCode'] != 0:
-        raise TdxSourceError(body['ErrorCode'], '通达信分红列表')
+        from empire.sources.tdx_timeout import is_query_timeout
+        raise TdxSourceError(body['ErrorCode'], '通达信分红列表',
+                             'cache语句执行超时' if is_query_timeout(body) else None)
     if not isinstance(body, dict) or type(body.get('ErrorCode')) is not int or body['ErrorCode'] != 0:
         raise ValueError('分红报告期响应无效')
     if date.fromisoformat(period).isoformat() != period or period < '1980-01-01':

@@ -32,6 +32,7 @@ def test_partial_update_does_not_send_other_security():
     previous = {'contract_version': 1, 'units': {'SH:600001': {'dates': ['2024-12-31']}}}
     changed = {'contract_version': 1, 'units': {'SH:600001': {'dates': ['2025-12-31']}}}
     save_unit(conn, 'test', 'p', 'ths', 'ths_income', 'SH:600001', changed, previous, True)
+    assert conn.execute.call_count == 1
     sql, params = conn.execute.call_args.args
     assert 'JSON_SET' in str(sql) and 'payload=:payload' not in str(sql)
     assert params['p0'] == '$.units."SH:600001"'

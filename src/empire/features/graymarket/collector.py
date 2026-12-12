@@ -47,8 +47,16 @@ class GraymarketCollector(GraymarketDownload):
         description="完整交易日补缺及近端回看",
     )
 
-    def __init__(self, intraday=False):
-        self.intraday = intraday
+    def __init__(self, maintenance=False, live=False):
+        self.maintenance, self.live = maintenance, live
+        if live:
+            self.project_id = PROJECT + "-live"
+            self.job_key = self.project_id + "-v1"
+            self.manifest = PluginManifest(
+                "collector.eastmoney_graymarket_live", "明盘暗盘资金榜盘中采样",
+                requires=tuple(r for r in self.manifest.requires if r != "archive.confirmation"),
+                provides=("collector.eastmoney_graymarket_live",),
+            )
         self.request_retries = 2
         self.stats = dict(status="stopped", requests=0, collected=0)
 
@@ -58,14 +66,17 @@ class GraymarketCollector(GraymarketDownload):
             context.get("graymarket.query"),
             context.get("collection.records"),
         )
-        self.confirmation = context.get("archive.confirmation")
+        if not self.live:
+            self.confirmation = context.get("archive.confirmation")
         from empire.features.graymarket.intraday_store import IntradayStore
 
         self.live_store = IntradayStore(context.get("redis.store"))
         self.stats["status"] = "idle"
-        return {"collector.eastmoney_graymarket": self}
+        return {self.manifest.provides[0]: self}
 
     async def checkpoint_revision(self):
+        if self.live:
+            return 0
         return (await self.ingest.checkpoint(JOB))["revision"]
 
     async def discover(self):
@@ -84,17 +95,20 @@ class GraymarketCollector(GraymarketDownload):
     async def execute(
         self, *, fresh=False, baseline_revision=0, start=None, end=None, sample_dates=None
     ):
-        if self.intraday and start is None and end is None and sample_dates is None:
+        if self.live or (self.maintenance and start is None and end is None and sample_dates is None):
             from empire.features.graymarket.intraday import dispatch
 
             try:
+                if self.live:
+                    from empire.features.graymarket.intraday import sample
+                    return await sample(self)
                 return await dispatch(self, fresh=fresh, baseline_revision=baseline_revision)
             except asyncio.CancelledError:
                 self.stats["status"] = "paused"
                 raise
             except Exception as exc:
                 self.stats.update(status="error", error=self.records.sanitize_text(exc))
-                await record_error_safely(self.records, self.stats, PROJECT, exc,
+                await record_error_safely(self.records, self.stats, self.project_id, exc,
                     stage="intraday_dispatch", unavailable_message="资金榜盘中诊断暂不可用")
                 raise
         return await self._execute(fresh=fresh, baseline_revision=baseline_revision,

@@ -258,3 +258,34 @@ def test_archive_rejects_naive_or_future_history_proof(stamp):
         payload=dict(page=1, unit='SH:688110', rows=[], manifest=None, history_discovered_at=stamp))
     with pytest.raises(ValueError, match='历史日期发现证明'):
         CapitalDataset('dividends').normalize(envelope)
+
+
+@pytest.mark.parametrize('recover', [True, False])
+async def test_period_timeout_shares_request_budget(recover, monkeypatch):
+    from empire.features.capital_actions.source import complete_response
+    from empire.plugins.infra.http import HttpService
+    from tests.test_http import ErrorRecorder, MemoryPermits
+
+    timeout = dict(ErrorCode=-1009, ErrorInfo='cache语句执行超时', hitCache=False)
+    attempts = []
+
+    def respond(request):
+        attempts.append(request.content)
+        return httpx.Response(200, json=source('dividends') if recover and len(attempts) == 2 else timeout)
+
+    c, _ = configured(TdxDividendsCollector)
+    c.request_retries = 1
+    c.http = HttpService(MemoryPermits(), 'test', {'tdx': {'domains': ['tdx.com.cn'], 'min_interval_ms': 1}},
+                         records=ErrorRecorder(), transport=httpx.MockTransport(respond))
+    monkeypatch.setattr('empire.plugins.infra.http.retry_delay', lambda _: 0)
+    try:
+        if recover:
+            rows, _ = await complete_response(c, 'dividends', PERIOD)
+            assert len(rows) == 1
+        else:
+            with pytest.raises(ValueError, match='-1009.*cache语句执行超时'):
+                await complete_response(c, 'dividends', PERIOD)
+        assert len(attempts) == 2 and attempts[0] == attempts[1]
+        assert c.http.buffer_budget.used == 0
+    finally:
+        await c.http.close()

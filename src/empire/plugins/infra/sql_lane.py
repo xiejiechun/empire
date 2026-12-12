@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 
 
-async def settle(future):
+async def settle(future, *, stop_event=None):
     """Repeated cancellation cannot abandon an in-flight SQL operation or shutdown."""
     cancelled = False
     while not future.done():
@@ -12,6 +12,8 @@ async def settle(future):
             await asyncio.shield(future)
         except asyncio.CancelledError:
             cancelled = True
+            if stop_event is not None:
+                stop_event.set()
         except Exception:
             break
     if cancelled:
@@ -60,7 +62,7 @@ class SQLLane:
         self.pending += 1
         self.idle.clear()
 
-    async def call(self, operation, *args, admission_timeout=0):
+    async def call(self, operation, *args, admission_timeout=0, stop_event=None):
         # The deadline covers admission only, never a submitted SQL operation.
         await self.admit(admission_timeout)
         try:
@@ -69,7 +71,7 @@ class SQLLane:
                 try:
                     future = asyncio.get_running_loop().run_in_executor(
                         self.executor, partial(operation, *args))
-                    return await settle(future)
+                    return await settle(future, stop_event=stop_event)
                 finally:
                     self.active -= 1
         finally:

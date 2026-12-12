@@ -1,0 +1,32 @@
+{
+  "project": "tdx-margin",
+  "security": "600372.SH",
+  "error_ids": [
+    "78a4ee6ca0134d45acf2488140c18990",
+    "5d2f7cca4f374dea82b7b97295af3214",
+    "4556e0915bfb42eeb5899ff33b617d2a"
+  ],
+  "checkpoint_start": "2026-11-24",
+  "completed_at_diagnosis": 3183,
+  "scope": 5584,
+  "latest_dates": [
+    "2026-11-26",
+    "2026-11-25",
+    "2026-11-25"
+  ],
+  "removed": 3,
+  "isolated_sample": {
+    "rows": 3355,
+    "latest": "2026-11-26",
+    "earliest": "2013-01-31",
+    "digest": "cae71270866ea68d099616d4d0a6a1154ce2566a7ea89f6ee66d2098d48e9c95",
+    "routes": {
+      "direct_requests": 1,
+      "fallback_requests": 1
+    },
+    "queue": 0
+  },
+  "unit_tests": 77,
+  "integration_tests": 4,
+  "production_index_after_restart": 3183
+}

@@ -113,7 +113,7 @@ async def test_actual_guarded_nine_sections_and_public_queries(verifier):
         collector.session = SimpleNamespace(headers=lambda url: {})
         def response(method, url, **kwargs):
             body = source().replace('value="601139"', 'value="' + url.split('/')[-2] + '"')
-            return httpx.Response(200, content=body.encode('gb18030'))
+            return httpx.Response(200, request=httpx.Request('GET', url), content=body.encode('gb18030'))
         collector.http = prefetch_http(request=AsyncMock(side_effect=response))
         report = dict(results={})
         await verifier.verify_scope(manager, dict(selected=stocks), SimpleNamespace(proxy_only=False), report)

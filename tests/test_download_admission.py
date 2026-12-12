@@ -96,6 +96,10 @@ def test_capacity_estimate_needs_saturated_work_and_accounts_for_elapsed_time():
     assert gate.limit == 64 and not gate.reason
     for pending in (101, 102, 103):
         gate.sample(pending=pending, archived_per_second=100, oldest_seconds=6)
+    assert gate.limit == 64
+    gate.sample(pending=60, archived_per_second=100, oldest_seconds=6)
+    for pending in range(61, 71):
+        gate.sample(pending=pending, archived_per_second=100, oldest_seconds=6)
     assert gate.limit == 48 and gate.reason == '归档积压'
 
 
@@ -115,8 +119,10 @@ async def test_clean_queue_recovers_multiple_waiting_downloads_from_a_low_window
     requests = [asyncio.create_task(request()) for _ in range(8)]
     await asyncio.sleep(0)
     try:
-        for _ in range(10):
+        for _ in range(2):
             gate.sample()
+        assert gate.limit == 1
+        gate.sample()
         assert gate.limit == gate.active == 5
         assert gate.snapshot()['download_admission_waiting'] == 4
         gate.release()
@@ -179,3 +185,61 @@ def test_delayed_sample_measures_rate_per_second_and_monitor_loss_is_conservativ
     assert gate.limit == 96 and gate.capacity_rate is None
     with pytest.raises(ValueError, match='时长'):
         gate.sample(elapsed_seconds=0)
+
+
+def test_serviced_burst_never_delays_memory_or_stalled_archive_protection():
+    for pressure in (dict(buffer_ratio=.9), dict(lag_ms=110), dict(archived_per_second=0)):
+        gate = DownloadAdmission(40)
+        for pending in range(1, 10):
+            gate.sample(pending=pending, oldest_seconds=7, archived_per_second=2)
+        assert gate.limit == 40
+        for pending in range(10, 13):
+            gate.sample(**(dict(pending=pending, oldest_seconds=7, archived_per_second=2) | pressure))
+        assert gate.limit == 30
+
+
+def test_old_backlog_requires_both_net_drain_and_head_progress_to_probe():
+    for advancing in (True, False):
+        gate = DownloadAdmission(128)
+        gate.limit = 32
+        limits = []
+        for i in range(32):
+            gate.sample(pending=600-i*3, oldest_seconds=1100+i*(0.8 if advancing else 1),
+                        oldest_timestamp_ms=1000+i*int(advancing),
+                        archived_per_second=4)
+            limits.append(gate.limit)
+        if advancing:
+            assert limits[-1] > limits[10]
+        else:
+            assert limits[-1] == 1
+
+
+def test_batched_confirmations_and_dense_timestamps_recover_without_exceeding_capacity():
+    gate = DownloadAdmission(128)
+    gate.limit = 1
+    for i in range(31):
+        # A transaction confirms 32 messages every four seconds, two new per second.
+        batches = i // 4
+        gate.sample(pending=1000 + 2*i - 32*batches, oldest_seconds=240+i,
+                    oldest_timestamp_ms=1000+batches, archived_per_second=32 if i % 4 == 0 else 0)
+    assert gate.limit > 1
+    assert gate.capacity_rate is not None
+
+
+def test_redis_headroom_absorbs_bursts_but_not_a_stopped_worker_or_resource_pressure():
+    gate = DownloadAdmission(128)
+    def sample(**kwargs):
+        gate.sample(**(dict(pending=2452, oldest_seconds=180, scan_stalled=True,
+                            redis_headroom=True) | kwargs))
+    for i in range(120):
+        sample(archived_per_second=40 if i % 12 == 0 else 0)
+    assert gate.limit == 128 and not gate.reason
+    for _ in range(65):
+        sample()
+    assert gate.limit < 128
+    for pressure in (dict(redis_headroom=False), dict(archive_failed=True),
+                     dict(buffer_ratio=.9), dict(lag_ms=150), dict(monitored=False)):
+        gate = DownloadAdmission(128)
+        for _ in range(3):
+            sample(**pressure)
+        assert gate.limit == 96

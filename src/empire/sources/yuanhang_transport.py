@@ -1,4 +1,6 @@
 """Shared authenticated Yuanhang exchange on the bounded native downloader."""
+from inspect import isawaitable
+
 from empire.contracts.request_cost import add_cost
 from empire.sources.yuanhang_auth import exchange_frame, login_native
 
@@ -18,6 +20,7 @@ async def request(http, session, query, decoder, *, project_id, reservation=None
     response = await http.request_stream(target, exchange, policy=policy,
         proxy_code=session.proxy_code, max_retries=0, connection_key=session, reservation=reservation)
     try:
-        return decoder(response.content, policy.max_body_bytes, response.reserve_decoded)
+        result = decoder(response.content, policy.max_body_bytes, response.reserve_decoded)
+        return await result if isawaitable(result) else result
     finally:
         response.close()

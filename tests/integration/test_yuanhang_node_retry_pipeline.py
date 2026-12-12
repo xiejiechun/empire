@@ -8,6 +8,7 @@ import pytest
 from empire.features.yuanhang import node_selection
 from empire.features.yuanhang.frozen_scope import decode_scope
 from tests.integration.test_yuanhang_archive import native as native
+from tests.test_yuanhang_node_selection import proxy_only_selection as proxy_only_selection
 from tests.test_yuanhang_payload import CODE, bar, snapshot
 
 pytestmark = [pytest.mark.integration,

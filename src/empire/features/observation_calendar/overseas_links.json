@@ -1,0 +1,524 @@
+[
+  {
+    "name": "CPU 与封测",
+    "symbols": [
+      "AMD"
+    ],
+    "logic": "CPU 平台放量可能增加封测需求。平台认证到批量出货仍有距离。",
+    "confirm": "核对 AMD 平台订单、封测产能利用率及封测毛利率。",
+    "invalidate": "订单下修或利用率连续回落。",
+    "links": [
+      {
+        "symbols": [
+          "AMD"
+        ],
+        "code": "002156.SZ",
+        "theme": "AI硬件",
+        "parent": "CPU",
+        "category": "供货海外",
+        "kind": "点名合作",
+        "role": "AMD 封测合作",
+        "reason_hash": "cc95965e73f609d513aa367491fbcee43d2457d284191fa2dec868d0f727e5ba"
+      },
+      {
+        "symbols": [
+          "AMD"
+        ],
+        "code": "603002.SH",
+        "theme": "AI硬件",
+        "parent": "CPU",
+        "category": "供货海外",
+        "kind": "平台认证",
+        "role": "AMD 高速板材认证",
+        "reason_hash": "8f0435c3bbd5afa2b38c37b46a12ba05a9161d1bef27eb8432aab26c393e1285"
+      },
+      {
+        "symbols": [
+          "AMD"
+        ],
+        "code": "001287.SZ",
+        "theme": "AI硬件",
+        "parent": "CPU",
+        "category": "其他",
+        "kind": "授权分销",
+        "role": "AMD 处理器及 GPU 分销",
+        "reason_hash": "cd27760fb3b9bddb284310c4a6d73efc7d8e9dd944856a1866f13e5353d2c156"
+      }
+    ]
+  },
+  {
+    "name": "算力板与封装基板",
+    "symbols": [
+      "NVDA",
+      "TSM"
+    ],
+    "logic": "加速卡放量及先进封装扩产带动高阶 PCB 和封装基板需求。",
+    "confirm": "核对高阶板批量出货、良率及收入占比。",
+    "invalidate": "新产品验证推迟，或出货增长伴随毛利率下滑。",
+    "links": [
+      {
+        "symbols": [
+          "NVDA"
+        ],
+        "code": "603228.SH",
+        "theme": "AI硬件",
+        "parent": "PCB相关",
+        "category": "PCB产品",
+        "kind": "点名供货",
+        "role": "英伟达 PCB 批量供货",
+        "reason_hash": "d7f80506de86d46706eb5619ff050a90e51a881521d4cb1865ac03bac6867afe"
+      },
+      {
+        "symbols": [
+          "NVDA"
+        ],
+        "code": "300476.SZ",
+        "theme": "英伟达概念",
+        "parent": "英伟达产业链",
+        "category": "供应商",
+        "kind": "产品应用",
+        "role": "英伟达 H 系列加速卡 PCB",
+        "reason_hash": "d8adcf1643d95140516f2a30596eac81cf69066465b21f283ec7c839ac6dceb1"
+      },
+      {
+        "symbols": [
+          "NVDA"
+        ],
+        "code": "002913.SZ",
+        "theme": "英伟达概念",
+        "parent": "英伟达产业链",
+        "category": "PCB",
+        "kind": "间接供应",
+        "role": "经供应体系提供 PCB",
+        "reason_hash": "65f26f32438af95287dbb62636d90a5039484d0c74c0f2d08c5042346ec92775"
+      },
+      {
+        "symbols": [
+          "TSM",
+          "NVDA"
+        ],
+        "code": "002916.SZ",
+        "theme": "AI硬件",
+        "parent": "ABF",
+        "category": "产品",
+        "kind": "产业对照",
+        "role": "FC-BGA 封装基板",
+        "reason_hash": "c75ea251c0e05e30b45c09402a62af4ff2a009b31190d59ba521efe545678757"
+      }
+    ]
+  },
+  {
+    "name": "晶圆制造材料与设计工具",
+    "symbols": [
+      "TSM"
+    ],
+    "logic": "代工产线利用率影响材料消耗，设计工具生态受客户流片节奏影响。",
+    "confirm": "核对交付主体、材料认证、实际出货及工具收入。",
+    "invalidate": "认证后迟迟未放量，或业务集中在单一产线。",
+    "links": [
+      {
+        "symbols": [
+          "TSM"
+        ],
+        "code": "002407.SZ",
+        "theme": "国产芯片概念",
+        "parent": "芯片原材料",
+        "category": "湿电子化学品",
+        "kind": "点名供货",
+        "role": "高纯电子化学品交付台积电南京",
+        "reason_hash": "00d8c6add4cdf93ed8e9aa7f9c4336771543796224551e07f5cfc2a7339c277f"
+      },
+      {
+        "symbols": [
+          "TSM"
+        ],
+        "code": "688206.SH",
+        "theme": "国产芯片概念",
+        "parent": "",
+        "category": "EDA软件",
+        "kind": "生态合作",
+        "role": "台积电 OIP 的 EDA 合作伙伴",
+        "reason_hash": "68418876faa7675d3f25d30024de90ea0121b48737fc993f2cae1841e830467d"
+      }
+    ]
+  },
+  {
+    "name": "AI 服务器与供电",
+    "symbols": [
+      "NVDA"
+    ],
+    "logic": "加速平台更新会改变服务器整机、电源和板级检测需求。",
+    "confirm": "区分终端平台、实际下单客户与收入确认，核对批量订单进度。",
+    "invalidate": "平台交付推迟或订单未形成可观收入。",
+    "links": [
+      {
+        "symbols": [
+          "NVDA"
+        ],
+        "code": "002851.SZ",
+        "theme": "英伟达概念",
+        "parent": "英伟达产业链",
+        "category": "GB300",
+        "kind": "平台订单",
+        "role": "GB300 电源订单",
+        "reason_hash": "5d9d5719e0d283b93873765b89bd710a1b30c1f0a651db4a84eef2ca42f4d404"
+      },
+      {
+        "symbols": [
+          "NVDA"
+        ],
+        "code": "601138.SH",
+        "theme": "英伟达概念",
+        "parent": "英伟达产业链",
+        "category": "服务器",
+        "kind": "平台量产",
+        "role": "为客户量产搭载英伟达 GPU 的服务器",
+        "reason_hash": "973b26d5782419771a4a5c7a11c86b5640772b80d34a37811b431f2dd59d1ead"
+      },
+      {
+        "symbols": [
+          "NVDA"
+        ],
+        "code": "002975.SZ",
+        "theme": "英伟达概念",
+        "parent": "英伟达产业链",
+        "category": "GPU",
+        "kind": "点名订单",
+        "role": "板级检测订单，来源注明金额不大",
+        "reason_hash": "73e401315ec3670c05c66e5ea03e19f63cea51b0b57de77bb3a2d5be4fe8e63c"
+      },
+      {
+        "symbols": [
+          "NVDA"
+        ],
+        "code": "301458.SZ",
+        "theme": "英伟达概念",
+        "parent": "英伟达产业链",
+        "category": "GB300",
+        "kind": "点名供货",
+        "role": "GPU 主板电流感测电阻",
+        "reason_hash": "3e784daaf1a0d5c15f83381ed9fca8caba034231ec7ba84d897571a1042f3e83"
+      }
+    ]
+  },
+  {
+    "name": "高速网络与光互连",
+    "symbols": [
+      "AVGO",
+      "MRVL",
+      "ANET"
+    ],
+    "logic": "交换芯片带宽升级带来高速光模块和交换机板的升级需求。",
+    "confirm": "核对高速光模块及交换机板的量产、交付和毛利率。",
+    "invalidate": "升级仅停留在研发，或量产交期延后。",
+    "links": [
+      {
+        "symbols": [
+          "AVGO",
+          "MRVL",
+          "ANET"
+        ],
+        "code": "300308.SZ",
+        "theme": "AI硬件",
+        "parent": "光模块",
+        "category": "LPO",
+        "kind": "产业对照",
+        "role": "LPO 光模块已有收入",
+        "reason_hash": "50801a930e1210c895316073c2529a2585a8ace0baa47f38100329e730a1ca27"
+      },
+      {
+        "symbols": [
+          "AVGO",
+          "MRVL",
+          "ANET"
+        ],
+        "code": "300394.SZ",
+        "theme": "AI硬件",
+        "parent": "光模块",
+        "category": "光引擎",
+        "kind": "产业对照",
+        "role": "高速光引擎及器件",
+        "reason_hash": "c2c29ce0f19ee03ae37f5fe409eda4c1a45c6e90db6f3df5360f1f907b29fedb"
+      },
+      {
+        "symbols": [
+          "AVGO",
+          "MRVL",
+          "ANET"
+        ],
+        "code": "002281.SZ",
+        "theme": "AI硬件",
+        "parent": "光模块",
+        "category": "CPO",
+        "kind": "产业对照",
+        "role": "高速光模块出货",
+        "reason_hash": "7d170565ed81a3d016b435d88153483033c11ba36ed5ddfd986070a907abbe0f"
+      },
+      {
+        "symbols": [
+          "AVGO",
+          "MRVL"
+        ],
+        "code": "300502.SZ",
+        "theme": "AI硬件",
+        "parent": "光模块",
+        "category": "LPO",
+        "kind": "产业对照",
+        "role": "高速光模块研发",
+        "reason_hash": "366bbac8dcdf941cc168b07caba919a31432870923cc1092c60c0ca0aa6890b7"
+      },
+      {
+        "symbols": [
+          "AVGO",
+          "ANET"
+        ],
+        "code": "002463.SZ",
+        "theme": "AI硬件",
+        "parent": "交换机",
+        "category": "交换机概念",
+        "kind": "产业对照",
+        "role": "高速交换机 PCB 交付",
+        "reason_hash": "5e20c083c658094562fcf10c57bcac37a05efc595cbb6d52f2863616f60ecb80"
+      },
+      {
+        "symbols": [
+          "ANET"
+        ],
+        "code": "603118.SH",
+        "theme": "AI硬件",
+        "parent": "交换机",
+        "category": "交换机概念",
+        "kind": "产业对照",
+        "role": "数据中心交换机量产",
+        "reason_hash": "44e6ef64350f9a64f5ae7af39a0d1484063c7bd1f07ad04f92a9d866b30d129b"
+      },
+      {
+        "symbols": [
+          "ANET"
+        ],
+        "code": "301165.SZ",
+        "theme": "AI硬件",
+        "parent": "交换机",
+        "category": "交换机概念",
+        "kind": "产业对照",
+        "role": "数据中心交换机同业",
+        "reason_hash": "bfd9815b992f46e638ae499e1fa29ea5c8359bbb22a9978147a4c10406fac01f"
+      }
+    ]
+  },
+  {
+    "name": "服务器存储",
+    "symbols": [
+      "MU"
+    ],
+    "logic": "存储周期影响服务器内存及其接口芯片，不同产品的价格和销量可能分化。",
+    "confirm": "核对服务器内存产品结构、出货及库存。",
+    "invalidate": "库存增加，或服务器产品未能贡献增量收入。",
+    "links": [
+      {
+        "symbols": [
+          "MU"
+        ],
+        "code": "002183.SZ",
+        "theme": "AI硬件",
+        "parent": "存储芯片",
+        "category": "RAM存储",
+        "kind": "上游合作",
+        "role": "美光为上游合作方",
+        "reason_hash": "4200e993f63512cbdab202b8a17c3c4f8390ef82ec65714730cc0d68ce2f1251"
+      },
+      {
+        "symbols": [
+          "MU"
+        ],
+        "code": "688008.SH",
+        "theme": "AI硬件",
+        "parent": "存储芯片",
+        "category": "RAM存储",
+        "kind": "产业对照",
+        "role": "DRAM 内存接口芯片",
+        "reason_hash": "e21117ca4dcff8739489180b23f652e1c2a7521eb36574c1b933545a520a5d76"
+      },
+      {
+        "symbols": [
+          "MU"
+        ],
+        "code": "301308.SZ",
+        "theme": "AI硬件",
+        "parent": "存储芯片",
+        "category": "RAM存储",
+        "kind": "产业对照",
+        "role": "企业级 SSD 与 RDIMM",
+        "reason_hash": "2438c55a91ced97a431de1dfb73d75f38efe06bafe770bd042d90b266b6a2cb7"
+      },
+      {
+        "symbols": [
+          "MU"
+        ],
+        "code": "603986.SH",
+        "theme": "AI硬件",
+        "parent": "存储芯片",
+        "category": "ROM存储",
+        "kind": "产业对照",
+        "role": "存储芯片产品结构",
+        "reason_hash": "129948381d63773e51e0bc45a6933d2ebb014f342f4f6c7f5fe0b107bca13294"
+      }
+    ]
+  },
+  {
+    "name": "机房温控",
+    "symbols": [
+      "VRT",
+      "NVDA",
+      "GOOGL"
+    ],
+    "logic": "机柜功率密度提升增加机房散热需求。",
+    "confirm": "核对数据中心温控项目转收入和回款情况。",
+    "invalidate": "客户延期开工，或应收账款持续快于收入增长。",
+    "links": [
+      {
+        "symbols": [
+          "VRT"
+        ],
+        "code": "002837.SZ",
+        "theme": "液冷服务器",
+        "parent": "",
+        "category": "液冷服务器",
+        "kind": "产业对照",
+        "role": "液冷机柜及全链条方案",
+        "reason_hash": "9e4d28b9dc9dc8267bbfe173fb6dfcd3249ab94bde4298620a3c17a1ffaa795a"
+      },
+      {
+        "symbols": [
+          "VRT"
+        ],
+        "code": "300499.SZ",
+        "theme": "液冷服务器",
+        "parent": "",
+        "category": "液冷产品",
+        "kind": "产业对照",
+        "role": "服务器冷板与浸没式液冷",
+        "reason_hash": "26f7a3a8b94a31a3bf9b022f03620a48a4c9c60c2a79572bc8770a4702b9e148"
+      },
+      {
+        "symbols": [
+          "VRT"
+        ],
+        "code": "300990.SZ",
+        "theme": "液冷服务器",
+        "parent": "",
+        "category": "液冷产品",
+        "kind": "产业对照",
+        "role": "数据中心液冷配套",
+        "reason_hash": "3f4be4dac6a2febb0aa1c0328552a6408f88a3fd239ac8d6439abf4f6f3fe9c8"
+      },
+      {
+        "symbols": [
+          "NVDA"
+        ],
+        "code": "002837.SZ",
+        "theme": "英伟达概念",
+        "parent": "英伟达产业链",
+        "category": "GB300",
+        "kind": "生态合作",
+        "role": "英伟达 MGX 液冷生态",
+        "reason_hash": "d77da4c9f1e8b8f5e3490fafca29c3e05679b933c309bd9f75b14464f99bc493"
+      },
+      {
+        "symbols": [
+          "GOOGL"
+        ],
+        "code": "002837.SZ",
+        "theme": "谷歌概念",
+        "parent": "AI硬件",
+        "category": "其他",
+        "kind": "规格适配",
+        "role": "展示面向谷歌规格的 CDU",
+        "reason_hash": "c5a6dca743d94ef2dfa051eb51e54d4cfd08eecddef32c97cf152573473fac50"
+      }
+    ]
+  },
+  {
+    "name": "云厂商资本开支",
+    "symbols": [
+      "MSFT",
+      "AMZN",
+      "GOOGL",
+      "META"
+    ],
+    "logic": "云厂商建设数据中心可能拉动光通信和服务器板需求。",
+    "confirm": "先核对云厂商资本开支指引，再核对国内产品出货与利润兑现。",
+    "invalidate": "资本开支下修，或国内收入未随行业扩张。",
+    "links": [
+      {
+        "symbols": [
+          "GOOGL"
+        ],
+        "code": "603228.SH",
+        "theme": "谷歌概念",
+        "parent": "AI硬件",
+        "category": "PCB",
+        "kind": "点名客户",
+        "role": "PCB 客户包括谷歌",
+        "reason_hash": "3ea700162a0a22e9c09e38b5fa0a176314a0d925621f24f8c6be7814d057d8c0"
+      },
+      {
+        "symbols": [
+          "GOOGL"
+        ],
+        "code": "002975.SZ",
+        "theme": "英伟达概念",
+        "parent": "英伟达产业链",
+        "category": "GB300",
+        "kind": "点名供货",
+        "role": "服务器检测设备供货谷歌",
+        "reason_hash": "806211efb4831a73a44d0e8c3d371b0573a84d5b9804dafc6e0800b0cb812a2c"
+      },
+      {
+        "symbols": [
+          "MSFT",
+          "AMZN",
+          "GOOGL",
+          "META"
+        ],
+        "code": "605277.SH",
+        "theme": "谷歌概念",
+        "parent": "AI硬件",
+        "category": "其他",
+        "kind": "间接供应",
+        "role": "经安费诺进入服务器供应链",
+        "reason_hash": "bce2107778507d854799938ac0ada6bad1a9a4d13f014d2a35678dcbc27e461a"
+      },
+      {
+        "symbols": [
+          "MSFT",
+          "AMZN",
+          "GOOGL",
+          "META"
+        ],
+        "code": "300308.SZ",
+        "theme": "AI硬件",
+        "parent": "光模块",
+        "category": "LPO",
+        "kind": "产业对照",
+        "role": "光模块出货与云端扩容",
+        "reason_hash": "50801a930e1210c895316073c2529a2585a8ace0baa47f38100329e730a1ca27"
+      },
+      {
+        "symbols": [
+          "MSFT",
+          "AMZN",
+          "GOOGL",
+          "META"
+        ],
+        "code": "002916.SZ",
+        "theme": "AI硬件",
+        "parent": "PCB相关",
+        "category": "PCB产品",
+        "kind": "产业对照",
+        "role": "数据中心服务器板",
+        "reason_hash": "788054842b15f08b230eca31adc90b8ed904e6b8dff8b7149c89739fc19a2b33"
+      }
+    ]
+  }
+]

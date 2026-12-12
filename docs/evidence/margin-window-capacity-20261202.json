@@ -1,0 +1,147 @@
+{
+  "run_id": "6d572bb03eff48bdb38ea5d06aef9c68",
+  "subject": "preview",
+  "started_at": "2026-12-01T16:15:35.975581+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "dataset": "margin.tdx_security",
+  "measurements": {
+    "import_seconds": 1.259467100026086,
+    "max_unit_seconds": 0.6324705000733957,
+    "repeated_business_dml": 0,
+    "page_p95_ms": 14.035400003194809,
+    "history_p95_ms": 194.5705000543967,
+    "allocated_bytes": 4210688,
+    "peak_python_bytes": 4754115,
+    "page_bytes": 135647,
+    "history_bytes": 930000
+  },
+  "limits": {
+    "import_seconds": 60,
+    "max_unit_seconds": 10,
+    "repeated_business_dml": 0,
+    "page_p95_ms": 100,
+    "history_p95_ms": 1000,
+    "allocated_bytes": 33554432,
+    "peak_python_bytes": 134217728,
+    "page_bytes": 262144,
+    "history_bytes": 4194304
+  },
+  "bindings": {
+    "src/empire/features/margin/contract.py": "62521f07c3c55a2e7b32ac6eba3ee44aafa45e2b5a5c0a3c51d607de10140ac1",
+    "src/empire/features/margin/source.py": "1d9d0d87746bd4e90348c2429eae9eb27291569a31c158bce1a3ee6892bd7772",
+    "src/empire/features/margin/dataset.py": "39d35ce6d1c221f5207252cd1425fdb48316786c4f81dd3a897411067b9215dd",
+    "src/empire/features/margin/query.py": "c545f567cc5f9caff14b5a3222125f2845bb4fe9f4d5f3186c318815e49e7ed2",
+    "scripts/measure_margin.py": "4f1118552e2e64da58f32e988edb6abb0b1538199da8326e467334194a78a99b"
+  },
+  "ddl_scopes": {
+    "margin_security": "751dda90dc2660266c2d0b416a282030a42d9ff9e2d7ad1956713aefd9a76049",
+    "margin_daily": "fff24599b2c9a6b50150495d123432a3eadc915e7361e79910de174dbc4f5273"
+  },
+  "explain": {
+    "page": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "margin_daily",
+        "partitions": null,
+        "type": "index",
+        "possible_keys": null,
+        "key": "ix_margin_date",
+        "key_len": "14",
+        "ref": null,
+        "rows": 200,
+        "filtered": 100.0,
+        "Extra": "Backward index scan"
+      }
+    ],
+    "page_actual_rows": 200,
+    "security": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "margin_daily",
+        "partitions": null,
+        "type": "ref",
+        "possible_keys": "PRIMARY",
+        "key": "PRIMARY",
+        "key_len": "11",
+        "ref": "const",
+        "rows": 10000,
+        "filtered": 100.0,
+        "Extra": "Backward index scan"
+      }
+    ],
+    "security_actual_rows": 10000,
+    "analysis": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "margin_daily",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY,ix_margin_date",
+        "key": "ix_margin_date",
+        "key_len": "3",
+        "ref": null,
+        "rows": 588,
+        "filtered": 100.0,
+        "Extra": "Using index condition"
+      }
+    ],
+    "analysis_actual_rows": 28
+  },
+  "conditions": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "mysql": {
+      "server_uuid": "7dbeae73-eb20-11f1-97af-380525361d4e",
+      "server_port": 13348,
+      "version": "8.4.9",
+      "innodb_flush_log_at_trx_commit": 2,
+      "sync_binlog": 1,
+      "log_bin": 0,
+      "client_port": 13348
+    },
+    "synthetic": true,
+    "securities": 21,
+    "rows": 20000,
+    "allocation": [
+      {
+        "TABLE_NAME": "margin_daily",
+        "DATA_LENGTH": 3686400,
+        "INDEX_LENGTH": 507904
+      },
+      {
+        "TABLE_NAME": "margin_security",
+        "DATA_LENGTH": 16384,
+        "INDEX_LENGTH": 0
+      }
+    ],
+    "cache": "first query not forced cold; remaining nine warm; maximum bounds P95",
+    "actual_sample": "5% source verification recorded separately",
+    "peak": "tracemalloc allocations, not RSS"
+  },
+  "projected_five_year_bytes": 1579008000,
+  "reviewed_tradeoffs": "Core values typed; one complete-security snapshot, comparison bounded to10000 rows. Derived fields computed at query; indexed predecessor bounded to201 records. No JSON business payload.",
+  "input_identity_verified": true,
+  "checked_at": "2026-12-01T16:15:39.891309+00:00",
+  "database": "empire_capacity_6d572bb03eff48bdb38ea5d06aef9c68_test",
+  "measurement_service": {
+    "server_uuid": "7dbeae73-eb20-11f1-97af-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 2,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

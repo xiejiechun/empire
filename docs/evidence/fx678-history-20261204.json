@@ -1,0 +1,32 @@
+{
+  "verified_weeks": 1330,
+  "nonempty_weeks": 1090,
+  "first_week": "2001-06-25",
+  "last_week": "2026-12-14",
+  "category_rows": {
+    "data": 235379,
+    "event": 34702,
+    "holiday": 3630
+  },
+  "total_rows": 273711,
+  "first_event_date_or_holiday_week": {
+    "data": "2001-06-30",
+    "event": "2002-01-10",
+    "holiday": "2008-08-04"
+  },
+  "source_snapshot_matches": {
+    "2001-06-25": 1,
+    "2015-04-27": 289,
+    "2026-10-26": 552,
+    "2026-12-14": 561
+  },
+  "scope": "校验所有有效源行及整周摘要；假期最早值为所属周。额外比对四个保存的原始周历样本。",
+  "as_of": "2026-12-04",
+  "maintenance_weeks": 5,
+  "processed_error": {
+    "id": "75c226210ae742bcbe6857c4ba2f94d1",
+    "project": "fx678-calendar",
+    "cause": "整段历史日期列表超出断点大小",
+    "fix": "以周位图表示范围；实采连续推进且最终清队，按确切 ID 清除 1 条。"
+  }
+}

@@ -57,7 +57,7 @@ def presentation(task, view):
             .joinpath("statement_layouts.json").read_text("utf8"))[task[4:]]
     if task == "tdx-additional-issues":
         result["detail_columns"] = columns(ISSUE_DETAILS)
-    if task == "eastmoney-graymarket":
+    if task in ("eastmoney-graymarket", "eastmoney-graymarket-live"):
         result["refresh_label"] = "刷新最新"
         if view.id == "live":
             result["default_order"] = dict(field="dark_flow", direction="desc")
@@ -95,7 +95,7 @@ def _filter(task, view, key):
     label, shape, placeholder = FILTERS[key]
     if key == "code" and task.startswith("ths-fx-"):
         label, placeholder = "汇率品种", "例如USDCNH"
-    if task == "eastmoney-graymarket" and key == "code":
+    if task in ("eastmoney-graymarket", "eastmoney-graymarket-live") and key == "code":
         placeholder = "代码前缀或完整代码，如000001.SZ"
     if key == "search" and task == "tdx-industry-margin":
         label, placeholder = "行业名称", "填写完整行业名称"
@@ -161,6 +161,10 @@ def _navigation(task, view, result):
 
 
 def _identity(task, view):
+    if task == "fx678-calendar":
+        return ["week_start","row_no"]
+    if task == "pbc-buyout-tenders":
+        return ["notice_id", "term_months"]
     if task == 'ttjj-etf-adjustments':
         return ['unified_code', {'events': 'event_key', 'basis': 'valid_from', 'coverage': 'event_year'}[view.fixed['kind']]]
 
@@ -168,8 +172,10 @@ def _identity(task, view):
         return ['unified_code', 'nav_date' if task == 'ttjj-etf-nav' else 'share_date']
     if task in ('ths-yuanhang-etfs', 'ths-yuanhang-etf-latest'):
         return ['unified_code']
-    if task == "ths-fx-live":
+    if task in ("ths-fx-live", "ths-commodity-live", "ths-us-ai-live", "ths-repo-live", "ths-world-index-live"):
         return ["unified_code"]
+    if task in ("ths-commodity-daily", "ths-us-ai-daily", "ths-repo-daily", "ths-world-index-daily"):
+        return ["unified_code", "trade_date"]
 
     if task == "ths-market-margin":
         return ["trade_date", "market_code"]
@@ -212,6 +218,17 @@ def _identity(task, view):
 
 
 def _content(task, view):
+    if task == "fx678-calendar":
+        if view.id == "data":
+            fields = ("event_date:日期:date|clock:北京时间|region:国家或地区|title:指标|period:报告期|"
+                      "unit:单位|previous:前值|unrevised:修正前|forecast:预期|actual:公布|importance:重要性|indicator_id:指标编号")
+        else:
+            fields = ("week_start:所属周（周一）:date" if view.id == "holiday" else "event_date:日期:date")
+            fields += "|clock:时间|region:国家或地区|location:地点|title:事件:longtext|importance:重要性"
+        return ("directory",view.title,"假期按所属周筛选，其余记录按事件日期筛选。",fields)
+    if task == "pbc-buyout-tenders":
+        return ("directory", "央行买断式逆回购招标公告", "按拟操作日筛选。名义到期日按公告天数计算，节假日顺延以实际结算安排为准。",
+                "notice_id:公告编号|published_on:公告日:date|operation_on:拟操作日:date|amount_yi:拟操作量:decimal:亿元|term_months:期限（月）|term_days:期限（天）|nominal_due_on:名义到期日:date|announced_due_on:公告明示到期日:date|notice_url:公告原文")
     if task == 'ttjj-etf-adjustments':
         from empire.features.etf_fundamentals.adjustment_presentation import content
         return content(view)
@@ -223,15 +240,31 @@ def _content(task, view):
     if task == 'ths-yuanhang-etfs':
         return 'directory', 'ETF目录', '当前远航版ETF基金完整集合；退出目录者保留日K历史。', SECURITY + '|native_market:原生市场'
     if task == 'ths-yuanhang-etf-prices':
-        return 'prices', 'ETF日K', '来源不复权原值；成交量为份、成交额为元。代码填写完整身份，例如510050.SH。', SECURITY + '|' + PRICE + '|volume:成交量:decimal:份|amount:成交额:decimal:元|price_relation_valid:价格关系有效:boolean|volume_amount_valid:量额非负:boolean'
+        return 'prices', 'ETF行情（日终）', '来源不复权原值；成交量为份、成交额为元。代码填写完整身份，例如510050.SH。', SECURITY + '|' + PRICE + '|volume:成交量:decimal:份|amount:成交额:decimal:元|price_relation_valid:价格关系有效:boolean|volume_amount_valid:量额非负:boolean'
     if task == 'ths-yuanhang-etf-latest':
-        return 'directory', 'ETF最新行情', '仅Redis最新完整采样；来源报价时间及净值日期未知，净值不代表实时估值。', SECURITY + '|latest:现价:decimal:元|change:涨跌额（计算）:decimal:元|change_percent:涨幅（计算）:decimal:%|amplitude:振幅（计算）:decimal:%|previous_close:昨收:decimal:元|open:开盘:decimal:元|high:最高:decimal:元|low:最低:decimal:元|volume:成交量:decimal:份|amount:成交额:decimal:元|net_value:来源净值:decimal:元|quote_at:来源报价时间|net_value_date:净值日期:date|observed_at:采样时间|sampling_stale:采样过期:boolean|availability:报价状态'
+        return 'directory', 'ETF行情（盘中）', '仅Redis最新完整采样；来源报价时间及净值日期未知，净值不代表实时估值。', SECURITY + '|latest:现价:decimal:元|change:涨跌额（计算）:decimal:元|change_percent:涨幅（计算）:decimal:%|amplitude:振幅（计算）:decimal:%|previous_close:昨收:decimal:元|open:开盘:decimal:元|high:最高:decimal:元|low:最低:decimal:元|volume:成交量:decimal:份|amount:成交额:decimal:元|net_value:来源净值:decimal:元|quote_at:来源报价时间|net_value_date:净值日期:date|observed_at:采样时间|sampling_stale:采样过期:boolean|availability:报价状态'
+    if task == "ths-world-index-live":
+        return 'prices', '环球指数盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:原生代码|name:名称|region:地区|latest:最新:decimal|change:涨跌:decimal|change_percent:涨幅:decimal:%|reference_price:来源前值:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
+    if task == "ths-world-index-daily":
+        return 'prices', '环球指数日K', '收盘取原生日K；成交量和成交额保留来源单位与空值。', 'unified_code:原生代码|name:名称|trade_date:来源日期:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘:decimal|volume:成交量:decimal|amount:成交额:decimal'
+    if task == "ths-us-ai-live":
+        return 'prices', '美股AI核心股盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:证券代码|name:名称|latest:最新价:decimal|reference_price:来源前收:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
+    if task == "ths-repo-live":
+        return 'prices', '国债逆回购盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:证券代码|name:名称|latest:最新利率(%):decimal|reference_price:前值利率(%):decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
+    if task == 'ths-us-ai-daily':
+        return 'prices', '美股AI核心股日线', '美东交易日，量额保留来源单位。', 'unified_code:原生代码|name:名称|trade_date:交易日:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘:decimal|volume:成交量:decimal|amount:成交额:decimal'
+    if task == "ths-repo-daily":
+        return 'prices', '国债逆回购日K（利率%）', '收盘取原生日K（利率%）；成交量和成交额保留来源单位与空值。', 'unified_code:证券代码|name:名称|trade_date:来源日期:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘利率(%):decimal|volume:成交量:decimal|amount:成交额:decimal'
+    if task == "ths-commodity-live":
+        return 'prices', '环球商品盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:原生代码|name:名称|latest:最新:decimal|reference_price:来源前值:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
+    if task == "ths-commodity-daily":
+        return 'prices', '环球商品日K', '收盘取原生日K；成交量和成交额保留来源单位与空值。', 'unified_code:原生代码|name:名称|trade_date:来源日期:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘:decimal|volume:成交量:decimal|amount:成交额:decimal'
     if task == "ths-fx-live":
-        return "directory", "汇率最新行情", "每轮结束60秒后采样；仅最新值。来源time与updateTime分别保留，不以响应时间认定价格新鲜。", "unified_code:品种|name:名称|latest:最新价:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|previous_close:前收:decimal|unit:报价单位|source_time:来源time|source_update_time:来源updateTime|observed_at:采样时间|sampling_stale:采样已过期:boolean"
+        return "directory", "汇率行情（盘中）", "每轮结束60秒后采样；仅最新值。来源time与updateTime分别保留，不以响应时间认定价格新鲜。", "unified_code:品种|name:名称|latest:最新价:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|previous_close:前收:decimal|unit:报价单位|source_time:来源time|source_update_time:来源updateTime|observed_at:采样时间|sampling_stale:采样已过期:boolean"
     if task == "ths-fx-daily":
-        return "prices", "汇率历史日线", "来源日期标签及日K线；默认每日09:00归档更早日期，近期30自然日接受修订。图表仅概览当前页。", "unified_code:品种|name:名称|trade_date:来源日线日期:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘:decimal|unit:报价单位|price_relation_valid:价格关系有效:boolean"
+        return "prices", "汇率行情（日终）", "来源日期标签及日K线；默认每日09:00归档更早日期，近期30自然日接受修订。图表仅概览当前页。", "unified_code:品种|name:名称|trade_date:来源日线日期:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘:decimal|unit:报价单位|price_relation_valid:价格关系有效:boolean"
 
-    if task == "eastmoney-graymarket":
+    if task in ("eastmoney-graymarket", "eastmoney-graymarket-live"):
         description = ("查看所选交易日最近一份完整盘中采样；今天的盘中数据在这里。15:30后日终结果见已归档日榜。"
                        if view.id == "live" else "查看收盘后已归档的历史日榜；当天盘中数据请切换盘中资金榜。")
         return "fundflow", view.title, description, "unified_code:证券代码|name:名称|dark_flow:暗盘资金:decimal:元|visible_flow:明盘资金:decimal:元|main_flow:主力净流入（含暗盘）:decimal:元|change_ratio:涨跌幅:decimal|dark_activity:暗盘活跃度:decimal|price:价格:decimal:元|trade_date:交易日期:date|source_time:来源行情时间|source_rank:来源序号:integer"
@@ -304,6 +337,6 @@ def _content(task, view):
         return "reason", "证券涨跌停原因", "按证券和交易日阅读来源原因；来源未提供与未采集分别保留。", "trade_date:交易日期:date|unified_code:证券代码|name:证券名称|reason_kind:原因类型|availability:来源可用性|reason_text:原因正文:longtext"
     if task.startswith("ths-yuanhang-"):
         from empire.features.yuanhang_limits.contract import POOLS
-        title = POOLS[task.removeprefix("ths-yuanhang-").replace("-", "_")]
-        return "pool", title + (" · 盘中快照" if view.id == "live" else " · 日终成员"), "日终归档与Redis盘中快照分栏；没有快照不表示空池，多页采样不表示同一瞬间冻结。", POOL
+        title = POOLS[task.removeprefix("ths-yuanhang-").removesuffix("-live").replace("-", "_")]
+        return "pool", title + (" · 盘中快照" if view.id == "live" else " · 日终成员"), "盘中项目可查看Redis快照，日终项目可查看已归档成员；没有快照不表示空池，多页采样不表示同一瞬间冻结。", POOL
     raise ValueError("未登记专用预览呈现：" + task)

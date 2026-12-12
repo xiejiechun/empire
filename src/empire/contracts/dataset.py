@@ -17,6 +17,8 @@ class DatasetContribution:
     batch_independent: bool = False
     process_safe: bool = False
     archive_tables: tuple[str, ...] = ()
+    batch_conflict_field: str = ""
+    batch_state_units: bool = False
 
     def __post_init__(self):
         if (not isinstance(self.archive_tables, tuple) or len(self.archive_tables) > 64
@@ -27,6 +29,12 @@ class DatasetContribution:
             raise ValueError('纯计算进程仅可用于显式独立增量单元')
         if type(self.batch_independent) is not bool or self.batch_independent and self.mode != 'incremental':
             raise ValueError('仅独立增量单元可声明事务批处理')
+        if (not isinstance(self.batch_conflict_field, str)
+                or self.batch_conflict_field and not self.batch_independent):
+            raise ValueError('归档合批冲突字段仅适用于独立增量单元')
+        if type(self.batch_state_units) is not bool or self.batch_state_units and (
+                not self.batch_independent or not callable(getattr(self.mapping, 'state_unit', None))):
+            raise ValueError('状态合写须声明独立事务单元及局部状态路径')
         if type(self.schema_version) is not int or self.schema_version < 1:
             raise ValueError('数据贡献 schema_version 须为正整数')
         if self.confirmation and (not isinstance(self.confirmation, str) or safe_project_id(self.confirmation) != self.confirmation):

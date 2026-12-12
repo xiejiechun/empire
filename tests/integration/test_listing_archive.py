@@ -326,7 +326,11 @@ async def test_commit_ack_failure_replay_and_invalid_source_no_advance(listing,m
     c.http.request.side_effect=lambda *a,**kw:httpx.Response(200,json=body)
     with pytest.raises(ValueError):
         await collect(c,True)
-    assert await c.ingest.checkpoint(JOB)==before
+    frozen = await c.ingest.checkpoint(JOB)
+    assert frozen["revision"] == before["revision"] + 1
+    assert frozen["cursor"]["phase"] == "fetch" and frozen["cursor"]["frozen_scope"]
+    assert frozen["cursor"]["index"] == frozen["cursor"]["pages"] == 0
+    assert frozen["scope_codes"] == ["000001.SZ", "600000.SH"]
 
 
 async def test_same_count_different_sql_keys_missing_coverage_and_sql_failure(listing,monkeypatch):
@@ -382,3 +386,34 @@ async def test_large_utf8_history_full_archive_and_repeat_without_business_dml(l
     finally:
         event.remove(q.mysql.engine, 'before_cursor_execute', capture)
         event.remove(q.mysql.archive_engine, 'before_cursor_execute', capture)
+
+
+async def test_interrupted_frozen_list_then_new_stock_before_prefix(listing):
+    _, c, q, store = listing
+    def first_run(method, url, **kwargs):
+        if 'code=600000' in url:
+            raise ValueError('interrupted')
+        return httpx.Response(200, json=source())
+    c.http.request.side_effect = first_run
+    with pytest.raises(ValueError, match='interrupted'):
+        await collect(c, True)
+    before = await c.ingest.checkpoint(JOB)
+    assert before['cursor']['index'] == 1 and before['scope_codes'] == ['000001.SZ', '600000.SH']
+    with q.mysql.engine.begin() as conn:
+        conn.execute(text("DELETE FROM stock WHERE unified_code='600000.SH'"))
+        conn.execute(text("INSERT INTO stock(unified_code,name) VALUES('000000.SZ','新增')"))
+    calls = []
+    def valid(method, url, **kwargs):
+        calls.append(url)
+        return httpx.Response(200, json=source())
+    c.http.request.side_effect = valid
+    recovered = await collect(c)
+    assert recovered['batch_id'] == before['cursor']['batch_id']
+    assert len(calls) == 1 and 'code=600000' in calls[0]
+    assert not await store.client.hexists(store.prefix + ':checkpoint:' + JOB, 'scope_codes')
+    calls.clear()
+    following = await collect(c)
+    assert following['batch_id'] != recovered['batch_id'] and following['scope_hash'] != recovered['scope_hash']
+    assert len(calls) == 1 and 'code=000000' in calls[0]
+    assert (await q.detail('600000.SH')) and (await q.detail('000000.SZ'))
+    assert not await store.client.xlen(store.stream)

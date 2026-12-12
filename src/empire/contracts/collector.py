@@ -26,6 +26,7 @@ class CollectionSourceGap(Exception):
 
 
 class Checkpoint(TypedDict):
+    scope_codes: NotRequired[list[str]]
     revision: int
     cursor: dict[str, Any]
 
@@ -83,6 +84,7 @@ class IngestPublisher(Protocol):
 
     async def advance_checkpoint(
         self, *, job_key: str, expected_revision: int, cursor: dict[str, Any],
+        scope_codes: list[str] | None = None,
     ) -> Checkpoint: ...
 
     async def ensure_capacity(

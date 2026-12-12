@@ -3,9 +3,9 @@ from __future__ import annotations
 import asyncio
 from collections import defaultdict
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from time import monotonic, time
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin
 
 import httpx
 
@@ -30,6 +30,7 @@ from empire.plugins.infra.http_safety import (
     parse_retry_after,
     redirect_options,
 )
+from empire.plugins.infra.rate_rules import RateRules
 from empire.plugins.infra.request_activity import RequestRate
 from empire.plugins.infra.resources import ByteBudget
 from empire.plugins.infra.response_reader import (
@@ -49,61 +50,6 @@ local until_at = math.min(9007199254740991, math.max(old, now + tonumber(ARGV[1]
 redis.call('HSET', KEYS[1], 'cooldown', string.format('%.0f', until_at))
 return until_at
 """
-
-
-def normalize_host(host: str) -> str:
-    return host.rstrip(".").encode("idna").decode("ascii").lower()
-
-
-def matches(host: str, domain: str) -> bool:
-    return host == domain or host.endswith("." + domain)
-
-
-@dataclass(frozen=True)
-class RateGroup:
-    name: str
-    domains: tuple[str, ...]
-    min_interval_ms: int = 2000
-    max_concurrency: int = 1
-    proxy_interval_ms: int = 2000
-    total_interval_ms: int = 500
-    scaling_mode: str = "fixed"
-    max_rps: int = 0
-
-
-class RateRules:
-    def __init__(self, config: dict) -> None:
-        self.groups = []
-        seen: set[str] = set()
-        for name, values in config.items():
-            domains = tuple(normalize_host(d) for d in values["domains"])
-            if any(domain in seen for domain in domains):
-                raise ValueError("A domain cannot belong to multiple rate groups")
-            seen.update(domains)
-            group = RateGroup(name, domains, int(values.get("min_interval_ms", 2000)),
-                              int(values.get("max_concurrency", 1)),
-                              int(values.get("proxy_interval_ms", values.get("min_interval_ms", 2000))),
-                              int(values.get("total_interval_ms", min(500, values.get("min_interval_ms", 2000)))),
-                              values.get("scaling_mode", "fixed"), int(values.get("max_rps", 0)))
-            if min(group.min_interval_ms, group.proxy_interval_ms, group.total_interval_ms) < 1 or not 0 <= group.max_concurrency <= MAX_PARALLEL_DOWNLOADS:
-                raise ValueError("Rate limit settings must be positive")
-            if group.scaling_mode not in ("fixed", "auto") or not 0 <= group.max_rps <= 100:
-                raise ValueError("Invalid automatic scaling limits")
-            self.groups.append(group)
-
-    def resolve(self, url: str, allowed_domains: tuple[str, ...]) -> RateGroup:
-        parsed = urlsplit(url)
-        if parsed.scheme not in ("http", "https") or not parsed.hostname:
-            raise ValueError("Only HTTP(S) collection URLs are supported")
-        if parsed.username is not None or parsed.password is not None:
-            raise ValueError("Credentials in source URLs are not supported")
-        host = normalize_host(parsed.hostname)
-        if not any(matches(host, normalize_host(d)) for d in allowed_domains):
-            raise ValueError(f"Source domain is not declared: {host}")
-        candidates = [(len(d), g) for g in self.groups for d in g.domains if matches(host, d)]
-        if candidates:
-            return max(candidates, key=lambda item: item[0])[1]
-        return RateGroup(f"host:{host}", (host,))
 
 
 class HttpService:
@@ -304,6 +250,8 @@ class HttpService:
                                                    excluded_proxies=excluded_proxies, **options)
                     except ProxyRouteError as exc:
                         await self._record_failure(project_id, method, url, exc, attempt=retries + 1, sensitive=sensitive)
+                        if kwargs.get('before_send') is not None:
+                            raise
                         excluded_proxies.add(exc.code)
                         add_cost('retries')
                         # Device switching is bounded by unique device IDs and the
@@ -489,35 +437,40 @@ class HttpPlugin:
             while True:
                 expected = monotonic() + 1
                 await asyncio.sleep(1)
+                wake_lag_ms = max(0, monotonic() - expected) * 1000
                 archive = context.optional('archive.worker')
-                if archive is None:
-                    self.service.admission.sample(monitored=False)
-                    previous_time, previous_ack = monotonic(), 0
-                    continue
-                stats = archive.health()
+                redis_headroom = False
+                stats = None
+                if archive is not None:
+                    try:
+                        stats = await archive.download_pressure()
+                        ingest = context.optional('ingest.publish')
+                        if ingest and stats.get('ready_pending'):
+                            redis_headroom = await ingest.has_buffer_headroom()
+                    except Exception:
+                        stats = None  # Missing observations must reduce admission, including on Redis errors.
                 current_time = monotonic()
-                ack = sum(row['acknowledged'] for row in archive.metrics.projects.values())
                 elapsed = max(.001, current_time - previous_time)
+                ack = sum(row['acknowledged'] for row in archive.metrics.projects.values()) if archive else 0
                 rate = max(0, ack - previous_ack) / elapsed
                 previous_ack, previous_time = ack, current_time
+                if stats is None:
+                    self.service.admission.sample(monitored=False, elapsed_seconds=elapsed)
+                    continue
                 oldest = stats.get('ready_oldest_ms')
-                age = max(0, time() - oldest / 1000) if oldest else 0
-                monitored = True
-                if stats.get('queue_sample_age_seconds', 0) > 3:
-                    # A stalled scanner cannot report newly queued work as zero
-                    # pressure. Known incomplete batches remain completion work.
-                    try:
-                        pending = await store.client.xlen(store.stream)
-                        monitored = pending <= stats.get('indexed_messages', 0)
-                    except Exception:
-                        monitored = False
+                now = time()
+                age = max(0, now - oldest / 1000) if oldest is not None else 0
+                unread = stats.get('unscanned_oldest_ms')
                 self.service.admission.sample(pending=stats.get('ready_pending', 0),
-                    oldest_seconds=age, buffer_ratio=self.service.buffer_budget.used / self.service.buffer_budget.limit,
-                    lag_ms=max(0, monotonic() - expected) * 1000,
+                    oldest_seconds=age, oldest_timestamp_ms=oldest, redis_headroom=redis_headroom,
+                    buffer_ratio=self.service.buffer_budget.used / self.service.buffer_budget.limit,
+                    lag_ms=wake_lag_ms,
                     archived_per_second=rate,
                     elapsed_seconds=elapsed,
-                    monitored=monitored,
-                    archive_failed=stats.get('status') == 'degraded' and not stats.get('blocked_projects'))
+                    scan_stalled=(unread is not None and now - unread / 1000 >= 3
+                                  and stats['queue_sample_age_seconds'] > 3 and not rate),
+                    archive_failed=(stats.get('blocked') or stats.get('scan_failed') or
+                                    stats.get('status') == 'degraded' and not stats.get('blocked_projects')))
 
         self.monitor = context.spawn(monitor(), name='download-feedback', critical=True)
         return {"http.fetch": self.service}

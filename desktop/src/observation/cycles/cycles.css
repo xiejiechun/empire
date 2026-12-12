@@ -1,0 +1,56 @@
+.cycle-page {height:100%; overflow:auto; padding:16px; color:var(--text)}
+.cycle-page header p,.cycle-page small,.cycle-page p {color:var(--muted)}
+.cycle-page h2,.cycle-page h3,.cycle-page h4 {margin:0 0 8px}
+.cycle-panel {margin:14px 0; padding:18px; background:var(--surface); border:1px solid var(--border); border-radius:8px}
+.cycle-controls,.cycle-player {display:flex; align-items:center; flex-wrap:wrap; gap:12px}
+.cycle-stage {background:#151615;border-radius:5px;overflow:hidden;color:#eeeee8}
+.cycle-stage .cycle-controls {padding:14px 16px 6px}
+.cycle-stage .cycle-controls small {margin-left:auto;color:#b3b6b0}
+.cycle-stage .ant-checkbox-wrapper {color:#f0f1ec;border:1px solid #494b47;padding:5px 9px;border-radius:3px}
+.cycle-stage .ant-checkbox-wrapper:has(input:not(:checked)) {opacity:.58}
+.cycle-stage .ant-checkbox-wrapper:has(:focus-visible) {outline:2px solid #eee}
+.cycle-stage .ant-checkbox {width:1px;height:1px;overflow:hidden;position:absolute;clip-path:inset(50%)}
+.cycle-stage .ant-checkbox-label {color:inherit}
+.cycle-swatch {display:inline-block;width:16px;height:2px;margin-right:7px;vertical-align:middle}
+.cycle-plot svg {width:100%;display:block;touch-action:pan-y;cursor:crosshair;user-select:none}
+.cycle-plot svg .grid {stroke:#3b3d39;stroke-dasharray:2 5}
+.cycle-plot svg .zero {stroke:#70736b}
+.cycle-plot svg .cursor {stroke:#cccfc7;stroke-dasharray:4 4}
+.cycle-plot svg text {font:11px monospace;fill:#bbbfba}
+.cycle-plot svg .cursor-label {fill:#1b1c1a;font-weight:bold}
+.cycle-plot-events {padding:0 16px 12px;display:flex;gap:8px 20px;flex-wrap:wrap;font-size:13px}
+.cycle-comparison .cycle-player {margin-top:14px}
+.cycle-player .ant-slider {flex:1; min-width:80px}
+.cycle-player strong {min-width:98px;text-align:right}
+.cycle-cards {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:20px;margin-top:16px}
+.cycle-cards section {border-top:2px solid var(--border); padding-top:12px}
+.cycle-cards section>strong {font-size:22px;font-variant-numeric:tabular-nums}
+.cycle-cards summary {cursor:pointer}
+.cycle-event {display:grid;gap:2px;text-align:left;background:transparent;color:var(--text);border:0;border-radius:4px;padding:5px;width:100%;cursor:pointer}
+.cycle-event:hover,.cycle-event[aria-pressed=true] {background:var(--selected)}
+
+.cycle-node {padding:6px 0;border-bottom:1px solid var(--border)}
+.cycle-node>small,.cycle-node>details {display:block;margin:3px 5px;font-size:12px}
+.cycle-node code {display:block;overflow-wrap:anywhere;user-select:all}
+
+.cycle-table-scroll {overflow-x:auto}
+.cycle-table-scroll table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.cycle-table-scroll td,.cycle-table-scroll th {padding:8px;text-align:left;border-bottom:1px solid var(--border)}
+.cycle-table-scroll summary {cursor:pointer;white-space:nowrap}
+
+.cycle-chart-heading {display:flex;align-items:start;justify-content:space-between;gap:14px;padding:18px 18px 8px;flex-wrap:wrap}
+.cycle-chart-heading h3 {margin:0 0 3px;color:#fafaf6;font-size:20px;letter-spacing:.02em}
+.cycle-chart-heading span,.cycle-data-source summary {font-size:12px;color:#bac1bf}
+.cycle-data-source {max-width:490px}
+.cycle-data-source summary {cursor:pointer}
+.cycle-data-source p {color:#d6dad6;font-size:13px;margin:8px 0}
+.cycle-plot {position:relative}
+.cycle-probe line {stroke:#eee;stroke-dasharray:2 3}
+.cycle-tooltip {position:absolute;top:38px;pointer-events:none;background:#242826f5;color:#fafaf8;border:1px solid #686e69;border-radius:5px;padding:10px 12px;max-width:calc(100% - 12px);box-shadow:0 4px 16px #0005;font-size:12px;font-variant-numeric:tabular-nums}
+.cycle-tooltip>strong {display:block;margin-bottom:7px}
+.cycle-tooltip>div {display:grid;grid-template-columns:auto auto auto auto;gap:8px;align-items:baseline;line-height:1.8}
+.cycle-readout {padding:12px 14px;background:var(--canvas);border-radius:3px}
+.cycle-readout>h3 {display:inline;margin-right:10px}
+.cycle-readout>strong {display:block;margin-top:7px}
+@container cycleplot (max-width:560px) {.cycle-tooltip {right:auto!important;left:6px!important;top:auto;bottom:30px}}
+.cycle-plot {container:cycleplot / inline-size}

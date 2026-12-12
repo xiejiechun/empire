@@ -3,15 +3,21 @@
 <!-- group:MySQL -->
 # MySQL app_setting
 
+## 代理中心共享密钥
+
+kind 为 routerproxy，setting_key 为 centerId，payload.protected 保存当前 Windows 用户 DPAPI 加密后的 Base64 密文。每中心一条，手动更换覆盖该中心配置，新连接读取内存中的最新密钥。
+
 ## 用途与归属
+
+任务计划的 daily_time 保存逗号分隔的北京时间（HH:MM），按时间排序并去重，原单时间点仍有效。
 
 采集任务的批量启动和批量停止复用单任务配置保存流程：逐项保存 enabled 启停状态，其他已保存配置保持；不提交界面草稿，不增加批量配置表或整批事务，部分失败通过逐项结果呈现。
 
 用户正式保存的任务、网站频控、下载资源配置。
 
-下载资源当前只编辑同时下载数和共享临时内存。原stock/news/calendar/generic_response_bytes分类字段保留既有存储格式，但不再决定HTTP响应上限；HTTP与使用共享策略的原生传输按实际正文及解压数据申请额度，不在启动时改写本表。文件大小和目录保护仍使用原设置。
+共享资源可编辑同时下载数、共享临时内存和数据库同时读取数。读取并发及连接池在 MySQL 插件启动时采用同一保存值。原stock/news/calendar/generic_response_bytes分类字段保留既有存储格式，但不再决定HTTP响应上限；HTTP与使用共享策略的原生传输按实际正文及解压数据申请额度，不在启动时改写本表。文件大小和目录保护仍使用原设置。
 
-远航版节点身份维护也复用本表，`kind=yuanhang / setting_key=guest-profiles` 保存按RouterProxy设备code绑定的逻辑客户端档案。节点只提供代理出口，无需安装远航版。自动身份服务建立持久档案后才申请游客；IP变化、离线和重启不会换档案。正式行情采集任务仍须另行验收。
+远航版节点身份维护也复用本表，`kind=yuanhang / setting_key=guest-profiles` 保存按RouterProxy设备code绑定的逻辑客户端档案。档案可选字段 recovery_at 保存已确认手动重试的发送意图时间，未使用重试的旧档案无此字段。节点只提供代理出口，无需安装远航版。自动身份服务建立持久档案后才申请游客；IP变化、离线和重启不会换档案。正式行情采集任务仍须另行验收。
 
 运行服务仅发现未知code时新增档案，仅申请状态变化时更新；稳定目录轮询、正常登录及重复检查不刷新updated_at。最多1000个保留档案包含离线节点；达到上限报错，不自动删旧档案腾位。每60秒重读MySQL配置，失败保留原值并停止申请；已有requested/rejected/unknown只暂停对应节点，插件显示降级并列出待核查节点，其他健康在线的unrequested继续首次申请。单节点失败后先重读持久状态，无法核实时暂停整轮；不能靠重启重复注册。账号正常认证失败也不触发重新注册。操作和故障处理见“采集出口与频控”。
 
@@ -26,7 +32,7 @@
 | `namespace` | `VARCHAR(160) NOT NULL` | 配置/采集空间，取 redis.namespace；与业务来源不同。 |
 | `kind` | `VARCHAR(16) NOT NULL` | task 任务、site 网站、download 下载资源、yuanhang 远航节点身份。 |
 | `setting_key` | `VARCHAR(120) NOT NULL` | task 为项目 ID，site 为网站组，download 为 global。 |
-| `payload` | `JSON NOT NULL` | 按 kind 校验的配置 JSON：task 含计划/代理/重试/启停/archived；site 含出口间隔/全站保护/扩展模式/并发；download 为字节整数资源值；yuanhang 为schema2、最多1000个节点且总计4MiB的身份配置。 |
+| `payload` | `JSON NOT NULL` | 按 kind 校验的配置 JSON：task 含计划/代理/重试/启停/archived；site 含出口间隔/全站保护/扩展模式/并发；download 为资源数量及字节整数值；yuanhang 为schema2、最多1000个节点且总计4MiB的身份配置。 |
 | `updated_at` | `DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)` | 该行最近实际内容更新时刻，MySQL DATETIME 按北京时间保存。 |
 
 ### 主键、索引与完整性约束
@@ -34,6 +40,8 @@
 - `PRIMARY KEY (namespace, kind, setting_key)`
 
 ## 读写与关联
+
+远航的本机游客身份单独保存在既有 guest-profiles 配置，身份键为 @local，凭据继续加密保存。
 
 按 namespace/kind 读取、setting_key 定位；连接凭据只在程序目录 config.toml，不放在 payload。任务保存后计划生效、网络策略下一轮生效；网站规则作用于后续请求；下载资源保存后正常重启生效。
 

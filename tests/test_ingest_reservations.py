@@ -48,6 +48,22 @@ def ingest_service(client, *, capacity=5, page_bytes=1024):
     return service
 
 
+async def test_feedback_headroom_counts_reserved_slots_and_bytes():
+    client = MemoryRedis()
+    service = ingest_service(client, capacity=10)
+    assert await service.has_buffer_headroom()
+    reservation = await service.reserve_batch('job', 2)
+    client.queued = 3
+    assert not await service.has_buffer_headroom()
+    client.queued = 0
+    client.used = 49000
+    assert not await service.has_buffer_headroom()
+    await reservation.release()
+    assert await service.has_buffer_headroom()
+    client.maximum = 0
+    assert not await service.has_buffer_headroom()
+
+
 def event():
     return make_envelope(source="test", dataset="metric.page", business_key="1",
                          job_key="job", run_id="run", batch_id="batch",

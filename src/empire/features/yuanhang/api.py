@@ -1,5 +1,6 @@
 """Validated native inputs inside the caller's existing read-only SQL snapshot."""
 from datetime import UTC, date
+from decimal import Decimal
 
 from sqlalchemy import text
 
@@ -29,7 +30,8 @@ def price_inputs(conn, code, lower, upper):
         if any(h[k] != v for k, v in expected.items()):
             raise ValueError('远航版日线正文与年度集合/内容证明不匹配')
         observed.append(h['version_observed_at'].replace(tzinfo=CHINA).astimezone(UTC))
-        if any(price_quality(*r[1:5]) for r in rows if lower.isoformat() <= r[0] <= upper.isoformat()):
+        if any(price_quality(*(Decimal(v) for v in r[1:5])) for r in rows
+               if lower.isoformat() <= r[0] <= upper.isoformat()):
             raise ValueError('所选范围远航版来源OHLC关系异常；原值保留，请在历史行情页查看质量标记')
         prices.extend(dict(date=r[0], **dict(zip(('open', 'high', 'low', 'close'), r[1:5], strict=True)))
                       for r in rows if lower.isoformat() <= r[0] <= upper.isoformat())

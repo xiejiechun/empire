@@ -98,11 +98,13 @@
 
 当前桌面为 React + Ant Design + Electron；旧 Qt 控件工厂已退役，PageContribution 在后端保留无控件元数据，不重新引入旧 UI 实现。界面变更先读[当前桌面](desktop/README.md)和[退役边界](docs/legacy-client-retirement.md)。
 
+新增、修改和评审桌面渲染层的 HTML、CSS、React 组件及客户端交互时，须遵循 GoogleChrome 的 Modern Web Guidance。实现前查阅对应指南，评审时按指南核对变更，并以项目锁定的 Electron 所含 Chromium 验证适用性。教材入口和查阅方法见[前端开发规范](desktop/README.md#前端开发规范)。
+
 业务页面拥有自身表单、状态与异步职责，外壳负责导航、生命周期及命令反馈，不放 SQL 或采集规则。公共表格、分页、提示和格式化放独立公共模块，不反向依赖业务页；复杂页面按职责拆分，不机械拆成隐式全局碎片。保留按需创建、适用插件独立启停、刷新不覆盖草稿、保存回执不覆盖新编辑等验收。Python UI 文件的 300 行目标/350 行现有检查范围以实际静态门禁为准，不通过压行或无理由放宽检查堆积，也不将旧 Qt 专属测试套到 Electron。
 
 ## 动态代理采集
 
-修改代理/频控前必读[代理契约](docs/proxy-collection.md)。RouterProxy 目录只读，以 Redis TIME 原子核对 Hash 映射及 ZSET 租约；拒绝裸连接串和异常项，只提供脱敏诊断。JSON 内无协议 proxy 按 SOCKS5H，原始凭据按字面编码；显式 URL 保留其协议及百分号转义，统一解析。
+修改代理/频控前必读[代理契约](docs/proxy-collection.md)。RouterProxy 目录只读，仅从 routerproxy:proxies:by-code 读取在线设备记录，原子核对 Hash 字段映射及有效期；拒绝裸连接串和异常项，只提供脱敏诊断。以 JSON 的 collector.host、collector.port 和 collector.protocols 建连，code 为账号，按 centerId 使用后台管理的共享密钥为当前时间槽签名。
 
 默认代理优先且可直连回退；尊重用户已保存选择，下一轮生效。直连也遵守本机频控；关闭回退不得偷偷直连。各站独立使用全部健康出口，同站点同 exit_ip 共享一个在途槽和间隔，全站点仍共用全局窗口与内存。429 冷却站点组全部出口，不轮换绕过；设备退休等待全部站点请求退出。连接隔离、切换及重试时限以现行共享下载器契约执行。
 

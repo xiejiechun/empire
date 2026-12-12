@@ -10,6 +10,7 @@ from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_cost import measured_run
 from empire.core.time import CHINA
 from empire.features.ths_capital.contract import DATASET, JOB, PROJECT, TABLES, digest
+from empire.features.ths_capital.source import page_url
 from empire.features.ths_capital.transport import SCHEMA, pack
 from empire.plugins.collection.unit_prefetch import DeferredResponse, prefetch_units
 from empire.plugins.collectors.support import (
@@ -47,7 +48,7 @@ class CapitalPageCollector:
         await wait_for_capacity(self.ingest, self.stats)
         if self.session is None:
             self.session = ThsSession()
-        url = f"https://basic.10jqka.com.cn/{stock['code']}/capital.html"
+        url = page_url(stock['code'])
         observed = datetime.now(UTC)
         response = await self.http.request('GET', url, headers=self.session.headers(url),
             allowed_domains=('10jqka.com.cn',), project_id=PROJECT, policy=self.http.response_policy('generic'),
@@ -70,7 +71,8 @@ class CapitalPageCollector:
                     pending.close()
         pending = DeferredResponse(response, consume)
         try:
-            result = await self.catalog.compute_source('ths.capital', response.content, stock,
+            subject = dict(stock, response_url=str(response.url))
+            result = await self.catalog.compute_source('ths.capital', response.content, subject,
                 observed.astimezone(CHINA).date(), reservation=reservation)
             pending.retain(result)
         except (ValueError, TypeError, KeyError, UnicodeError) as exc:

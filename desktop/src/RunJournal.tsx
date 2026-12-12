@@ -4,6 +4,11 @@ import { Data, label, time, useQuery } from "./api";
 import { Details, QueryNotice, Status } from "./shared";
 import { progressPercent } from "./progress";
 import Events from "./Events";
+const batchEndLabels: Record<string, string> = {
+  available: "本次就绪单元已处理", single_unit: "须单独处理", dataset_or_source: "数据集或来源不同",
+  identity_conflict: "业务身份冲突", unit_limit: "单元数上限", byte_limit: "字节上限", row_limit: "行数上限",
+};
+
 export default function RunJournal({ job }: { job: Data }) {
   const history = useQuery("records.list", { kind: "collection", project: job.id, offset: 0, limit: 100 }, 5000);
   const [round, setRound] = useState("current");
@@ -37,6 +42,7 @@ export default function RunJournal({ job }: { job: Data }) {
           <div><Status value={status} /><h3>{progress.message || (current && (job.error || job.notice)) || (record ? (running ? "正在采集数据" : "本轮运行已结束") : "尚未运行")}</h3></div>
           <div className="run-percent"><strong>{percent == null ? "—" : `${percent}%`}</strong><span>{unit.includes("当前批") ? "当前批进度" : unit.includes("核验") ? "核验阶段进度" : "采集进度"}</span></div>
         </div>
+        {record?.network && <p className="muted">本轮请求：代理 {record.network.proxy_requests ?? 0} 次，直连 {record.network.direct_requests ?? 0} 次（含回退 {record.network.fallback_requests ?? 0} 次）</p>}
         <Progress percent={percent ?? 0} showInfo={false} status={status === "error" || status === "failed" ? "exception" : running ? "active" : "normal"} />
         <div className="run-progress-caption"><span>{percent == null ? (progress.total_units === 0 ? "本轮没有待处理单元" : "总量尚未确认，暂不计算百分比") : `${done} / ${progress.total_units} ${unit}`}</span><span>{status === "awaiting_archive" ? "采集已入队 · 等待本轮归档确认" : running ? "进度随任务自动更新" : "按本轮实际结果展示"}</span></div>
         <div className="run-facts">
@@ -58,6 +64,10 @@ export default function RunJournal({ job }: { job: Data }) {
             {key:"missing",label:"缺少可信摘要",children:job.archive_metrics.missing},
             {key:"changed",label:"内容变化需核对",children:job.archive_metrics.changed},
             {key:"sql",label:"SQL 归档成功 / 尝试",children:`${job.archive_metrics.sql_successes} / ${job.archive_metrics.sql_attempts}`},
+            {key:"batchSizes",label:"已提交事务大小",children:Object.entries(job.archive_metrics.sql_batch_sizes || {})
+              .map(([size, count]) => `${size} 单元 × ${count} 次`).join("；") || "暂无提交"},
+            {key:"batchEnds",label:"增量分批原因",children:Object.entries(job.archive_metrics.batch_end_reasons || {})
+              .map(([reason, count]) => `${batchEndLabels[reason] || reason} ${count} 次`).join("；") || "暂无分批"},
             {key:"written",label:"业务写入行数",children:job.archive_metrics.written},
           ]} />
           <p className="muted">仅统计进入内容核验的归档批次，不含采集规划查询、状态 SQL 或整批快速确认；写入行数不是磁盘写入次数。</p>

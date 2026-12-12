@@ -22,27 +22,33 @@ export default function Plan({
   onClose: () => void;
   drafts: Record<string, Data>;
 }) {
+  const savedValues = { ...job.policy, daily_time: job.policy.daily_time.split(",") };
   const [form] = Form.useForm(),
     [busy, setBusy] = useState(false);
   const version = useRef(0),
-    base = useRef(job.policy);
+    base = useRef<Data>(savedValues);
   const { message } = App.useApp();
+  const preferProxy = Form.useWatch("use_proxy", form);
   const mode = Form.useWatch("mode", form);
   const [dirty, setDirty] = useState(!!drafts[job.id]);
   useEffect(() => {
-    form.setFieldsValue(drafts[job.id] || job.policy);
+    form.setFieldsValue(drafts[job.id] || savedValues);
   }, [job.id]);
   const save = async () => {
     try {
       const values = await form.validateFields();
+      const times = [...new Set<string>(values.daily_time.filter(Boolean))].sort();
+      if (!times.length) times.push(...base.current.daily_time);
+      const saved = { ...values, daily_time: times };
       const rev = version.current;
       setBusy(true);
       const result = await command("collection.policy.save", {
         ident: job.id,
-        policy: values,
+        policy: { ...values, daily_time: times.join(",") },
       });
-      base.current = values;
+      base.current = saved;
       if (version.current === rev) {
+        form.setFieldValue("daily_time", times);
         delete drafts[job.id];
         setDirty(false);
       }
@@ -134,14 +140,25 @@ export default function Plan({
             changeOnWheel={false}
           />
         </Form.Item>
-        <Form.Item
-          name="daily_time"
-          label="每天执行时间 · 北京时间"
-          hidden={mode !== "daily"}
-          rules={[{ required: true }]}
-        >
-          <Input type="time" />
-        </Form.Item>
+        <div hidden={mode !== "daily"}>
+          <Form.Item label="每天执行时间 · 北京时间" extra="到点时该任务仍在采集，会跳过该时间点。">
+            <Form.List name="daily_time">
+              {(fields, { add, remove }) => (
+                <Space orientation="vertical">
+                  {fields.map(({ key, name }) => (
+                    <Space key={key} align="start">
+                      <Form.Item name={name} rules={[{ required: mode === "daily", message: "请选择时间" }]} style={{ margin: 0 }}>
+                        <Input type="time" aria-label={`执行时间 ${name + 1}`} />
+                      </Form.Item>
+                      <Button disabled={fields.length === 1} onClick={() => remove(name)}>删除</Button>
+                    </Space>
+                  ))}
+                  <Button onClick={() => add("")}>添加时间点</Button>
+                </Space>
+              )}
+            </Form.List>
+          </Form.Item>
+        </div>
         <Form.Item
           name="request_retries"
           label="请求失败重试次数"
@@ -159,9 +176,10 @@ export default function Plan({
         <Form.Item
           name="proxy_fallback"
           label="代理不可用时允许回退直连"
+          tooltip="代理目录为空或可选代理全部连接失败时使用本机宽带。代理繁忙或等待限速时继续等待。"
           valuePropName="checked"
         >
-          <Switch />
+          <Switch disabled={!preferProxy} />
         </Form.Item>
       </Form>
     </Drawer>

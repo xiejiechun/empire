@@ -35,6 +35,7 @@ function monthRows(month) {
   for (let day = new Date(start); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
     const date = day.toISOString().slice(0,10), isTrade = day.getUTCDay() > 0 && day.getUTCDay() < 6, future = date > today;
     const values = Object.fromEntries(Object.entries(trade.values).map(([k,v])=>[k, isTrade && !future ? v : null]));
+    if (date === '2024-01-31' && month === '2024-01') values.amount = '200000000';
     values.fx_USDCNH = future || date === '2024-02-04' ? null : '7.1234567891';
     values.market_amount = isTrade && !future ? '1485000000000.12345678' : null;
     const sources = date === today ? {fx_USDCNH: {source:'redis', latest:'7.1234567891', mode:'value', days:5,

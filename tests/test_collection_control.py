@@ -145,6 +145,39 @@ async def setup(redis=None, mysql=None):
     return control, collector, redis, http
 
 
+async def test_daily_slots_skip_running_round_and_resume_at_next_slot(monkeypatch):
+    def stamp(hour, minute, day=8):
+        return datetime(2026, 12, day, hour, minute, tzinfo=CHINA).timestamp()
+
+    now = stamp(17, 59)
+    monkeypatch.setattr("empire.plugins.collection.control.time.time", lambda: now)
+    control, collector, _, http = await setup()
+    try:
+        await control.configure("stocks", {**POLICY, "mode": "daily",
+                                "daily_time": "18:45,18:00,18:30,18:30"})
+        job = control.state["jobs"]["stocks"]
+        assert job["policy"]["daily_time"] == "18:00,18:30,18:45"
+        assert job["next_due"] == stamp(18, 0)
+        now = stamp(18, 0)
+        await asyncio.sleep(1.1)
+        run_id = job["active"]["run_id"]
+        now = stamp(18, 30)
+        await asyncio.sleep(1.1)
+        assert job["active"]["run_id"] == run_id
+        assert len(collector.calls) == 1
+        now = stamp(18, 32)
+        collector.gate.set()
+        await control.tasks["stocks"]
+        assert job["next_due"] == stamp(18, 45)
+        now = stamp(18, 45)
+        await asyncio.sleep(1.1)
+        assert len(collector.calls) == 2
+        assert job["next_due"] == stamp(18, 0, day=9)
+    finally:
+        await control.stop()
+        await http.close()
+
+
 async def test_paused_history_keeps_only_display_progress():
     control, collector, _, _ = await setup()
     collector.health = lambda: dict(completed_units=120, total_units=573, pages=4754,

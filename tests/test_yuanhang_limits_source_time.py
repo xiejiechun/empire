@@ -68,7 +68,7 @@ def test_live_retry_is_limited_to_detected_earlier_epoch(body, expected):
 async def test_exhausted_page_diagnostic_keeps_time_context_and_body(pool):
     http, responses = client(page([timed_row('first_limit_up_time')]))
     with pytest.raises(SourceTimeDateError) as caught:
-        await fetch_pool(http, pool, '2026-07-15', project_id='test', retry_earlier_time=True)
+        await fetch_pool(http, pool, '2026-07-15', project_id='test', live_sample=True)
     error = caught.value
     assert error.source_metadata['pool_type'] == pool and error.source_metadata['page'] == 1
     assert error.source_diagnostic['raw_body'] == responses[0].content
@@ -107,12 +107,12 @@ async def test_fetch_recovery_or_exhaustion_uses_one_shared_budget(
     try:
         if recover:
             result = await fetch_pool(http, 'limit_up_pool', '2026-07-15', project_id='test',
-                                     max_retries=budget, retry_earlier_time=live)
+                                     max_retries=budget, live_sample=live)
             assert result['rows'] == [member(row(), '2026-07-15')]
         else:
             with pytest.raises(SourceTimeDateError):
                 await fetch_pool(http, 'limit_up_pool', '2026-07-15', project_id='test',
-                                 max_retries=budget, retry_earlier_time=live)
+                                 max_retries=budget, live_sample=live)
         assert len(responses) == attempts and delays == [min(30, 2 ** i) for i in range(attempts - 1)]
         assert all(response.is_closed for response in responses)
         assert service.buffer_budget.used == 0
@@ -125,7 +125,7 @@ async def test_live_failure_reaches_recording_without_snapshot_or_checkpoint_cha
     from tests.test_yuanhang_limits_collector import setup_collector
 
     c, state, events, _ = setup_collector(['2026-07-15'])
-    c.intraday = True
+    c.live = True
     http, responses = client(page([timed_row('first_limit_up_time')]))
     c.http.request = http.request
     c.fetch = LimitCollector.fetch.__get__(c)
@@ -150,3 +150,23 @@ async def test_cross_page_failure_retains_failing_page_diagnostic():
     assert caught.value.source_metadata['page'] == 2
     assert caught.value.source_diagnostic['raw_body'] == responses[1].content
     assert all(response.close.call_count == 1 for response in responses)
+
+
+@pytest.mark.parametrize('recover', [True, False])
+async def test_live_total_change_restarts_whole_pool_only_once(recover):
+    first = [row(f'{i:06}') for i in range(1, 101)]
+    second = [row(f'{i:06}') for i in range(101, 201)]
+    tail = [row('000201'), row('000202')]
+    http, responses = client(page(first, 101), page(tail, 102, 2),
+                             page(second, 102), page(tail if recover else tail[:1], 102 if recover else 101, 2))
+    fetch = fetch_pool(http, 'sprint_limit_up', '2026-07-15', project_id='test', live_sample=True)
+    if recover:
+        unit = await fetch
+        assert unit['rows'] == [member(r, '2026-07-15') for r in second + tail]
+        assert unit['requests'] == 4 and unit['response_bytes'] == sum(len(r.content) for r in responses)
+    else:
+        with pytest.raises(ValueError, match='跨页总量') as caught:
+            await fetch
+        assert caught.value.source_metadata['restarted'] is True
+    assert [call.args[1].split('page=')[-1] for call in http.request.call_args_list] == ['1', '2', '1', '2']
+    assert all(r.close.call_count == 1 for r in responses)

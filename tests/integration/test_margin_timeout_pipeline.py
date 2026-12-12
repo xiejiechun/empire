@@ -53,7 +53,11 @@ async def test_timeout_recovery_roundtrip_and_exhaustion_preserve_sql(pipeline, 
             sequence[:] = ["timeout"] * 3
             with pytest.raises(ValueError, match="-1009.*cache语句执行超时"):
                 await collect(c)
-            assert await c.ingest.checkpoint(JOB) == state
+            frozen = await c.ingest.checkpoint(JOB)
+            assert frozen["revision"] == state["revision"] + 1
+            assert frozen["cursor"]["phase"] == "fetch" and frozen["cursor"]["frozen_scope"]
+            assert frozen["cursor"]["index"] == frozen["cursor"]["pages"] == 0
+            assert frozen["scope_codes"] == ["688256.SH"]
             assert await q.history("688256.SH") == expected
             assert not dml and await store.client.xlen(store.stream) == 0
             sequence[:] = ["timeout", "valid"]

@@ -109,7 +109,8 @@ async def test_metrics_distinguish_equal_stale_missing_changed_and_sql():
     ]
     await w._archive_data(object(), {"row_count": 4})
     actual = w.metrics.snapshot("audit")
-    assert {k: v for k, v in actual.items() if k not in {"since", "timings"}} == dict(
+    assert actual["sql_batch_sizes"] == {1: 1}
+    assert {k: v for k, v in actual.items() if k not in {"since", "timings", "sql_batch_sizes", "batch_end_reasons"}} == dict(
         checked=4,
         equal=1,
         stale=1,

@@ -12,27 +12,38 @@ class ArchiveConfirmationPlugin:
     )
 
     def __init__(self, handlers=None):
+        self.context = None
         self.handlers = dict(handlers or {})
         if not all(callable(handler) for handler in self.handlers.values()):
             raise ValueError('归档确认处理器必须可调用')
         self.mysql = self.redis = None
 
     async def start(self, context):
+        self.context = context
         self.mysql = context.get("mysql.store")
         self.redis = context.get("redis.store")
         return {"archive.confirmation": self}
+
+    def _state(self):
+        archive = self.context.optional("archive.worker") if self.context else None
+        return CollectionState(self.mysql, self.redis.prefix, archive)
 
     async def stock_status(self, source, job_key, project_id, snapshot_id):
         handler = self.handlers.get('stocks.snapshot')
         if handler is None:
             raise RuntimeError('股票归档确认处理器未通过业务贡献注入')
-        return await handler(self.mysql, self.redis, source, job_key, project_id, snapshot_id)
+        value = await handler(self.mysql, self.redis, source, job_key, project_id, snapshot_id)
+        if value and value.get("status") == "complete":
+            if await self._state().pending_batch(self.redis, source, job_key, snapshot_id):
+                return None
+        return value
 
     async def page_status(self, source, job_key, project_id, batch_id, page):
-        return await CollectionState(self.mysql, self.redis.prefix).page_status(
+        return await self._state().page_status(
             self.redis, source, job_key, project_id, batch_id, page)
 
     async def stop(self):
+        self.context = None
         self.mysql = self.redis = None
 
     def health(self):

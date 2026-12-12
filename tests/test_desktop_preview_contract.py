@@ -31,10 +31,12 @@ def test_every_installed_project_has_business_presentation_and_resolvable_naviga
             if spec["hidden"]:
                 assert spec["parent"] in specs
                 assert all(f["required"] for f in spec["filter_specs"])
-    assert len(projects) == 63
+    assert len(projects) == 79
+    assert catalog("pbc-buyout-tenders")[0]["identity"] == ["notice_id", "term_months"]
+    assert {"ths-repo-live", "ths-repo-daily", "ths-us-ai-live", "ths-us-ai-daily"} <= projects.keys()
     assert {"sse-etf-shares", "szse-etf-shares", "ttjj-etf-nav", "ttjj-etf-adjustments"} <= projects.keys()
     assert {"ths-yuanhang-etfs", "ths-yuanhang-etf-prices", "ths-yuanhang-etf-latest"} <= projects.keys()
-    assert {'ths-fx-live', 'ths-fx-daily'} <= projects.keys()
+    assert {'ths-fx-live', 'ths-fx-daily', 'ths-commodity-live', 'ths-commodity-daily', 'ths-world-index-live', 'ths-world-index-daily'} <= projects.keys()
     assert "eastmoney-graymarket" in projects
     assert "tdx-industry-margin" in projects
     assert {"statement", "calendar", "hotlist", "holdings", "pool", "rules", "news"} <= renderers

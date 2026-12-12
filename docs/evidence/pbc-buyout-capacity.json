@@ -1,0 +1,20 @@
+{
+  "bindings": {
+    "src/empire/features/pbc_buyout/dataset.py": "b8b31db75ab88befb99368f428a99384e9d84a2dfd3a30e866adeff4961cc31e",
+    "src/empire/features/pbc_buyout/query.py": "cf0353bfa138c1da9477012a4df2fc18fff0e8d8e510129b53638b30c682a537",
+    "src/empire/features/pbc_buyout/source.py": "794f08757ae09f7553a0abc8455211f776c3451e2f3f7b254935bd996883634d"
+  },
+  "ddl_scopes": {
+    "pbc_buyout_tender": "3ab86db04477ab03e72a30d7859b3d35d87a192dfc099985e5f6d9a94fe3aff6"
+  },
+  "measurements": {
+    "query_ms": 0.7,
+    "row_repr_bytes": 311
+  },
+  "limits": {
+    "query_ms": 500,
+    "row_repr_bytes": 2048
+  },
+  "conditions": "本机生产库只读，按拟操作日返回当前全部36笔；不含连接耗时。",
+  "reviewed_tradeoffs": "索引支持拟操作日和名义到期日，当前规模很小；本次未测长期增长。"
+}

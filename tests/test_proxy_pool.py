@@ -7,18 +7,19 @@ import httpx
 import pytest
 
 from empire.plugins.infra.http import COOLDOWN_LUA, HttpService
-from empire.plugins.infra.proxy_pool import CANDIDATE, DIRECTORY, ProxyPool, parse_endpoint
+from empire.plugins.infra.proxy_endpoint import parse_endpoint
+from empire.plugins.infra.proxy_pool import CANDIDATE, DIRECTORY, ProxyPool
 from empire.plugins.infra.routing import PROXY_FALLBACK, ROUTE_PERMIT, USE_PROXY
 
 
-def directory_entry(code, proxy, exit_ip="203.0.113.1"):
-    return json.dumps({"code": code, "proxy": proxy, "exit_ip": exit_ip})
+def directory_entry(code, source, exit_ip="203.0.113.1", port=18888, protocols=("http", "socks5")):
+    return json.dumps({"code": code, "centerId": "center-01", "collector": {"host": source, "port": port, "protocols": protocols}, "exitIp": exit_ip})
 
 
 class Directory:
     def __init__(self):
-        self.mapping = {"node001": directory_entry("node001", "socks5h://user:secret@localhost:31001"),
-                        "node002": directory_entry("node002", "socks5h://user:secret@localhost:31002", "203.0.113.2")}
+        self.mapping = {"node001": directory_entry("node001", "proxy31001.test"),
+                        "node002": directory_entry("node002", "proxy31002.test", "203.0.113.2")}
         self.expires = {raw: time.monotonic() + 180 for raw in self.mapping.values()}
         self.next, self.cooldowns, self.permits = {}, {}, []
         self.broken = False
@@ -59,59 +60,66 @@ class Directory:
         return 0
 
 
-def test_literal_directory_credentials_are_encoded_once_without_leaking_repr():
-    raw = directory_entry("node001", "socks5h://u@x:p@ss%2F/密@localhost:31001")
-    endpoint = parse_endpoint("node001", raw, 180)
-    assert endpoint.url == "socks5h://u%40x:p%40ss%2F%2F%E5%AF%86@localhost:31001"
-    assert "p@ss" not in repr(endpoint) and "socks5h" not in repr(endpoint)
+def test_signed_directory_metadata_and_public_vector():
+    from empire.plugins.infra.router_auth import password
+    key = bytes(range(32))
+    assert password(key, "center-01", "node059", 1760000040000) == (
+        "7144e830a17acbc6f46de12cdc9734b397353690d91df0fcd1b1e4e75a1ddeb4")
+    assert password(key, "center-01", "node059", 179999) != password(key, "center-01", "node059", 180000)
+    endpoint = parse_endpoint("node001", directory_entry("node001", "2001:db8::1"), 180)
+    assert endpoint.url == "http://[2001:db8::1]:18888"
+    assert endpoint.alternate.url == "socks5h://[2001:db8::1]:18888"
+    assert endpoint.center == "center-01" and endpoint.egress_identity == "203.0.113.1"
 
 
-def test_json_raw_proxy_is_socks5h_with_literal_credentials():
-    raw = directory_entry("node001", "u@x:p@ss%2F/密@localhost:31001")
-    endpoint = parse_endpoint("node001", raw, 180)
-    assert endpoint.url == "socks5h://u%40x:p%40ss%252F%2F%E5%AF%86@localhost:31001"
-    assert endpoint.exit_ip == "203.0.113.1"
-    assert "p@ss" not in repr(endpoint)
+async def test_only_published_protocols_and_live_directory_changes():
+    directory = Directory()
+    old = directory_entry("node001", "new-host.test", port=19999, protocols=["http"])
+    withdrawn = json.dumps({"code": "node002", "source": "ignored.test", "centerId": "center-01"})
+    directory.mapping = {"node001": old, "node002": withdrawn}
+    directory.expires = dict.fromkeys(directory.mapping.values(), time.monotonic() + 60)
+    pool = ProxyPool(directory, client_factory=lambda _: httpx.AsyncClient())
+    try:
+        await pool.refresh()
+        assert set(pool.entries) == {"node001"}
+        assert (await pool.snapshot())["unavailable"] == [
+            {"code": "node002", "center": "center-01", "reason": "未发布采集入口"}]
+        first = pool.entries["node001"]
+        assert first.url == "http://new-host.test:19999" and first.alternate is None
+        updated = directory_entry("node001", "changed.test", port=24443, protocols=["https"])
+        directory.mapping["node001"] = updated
+        directory.expires[updated] = time.monotonic() + 60
+        assert not await pool._validate_candidate(first)
+        current = pool.entries["node001"]
+        assert current.url == "https://changed.test:24443" and current.alternate is None
+        del directory.mapping["node001"]
+        assert not await pool._validate_candidate(current)
+        assert not pool.entries
+    finally:
+        await pool.close()
 
 
-@pytest.mark.parametrize(("raw", "scheme", "protocol"), [
-    ("http://client:secret@localhost:21001", "http://", "HTTP"),
-    ("https://client:secret@localhost:21001", "https://", "HTTPS"),
-    ("socks5://client:secret@localhost:31001", "socks5://", "SOCKS5"),
-    ("socks5h://client:secret@localhost:31001", "socks5h://", "SOCKS5"),
-])
-def test_complete_proxy_urls_keep_declared_protocol(raw, scheme, protocol):
-    endpoint = parse_endpoint("node001", directory_entry("node001", raw), 180)
-    assert endpoint.url.startswith(scheme)
-    assert endpoint.protocol == protocol
-    assert endpoint.proxy_address in {"localhost:21001", "localhost:31001"}
-    assert "secret" not in repr(endpoint)
+async def test_center_key_round_trip_rotation_and_failed_save():
+    from unittest.mock import AsyncMock
 
-
-def test_complete_proxy_url_does_not_double_encode_credentials():
-    endpoint = parse_endpoint("node001", directory_entry("node001", "http://u%40x:p%2Fword@localhost:21001"), 180)
-    assert endpoint.url == "http://u%40x:p%2Fword@localhost:21001"
-
-
-def test_ipv6_proxy_address_is_unambiguous_and_has_no_credentials():
-    endpoint = parse_endpoint("node001", directory_entry("node001", "socks5h://user:secret@[2001:db8::1]:31001"), 180)
-    assert endpoint.proxy_address == "[2001:db8::1]:31001"
-    assert "user" not in endpoint.proxy_address and "secret" not in endpoint.proxy_address
-
-
-def test_unknown_proxy_scheme_is_rejected_without_leaking_credentials():
-    with pytest.raises(ValueError) as caught:
-        parse_endpoint("node001", directory_entry("node001", "ftp://client:do-not-leak@localhost:21001"), 180)
-    assert "do-not-leak" not in str(caught.value)
-
-
-def test_json_directory_uses_declared_exit_ip_without_leaking_proxy():
-    raw = json.dumps({"code": "node001", "proxy": "http://user:secret@localhost:21001",
-                      "exit_ip": "223.73.162.16"})
-    endpoint = parse_endpoint("node001", raw, 180)
-    assert endpoint.exit_ip == "223.73.162.16" and endpoint.egress_identity == "223.73.162.16"
-    assert endpoint.protocol == "HTTP"
-    assert "secret" not in repr(endpoint)
+    from empire.plugins.infra.router_auth import CenterKeys
+    store = AsyncMock(namespace="empire:test")
+    store.namespace = "empire:test"
+    keys = CenterKeys(store)
+    original = bytes(range(32))
+    await keys.save("center-01", original.hex())
+    row = store.save.await_args.args[-1]
+    assert set(row) == {"protected"} and original.hex() not in str(row)
+    store.load.return_value = {"center-01": row}
+    restarted = CenterKeys(store)
+    await restarted.load()
+    assert restarted.keys["center-01"] == original
+    store.save.side_effect = OSError()
+    with pytest.raises(OSError):
+        await restarted.save("center-01", "ab" * 32)
+    assert restarted.keys["center-01"] == original
+    with pytest.raises(ValueError):
+        await restarted.save("center-01", "ab" * 31)
 
 
 @pytest.mark.parametrize("payload", [
@@ -126,10 +134,8 @@ def test_json_directory_rejects_inconsistent_metadata(payload):
 
 async def test_devices_sharing_exit_ip_share_one_concurrent_slot():
     directory = Directory()
-    first = json.dumps({"code": "node001", "proxy": "socks5h://u:p@localhost:31001",
-                        "exit_ip": "223.73.162.16"})
-    second = json.dumps({"code": "node002", "proxy": "socks5h://u:p@localhost:31002",
-                         "exit_ip": "223.73.162.16"})
+    first = directory_entry("node001", "first.test", "223.73.162.16")
+    second = directory_entry("node002", "second.test", "223.73.162.16")
     directory.mapping = {"node001": first, "node002": second}
     directory.expires = {first: time.monotonic() + 180, second: time.monotonic() + 180}
     pool = ProxyPool(directory, client_factory=lambda url: httpx.AsyncClient())
@@ -159,7 +165,7 @@ async def test_expiry_remove_rejoin_rotation_and_active_client_retirement():
         await pool.release(entry)
         await pool._reap()
         assert old_client.is_closed
-        raw = directory_entry(entry.code, "socks5h://new:rotated@localhost:31001", entry.exit_ip)
+        raw = directory_entry(entry.code, "rotated31001.test", entry.exit_ip)
         directory.mapping[entry.code] = raw
         directory.expires[raw] = time.monotonic() + 180
         await pool.refresh()
@@ -170,13 +176,14 @@ async def test_expiry_remove_rejoin_rotation_and_active_client_retirement():
         snapshot_data = await pool.snapshot()
         snapshot = json.dumps(snapshot_data)
         assert "secret" not in snapshot and "rotated" not in snapshot
-        assert all(device["proxy_address"].startswith("localhost:")
+        assert all(device["proxy_address"].endswith(":18888")
                    and "@" not in device["proxy_address"]
                    for device in snapshot_data["devices"])
         directory.broken = True
         await pool.refresh()
         assert not pool.entries and pool.error
-        assert await pool.acquire(fallback=True) is None
+        with pytest.raises(httpx.ProxyError, match="目录"):
+            await pool.acquire(fallback=True)
     finally:
         await pool.close()
 
@@ -291,5 +298,60 @@ async def test_empty_pool_strict_mode_waits_and_does_not_make_direct_request():
     finally:
         USE_PROXY.reset(token)
         PROXY_FALLBACK.reset(fallback)
+        await service.close()
+        await pool.close()
+
+@pytest.mark.parametrize("prefer,fallback,failed,expected", [
+    (False, True, False, "direct"), (True, False, False, "proxy"), (True, True, True, "direct"),
+])
+async def test_live_activity_tracks_transfer_and_clears_afterward(prefer, fallback, failed, expected):
+    from empire.plugins.infra.routing import ROUTE_ACTIVITY
+
+    active = {}
+    seen = []
+    async def respond(route, request):
+        seen.append((route, dict(active)))
+        if route == "proxy" and failed:
+            raise httpx.ConnectError("test")
+        return httpx.Response(200)
+
+    pool, service = setup(Directory(), lambda url, req: respond("proxy", req),
+                          direct=lambda req: respond("direct", req))
+    use, allow, token = USE_PROXY.set(prefer), PROXY_FALLBACK.set(fallback), ROUTE_ACTIVITY.set(active)
+    try:
+        (await get(service, max_retries=0)).close()
+        assert seen[-1][0] == expected
+        assert all(counts[route] == 1 for route, counts in seen)
+        assert not any(active.values())
+        if not prefer:
+            assert pool.candidate_checks == 0
+    finally:
+        ROUTE_ACTIVITY.reset(token)
+        PROXY_FALLBACK.reset(allow)
+        USE_PROXY.reset(use)
+        await service.close()
+        await pool.close()
+
+async def test_device_switches_to_its_second_url_before_direct():
+    directory = Directory()
+    raw = directory_entry("node001", "localhost")
+    directory.mapping = {"node001": raw}
+    directory.expires = {raw: time.monotonic() + 180}
+    protocols = []
+
+    def respond(url, request):
+        protocols.append(url.partition(":")[0])
+        if protocols[-1] == "http":
+            raise httpx.ConnectError("test")
+        return httpx.Response(200)
+
+    pool, service = setup(directory, respond)
+    use = USE_PROXY.set(True)
+    try:
+        (await get(service, max_retries=0)).close()
+        assert protocols == ["http", "socks5h"]
+        assert service.stats["sina"].get("direct_requests", 0) == 0
+    finally:
+        USE_PROXY.reset(use)
         await service.close()
         await pool.close()

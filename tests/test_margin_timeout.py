@@ -70,7 +70,7 @@ async def test_timeout_uses_shared_budget(code, sequence, budget, success, monke
     monkeypatch.setattr("empire.plugins.infra.http.retry_delay", lambda attempt: 0)
     read = None
     try:
-        read = await c.fetch((code, DATE))
+        read = await c.fetch(code)
         if success:
             value, _ = await read.consume()
             assert value == parse(valid_response(), DATE)
@@ -108,7 +108,7 @@ async def test_cancel_query_retry_releases_resources(monkeypatch):
                           transport=httpx.MockTransport(lambda request: httpx.Response(200, json=TIMEOUT)))
     c = MarginCollector()
     c.http, c.ingest = service, SimpleNamespace(ensure_capacity=AsyncMock())
-    task = asyncio.create_task(c.fetch((CODE, DATE)))
+    task = asyncio.create_task(c.fetch(CODE))
     try:
         await asyncio.wait_for(reached.wait(), 3)
         task.cancel()

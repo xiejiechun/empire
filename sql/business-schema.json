@@ -77,7 +77,18 @@
     "etf_nav_year": "ttjj",
     "etf_valuation_basis": "ttjj",
     "etf_share_adjustment_event": "ttjj",
-    "etf_share_event_year": "ttjj"
+    "etf_share_event_year": "ttjj",
+    "commodity_daily_price": "ths_yuanhang",
+    "commodity_price_year": "ths_yuanhang",
+    "world_index_daily_price": "ths_yuanhang",
+    "world_index_price_year": "ths_yuanhang",
+    "repo_daily_price": "ths_yuanhang",
+    "repo_price_year": "ths_yuanhang",
+    "pbc_buyout_tender": "pbc",
+    "fx678_calendar_event": "fx678",
+    "fx678_calendar_week": "fx678",
+    "us_ai_daily_price": "ths_yuanhang",
+    "us_ai_price_year": "ths_yuanhang"
   },
   "tables": [
     "capital_funding",
@@ -161,7 +172,18 @@
     "etf_nav_year",
     "etf_valuation_basis",
     "etf_share_adjustment_event",
-    "etf_share_event_year"
+    "etf_share_event_year",
+    "commodity_daily_price",
+    "commodity_price_year",
+    "world_index_daily_price",
+    "world_index_price_year",
+    "repo_daily_price",
+    "repo_price_year",
+    "pbc_buyout_tender",
+    "fx678_calendar_event",
+    "fx678_calendar_week",
+    "us_ai_daily_price",
+    "us_ai_price_year"
   ],
   "dataset_tables": {
     "ths.capital.security": "capital_funding",
@@ -225,7 +247,13 @@
     "yuanhang.etf.price.range": "yuanhang_etf_daily_price",
     "etf.share.day": "etf_daily_share",
     "etf.nav.range": "etf_daily_nav",
-    "etf.adjustment.range": "etf_valuation_basis"
+    "etf.adjustment.range": "etf_valuation_basis",
+    "yuanhang.commodity.daily": "commodity_daily_price",
+    "yuanhang.world_index.daily": "world_index_daily_price",
+    "yuanhang.repo_market.daily": "repo_daily_price",
+    "pbc.buyout_tender": "pbc_buyout_tender",
+    "fx678.calendar_week": "fx678_calendar_event",
+    "yuanhang.us_ai.daily": "us_ai_daily_price"
   },
   "dataset_table_groups": {
     "ths.capital.security": [
@@ -456,6 +484,29 @@
       "etf_valuation_basis",
       "etf_share_adjustment_event",
       "etf_share_event_year"
+    ],
+    "yuanhang.commodity.daily": [
+      "commodity_daily_price",
+      "commodity_price_year"
+    ],
+    "yuanhang.world_index.daily": [
+      "world_index_daily_price",
+      "world_index_price_year"
+    ],
+    "yuanhang.repo_market.daily": [
+      "repo_daily_price",
+      "repo_price_year"
+    ],
+    "pbc.buyout_tender": [
+      "pbc_buyout_tender"
+    ],
+    "fx678.calendar_week": [
+      "fx678_calendar_event",
+      "fx678_calendar_week"
+    ],
+    "yuanhang.us_ai.daily": [
+      "us_ai_daily_price",
+      "us_ai_price_year"
     ]
   },
   "primary_keys": {
@@ -757,6 +808,49 @@
     "etf_share_event_year": [
       "unified_code",
       "event_year"
+    ],
+    "commodity_daily_price": [
+      "unified_code",
+      "trade_date"
+    ],
+    "commodity_price_year": [
+      "unified_code",
+      "quote_year"
+    ],
+    "world_index_daily_price": [
+      "unified_code",
+      "trade_date"
+    ],
+    "world_index_price_year": [
+      "unified_code",
+      "quote_year"
+    ],
+    "repo_daily_price": [
+      "unified_code",
+      "trade_date"
+    ],
+    "repo_price_year": [
+      "unified_code",
+      "quote_year"
+    ],
+    "pbc_buyout_tender": [
+      "notice_id",
+      "term_months"
+    ],
+    "fx678_calendar_event": [
+      "week_start",
+      "row_no"
+    ],
+    "fx678_calendar_week": [
+      "week_start"
+    ],
+    "us_ai_daily_price": [
+      "unified_code",
+      "trade_date"
+    ],
+    "us_ai_price_year": [
+      "unified_code",
+      "quote_year"
     ]
   },
   "source_overrides": {
@@ -957,6 +1051,131 @@
       "row_count",
       "source_count",
       "unified_code",
+      "version_observed_at"
+    ],
+    "commodity_daily_price": [
+      "amount",
+      "close",
+      "high",
+      "low",
+      "open",
+      "trade_date",
+      "unified_code",
+      "volume"
+    ],
+    "commodity_price_year": [
+      "content_hash",
+      "first_date",
+      "key_hash",
+      "last_date",
+      "origin_date",
+      "quote_year",
+      "row_count",
+      "unified_code",
+      "verified_through",
+      "version_observed_at"
+    ],
+    "world_index_daily_price": [
+      "amount",
+      "close",
+      "high",
+      "low",
+      "open",
+      "trade_date",
+      "unified_code",
+      "volume"
+    ],
+    "world_index_price_year": [
+      "content_hash",
+      "first_date",
+      "key_hash",
+      "last_date",
+      "origin_date",
+      "quote_year",
+      "row_count",
+      "unified_code",
+      "verified_through",
+      "version_observed_at"
+    ],
+    "repo_daily_price": [
+      "amount",
+      "close",
+      "high",
+      "low",
+      "open",
+      "trade_date",
+      "unified_code",
+      "volume"
+    ],
+    "repo_price_year": [
+      "content_hash",
+      "first_date",
+      "key_hash",
+      "last_date",
+      "origin_date",
+      "quote_year",
+      "row_count",
+      "unified_code",
+      "verified_through",
+      "version_observed_at"
+    ],
+    "pbc_buyout_tender": [
+      "amount_yi",
+      "announced_due_on",
+      "nominal_due_on",
+      "notice_id",
+      "notice_url",
+      "operation_on",
+      "published_on",
+      "term_days",
+      "term_months",
+      "version_observed_at"
+    ],
+    "fx678_calendar_event": [
+      "week_start",
+      "row_no",
+      "row_hash",
+      "category",
+      "event_date",
+      "clock",
+      "region",
+      "title",
+      "period",
+      "unit",
+      "indicator_id",
+      "importance",
+      "previous",
+      "unrevised",
+      "forecast",
+      "actual",
+      "location"
+    ],
+    "fx678_calendar_week": [
+      "week_start",
+      "row_count",
+      "content_hash",
+      "version_observed_at"
+    ],
+    "us_ai_daily_price": [
+      "amount",
+      "close",
+      "high",
+      "low",
+      "open",
+      "trade_date",
+      "unified_code",
+      "volume"
+    ],
+    "us_ai_price_year": [
+      "content_hash",
+      "first_date",
+      "key_hash",
+      "last_date",
+      "origin_date",
+      "quote_year",
+      "row_count",
+      "unified_code",
+      "verified_through",
       "version_observed_at"
     ]
   },

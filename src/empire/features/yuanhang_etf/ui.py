@@ -14,6 +14,6 @@ class EtfUiPlugin(UiPlugin):
             management=NavigationTarget('collection', NavigationContext(task_id=project)))
             for i, (page, project, title, description, tables) in enumerate((
                 ('yuanhang_etfs', CATALOG_PROJECT, 'ETF目录', '原生完整目录、市场和名称', ('yuanhang_etf',)),
-                ('yuanhang_etf_prices', PRICE_PROJECT, 'ETF日K', '不复权日K与来源缺值', ('yuanhang_etf_daily_price', 'yuanhang_etf_price_year')),
-                ('yuanhang_etf_latest', LATEST_PROJECT, 'ETF最新行情', '仅Redis最新值；来源报价时间及净值日期未知', ()),
+                ('yuanhang_etf_prices', PRICE_PROJECT, 'ETF行情（日终）', '不复权日K与来源缺值', ('yuanhang_etf_daily_price', 'yuanhang_etf_price_year')),
+                ('yuanhang_etf_latest', LATEST_PROJECT, 'ETF行情（盘中）', '仅Redis最新值；来源报价时间及净值日期未知', ()),
             )))

@@ -7,7 +7,8 @@ from empire.contracts.download import ResponsePolicy
 from empire.contracts.native_stream import StreamTarget
 from empire.plugins.collection.unit_prefetch import BorrowedReservation
 from empire.plugins.infra.http import HttpService
-from empire.plugins.infra.proxy_pool import Endpoint, ProxyPool
+from empire.plugins.infra.proxy_endpoint import Endpoint
+from empire.plugins.infra.proxy_pool import ProxyPool
 from empire.plugins.infra.routing import PROXY_FALLBACK, ROUTE_COUNTS, USE_PROXY
 
 
@@ -174,12 +175,13 @@ async def test_socks_route_uses_remote_destination_and_shared_lease():
             await writer.wait_closed()
 
     server = await asyncio.start_server(proxy, '127.0.0.1', 0)
-    entry = Endpoint('test-device', f'socks5h://u%40name:p%25word@127.0.0.1:{server.sockets[0].getsockname()[1]}',
+    entry = Endpoint('test-device', f'socks5h://127.0.0.1:{server.sockets[0].getsockname()[1]}',
                      'v1', float('inf'), exit_ip='192.0.2.1')
 
     class Pool:
         closed = False
         open_tunnel = ProxyPool.open_tunnel
+        _credentials = staticmethod(lambda entry: (b"u%40name", b"p%25word"))
 
         def healthy_count(self):
             return 1

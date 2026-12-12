@@ -14,4 +14,12 @@ class ReviewUi(UiPlugin):
             cache_policy='lru', database_tables=('trade_calendar', 'yuanhang_limit_pool',
                 'yuanhang_limit_member', 'theme_daily', 'yuanhang_index_daily_price',
                 'yuanhang_daily_price', 'graymarket_day', 'graymarket_daily',
-                'industry', 'industry_member', 'collection_state')),)
+                'industry', 'industry_member', 'collection_state')),
+            PageContribution('stock_screen', '条件选股', '选股', 63,
+                '按公式组合筛选归档个股，保存方案并核对后续表现',
+                top_level=True, category='选股', source='同花顺远航',
+                cache_policy='lru', database_tables=('yuanhang_daily_price', 'stock', 'trade_calendar')),
+            PageContribution('factor_management', '因子管理', '选股', 64,
+                '按观察问题查找股票、只读查看算法、比较历史表现与保存研究判断',
+                top_level=True, category='选股', source='同花顺远航',
+                cache_policy='lru', database_tables=('yuanhang_daily_price', 'stock', 'trade_calendar')))

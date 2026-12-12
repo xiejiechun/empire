@@ -36,13 +36,23 @@ def test_maintenance_inventory_and_child_table_keep_distinct_meaning():
     assert schema.dataset_tables('suspensions.period') == ('suspension_event', 'suspension_source_date')
     assert schema.PRIMARY_KEYS['suspension_source_date'] == [
         'source_date', 'unified_code', 'suspended_at', 'resume_key', 'record_key']
-    assert schema.TABLES[-7:-3] == ('etf_daily_share', 'etf_share_day', 'etf_daily_nav', 'etf_nav_year')
-    assert schema.TABLES[-3:] == ('etf_valuation_basis', 'etf_share_adjustment_event', 'etf_share_event_year')
-    assert schema.dataset_tables('etf.adjustment.range') == schema.TABLES[-3:]
+    assert schema.TABLES[-2:] == schema.dataset_tables('yuanhang.us_ai.daily') == ('us_ai_daily_price', 'us_ai_price_year')
+    previous_tables = schema.TABLES[:-2]
+    assert previous_tables[-2:] == schema.dataset_tables('fx678.calendar_week') == ('fx678_calendar_event', 'fx678_calendar_week')
+    assert previous_tables[-3:-2] == schema.dataset_tables('pbc.buyout_tender') == ('pbc_buyout_tender',)
+    earlier = previous_tables[:-3]
+    assert earlier[-6:-2] == ('commodity_daily_price', 'commodity_price_year', 'world_index_daily_price', 'world_index_price_year')
+    assert schema.dataset_tables('yuanhang.commodity.daily') == earlier[-6:-4]
+    assert schema.dataset_tables('yuanhang.world_index.daily') == earlier[-4:-2]
+    assert schema.dataset_tables('yuanhang.repo_market.daily') == earlier[-2:]
+    prior_tables = earlier[:-6]
+    assert prior_tables[-7:-3] == ('etf_daily_share', 'etf_share_day', 'etf_daily_nav', 'etf_nav_year')
+    assert prior_tables[-3:] == ('etf_valuation_basis', 'etf_share_adjustment_event', 'etf_share_event_year')
+    assert schema.dataset_tables('etf.adjustment.range') == prior_tables[-3:]
     assert schema.dataset_tables('etf.share.day') == ('etf_daily_share', 'etf_share_day')
     assert schema.dataset_tables('etf.nav.range') == ('etf_daily_nav', 'etf_nav_year')
-    assert schema.TABLES[-10:-7] == ('yuanhang_etf', 'yuanhang_etf_daily_price', 'yuanhang_etf_price_year')
-    current = schema.TABLES[:-10]
+    assert prior_tables[-10:-7] == ('yuanhang_etf', 'yuanhang_etf_daily_price', 'yuanhang_etf_price_year')
+    current = prior_tables[:-10]
     previous = current[:-7]
     assert previous[-27:-24] == ('finance_news', 'collection_state', 'app_setting')
     assert previous[-24:-19] == ('theme_daily', 'theme_detail', 'theme_category', 'theme_stock', 'theme_stock_reason')
@@ -183,7 +193,7 @@ def test_design_gate_uses_explicit_root_and_keeps_full_physical_table_set(tmp_pa
     value = metadata()
     write_metadata(tmp_path, value)
     shapes = json.loads((ROOT / 'sql/schema-contract.json').read_text(encoding='utf-8'))['tables']
-    assert len(shapes) == 83 and len(value['tables']) == 82
+    assert len(shapes) == 94 and len(value['tables']) == 93
     assert verify_ownership(tmp_path, shapes, value['dataset_table_groups']) == value
 
 

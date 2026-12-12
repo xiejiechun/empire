@@ -1,4 +1,6 @@
 """SQL is confined to the daily task and explicit daily browsing."""
+from datetime import date, timedelta
+
 from sqlalchemy import text
 
 from empire.contracts.plugin import PluginManifest
@@ -37,6 +39,12 @@ class FxDailyQuery:
                     code = row['unified_code'].removesuffix('.FX')
                     symbol(code)
                     result[code][str(row['quote_year'])] = dict(row, last_date=row['last_date'].isoformat(), dates=[])
+                for annual in result.values():
+                    if annual:
+                        latest = max(head['last_date'] for head in annual.values())
+                        start = (date.fromisoformat(latest) - timedelta(days=29)).isoformat()
+                        for head in annual.values():
+                            head['dates_from'] = start
                 dates = conn.execute(text('SELECT p.unified_code,p.trade_date FROM fx_daily_price p '
                     'JOIN (SELECT unified_code,MAX(last_date) AS latest FROM fx_price_year GROUP BY unified_code) h '
                     'ON h.unified_code=p.unified_code WHERE p.trade_date>=DATE_SUB(h.latest,INTERVAL 29 DAY) '

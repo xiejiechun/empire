@@ -1,0 +1,65 @@
+{
+  "checked_at": "2026-12-03T12:48:51.418089+00:00",
+  "run_id": "146f22a427d343458cd416825ed6632a",
+  "passed": true,
+  "cleanup": {
+    "shutdown": true,
+    "sql": true,
+    "redis": true,
+    "sql_lock": true,
+    "connections": true,
+    "instance_lock": true
+  },
+  "measurements": {
+    "page_p95_ms": 81.56660001259297,
+    "detail_p95_ms": 58.86439999449067,
+    "range_p95_ms": 73.81099998019636,
+    "coverage_p95_ms": 358.2790999789722,
+    "import_seconds": 52.76326570002129,
+    "audit_seconds": 2.4343817999761086,
+    "allocated_bytes": 126746624,
+    "state_bytes": 3647250
+  },
+  "limits": {
+    "page_p95_ms": 100,
+    "detail_p95_ms": 100,
+    "range_p95_ms": 100,
+    "coverage_p95_ms": 500,
+    "import_seconds": 60,
+    "audit_seconds": 5,
+    "allocated_bytes": 1610612736,
+    "state_bytes": 8388608
+  },
+  "conditions": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "mysql": "8.4.9",
+    "rows": 15000,
+    "state_units": 15000,
+    "formal_queries": true,
+    "audited": 15000,
+    "cache": "unforced first; subsequent hot repetitions",
+    "synthetic": true,
+    "incomplete_units": 750,
+    "unavailable_units": 750,
+    "history_sizes_bytes": [
+      2049,
+      105078,
+      262144
+    ],
+    "maximum_history_bytes": 262144
+  },
+  "bindings": {
+    "src/empire/features/listings/contract.py": "16138fc66c730a771d46f981b0128ea44fd2648aa227b9710282c281edb1703f",
+    "src/empire/features/listings/dataset.py": "c6cd69120db1ffcf4da63706424774a0f2cbe2b9dc1f27cf8e606a22ee7137d6",
+    "src/empire/features/listings/query.py": "86c6656c0a271d3b550a796ad8ce1278bd3d9946801055e1f59a4a4ec713282a",
+    "scripts/measure_listings.py": "e777c7e1228232d7d24fbe993b891252f73ac9f485d4d0c5d2a27505822c5c71",
+    "scripts/source_test_storage.py": "5f044e771c539da9021ba0316cbbadba822c867a1c4fd8d5b2e362ef60699c8d",
+    "scripts/source_verification.py": "256755e5d92c23373de0ebb117ab1c7d0d56d48b0e5f92cb3c32d4a1aa8c3663",
+    "sql/business-schema.json": "c934fe400d89f7ecc6c1939556d9d09c107735c33d3f2e00c606a163da229039",
+    "src/empire/contracts/business_schema.py": "7004f3ad6f6c6184a88b3f510db382da876e9b3ba17ad2d50117a77bb28c47cc"
+  },
+  "ddl_scopes": {
+    "stock_listing": "e15abb1412885c165061d610da69fd86abd49f60b7130a975f0ebf0481ac9d93"
+  },
+  "reviewed_tradeoffs": "一证券一行；列表/补缺不读历史沿革；详细审计有界200行页读正文，来源范围只限当前池和已存记录。容量按真实正文尺寸放大，不代表全市场实采。正式列表和详情读取统一状态以提示来源缺值；15000单元约3.5MiB，实测63至77ms超过原50ms目标，接受100ms预算以保留单一状态路径和准确质量提示，不另建状态表或持久缓存。"
+}

@@ -124,7 +124,7 @@ async def test_raw_null_rotates_archives_replays_and_exhaustion_retains_data(nat
     replies, exhausted = [], False
     async def respond(endpoint, exchange, **kwargs):
         missing = exhausted or not replies
-        body = partial_packet(CODE) if partial and missing else packet(CODE, missing=missing)
+        body = partial_packet(CODE) if partial and missing else packet(CODE, missing=missing, circulating=0.)
         response = SimpleNamespace(content=body, close=Mock(), reserve_decoded=Mock())
         replies.append((kwargs['proxy_code'], kwargs['fresh_connection'], response))
         return response
@@ -132,6 +132,7 @@ async def test_raw_null_rotates_archives_replays_and_exhaustion_retains_data(nat
     assert (await c.execute())['phase'] == 'complete'
     assert [(node, fresh) for node, fresh, _ in replies] == [('node001', False), ('node002', True)]
     total = await query.capital_as_of(CODE, 'total', '2016-11-01')
+    assert (await query.capital_as_of(CODE, 'circulating', '2016-11-01'))['shares'] == 0
     assert str(total['shares']) == '70120000.0000000000'
     assert await store.client.xlen(store.stream) == 0
     assert all(response.close.call_count == 1 for _, _, response in replies)

@@ -29,16 +29,22 @@ from empire.plugins.collectors.support import (
 
 
 class LimitCollector:
-    def __init__(self, pool, *, intraday=False, scope='all'):
+    def __init__(self, pool, *, maintenance=False, live=False, scope='all'):
         self.pool = pool
-        self.intraday = intraday
+        self.maintenance, self.live = maintenance, live
         if scope not in ('all', 'recent', 'backfill', 'today') or scope == 'today' and pool == 'reason':
             raise ValueError('涨停分析任务范围无效')
         self.scope = scope
         self.project_id, self.job_key, self.dataset = project(pool), job(pool), dataset(pool)
         self.capability = 'collector.yuanhang_limits_' + pool
+        if live:
+            self.project_id += '-live'
+            self.job_key = self.project_id + '-v1'
+            self.capability += '_live'
         self.manifest = PluginManifest(self.capability, '远航涨停分析 ' + pool,
-            requires=('http.fetch', 'ingest.publish', 'archive.confirmation', 'collection.records', 'yuanhang.limits.query'),
+            requires=('http.fetch', 'ingest.publish', 'collection.records', 'yuanhang.limits.query',
+                      *(('redis.store',) if live or maintenance else ()),
+                      *(() if live else ('archive.confirmation',))),
             provides=(self.capability,))
         self.stats = dict(status='stopped', collected=0, requests=0, response_bytes=0,
                           record_name='条成员', unit_name='个单元')
@@ -47,14 +53,17 @@ class LimitCollector:
     async def start(self, context):
         self.http, self.ingest = context.get('http.fetch'), context.get('ingest.publish')
         self.query, self.records = context.get('yuanhang.limits.query'), context.get('collection.records')
-        self.confirmation = context.get('archive.confirmation')
-        if self.intraday:
+        if not self.live:
+            self.confirmation = context.get('archive.confirmation')
+        if self.live or self.maintenance:
             from empire.features.yuanhang_limits.intraday import live_store
             self.live_store = live_store(context)
         self.stats['status'] = 'idle'
         return {self.capability: self}
 
     async def checkpoint_revision(self):
+        if self.live:
+            return 0
         return (await self.ingest.checkpoint(self.job_key))['revision']
 
     async def fetch(self, key, *, reservation=None):
@@ -68,7 +77,7 @@ class LimitCollector:
             result = await fetch_pool(self.http, self.pool, key, project_id=self.project_id,
                 max_retries=self.request_retries, reservation=reservation,
                 identity_resolver=getattr(self.query, 'resolve_identities', None),
-                retry_earlier_time=self.stats.get('storage') == 'redis_only')
+                live_sample=self.stats.get('storage') == 'redis_only')
         self.stats['requests'] += result.pop('requests')
         self.stats['response_bytes'] += result.pop('response_bytes')
         wire = result.pop('wire_bytes')
@@ -125,7 +134,10 @@ class LimitCollector:
     async def _execute(self, *, fresh=False, baseline_revision=0, history_only=False, scope=None,
                        planned=None, calendar_cache=None):
         calendar_cache = {} if calendar_cache is None else calendar_cache
-        if self.intraday and not history_only:
+        if self.live:
+            from empire.features.yuanhang_limits.intraday import sample
+            return await sample(self)
+        if self.maintenance and not history_only:
             from empire.features.yuanhang_limits.intraday import dispatch
             return await dispatch(self, fresh=fresh, baseline_revision=baseline_revision)
         state = await self.ingest.checkpoint(self.job_key)

@@ -20,7 +20,7 @@ from weakref import WeakKeyDictionary
 from empire.plugins.infra.sql_lane import settle
 
 MAX_FILE, MAX_TEXT, MAX_PAGES = 32 * 1024**2, 2 * 1024**2, 256
-MEMORY_LIMIT, CPU_SECONDS, WALL_SECONDS = 256 * 1024**2, 10, 60
+MEMORY_LIMIT, CPU_SECONDS, WALL_SECONDS = 256 * 1024**2, 20, 60
 RESULT_BYTES = 3 * MAX_TEXT
 RESULT_HEADER = struct.Struct('<8sQQQ')
 RESULT_RESERVATION = 2 * RESULT_BYTES + MAX_TEXT + RESULT_HEADER.size
@@ -255,7 +255,13 @@ class OwnedPdfProcess:
                     parent_elapsed_seconds=round((time.monotonic_ns()-launched)/1e9, 3))
                 raise failure from exc
             if process.returncode != 0:
-                raise ValueError("ETF PDF解析失败或超过进程资源限制")
+                magic, _, _, finished = RESULT_HEADER.unpack_from(result_memory.buf)
+                phase = 'exit' if finished else 'parse' if magic == b'EMPPDF0!' else 'startup'
+                failure = ValueError(f"ETF PDF解析进程异常退出（{phase}，退出码 {process.returncode}）")
+                failure.pdf_diagnostics = dict(phase=phase, exit_code=process.returncode,
+                    cpu_limit_seconds=CPU_SECONDS, memory_limit_bytes=MEMORY_LIMIT,
+                    parent_elapsed_seconds=round((time.monotonic_ns()-launched)/1e9, 3))
+                raise failure
             magic, length, started, finished = RESULT_HEADER.unpack_from(result_memory.buf)
             if (magic != RESULT_MAGIC or not 0 < length <= RESULT_BYTES or started < launched
                     or finished < started or finished > time.monotonic_ns()):

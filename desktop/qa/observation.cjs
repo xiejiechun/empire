@@ -2,6 +2,14 @@ const { _electron } = require('C:/Users/52948/.cache/codex-runtimes/codex-primar
 const path = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+async function assertCalendarDates(page, first, last) {
+  const dates = await page.locator('.observation-day').evaluateAll(cells => cells.map(cell => cell.dataset.date));
+  const expected = [];
+  for (const day = new Date(first); day <= new Date(last); day.setUTCDate(day.getUTCDate() + 1)) {
+    expected.push(day.toISOString().slice(0, 10));
+  }
+  assert.deepEqual(dates, expected, 'every date must appear exactly once and in calendar order');
+}
 (async () => {
   const root = path.resolve(__dirname, '..'), env = {...process.env}; delete env.ELECTRON_RUN_AS_NODE;
   const app = await _electron.launch({executablePath:path.join(root,'node_modules/electron/dist/electron.exe'),args:[path.join(__dirname,'observation-harness.cjs')],env});
@@ -14,6 +22,19 @@ const assert = require('node:assert/strict');
     await p.getByRole('table').waitFor();
     const todayMonth=await p.evaluate(()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()).slice(0,7));
     assert.equal(await p.getByLabel('观察月份').inputValue(),todayMonth);
+    await p.getByLabel('观察月份').fill('2026-12');
+    await p.getByRole('table',{name:'2026-12观察月历'}).waitFor();
+    await assertCalendarDates(p, '2026-11-30', '2027-01-03');
+    await p.getByRole('button',{name:'向上加载更早月份',exact:true}).click();
+    await p.getByRole('table',{name:'2026-11观察月历'}).waitFor();
+    await assertCalendarDates(p, '2026-10-26', '2027-01-03');
+    await p.getByLabel('查看2026-11-30详情').click();
+    await p.getByRole('button',{name:/后一天$/}).click();
+    await p.getByText('2026-12-01 · 观察详情',{exact:true}).waitFor();
+    await p.locator('.ant-drawer-close').click();
+    await p.getByRole('button',{name:'刷新数据',exact:true}).click();
+    await p.getByLabel('观察月份').fill(todayMonth);
+    await p.getByRole('table',{name:`${todayMonth}观察月历`}).waitFor();
     assert.equal(await p.getByRole('table').count(),1);
     assert.equal(await p.getByRole('button',{name:'追踪沪深京成交额',exact:true}).count(),1);
     assert.equal(await p.locator('.observation-content > .ant-alert').count(),0);
@@ -47,7 +68,7 @@ const assert = require('node:assert/strict');
     await sourceDialog.waitFor();
     assert.equal(await sourceDialog.getByRole('tab').count(),6);
     for (const [tab,provider,table,field] of [
-      ['指数行情','同花顺 · 指数日行情','index_daily_price','amount'],
+      ['指数行情','同花顺 · 指数日行情','yuanhang_index_daily_price','amount'],
       ['市场成交','同花顺远航版 · 个股历史日线','yuanhang_daily_price','amount_yuan'],
       ['融资融券','同花顺 · 市场融资融券','market_margin_daily','source_total'],
       ['汇率行情','同花顺公开汇率行情 · 日K线与实时报价','fx_daily_price','close'],
@@ -149,12 +170,18 @@ const assert = require('node:assert/strict');
     const afterAppend=await p.locator('[data-month="2024-02"] [data-date="2024-02-01"]').evaluate(el=>el.getBoundingClientRect().top);
     assert.ok(Math.abs(beforeAppend-afterAppend)<2,`prepend moved visible date ${beforeAppend} -> ${afterAppend}`);
     assert.equal(await p.getByRole('table',{name:'2024-02观察月历'}).getByRole('cell').count(),35);
-    assert.equal(await p.getByRole('table',{name:'2024-01观察月历'}).getByRole('cell').count(),35);
+    await assertCalendarDates(p, '2024-01-01', '2024-03-03');
     assert.deepEqual(await p.locator('.observation-month').evaluateAll(els=>els.map(el=>el.dataset.month)),['2024-01','2024-02']);
     await p.screenshot({path:path.join(root,'qa-output/observation-history.png')});
+    await p.locator('[data-date="2024-01-31"] [data-metric="amount"]').getByText('2.00亿',{exact:true}).waitFor();
+    await p.getByLabel('查看2024-01-31详情').click();
+    await p.locator('.observation-details').getByText('200000000',{exact:true}).waitFor();
+    await p.locator('.ant-drawer-close').click();
+    await p.locator('.ant-drawer-content').waitFor({state:'hidden'});
     await p.locator('.observation-scroll').evaluate(el=>{el.scrollTop=0;el.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,bubbles:true}));});
     await p.getByRole('table',{name:'2023-12观察月历'}).waitFor();
     assert.equal(await p.getByRole('table').count(),3);
+    await assertCalendarDates(p, '2023-11-27', '2024-03-03');
     await month.fill('2024-03'); await p.getByRole('table',{name:'2024-03观察月历'}).waitFor();
     assert.equal(await p.getByRole('table').count(),1);
     await month.fill('2024-02'); await p.getByRole('table',{name:'2024-02观察月历'}).waitFor();

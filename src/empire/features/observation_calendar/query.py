@@ -13,7 +13,7 @@ async def read(registry, month, index, market, settings=None, include_top=False,
 
 class ObservationQuery:
     manifest = PluginManifest('data.observation_calendar', '多指标观察查询',
-        requires=('calendar.query', 'index.prices.query', 'market_margin.query', 'mysql.store', 'fx.daily.query'),
+        requires=('calendar.query', 'index.prices.query', 'market_margin.query', 'mysql.store', 'fx.daily.query', 'fx678_calendar.query'),
         provides=('observation.query',))
 
     async def start(self, context):
@@ -28,6 +28,66 @@ class ObservationQuery:
 
     async def catalog(self):
         return await catalog(self.context)
+
+    async def episodes(self):
+        from .enso_episodes import read_episodes
+        return await read_episodes(self.context)
+
+    async def episode_returns(self, anchor, months):
+        from .enso_returns import read_returns
+        mysql = self.context.get('mysql.store')
+
+        def read_snapshot():
+            with mysql.read_engine.connect().execution_options(isolation_level='REPEATABLE READ') as conn, conn.begin():
+                return read_returns(conn, anchor, months)
+        return await mysql.read(read_snapshot)
+
+    async def stock_cycles(self, code):
+        from .enso_returns import read_stock_cycles
+        mysql = self.context.get('mysql.store')
+
+        def read_snapshot():
+            with mysql.read_engine.connect().execution_options(isolation_level='REPEATABLE READ') as conn, conn.begin():
+                return read_stock_cycles(conn, code)
+        return await mysql.read(read_snapshot)
+
+    async def remaining_returns(self, code):
+        from .enso_returns import read_remaining
+        mysql = self.context.get('mysql.store')
+
+        def read_snapshot():
+            with mysql.read_engine.connect().execution_options(isolation_level='REPEATABLE READ') as conn, conn.begin():
+                return read_remaining(conn, code)
+        return await mysql.read(read_snapshot)
+
+    async def climate(self):
+        from .theme_history import read_climate
+        return await read_climate(self.context)
+
+    async def overseas_pair(self, symbol, code, end=""):
+        from .overseas_pair import pair_window
+        mysql = self.context.get('mysql.store')
+
+        def read():
+            with mysql.read_engine.connect().execution_options(isolation_level='REPEATABLE READ') as conn, conn.begin():
+                return pair_window(conn, symbol, code, end)
+        return await mysql.read(read)
+
+    async def thematic(self, **params):
+        from .thematic import thematic_read
+        return await thematic_read(self.context, **params)
+
+    async def viewpoint(self):
+        from .viewpoint import read_viewpoint
+        return await read_viewpoint(self.context)
+
+    async def cycles(self):
+        from .cycle_prices import read_cycles
+        return await read_cycles(self.context)
+
+    async def events(self, **params):
+        from .index_events import read_events
+        return await read_events(self.context, **params)
 
     async def live(self, date, basis):
         from .intraday import read_live

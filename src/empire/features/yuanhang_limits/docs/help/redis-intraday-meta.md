@@ -5,13 +5,13 @@
 
 ## 用途与归属
 
-远航五池盘中采样与回放；由IntradayStore唯一读写，采集经公共容量和隔离准入，日终仍使用统一归档器。
+五个独立盘中项目分别写入对应池的快照，供盘中预览回放；由IntradayStore唯一读写，采集经公共容量和隔离准入，日终仍使用统一归档器。
 
 ## 结构与身份
 
 键模板：`<namespace>:yuanhang:intraday:<pool_type>:meta`。类型Hash，pool_type仅五池固定策略值。checked最近成功请求开始微秒、digest最近规范池摘要、latest最新快照版本、bytes正文累计字节、evicted累计淘汰计数；size:<version>为对应正文长度，至多2048项，用于正文独立过期后的有界容量清理。
 
-近期及历史补缺每轮从SQL完整性和可信摘要重新规划；不再读取或写入maintenance_day、history_day。旧临时字段随原TTL过期，不作为覆盖证明。恢复按唯一任务contract=2断点执行。
+近期及历史补缺每轮从SQL完整性和可信摘要重新规划；不再读取或写入maintenance_day、history_day。旧临时字段随原TTL过期，不作为覆盖证明。close_slot 由对应日终项目记录最近成功复核的收盘窗口，日终恢复沿用该项目的 contract=2 断点。
 
 ## 读写与关联
 

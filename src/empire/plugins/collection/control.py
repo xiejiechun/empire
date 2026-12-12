@@ -15,10 +15,11 @@ from empire.contracts.collector import (
 )
 from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_retry import MAX_REQUEST_RETRIES
+from empire.contracts.task import normalize_daily_time
 from empire.core.identity import safe_project_id
 from empire.core.time import CHINA
 from empire.plugins.collection.progress import display_snapshot
-from empire.plugins.infra.routing import PROXY_FALLBACK, ROUTE_COUNTS, USE_PROXY
+from empire.plugins.infra.routing import PROXY_FALLBACK, ROUTE_ACTIVITY, ROUTE_COUNTS, USE_PROXY
 from empire.plugins.infra.settings import SettingsStore
 
 HISTORY_PER_TASK = 100
@@ -44,10 +45,7 @@ def validate_policy(value):
         raise ValueError("采集间隔必须使用秒；旧配置请通过维护入口迁移")
     if type(result["interval_seconds"]) is not int or not 1 <= result["interval_seconds"] <= 2592000:
         raise ValueError("采集间隔须为 1～2592000 秒（最多 30 天）")
-    try:
-        datetime.strptime(result["daily_time"], "%H:%M")
-    except (KeyError, ValueError, TypeError):
-        raise ValueError("每日时间须为 HH:MM") from None
+    result["daily_time"] = normalize_daily_time(result.get("daily_time"))
     if type(result.get("request_retries")) is not int or not 0 <= result["request_retries"] <= MAX_REQUEST_RETRIES:
         raise ValueError(f"单次请求重试次数须为 0～{MAX_REQUEST_RETRIES}")
     if type(result.get("enabled")) is not bool:
@@ -68,12 +66,15 @@ def next_due(policy, now):
         return None
     if policy["mode"] == "interval":
         return now + validate_policy(policy)["interval_seconds"]
-    hour, minute = map(int, policy["daily_time"].split(":"))
     current = datetime.fromtimestamp(now, CHINA)
-    target = current.replace(hour=hour, minute=minute, second=0, microsecond=0)
-    if target <= current:
-        target += timedelta(days=1)
-    return target.timestamp()
+    slots = policy["daily_time"].split(",")  # Validated policies are in clock order.
+    minute_now = current.strftime("%H:%M")
+    slot = next((value for value in slots if value > minute_now), None)
+    if slot is None:
+        current += timedelta(days=1)
+        slot = slots[0]
+    hour, minute = map(int, slot.split(":"))
+    return current.replace(hour=hour, minute=minute, second=0, microsecond=0).timestamp()
 
 
 class CollectionControl:
@@ -92,6 +93,7 @@ class CollectionControl:
             description="统一执行计划、断点续采、网站频控和运行记录",
         )
         self.tasks = {}
+        self.route_activity = {}
         self.state = {}
         self.encoded_history = None
         self.history_entries = {}
@@ -247,9 +249,11 @@ class CollectionControl:
                 await self._persist()
             return
         status, error, notice, result = "complete", "", "", {}
-        priority = active.get('request', {}).get('proxy_priority', False)
-        proxy_token = USE_PROXY.set(True if priority else job["policy"]["use_proxy"])
-        fallback_token = PROXY_FALLBACK.set(True if priority else job["policy"].get("proxy_fallback", True))
+        proxy_token = USE_PROXY.set(job["policy"]["use_proxy"])
+        fallback_token = PROXY_FALLBACK.set(job["policy"].get("proxy_fallback", True))
+        activity = {}
+        self.route_activity[ident] = activity
+        activity_token = ROUTE_ACTIVITY.set(activity)
         network_counts = {}
         counts_token = ROUTE_COUNTS.set(network_counts)
         run_policy = copy.deepcopy(job['policy'])
@@ -270,6 +274,8 @@ class CollectionControl:
         except Exception as exc:
             status, error = "error", self.records.sanitize_text(exc)
         finally:
+            self.route_activity.pop(ident, None)
+            ROUTE_ACTIVITY.reset(activity_token)
             USE_PROXY.reset(proxy_token)
             PROXY_FALLBACK.reset(fallback_token)
             ROUTE_COUNTS.reset(counts_token)

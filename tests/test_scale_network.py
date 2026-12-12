@@ -15,8 +15,10 @@ from test_proxy_pool import Directory, directory_entry
 from empire.contracts.download import ResponsePolicy
 from empire.plugins.collection.prefetch import ordered_prefetch
 from empire.plugins.infra.capacity import capacity
-from empire.plugins.infra.http import HttpService, RateGroup
-from empire.plugins.infra.proxy_pool import CANDIDATE, DIRECTORY, ProxyPool, parse_endpoint
+from empire.plugins.infra.http import HttpService
+from empire.plugins.infra.proxy_endpoint import parse_endpoint
+from empire.plugins.infra.proxy_pool import CANDIDATE, DIRECTORY, ProxyPool
+from empire.plugins.infra.rate_rules import RateGroup
 from empire.plugins.infra.request_activity import RequestRate
 from empire.plugins.infra.resources import ByteBudget
 from empire.plugins.infra.routing import USE_PROXY, site_policy
@@ -25,7 +27,7 @@ from empire.plugins.infra.routing import USE_PROXY, site_policy
 def directory_with(count, *, shared_ip=False):
     directory = Directory()
     directory.mapping = {f"node{i:04}": directory_entry(f"node{i:04}",
-        f"http://u:p@localhost:{31000+i}",
+        f"proxy{31000+i}.test",
         str(ip_address(int(ip_address("198.18.0.1")) + (0 if shared_ip else i))))
         for i in range(count)}
     directory.expires = {raw: time.monotonic() + 180 for raw in directory.mapping.values()}
@@ -68,14 +70,14 @@ async def test_cached_candidate_is_checked_for_removal_expiry_rotation_and_rejoi
         await pool.refresh()
         directory.mapping.pop("node0000")
         directory.expires[directory.mapping["node0001"]] = 0
-        raw = directory_entry("node0002", "socks5h://new:rotated@localhost:31002", "198.18.0.3")
+        raw = directory_entry("node0002", "rotated31002.test", "198.18.0.3")
         directory.mapping["node0002"] = raw
         directory.expires[raw] = time.monotonic() + 180
         chosen = await pool.acquire(site="sina")
         assert chosen.code == "node0002" and "rotated" in chosen.url
         assert directory.full_reads == 1  # No full scan per invalid candidate.
         await pool.release(chosen, site="sina")
-        raw = directory_entry("node0000", "http://u:p@localhost:31000", "198.18.0.1")
+        raw = directory_entry("node0000", "proxy31000.test", "198.18.0.1")
         directory.mapping["node0000"] = raw
         directory.expires[raw] = time.monotonic() + 180
         pool.refreshed_at -= 6
@@ -387,8 +389,8 @@ async def test_concurrent_reapers_remove_owned_entries_idempotently():
             await super().aclose()
 
     pool = ProxyPool(Directory())
-    first = parse_endpoint("a", directory_entry("a", "http://u:p@localhost:31001"), 180)
-    second = parse_endpoint("b", directory_entry("b", "http://u:p@localhost:31002"), 180)
+    first = parse_endpoint("a", directory_entry("a", "proxy31001.test"), 180)
+    second = parse_endpoint("b", directory_entry("b", "proxy31002.test"), 180)
     first.client = SlowClient()
     pool.retired = [first, second]
     tasks = [asyncio.create_task(pool._reap()) for _ in range(2)]
@@ -456,9 +458,9 @@ async def test_default_factory_shares_one_verified_tls_context(monkeypatch):
     monkeypatch.setattr(httpx, "AsyncClient", client)
     pool = ProxyPool(Directory())
     assert pool.ssl_context is None
-    first = pool.factory("http://u:p@localhost:1")
-    second = pool.factory("socks5h://u:p@localhost:2")
-    assert calls[0]["verify"] is calls[1]["verify"] is pool.ssl_context
+    first = pool._create_client(parse_endpoint("a", directory_entry("a", "proxy1.test"), 180))
+    second = pool._create_client(parse_endpoint("a", directory_entry("a", "proxy2.test"), 180))
+    assert calls[0]["transport"]._pool._ssl_context is calls[1]["transport"]._pool._ssl_context is pool.ssl_context
     assert pool.ssl_context.verify_mode == ssl.CERT_REQUIRED and pool.ssl_context.check_hostname
     assert all(call["trust_env"] is False for call in calls)
     await first.aclose()

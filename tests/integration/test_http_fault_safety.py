@@ -26,7 +26,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.skipif(
 async def test_real_cooldown_blocks_all_exits_and_cancellation_releases_resources(header, minimum, routed):
     client = create_client(load_config()["redis"])
     prefix = "empire:test:" + uuid4().hex
-    mapping, directory = prefix + ":mapping", prefix + ":directory"
+    mapping = prefix + ":mapping"
     calls = []
 
     def respond(request):
@@ -34,7 +34,7 @@ async def test_real_cooldown_blocks_all_exits_and_cancellation_releases_resource
         return httpx.Response(429, headers={"Retry-After": header})
 
     transport = httpx.MockTransport(respond)
-    pool = ProxyPool(client, mapping_key=mapping, directory_key=directory,
+    pool = ProxyPool(client, mapping_key=mapping,
         client_factory=lambda url: httpx.AsyncClient(transport=transport, trust_env=False)) if routed else None
     service = HttpService(client, prefix, {"source": {"domains": ["example.test"],
         "min_interval_ms": 100, "proxy_interval_ms": 100, "scaling_mode": "auto",
@@ -42,12 +42,10 @@ async def test_real_cooldown_blocks_all_exits_and_cancellation_releases_resource
     tasks = []
     try:
         if pool:
-            now = (await client.time())[0]
             entries = {f"node{i}": json.dumps({"code": f"node{i}",
-                "proxy": f"http://fixture:secret@localhost:{31001+i}",
+                "centerId": "center-01", "collector": dict(host=f"proxy{i}.test", port=18888, protocols=["http"]),
                 "exit_ip": f"198.18.0.{i+1}"}) for i in range(2)}
             await client.hset(mapping, mapping=entries)
-            await client.zadd(directory, {raw: now + 180 for raw in entries.values()})
         token = USE_PROXY.set(routed)
         try:
             with pytest.raises(httpx.HTTPStatusError):

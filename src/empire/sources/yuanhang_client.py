@@ -26,7 +26,11 @@ from empire.sources.yuanhang_identity import GuestIdentity
 from empire.sources.yuanhang_wire import EmptyHistoryResponse, decode_response
 
 
-async def provision_guest(http, registry, code, *, project_id):
+class ApplicationDeferred(RuntimeError):
+    """The downloader did not reach dispatch."""
+
+
+async def provision_guest(http, registry, code, *, project_id, recovery_profile=None):
     """Exactly one initial application per durable profile; never retry a refusal.
 
     Mark intent before sending. Unknown outcomes stay blocked for investigation,
@@ -36,16 +40,26 @@ async def provision_guest(http, registry, code, *, project_id):
     profile = profiles.get(code)
     if profile is None:
         raise ValueError('节点身份档案尚未保存')
-    if profile.provisioned:
+    if profile.provisioned and recovery_profile is None:
         return profile
-    if profile.registration != 'unrequested':
+    expected = 'unknown' if recovery_profile is not None else 'unrequested'
+    if profile.registration != expected:
         raise ValueError('节点已有申请或拒绝记录；不重复申请、不轮换标识')
-    profile = await registry.transition(code, 'unrequested', 'requested')
+    if recovery_profile is not None and (profile.profile_id != recovery_profile or profile.recovery_at):
+        raise ValueError('档案已变化或该节点已经重试过')
+    claimed = claiming = False
+
+    async def claim():
+        nonlocal claimed, claiming
+        claiming = True
+        await registry.transition(code, expected, 'requested', recovery_profile=recovery_profile)
+        claimed = True
+
     try:
         query = urlencode(profile.creation['params'])
         response = await http.request(profile.creation['method'], profile.creation['endpoint'] + '?' + query,
             allowed_domains=('10jqka.com.cn',), project_id=project_id, sensitive=True,
-            max_redirects=0, max_retries=0, total_timeout=30, policy=AUTH_POLICY, proxy_code=code)
+            max_redirects=0, max_retries=0, total_timeout=30, policy=AUTH_POLICY, proxy_code=code, before_send=claim)
         try:
             item = _item(response.content, 'guest-application')
             identity = GuestIdentity(item.get('account', ''), item.get('passwd', ''))
@@ -56,7 +70,11 @@ async def provision_guest(http, registry, code, *, project_id):
         await registry.transition(code, 'requested', 'rejected' if exc.code is not None else 'unknown',
                                   rejection_code=exc.code)
         raise
-    except Exception:
+    except Exception as exc:
+        if not claiming:
+            raise ApplicationDeferred('申请尚未发送，请检查固定出口和下载资源') from exc
+        if not claimed:
+            raise
         await registry.transition(code, 'requested', 'unknown')
         raise
 

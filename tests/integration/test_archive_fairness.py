@@ -58,6 +58,25 @@ async def archive_case():
         await client.aclose()
 
 
+async def test_stale_feedback_counts_unscanned_tail_without_counting_partial_or_isolated_work(archive_case):
+    worker, _, enqueue = archive_case
+    partial = make_envelope(source="sina", dataset="stocks.page", job_key="stock", business_key="1",
+                            run_id="r", batch_id="r", payload={})
+    first = await worker.redis.client.xadd(worker.redis.stream, {"envelope": partial.model_dump_json()})
+    worker.queue.add(first, partial, False)
+    second = await enqueue("isolated", 1)
+    worker.isolated[second] = "isolated"
+    worker.queue.cursor = second
+    worker.queue_sample_time -= 30
+    assert (await worker.download_pressure())["ready_pending"] == 0
+    unread = await enqueue("new", 2)
+    sample = await worker.download_pressure()
+    assert sample["ready_pending"] == 1
+    assert sample["ready_oldest_ms"] == sample["unscanned_oldest_ms"] == int(unread.split("-")[0])
+    assert await worker.redis.client.xlen(worker.redis.stream) == 3
+    assert worker.queue.cursor == second
+
+
 async def test_large_project_does_not_drain_before_other_projects(archive_case):
     worker, writes, enqueue = archive_case
     for page in range(1, 21):

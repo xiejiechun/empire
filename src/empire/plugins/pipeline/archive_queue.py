@@ -14,7 +14,17 @@ end
 return false
 """
 
+INDEX_STATE = "local function tail()\n" + TAIL_ID + """
+end
+return {tail(), redis.call('XLEN', KEYS[1])}
+"""
+
 # Bound the returned payload before Redis sends it to Python. No writes/ACK here.
+STREAM_PRESSURE = """
+local unread = redis.call('XRANGE', KEYS[1], '(' .. ARGV[1], '+', 'COUNT', 1)
+return {redis.call('XLEN', KEYS[1]), unread[1] and unread[1][1] or ''}
+"""
+
 SCAN_WINDOW = """
 local rows = redis.call('XRANGE', KEYS[1], ARGV[1], ARGV[2], 'COUNT', ARGV[3])
 local result, bytes = {}, 0

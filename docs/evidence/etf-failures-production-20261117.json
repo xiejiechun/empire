@@ -1,0 +1,469 @@
+{
+  "observed_at": "2026-11-17T14:59:12.838569+00:00",
+  "release": "c339ecbb07ff4a11964dcc6f399cd91d",
+  "config_preserved": true,
+  "external_working_directory_launch": true,
+  "atomic_snapshot": false,
+  "projects": {
+    "sse-etf-shares": {
+      "job": {
+        "last_status": "complete",
+        "next_due": 1794970224.2976,
+        "active": null,
+        "notice": "",
+        "policy": {
+          "enabled": true,
+          "request_retries": 2,
+          "daily_time": "18:00",
+          "proxy_fallback": true,
+          "archived": false,
+          "interval_seconds": 43200,
+          "use_proxy": true,
+          "mode": "interval"
+        },
+        "error": ""
+      },
+      "latest_run": {
+        "network": {
+          "proxy_requests": 43
+        },
+        "origin": "manual",
+        "notice": "",
+        "result": {
+          "contract": 1,
+          "index": 25,
+          "next_year": 0,
+          "network_costs": {
+            "native_queries": 0,
+            "retries": 1,
+            "http_attempts": 43,
+            "native_attempts": 0,
+            "observed_wire_bytes": 255787,
+            "authentication_http_attempts": 0,
+            "native_auth_exchanges": 0,
+            "observed_body_bytes": 255787,
+            "native_decoded_bytes": 0
+          },
+          "catalog_hash": null,
+          "phase": "complete",
+          "total_units": 25,
+          "batch": "1c2f91ea874f46babbe755de2db86f71",
+          "units": "c-mFZOA3G>7)9Z|I8M;}=VLG8AgCR*e=?BrfRoRG$J?4akNa|cYt1Pr`xwW0{ZpionJkkb`4GJ-XmO#&4Jp#d9sIhJg{+_$5<_B03@MT8%f<=D3C0P=34`O$y+73zP^<",
+          "source_gap_units": 0,
+          "completed_units": 25,
+          "recent": [
+            "2026-11-11",
+            "2026-11-12",
+            "2026-11-13",
+            "2026-11-16",
+            "2026-11-17"
+          ],
+          "collected": 4741,
+          "pages": 25,
+          "scope": "5203022fd7bfbd55fb7819105115ee5fdc982cc4e9555a040ab7d1ef7baafcaf"
+        },
+        "task_id": "sse-etf-shares",
+        "fresh": false,
+        "finished_at": 1794927024.2976,
+        "status": "complete",
+        "started_at": 1794927013.4365,
+        "proxy_fallback": true,
+        "run_id": "ad3db3f4603046859c7974a4d346df24",
+        "use_proxy": true,
+        "error": "",
+        "baseline_revision": 34
+      },
+      "checkpoint": {
+        "contract": 1,
+        "scope": "5203022fd7bfbd55fb7819105115ee5fdc982cc4e9555a040ab7d1ef7baafcaf",
+        "phase": "complete",
+        "batch": "1c2f91ea874f46babbe755de2db86f71",
+        "recent": [
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-16",
+          "2026-11-17"
+        ],
+        "catalog_hash": null,
+        "index": 25,
+        "pages": 25,
+        "collected": 4741,
+        "next_year": 0
+      },
+      "revision": "56",
+      "archive": {
+        "batch_id": "1c2f91ea874f46babbe755de2db86f71",
+        "page": 25,
+        "status": "complete",
+        "row_count": 0,
+        "error_text": "",
+        "observed_at": "2026-11-17T14:50:13.520036+00:00"
+      },
+      "queue": {
+        "stream_total": 0,
+        "unreadable": 0,
+        "truncated": false,
+        "exact": true,
+        "fetched_envelope_bytes": 0,
+        "scanned": 0,
+        "stream_ids": {},
+        "project_lower_bound": 0
+      },
+      "saved_policy_unchanged": true
+    },
+    "szse-etf-shares": {
+      "job": {
+        "last_status": "source_gap",
+        "next_due": 1794970375.2812,
+        "active": null,
+        "notice": "近期ETF份额来源暂无记录：2026-11-17；未写空份额或覆盖证明，有效数据已归档，下轮重查。",
+        "policy": {
+          "enabled": true,
+          "request_retries": 2,
+          "daily_time": "18:00",
+          "proxy_fallback": true,
+          "archived": false,
+          "interval_seconds": 43200,
+          "use_proxy": true,
+          "mode": "interval"
+        },
+        "error": ""
+      },
+      "latest_run": {
+        "network": {
+          "proxy_requests": 42
+        },
+        "origin": "manual",
+        "notice": "近期ETF份额来源暂无记录：2026-11-17；未写空份额或覆盖证明，有效数据已归档，下轮重查。",
+        "result": {
+          "source_gap_units": 1,
+          "completed_units": 25,
+          "network_costs": {
+            "native_queries": 0,
+            "retries": 0,
+            "http_attempts": 42,
+            "native_attempts": 0,
+            "observed_wire_bytes": 117882,
+            "authentication_http_attempts": 0,
+            "native_auth_exchanges": 0,
+            "observed_body_bytes": 117882,
+            "native_decoded_bytes": 0
+          },
+          "collected": 3088,
+          "pages": 24,
+          "total_units": 25
+        },
+        "task_id": "szse-etf-shares",
+        "fresh": false,
+        "finished_at": 1794927175.2815,
+        "status": "source_gap",
+        "started_at": 1794927167.4007,
+        "proxy_fallback": true,
+        "run_id": "01451bc27e2844c3acb29413267500fb",
+        "use_proxy": true,
+        "error": "",
+        "baseline_revision": 34
+      },
+      "checkpoint": {
+        "contract": 1,
+        "scope": "5203022fd7bfbd55fb7819105115ee5fdc982cc4e9555a040ab7d1ef7baafcaf",
+        "phase": "source_gap",
+        "batch": "52d1b96c692244a1818d8852970827db",
+        "recent": [
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-16",
+          "2026-11-17"
+        ],
+        "catalog_hash": null,
+        "index": 25,
+        "pages": 24,
+        "collected": 3088,
+        "next_year": 0,
+        "pending_dates": [
+          "2026-11-17"
+        ]
+      },
+      "revision": "56",
+      "archive": {
+        "batch_id": "52d1b96c692244a1818d8852970827db",
+        "page": 24,
+        "status": "complete",
+        "row_count": 0,
+        "error_text": "",
+        "observed_at": "2026-11-17T14:52:51.921822+00:00"
+      },
+      "queue": {
+        "stream_total": 0,
+        "unreadable": 0,
+        "truncated": false,
+        "exact": true,
+        "fetched_envelope_bytes": 0,
+        "scanned": 0,
+        "stream_ids": {},
+        "project_lower_bound": 0
+      },
+      "saved_policy_unchanged": true
+    },
+    "ttjj-etf-adjustments": {
+      "job": {
+        "last_status": "complete",
+        "next_due": 1795003200,
+        "active": null,
+        "notice": "",
+        "policy": {
+          "enabled": true,
+          "request_retries": 30,
+          "daily_time": "20:00",
+          "proxy_fallback": true,
+          "archived": false,
+          "interval_seconds": 43200,
+          "use_proxy": true,
+          "mode": "daily"
+        },
+        "error": ""
+      },
+      "latest_run": {
+        "network": {
+          "proxy_requests": 2033
+        },
+        "origin": "manual",
+        "notice": "",
+        "result": {
+          "contract": 1,
+          "index": 1757,
+          "network_costs": {
+            "native_queries": 0,
+            "retries": 0,
+            "http_attempts": 2033,
+            "native_attempts": 0,
+            "observed_wire_bytes": 56288393,
+            "authentication_http_attempts": 0,
+            "native_auth_exchanges": 0,
+            "observed_body_bytes": 56288393,
+            "native_decoded_bytes": 0
+          },
+          "total_units": 1757,
+          "batch": "db494e31c94347ecb237cdb0f0a4ae55",
+          "units": "c-oEK!H%RyZbjjD(RySw$s`$k1Mg=yf)<8tcy<Gf<@a|=1H<0=0|YdLCb}{%qw+r|qKf&;FF*b3-~R32fBMr;|M}a${QbA@pTGU}?|=KR|M=@qzy9f$Uw(>yKYsl9r$7JY`xp5m=jR{s{qKMNC*tSW-wXdy7g$$V*H|}L_pt7)E-;tCTq3a!^NYngTyNs*OMHEa{Y~s|;(8PJL1BLj`&*b_;d%?#Te@D{2OrGkgSmV#mk;i%59as5{63gVV=j%kH0IKnOXK%jV}6bKHSWL0oCot8%x^Hi!TbjE8_aKU9gAOgu^)^5c-W6;>p0|%L*BR_`gIHI8tVq@7V93?QQr=E?U2_FdF@-bSog3F*K53X$ZLnZcF1erI?OKy>oDiQoC9-C%sDaV#GDgzPRuzm=fs>7b56{;Fz3RY3v({axiII#oC|X<%(*b<59a*AoIjZJ2Xp>l&L7PAgE@aN=MU!Gm~&&!jX5{w+?aD?&W$-Y=G>U`V9tX%59U0W^I*<{IS=MMnDb!Hi#admyqNQ1&WkxO=De8mV$O>>Kg{J}E)R2gn9IXl9<KLrzZ|ajaJ`4?J?!t<dc%D1TNhZDSXWrrST|U=Sog3Fb4EW3^rJvO3iP8uKMM4tKtBrfqd-3j^rJvO3iP8uKMM4tKtBrfqd-3j^rJvO3iP8uKMM4tKtBrfqd-3j^rJvO3iP8uKMM4tKtBrfqd-3j^rJvO3iP8uKMM4tKtBrfqd-3j^rJvO3iP8uKMM4tKtBrfqd-3j^rJvO3iP8uKMM4tKtBrfqd-3j^rJvO3iP8uKMM4tKtGCyIX}!9eJjwn0(~pcw*q}D9_EZ*7Kb^bzr|tB=y`#j7wCC$m^1odpbsYcV4@Eu`e33DCi-Ba4<`Cxq7NqeV4@Eu`e33DCi-Ba4<`Cxq7NqeV4@Eu`e33DCi-Ba4<`Cxq7NqeV4@Eu`e33DCi-Ba4<`Cxq7NqeV4@Eu`e33DCi-Ba4<`Cxq7NqeV4@Eu`e33DCi-Ba=Oy}EqQ52jTcW=u`dgyECHh;Uza{!xqQ52jTcW=u`dgyECHh;Uza{!xqQ52jTcW=u`dgyECHh;Uza{!xqQ512S)!LEdRd~EC3;z+mnC{xqL(FlS)!LEdRd~EC3;z+mnC{xp_dhUS)rE|dRd{D6?$2rmlgU}p>GxXR-tbddQ_oD75Y)3_Y`_hq4yMePoeh|dQYMERBC>>uh4r6y{FK73caV$dkVd$(0dBKr_g%}?`I0Rz3_gfknaomzL4(=`M!|v3;Di~?+f|9knaomzL4(=`M!|v3;Di~?+f|9knaomzL4(=`M!|v3;Di~?+f|9knaomzVLpg&;trRpwI&fJ)qD73O%6E0}4H$&;trRpwI&fJ)qD73O%6E13u^h&2@owiFJ*2gLR8_59=)FMqg<3g+^a!yq{_Gibk(!yq{_GkH-6%Mo($<lt%w(^p8gWX!MUp|7i4&M*nE^k4FD!^p8gWX!MUp|7i4&M*nEMcWJzLX}ou7ymx85cWJzLX}ou7yiaNLw?=<!^tVQTYxK89e{1x&Mt^Jcw?=<!^tVQTYxK89e{1x&Mt^Jcw?=<!^tVQTYxK89e{1x&Mt^Jcw?=<!^sPqUYV@r}k81R&e!5=VSLjiV9@XekjULtLQH>te=uwS+H0V8p-ZSVugZCtZel+MugMKvVM}vMe=tqNoH0Vczel+MugMKvVM}vMe=tqNoH0Vcz_c((dHRw@;el+MugMKvVM}vMe=tqNoH0Vczel+MugMKvVM}vMe=tqNoH0Vczel+MkgWfafJ%ipe=sknpGw3~o-ZSVugWfafJ%ipe=sknpGw3~o-ZSVugWfafGlM=e=re;pGw3seJ~QYugFZ9pGlTb0gZEK`el+MugZE5>el+MugMKvVM}vMe=tqNoH0V8p-ZSVugZD>+ezfREi+;4|J&QiG=rfBxv*<I6p0emEi=MLRDT|)6=qZbyvgj#`p0emEi~h0bAB*=mi~h0bAB+C6=pT#zvFH_xUa{y4i@vbv3yZ$6=nIR!u;>emzOeZFDT}_a=nIR!u;>Ace80%|i`>4*?Tb9V$k~gWy?DQ{$k~fryvW6iT)fD|ySiR{KR_;C<l;pxUc5J0<l;pxUgY9M-d*I~Mc!S!4_M^lMJ`_C;zcfg$h!}D_x<=_U1Qx~-C`Z)g6H=Sx%eR$Kjh*Um@{(mLympOu@5=+;d%Q@TrcwO!}Iosy!()2A9Cy~TrYC$LymoTKK@E`!F`3i`;d1Z^6o?4eaO2HdG{gjK0HT%$i)x2_#qcR<l=|t;}7}yAwNGnAAiWt56`_Ha`qeiKF9O%hur><+aI2fKjij@=i?90#~*sYLl1c90S`UkA-6x|_J=(F@I3n=x4)<B#qUcz&wj}F5BdHf-#_H`hur>@$MKvRKY!-%^Jfk}f9CM>XAVDq=J4}p4nKe9^z&y9`TmgG54rvDJo}K_56`I&`Tmga54rvDocfU44|)9X{P~dE54rvD=UNW={*dnv`Tmga5BdI(?+^L@knaz<{XUp8^8F#VA9DL4XJ6wwkh2dt`;fB_Is5QD`;f;E`T3Ba5Bd3!pAXNy5Bd3!pAY%@ke_ccXXNZd&OYSqL(V?r?8Ec%L(V?r(?dQzJb(Va5n-LK1N(;O)F)ir@#Bxr&--VnOROub`(RyT-C*5W-5;M%B6Yal!1V^MH*mdw%;T22hjo}=Vt$GHFEQuD^(L;Pa2<u~DEvMuTyNoiDcmoG`4#S$!kj;tUt>R7|2@pPG3Umd8*^^VxiRO#{04Iw%w;f_!CVG&S=<MU-<ON)SX{@$emq>q!+t!>@9^~<zP`iPcl!El-v@F|Am;>fP9T@WkHtD%FY-$S<`S3-@=ze>1aeLwzXbA2AiqRnE{W?vehGY@2R^5xaUJ+P3VhDQ;Mc|HOyF}S@HrEM`(<&x_*@8lE(AUo;$hAYzkl&L6A$}=&!fQSQQ-3^4s$uo1)pzmn9JdQInB@Z^Y`r!>jLW%>k8{WSl3uLShraBunzly&-29RbmDV5@!TTud7k(@Pdv9seC{Vc_Y<G{iO>B^%r7xN<cP%cjl^??MBYd|KS<<~{9r%u{2)Krw-4s>!M=SkzYpg3!Tj*NB=Ni?krNZoRT9rt63<l<&s7pRHj!f!IX3ZJB?sR(kc$(!IFXBUG(UVFLViv>&q+Mb$;Eyw_G7Uhc#f3l3yHpv=nILykWXJ9?w5!A1wA0q0}}Z@5BC9jK%xgEdO)HFBzi!h2NZfhp$8OtK%oZ|dO)EE6na3R2NZfhp$8P6>lOM!p)VBrLZL4d`a+>E6#7D;FBJMh;XP-eR}|id7Wzk_S5#tt=pTjmtA+Qgh4-t4-cxwLTIffG-cxvQTIfgBT8H@|-xu<IA>S8rd*OX(A>SABeIef$a(f}S7jkwXXBYBwAwL&#aUt*4;yyqwF681uE-pMrFFZ#tJV!6&@p_sc?knW+LLM(XmoMb@LLM*V>_W~i<m^VyZshDn&Ti!FM$T^J>_*OR<m^VyZshDn&Ti!FM$T^J>_&cW<mX0yZsg}ies1LFMt*MO=SF^RJeP0e=SD7W<l;syZsg)dE^g%FMlNo=H)!PNMt*MO=l<aPAKnKv-Ul?^2Q=OXG;(`4t{3^fk?*^89oS#w`$leWJeP0e`$oQRJa2F0`^IzhMh|H8fJP5!JRfiLg<jk*=nIX$&=2<udO)KGH1d5T-#7AoBi}djedBq1Bi}ckw>Nq~qX#s4z@P^VdcdFu4D$UT-w*QrAm0!2{UF~D^8Fy+5AyvW-w*QrAm0yi`yjUua{C~+4|4k;w-0jrAh!?xT<##>5AyvW-w*QrAm0!2{UF~D^8Fy+5AyvWw-568;5qu>&(jQ^w-0jrAdgS$da-ZF?StGt$n7(jGoIfMdcdFu40^zz2Mqpv&Y%YjdcdFu40^zz2Ml_^tmcCI6n$aP7Y2P{@P1+Neqqo*2K{5uKL-6{&_4$KW6(ba{bTTcVbDJY{bSHS2K{5vD;B+C@!nw37xss)!}iM}-!Jn0BHu6a{UWz7p35)t{UWz7a`qy}Zt1^=`vtjkktY{<a`C))k?R(DZIKTapM#6ft;OfU;`{yL`}pGf>EgM{L!Nw?^TYGlhdDpY`Qh{TJ$-$YU*g<_#JLOKy2QG|y2iS}y2ZMOb(r&D&VxA*<~*45V9tX%59U0W^I*=4IWOkCnDb)J_WK6kI_$?{KNkD3*pJ12Jk0rF&JS~bnDfJ&ALjfp=Z87#`}pC$KkUb0KMwnG*pI`09QNa|ABX)gE=j!aNxbj*))m$@)(zGz)=@6M|Jn)GHP(&Q1%6%gt@@EzSNL@c|2^ZTLVhWH{ua(NDtur2{m1aIuCQ*buJG%&)&<rj)-~4QdK>%kaJ}}N8Js^kIDc|*{^a2M#^C$Lw{EfSVcl6>V9tR#2j(1@b70PaIS1w(m~&vxiTNewmzZB-eu?=d=9idXVt$4Dv@qwwoC|X<%(*b<!ki0pF3kCZIe#$c59a*A{63i92lM-2ejm)QF~7$A8uM%1r;Rx`=G>TbW6q5^59T+R-(Y@&xeVqqn9E=;i~Daezs39(^IP11i}@|)x0v6<{2u1_Fu#ZSJ<RXnK7E+;!<?1d5A!?B?=Zi^{0?(D&BgW~`s(03+QE6WgZ?{#-h-YzIJb5Jy$9#p4$ik7oLf6Mw{~zI?F4!X&aEAsTRS+nc5rU(w+?ebPr*636X+j!PBVdC5$F|xUJ>XOIL~(iy#nX{PM}u=dPSgD1bRh$FlY3SK>rBzk3g@$bHc%M!U^;RJSQAHC!9cE!1Kfj^aY$JJ%L_<bEhZJD{wyb;C$){^a`9$Jvg6w0zDwm17dN#=nH|q5a<hdo;^5cdvJdCw+`2f+#V0ti+qpsvj^vA56;gXoS!{7KYMU~_Tc>N!TH&P^Rox%XAjQB9-MbQIPZFJ-u2+T>q)$az<JVxbD{_5L=Vn?{{7d`unyOY+==s=zjYt1!<>;%ajx^X4!@6(J8`b_;JoI+xygfblLzM}56(><oSQs2H+gVw^5ER$Zyoj*xen(S56%%DoFhCqM|g1l?%@30!TG!2I@||%o`~~&2j}??&hs6d=Q}vh_gjbgA(!Ah-@$plgY$d`=kyNF=^dQYJ2<Cza8B>w{N2I%yMuFe2j}Vz&Z8ZiA3Hb~c5p82;9S_jxv+zCTnFc~4$fU2oVz+WcXe>?>fqef!MUr0^Hjfe*k9xWoVz+WcXe>?>bGvO4s%96!1=6$^H~SyvkuN@9h}elt;78A+z02q4$gZWoX`5L!}a2M4$g7?*5P`Q!*D+9;C$A>`K*KUSqJB{4$fyCoX<KqPxV`e>&0^woRj+Se)Zw~>cjihhxe-w?^hq*uRgqAeR#k6@P768Ut7ewz`De`!nzOEHP#K*E!I7(!+r$zBd{NV{Rr$wU_S!;5!jEwegyU-upf#2NbE;qKN9<q*pI}1B=#e*ABp`)>_=fg3j0ymkHUTw=3JO_Va|m)7v}uIoIjZJ2Xp>l&L7PAgE@aN=MU!Gm|tUljrld^*O*^pexr4m^I*<{`+2b+i~U&a$6`Mg`>~kwV$O>>FXsF(=Z85z%=ux?51*G0`|+?J5Bu@39}oL+*pI`09QNa|ABX)o?8jk04s%9dJ@lwUk2>_ILytQ2qeDMB^rJ&RI`pGMKRWcILq9t7qeJgG^qxcSIrN@G?>Y3IL+?5Co<r|B^qE7SIrN!BpE>lIL!UYHnM0pB^qE7SIrN!BPdW6ILr*#MltWKB^przSIrNl6|F{q4hn{liDTkhN=pTpvagDhQu6MA%=skx%bLc6D{&DC5haPaq_lMkm$k~USeNWec-yg`&hkSa-r-yuc#HW9J+{w4@FaP+f{=aqobL7tz|63PWS6J6rH(2+u?yN2_m%v;iu@3W##X4MX;_FL%efj_O_t#(l8*=wODF",
+          "completed_units": 1757,
+          "phase": "complete",
+          "collected": 403,
+          "pages": 1757,
+          "scope": "860c44b03c59ffaca94f06678ddf90db6f1866c547000c072c14c40b771fe18c"
+        },
+        "task_id": "ttjj-etf-adjustments",
+        "fresh": false,
+        "finished_at": 1794927300.5664,
+        "status": "complete",
+        "started_at": 1794927108.6195,
+        "proxy_fallback": true,
+        "run_id": "d5ab0ab8287543a2a27941d7687978b8",
+        "use_proxy": true,
+        "error": "",
+        "baseline_revision": 3010
+      },
+      "checkpoint": {
+        "contract": 1,
+        "scope": "860c44b03c59ffaca94f06678ddf90db6f1866c547000c072c14c40b771fe18c",
+        "phase": "complete",
+        "batch": "db494e31c94347ecb237cdb0f0a4ae55",
+        "index": 1757,
+        "pages": 1757,
+        "collected": 403
+      },
+      "revision": "3668",
+      "archive": {
+        "batch_id": "db494e31c94347ecb237cdb0f0a4ae55",
+        "page": 1757,
+        "status": "complete",
+        "row_count": 0,
+        "error_text": "",
+        "observed_at": "2026-11-17T14:54:56.343677+00:00"
+      },
+      "queue": {
+        "stream_total": 0,
+        "unreadable": 0,
+        "truncated": false,
+        "exact": true,
+        "fetched_envelope_bytes": 0,
+        "scanned": 0,
+        "stream_ids": {},
+        "project_lower_bound": 0
+      },
+      "saved_policy_unchanged": true
+    }
+  },
+  "share_checks": {
+    "sse": [
+      {
+        "criterion": "coverage",
+        "status": "pass",
+        "measured": "范围内4741条来源事实，缺少覆盖单元0，已核验源端空单元0；源端空不等于没有ETF",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "keys",
+        "status": "pass",
+        "measured": "逐完整来源日/证券年度核对业务键集合与正文摘要",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "fields",
+        "status": "pass",
+        "measured": "精确份额、净值/收益分列；申赎状态、分红说明忠实保留",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "quality",
+        "status": "pass",
+        "measured": "源端空字段保留；估算另需币种和非申赎份额变动依据",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "freshness",
+        "status": "pass",
+        "measured": "仅证明查询范围已核验；源端公布延迟不填零",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "temporal",
+        "status": "fail",
+        "measured": "缺少完整历史公布时刻和旧版本，不能用于严格时点回放",
+        "blocking": false,
+        "findings": [],
+        "reason": "source_limit",
+        "observed_at": ""
+      }
+    ],
+    "szse": [
+      {
+        "criterion": "coverage",
+        "status": "pass",
+        "measured": "范围内3088条来源事实，缺少覆盖单元0，已核验源端空单元0；源端空不等于没有ETF",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "keys",
+        "status": "pass",
+        "measured": "逐完整来源日/证券年度核对业务键集合与正文摘要",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "fields",
+        "status": "pass",
+        "measured": "精确份额、净值/收益分列；申赎状态、分红说明忠实保留",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "quality",
+        "status": "pass",
+        "measured": "源端空字段保留；估算另需币种和非申赎份额变动依据",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "freshness",
+        "status": "pass",
+        "measured": "仅证明查询范围已核验；源端公布延迟不填零",
+        "blocking": true,
+        "findings": [],
+        "reason": "",
+        "observed_at": ""
+      },
+      {
+        "criterion": "temporal",
+        "status": "fail",
+        "measured": "缺少完整历史公布时刻和旧版本，不能用于严格时点回放",
+        "blocking": false,
+        "findings": [],
+        "reason": "source_limit",
+        "observed_at": ""
+      }
+    ]
+  },
+  "adjustment_sample_checks": [
+    {
+      "criterion": "coverage",
+      "status": "pass",
+      "measured": "核查2证券年度，事件证明缺失或不匹配0",
+      "blocking": true,
+      "findings": [],
+      "reason": "",
+      "observed_at": ""
+    },
+    {
+      "criterion": "keys",
+      "status": "pass",
+      "measured": "逐年度键集合与完整事件正文摘要绑定",
+      "blocking": true,
+      "findings": [],
+      "reason": "",
+      "observed_at": ""
+    },
+    {
+      "criterion": "fields",
+      "status": "fail",
+      "measured": "未确认实施或快照事件1；区间计价依据不连续1",
+      "blocking": true,
+      "findings": [],
+      "reason": "",
+      "observed_at": ""
+    },
+    {
+      "criterion": "quality",
+      "status": "fail",
+      "measured": "实际比例、同一时点前后总份额、舍入及事件顺序用于校正；未知不填0",
+      "blocking": true,
+      "findings": [],
+      "reason": "",
+      "observed_at": ""
+    },
+    {
+      "criterion": "freshness",
+      "status": "pass",
+      "measured": "只证明请求截止日的来源当前修订；历史按月轮转",
+      "blocking": true,
+      "findings": [],
+      "reason": "",
+      "observed_at": ""
+    },
+    {
+      "criterion": "temporal",
+      "status": "fail",
+      "measured": "公告日精度，当前修订不能严格历史时点回放",
+      "blocking": false,
+      "findings": [],
+      "reason": "source_limit",
+      "observed_at": ""
+    }
+  ]
+}

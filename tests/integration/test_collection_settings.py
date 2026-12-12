@@ -24,7 +24,7 @@ async def test_mysql_settings_survive_loss_of_redis_runtime_without_collection()
         control = manager.registry.get("collection.control")
         data = await control.workspace("tasks", query='sina-stocks')
         stock = next(job for job in data['jobs'] if job['id'] == 'sina-stocks')
-        policy = {**stock["policy"], "mode": "daily", "daily_time": "18:30",
+        policy = {**stock["policy"], "mode": "daily", "daily_time": "18:00,18:30,18:45",
                   "use_proxy": True, "proxy_fallback": True}
         site_policy = {"min_interval_ms": 4100, "proxy_interval_ms": 2100,
                        "total_interval_ms": 600, "max_concurrency": 64,

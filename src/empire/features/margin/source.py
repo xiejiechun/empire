@@ -10,9 +10,12 @@ URL = "http://page2.tdx.com.cn:7615/TQLEX?Entry=CWServ.tdxsj_rzrq_gg"
 COLUMNS = ["bt009", "bt010", "ClosePrice", "T001", "T003", "T004", "T006", "T007"]
 
 
-def params(code):
+WINDOW = 30
+
+
+def params(code, limit=CAPACITY):
     security(code)
-    return ["2", "1", code[:6], "", "1", "1", str(CAPACITY)]
+    return ["2", "1", code[:6], "", "1", "1", str(limit)]
 
 
 def transient_query_timeout(response):
@@ -30,7 +33,7 @@ def transient_query_timeout(response):
     )
 
 
-def parse(body, through):
+def parse(body, through, limit=CAPACITY):
     if (
         not isinstance(body, dict)
         or type(body.get("ErrorCode")) is not int
@@ -67,8 +70,8 @@ def parse(body, through):
         or type(page[0][0]) is not int
         or len(total) != 1
         or type(total[0][0]) is not int
-        or total[0][0] != len(raw)
-        or len(raw) > CAPACITY
+        or (limit == CAPACITY and total[0][0] != len(raw))
+        or len(raw) > (WINDOW + 1 if limit == WINDOW else limit)
     ):
         raise ValueError("融资融券页码、总数或10000条完整响应不符")
     rows = []
@@ -82,4 +85,6 @@ def parse(body, through):
                 *[number(v, optional=i < 3) for i, v in enumerate((*row[:3], *row[4:]))],
             ]
         )
-    return validate(rows, through)
+    validated = validate(rows, through)
+    # TDX may append the preceding trading record to a 30-row first page.
+    return validated[:WINDOW] if limit == WINDOW else validated

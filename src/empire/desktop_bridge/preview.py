@@ -171,6 +171,6 @@ async def read(registry, ident, view, filters, cursor=None, order=None):
             total=data.get("total"),
             message=data.get("message", ""),
             notice="无记录不代表已完成该范围采集。",
-            storage="Redis 最新行情" if ident in {"ths-fx-live", "ths-yuanhang-etf-latest"} else "Redis 盘中快照" if mode == "live" else "已归档数据",
+            storage="Redis 最新行情" if ident in {"ths-fx-live", "ths-yuanhang-etf-latest", "ths-commodity-live", "ths-us-ai-live", "ths-repo-live", "ths-world-index-live"} else "Redis 盘中快照" if mode == "live" else "已归档数据",
         )
     )

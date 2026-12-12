@@ -4,7 +4,7 @@
 
 ## 目标、范围与依据
 
-新增个股日榜采集插件，一次响应同时取得暗盘资金、明盘资金、主力净流入（含暗盘）、暗盘活跃度及行情上下文。来源属于模型测算的资金行为统计，不是实际暗盘成交记录。提供盘中Redis区间采样及日终归档；板块榜、历史分钟回补及严格历史版本回放不在范围。
+新增个股日榜采集插件，一次响应同时取得暗盘资金、明盘资金、主力净流入（含暗盘）、暗盘活跃度及行情上下文。来源属于模型测算的资金行为统计，不是实际暗盘成交记录。eastmoney-graymarket-live 独立执行盘中 Redis 区间采样，eastmoney-graymarket 负责日终归档和历史补缺；板块榜、历史分钟回补及严格历史版本回放不在范围。
 
 页面：https://emrnweb.eastmoney.com/graymarket/home?appfenxiang=1 。正式接口：GET https://quotederivates.eastmoney.com/datacenter/darktrade 。参数 version=101、cver=100、date=YYYYMMDD、StartPage 从1开始、NumPerPage=100、sortflag=16、desc=1、market/datetype 为空。日期为空仅用于发现最新来源日期，不作为后续分页参数。
 

@@ -31,13 +31,14 @@ def earlier_pool_time(response, *, day, page):
 
 
 async def fetch_pool(http, pool, day, *, project_id, max_retries=1, reservation=None,
-                     identity_resolver=None, retry_earlier_time=False):
+                     identity_resolver=None, live_sample=False):
     pool_value(pool)
     day_value(day)
     policy = http.response_policy('generic')
     rows, total, pages, received, wire_bytes = [], None, 1, 0, 0
     auxiliary = dict(requests=0, response_bytes=0, wire_bytes=0)
     page = 1
+    discarded_bytes = discarded_pages = 0
     while page <= pages:
         params = dict(strategy=pool, filter=FILTER, date=day.replace('-', ''),
                       field=REQUEST_FIELDS, orderField='code', orderType='1',
@@ -47,7 +48,7 @@ async def fetch_pool(http, pool, day, *, project_id, max_retries=1, reservation=
             headers={'Referer': 'PC_Hevo_FocusLimitUp_ChangeGridWidget'},
             policy=policy, reservation=reservation, max_retries=max_retries,
             strip_credentials=True,
-            retry_response=partial(earlier_pool_time, day=day, page=page) if retry_earlier_time else None)
+            retry_response=partial(earlier_pool_time, day=day, page=page) if live_sample else None)
         try:
             received += len(response.content)
             actual_wire = getattr(response, 'extensions', {}).get('download', {}).get('wire_bytes')
@@ -72,7 +73,17 @@ async def fetch_pool(http, pool, day, *, project_id, max_retries=1, reservation=
                                 identities[code] = (symbol, 'sina_lookup')
             values, count, page_count = parse_page(obj, day, page, identities=identities)
             if total is not None and (total != count or pages != page_count):
-                raise ValueError('涨停分析跨页总量改变')
+                if live_sample and max_retries > 0 and not discarded_pages:
+                    # Restart from page one with an empty interval. Never splice samples.
+                    discarded_pages, discarded_bytes = page, received
+                    rows.clear()
+                    values.clear()
+                    page, pages, total, received = 1, 1, None, 0
+                    continue
+                error = ValueError('涨停分析跨页总量改变')
+                error.source_metadata = dict(first_total=total, page_total=count,
+                                             restarted=bool(discarded_pages))
+                raise error
             if rows and values and rows[-1]['unified_code'][:6] >= values[0]['unified_code'][:6]:
                 raise ValueError('涨停分析跨页排序重复或倒序')
         except (ValueError, TypeError, KeyError, UnicodeError, OverflowError, OSError) as exc:
@@ -91,8 +102,8 @@ async def fetch_pool(http, pool, day, *, project_id, max_retries=1, reservation=
     if len(rows) != total or len({r['unified_code'] for r in rows}) != total:
         raise ValueError('涨停分析完整成员集合不符')
     return {'trade_date': day, 'pool_type': pool, 'filter': FILTER,
-            'rows': rows, 'source_total': total, 'requests': page - 1 + auxiliary['requests'],
-            'response_bytes': received + auxiliary['response_bytes'],
+            'rows': rows, 'source_total': total, 'requests': discarded_pages + page - 1 + auxiliary['requests'],
+            'response_bytes': discarded_bytes + received + auxiliary['response_bytes'],
             'wire_bytes': wire_bytes + auxiliary['wire_bytes']
                 if wire_bytes is not None and auxiliary['wire_bytes'] is not None else None}
 

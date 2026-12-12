@@ -183,7 +183,7 @@ def validate_financial(p):
         day(row[1])
         key = tuple(row[:2])
         if (key <= previous or number(row[2], nullable=row[0] == 'circulating') != row[2]
-                or row[2] is not None and Decimal(row[2]) <= 0):
+                or row[0] != 'circulating' and row[2] == '0'):
             raise ValueError('远航版股本重复、乱序或数值无效')
         previous = key
         kinds.add(row[0])

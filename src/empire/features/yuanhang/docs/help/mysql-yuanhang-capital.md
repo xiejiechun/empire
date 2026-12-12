@@ -14,15 +14,17 @@
 | `unified_code` | `VARCHAR(9) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 统一证券键，六位代码加SH/SZ/BJ后缀；不随原生板块变化。 |
 | `capital_kind` | `VARCHAR(11) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | total总股本、circulating普通流通股、free_float自由流通股。 |
 | `effective_date` | `DATE NOT NULL` | 该口径独立的来源生效日期，不按其他口径行号关联。 |
-| `shares` | `DECIMAL(28,10) NULL` | 该生效日股本余额，股；可用数值须正数，只有circulating明确源缺值可为NULL。 |
+| `shares` | `DECIMAL(28,10) NULL` | 该生效日股本余额，股；普通流通股可为零或明确源缺值NULL，总股本与自由流通股须为正数。 |
 
 ### 主键、索引与完整性约束
 
 - `PRIMARY KEY (unified_code,capital_kind,effective_date)`
 - `CONSTRAINT ck_yuanhang_capital_kind CHECK (capital_kind IN ('total','circulating','free_float'))`
-- `CONSTRAINT ck_yuanhang_capital_shares CHECK ((shares IS NOT NULL AND shares > 0) OR (shares IS NULL AND capital_kind = 'circulating'))`
+- `CONSTRAINT ck_yuanhang_capital_shares CHECK ((shares IS NOT NULL AND shares > 0) OR (capital_kind = 'circulating' AND (shares IS NULL OR shares = 0)))`
 
 ## 读写与关联
+
+选股按证券、股本口径及信号日读取最近生效的一条。普通流通股本用于换手率，总股本与 A 股收盘价用于估算总市值。截面、单股和历史分组均保留最近生效记录的空值。
 
 与其他远航表按unified_code和年度/生效日期关联；没有到当前股票表的删除级联。正式查询每页最多500条，年度单元最多366条；事件最多2000点，三种股本合计最多30000点，超限失败不截断。数值DECIMAL(28,10)，超出精度明确失败，不舍入。
 

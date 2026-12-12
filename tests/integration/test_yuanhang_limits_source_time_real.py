@@ -33,8 +33,8 @@ async def test_complete_pool_time_validation_replays_without_sql_writes():
             dml.append(statement.split()[0])
 
     try:
-        await manager.start('collector.yuanhang_limits_limit_up_pool')
-        collector = manager.registry.get('collector.yuanhang_limits_limit_up_pool')
+        await manager.start('collector.yuanhang_limits_limit_up_pool_live')
+        collector = manager.registry.get('collector.yuanhang_limits_limit_up_pool_live')
         mysql = manager.registry.get('mysql.store')
         redis = manager.registry.get('redis.store')
         query = manager.registry.get('yuanhang.limits.query')

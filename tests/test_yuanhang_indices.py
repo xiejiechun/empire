@@ -183,7 +183,7 @@ async def test_native_identity_uses_shared_session_and_confirms_success(monkeypa
     from empire.plugins.infra.routing import USE_PROXY
     c = configured(PriceCollector)
     c.identity = SimpleNamespace(login=AsyncMock(return_value='session'), sessions=SimpleNamespace(confirm=Mock()))
-    monkeypatch.setattr('empire.features.yuanhang_indices.collector_support.select_node', AsyncMock(return_value='node001'))
+    monkeypatch.setattr('empire.features.yuanhang.authenticated.select_node', AsyncMock(return_value='node001'))
     operation = AsyncMock(return_value=['native result'])
     token = USE_PROXY.set(True)
     try:

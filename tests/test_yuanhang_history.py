@@ -228,9 +228,17 @@ def test_only_verified_partial_capital_history_has_distinct_unavailability(mode)
         assert caught.value.source_date == date(2025, 6, 28 if mode == 'two_points' else 27)
 
 
-def test_zero_circulating_in_complete_financial_history_still_fails():
+def test_zero_circulating_in_complete_financial_history_remains_zero():
+    history = normalize_financial(tables([{1: 20151211, 402: 25000000., 407: 0., 380: 10.}]), **BOUNDS)
+    assert next(p.shares for p in history.capital if p.kind == 'circulating') == 0
+
+
+@pytest.mark.parametrize('field', [402, 380])
+def test_other_capital_balances_must_be_positive(field):
+    row = {1: 20250627, 402: 100., 407: 0., 380: 10.}
+    row[field] = 0.
     with pytest.raises(ValueError, match='positive'):
-        normalize_financial(tables([{1: 20250627, 402: 100., 407: 0., 380: 10.}]), **BOUNDS)
+        normalize_financial(tables([row]), **BOUNDS)
 
 
 def test_combined_financial_keeps_separate_dates_and_transfer_semantics():

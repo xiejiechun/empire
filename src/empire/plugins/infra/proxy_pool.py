@@ -2,161 +2,67 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
-import json
 import re
 from collections import OrderedDict
-from dataclasses import dataclass, field
-from ipaddress import ip_address
 from time import monotonic
-from urllib.parse import quote, urlsplit
 
 import httpx
 from redis.exceptions import ResponseError
 
 from empire.contracts.download_settings import MAX_PARALLEL_DOWNLOADS
 from empire.contracts.plugin import PluginManifest
+from empire.plugins.infra.proxy_endpoint import Endpoint, UnavailableCollector, parse_endpoint
 from empire.plugins.infra.proxy_index import ExitIndex
+from empire.plugins.infra.router_auth import CenterKeys, SignedTransport, password
+from empire.plugins.infra.settings import SettingsStore
 
-DIRECTORY = """
-local t = redis.call('TIME')
-local now = tonumber(t[1]) + tonumber(t[2]) / 1000000
+# Redis expires individual fields. Entries without a TTL are rechecked on allocation too.
+_FIELD_LIFETIME = """
+local function remaining(key, code)
+    local ttl = redis.call('HPTTL', key, 'FIELDS', 1, code)[1]
+    if ttl == -1 then return '300' end
+    return tostring(math.max(0, ttl) / 1000)
+end
+"""
+
+DIRECTORY = _FIELD_LIFETIME + """
 if redis.call('HLEN', KEYS[1]) > 5000 then return redis.error_reply('Directory item limit exceeded') end
 local mapping = redis.call('HGETALL', KEYS[1])
 local result, bytes = {}, 0
 for i = 1, #mapping, 2 do
     bytes = bytes + #mapping[i] + #mapping[i+1]
     if bytes > 8388608 then return redis.error_reply('Directory byte limit exceeded') end
-    local expires = tonumber(redis.call('ZSCORE', KEYS[2], mapping[i+1]) or '0')
-    if expires > now then
-        table.insert(result, mapping[i])
-        -- Invalid oversize entries are counted without returning credentials/body.
-        table.insert(result, #mapping[i+1] <= 4096 and mapping[i+1] or '')
-        table.insert(result, tostring(expires - now))
-    end
+    table.insert(result, mapping[i])
+    table.insert(result, #mapping[i+1] <= 4096 and mapping[i+1] or '')
+    table.insert(result, remaining(KEYS[1], mapping[i]))
 end
 return result
 """
 
-# Read one current mapping plus its producer lease atomically before assignment.
-# Never send credentials back as command arguments or trust the cached lease alone.
-CANDIDATE = """
-local t = redis.call('TIME')
-local now = tonumber(t[1]) + tonumber(t[2]) / 1000000
+CANDIDATE = _FIELD_LIFETIME + """
 local raw = redis.call('HGET', KEYS[1], ARGV[1])
-if not raw then return {} end
-if #raw > 4096 then return {} end
-local expires = tonumber(redis.call('ZSCORE', KEYS[2], raw) or '0')
-if expires <= now then return {} end
-return {ARGV[1], raw, tostring(expires - now)}
+if not raw or #raw > 4096 then return {} end
+return {ARGV[1], raw, remaining(KEYS[1], ARGV[1])}
 """
 
 
-@dataclass
-class Endpoint:
-    code: str
-    url: str = field(repr=False)
-    version: str = field(repr=False)
-    expires: float
-    protocol: str = "SOCKS5"
-    exit_ip: str = ""
-    proxy_address: str = ""
-    active_sites: set[str] = field(default_factory=set, repr=False)
-    cooldown: float = 0
-    failures: int = 0
-    requests: int = 0
-    last_used: float = 0
-    ready_at: dict[str, float] = field(default_factory=dict, repr=False)
-    client: httpx.AsyncClient | None = field(default=None, repr=False)
-
-    @property
-    def egress_identity(self):
-        return self.exit_ip
-
-    @property
-    def busy(self):
-        return len(self.active_sites)
-
-
-_SCHEMES = {"http": "HTTP", "https": "HTTPS", "socks5": "SOCKS5", "socks5h": "SOCKS5"}
 MAX_IDLE_ORIGINS_PER_DEVICE = 16
 
 
-def _quote_url_component(value):
-    """Encode literals while retaining percent escapes in a complete proxy URL."""
-    result, index = [], 0
-    while index < len(value):
-        if (value[index] == "%" and index + 2 < len(value)
-                and re.fullmatch(r"[0-9A-Fa-f]{2}", value[index + 1:index + 3])):
-            result.append(value[index:index + 3])
-            index += 3
-        else:
-            result.append(quote(value[index], safe=""))
-            index += 1
-    return "".join(result)
-
-
-def parse_endpoint(code, raw, remaining):
-    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", code):
-        raise ValueError("无效设备编号")
-    if isinstance(raw, bytes):
-        raw = raw.decode("utf-8")
-    if not isinstance(raw, str) or len(raw.encode('utf-8')) > 4096:
-        raise ValueError("代理目录格式无效")
-    directory_raw = raw
-    try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError:
-        raise ValueError("代理目录必须为 JSON 对象") from None
-    if (not isinstance(payload, dict) or payload.get("code") != code
-            or not isinstance(payload.get("proxy"), str)):
-        raise ValueError("代理目录字段无效")
-    try:
-        exit_ip = ip_address(payload.get("exit_ip", "")).compressed
-    except ValueError:
-        raise ValueError("代理出口 IP 无效") from None
-    raw = payload["proxy"]
-    match = re.match(r"^([A-Za-z][A-Za-z0-9+.-]*)://", raw)
-    # RouterProxy's JSON contract uses raw SOCKS5H credentials when no URL scheme
-    # is supplied. Explicit URLs preserve existing escapes; raw credentials do not.
-    scheme = match.group(1).lower() if match else "socks5h"
-    if scheme not in _SCHEMES:
-        raise ValueError("代理协议不受支持")
-    authority = raw[match.end():] if match else raw
-    # The last @ separates credentials, so literal @ remains valid in credentials.
-    try:
-        credentials, address = authority.rsplit("@", 1)
-        user, password = credentials.split(":", 1)
-        parsed = urlsplit("//" + address)
-        if not user or not password or not parsed.hostname or not parsed.port:
-            raise ValueError()
-    except ValueError:
-        raise ValueError("代理目录格式无效") from None
-    if parsed.path or parsed.query or parsed.fragment or parsed.username:
-        raise ValueError("代理目录地址无效")
-    encode = _quote_url_component if match else lambda value: quote(value, safe="")
-    url = f"{scheme}://{encode(user)}:{encode(password)}@{address}"
-    hostname = parsed.hostname
-    display_host = f"[{hostname}]" if ":" in hostname else hostname
-    proxy_address = f"{display_host}:{parsed.port}"
-    version = hashlib.sha256(directory_raw.encode()).hexdigest()
-    return Endpoint(code, url, version, monotonic() + float(remaining),
-                    _SCHEMES[scheme], exit_ip, proxy_address)
-
-
 class ProxyPool:
-    def __init__(self, redis, *, client_factory=None, mapping_key="router:proxies:by-code",
-                 directory_key="router:proxies:device"):
+    def __init__(self, redis, *, keys=None, client_factory=None, mapping_key="routerproxy:proxies:by-code"):
         self.redis = redis
-        self.mapping_key, self.directory_key = mapping_key, directory_key
+        self.keys = keys
+        self.mapping_key = mapping_key
         self.entries: dict[str, Endpoint] = {}
         self.retired: list[Endpoint] = []
         self.lock = asyncio.Lock()
         self.close_tasks: dict[int, asyncio.Task] = {}
         self.ssl_context = None
-        self.factory = client_factory or self._create_client
+        self.factory = client_factory
         self.error = ""
         self.invalid = 0
+        self.unavailable = {}
         self.waiting = 0
         self.closed = False
         self.changed = asyncio.Event()
@@ -164,6 +70,7 @@ class ProxyPool:
         self.directory_reads = 0
         self.candidate_checks = 0
         self.directory_limited = False
+        self.directory_unreadable = False
         self.index = ExitIndex()
         self.waiters = {}
         self.wait_timers = {}
@@ -210,21 +117,20 @@ class ProxyPool:
             if future.cancelled():
                 self._wake(site, device_code=device_code)
 
-    def _create_client(self, url):
+    def _create_client(self, entry):
         if self.ssl_context is None:
             # One verified certifi trust store per pool, not one per device.
             self.ssl_context = httpx.create_ssl_context(verify=True, trust_env=False)
-        return httpx.AsyncClient(proxy=url, verify=self.ssl_context, trust_env=False,
-            timeout=httpx.Timeout(30, connect=10),
-            # Real transfers are bounded by the downloader's shared global window.
-            # A single connection here would silently serialize different sites.
-            # Origins use distinct HTTP pools even through the same proxy. One
-            # idle connection makes alternating sites tear each other down.
-            # Keep a bounded set, with short idle expiry and the same global
-            # transfer window; device retirement still owns every close.
-            limits=httpx.Limits(max_connections=MAX_PARALLEL_DOWNLOADS,
-                max_keepalive_connections=MAX_IDLE_ORIGINS_PER_DEVICE, keepalive_expiry=5),
+        transport = SignedTransport(entry, lambda: self._credentials(entry), self.ssl_context,
+                                    MAX_PARALLEL_DOWNLOADS, MAX_IDLE_ORIGINS_PER_DEVICE)
+        return httpx.AsyncClient(transport=transport, trust_env=False, timeout=httpx.Timeout(30, connect=10),
             follow_redirects=False, headers={"User-Agent": "EmpireResearch/0.1 personal-research"})
+
+    def _credentials(self, entry):
+        key = self.keys.keys.get(entry.center) if self.keys else None
+        if key is None:
+            raise httpx.ProxyError("请在采集出口配置该中心的共享密钥")
+        return entry.code.encode(), password(key, entry.center, entry.code).encode()
 
     async def open_tunnel(self, entry, host, port, *, site):
         """Connect only while the shared router owns this site's proxy lease."""
@@ -232,7 +138,15 @@ class ProxyPool:
 
         if site not in entry.active_sites or self.closed:
             raise RuntimeError("代理隧道必须持有当前网站许可")
-        return await open_tunnel(entry.url, host, port)
+        user, secret = self._credentials(entry)
+        scheme, address = entry.url.split("://", 1)
+        return await open_tunnel(f"{scheme}://{user.decode()}:{secret.decode()}@{address}", host, port)
+
+    def _parse(self, code, raw, ttl):
+        entry = parse_endpoint(code, raw, ttl)
+        if self.keys is not None and entry.center not in self.keys.keys:
+            raise UnavailableCollector(entry.center, "待配置中心密钥")
+        return entry
 
     async def refresh(self, *, waiting=False):
         async with self.lock:
@@ -245,13 +159,17 @@ class ProxyPool:
             self.invalid = 0
             try:
                 self.directory_reads += 1
-                values = await self.redis.eval(DIRECTORY, 2,
-                    self.mapping_key, self.directory_key)
+                values = await self.redis.eval(DIRECTORY, 1, self.mapping_key)
                 if self.closed:
                     return
+                self.directory_unreadable = False
+                unavailable = {}
                 for i in range(0, len(values), 3):
                     try:
-                        entry = parse_endpoint(*values[i:i + 3])
+                        entry = self._parse(*values[i:i + 3])
+                    except UnavailableCollector as exc:
+                        unavailable[values[i]] = {"code": values[i], "center": exc.center, "reason": str(exc)}
+                        continue
                     except (ValueError, TypeError, OverflowError):
                         self.invalid += 1
                         continue
@@ -260,6 +178,7 @@ class ProxyPool:
                         previous.expires = entry.expires
                         entry = previous
                     current[entry.code] = entry
+                self.unavailable = unavailable
                 self.error = ""
                 self.directory_limited = False
             except Exception as exc:
@@ -272,6 +191,8 @@ class ProxyPool:
                     self.error = "代理目录超出 5000 项或 8 MiB 上限；等待完整目录恢复"
                 else:
                     self.directory_limited = False
+                    self.unavailable = {}
+                    self.directory_unreadable = True
                     self.error = "无法读取代理目录，代理请求等待恢复"
                 # Fail closed; Redis errors can contain command arguments with credentials.
             self.entries = current
@@ -326,23 +247,26 @@ class ProxyPool:
             self.entries.pop(entry.code)
         if not any(old is entry for old in self.retired):
             self.retired.append(entry)
-        group = self.index.exits.get(entry.exit_ip, {})
+        group = self.index.exits.get(entry.egress_identity, {})
         if group.get(entry.code) is entry:
             group.pop(entry.code)
         if entry.busy:
             self.index.retiring.add(entry.code)
-        self.index.changed(entry.exit_ip)
+        self.index.changed(entry.egress_identity)
 
     async def _validate_candidate(self, entry):
         self.candidate_checks += 1
         try:
-            values = await self.redis.eval(CANDIDATE, 2,
-                self.mapping_key, self.directory_key, entry.code)
-            current = parse_endpoint(*values) if values else None
+            values = await self.redis.eval(CANDIDATE, 1, self.mapping_key, entry.code)
+            current = self._parse(*values) if values else None
+        except UnavailableCollector as exc:
+            self.unavailable[entry.code] = {"code": entry.code, "center": exc.center, "reason": str(exc)}
+            current = None
         except (ValueError, TypeError, OverflowError):
             current = None
             self.invalid += 1
         except Exception:
+            self.directory_unreadable = True
             self.error = "无法核实代理目录，代理请求等待恢复"
             # Fail closed for all cached endpoints; fallback follows task policy.
             for candidate in list(self.entries.values()):
@@ -356,8 +280,8 @@ class ProxyPool:
         self._retire(entry)
         if current is not None:
             self.entries[current.code] = current
-            self.index.exits.setdefault(current.exit_ip, {})[current.code] = current
-            self.index.changed(current.exit_ip)
+            self.index.exits.setdefault(current.egress_identity, {})[current.code] = current
+            self.index.changed(current.egress_identity)
         return False
 
     def healthy_egress_count(self):
@@ -368,9 +292,9 @@ class ProxyPool:
 
     def defer(self, entry, site, delay_ms):
         ready = monotonic() + delay_ms / 1000
-        for candidate in self.index.exits.get(entry.exit_ip, {}).values():
+        for candidate in self.index.exits.get(entry.egress_identity, {}).values():
             candidate.ready_at[site] = max(candidate.ready_at.get(site, 0), ready)
-        self.index.site(site).update(entry.exit_ip, monotonic())
+        self.index.site(site).update(entry.egress_identity, monotonic())
         self.index.site(site).compact(monotonic())
 
     async def acquire(self, *, fallback=False, site="", excluded=None, device_code=None):
@@ -395,7 +319,7 @@ class ProxyPool:
                         if (candidate and candidate.code not in excluded
                                 and candidate.expires > now and candidate.cooldown <= now
                                 and candidate.ready_at.get(site, 0) <= now
-                                and not self.index.busy[site].get(candidate.exit_ip)
+                                and not self.index.busy[site].get(candidate.egress_identity)
                                 and candidate.code not in self.index.retiring):
                             entry = candidate
                 if entry is not None:
@@ -411,7 +335,7 @@ class ProxyPool:
                             await self.release(entry, site=site)
                             continue
                         if entry.client is None:
-                            entry.client = self.factory(entry.url)
+                            entry.client = self.factory(entry.url) if self.factory else self._create_client(entry)
                     except asyncio.CancelledError:
                         if site in entry.active_sites:
                             await self.release(entry, site=site)
@@ -437,9 +361,11 @@ class ProxyPool:
                     if device_code is not None:
                         self._wake(site, device_code=device_code)
                         raise httpx.ProxyError('绑定的代理设备当前不可用，不更换设备或退回直连')
-                    if self.directory_limited:
+                    if self.directory_unreadable or self.directory_limited:
                         self._wake(site)
                         raise httpx.ProxyError(self.error)
+                    if self.invalid and not self.entries:
+                        raise httpx.ProxyError("代理目录格式无效，无法确定可用出口")
                     if fallback:
                         self._wake(site)
                         return None
@@ -450,7 +376,7 @@ class ProxyPool:
                 if device_code is not None:
                     candidate = self.entries.get(device_code)
                     deadline = (max(candidate.cooldown, candidate.ready_at.get(site, 0))
-                                if candidate and not self.index.busy[site].get(candidate.exit_ip)
+                                if candidate and not self.index.busy[site].get(candidate.egress_identity)
                                 else float('inf'))
                 await self._wait(site, max(.001, min(self.refreshed_at + 5, deadline) - now),
                                  device_code=device_code)
@@ -459,9 +385,19 @@ class ProxyPool:
             self.waiting -= 1
 
     def failed(self, entry):
+        alternate = entry.alternate
+        if alternate and self.entries.get(entry.code) is entry:
+            self._retire(entry)
+            alternate.expires = entry.expires
+            alternate.ready_at.update(entry.ready_at)
+            self.entries[entry.code] = alternate
+            self.index.exits.setdefault(entry.egress_identity, {})[entry.code] = alternate
+            self.index.changed(entry.egress_identity)
+            return True
         entry.failures += 1
         entry.cooldown = monotonic() + min(120, 10 * 2 ** min(entry.failures - 1, 4))
-        self.index.changed(entry.exit_ip)
+        self.index.changed(entry.egress_identity)
+        return False
 
     async def release(self, entry, *, site=""):
         if site not in entry.active_sites:
@@ -469,21 +405,22 @@ class ProxyPool:
         entry.active_sites.remove(site)
         self.index.release(entry, site)
         current = self.entries.get(entry.code)
-        if current is not None and current.exit_ip != entry.exit_ip:
-            self.index.changed(current.exit_ip)
+        if current is not None and current.egress_identity != entry.egress_identity:
+            self.index.changed(current.egress_identity)
         self._wake(site)
-        for candidate in self.index.exits.get(entry.exit_ip, {}).values():
+        for candidate in self.index.exits.get(entry.egress_identity, {}).values():
             self._wake(site, device_code=candidate.code)
         await self._reap(wait=False)
 
     async def snapshot(self):
         now = monotonic()
         return {"error": self.error, "waiting": self.waiting, "invalid": self.invalid,
+                "unavailable": list(self.unavailable.values()),
                 "directory_reads": self.directory_reads, "candidate_checks": self.candidate_checks,
                 "online": sum(e.expires > now for e in self.entries.values()),
                 "online_egresses": len({e.egress_identity for e in self.entries.values()
                                          if e.expires > now}),
-                "devices": [{"code": e.code, "proxy_address": e.proxy_address,
+                "devices": [{"code": e.code, "center": e.center, "proxy_address": e.proxy_address,
                     "protocol": e.protocol, "exit_ip": e.exit_ip,
                     "remaining_seconds": max(0, int(e.expires - now)),
                     "cooldown_seconds": max(0, int(e.cooldown - now)),
@@ -502,7 +439,7 @@ class ProxyPool:
 
 
 class ProxyPoolPlugin:
-    manifest = PluginManifest("infra.proxy_pool", "动态代理池", requires=("redis.store",),
+    manifest = PluginManifest("infra.proxy_pool", "动态代理池", requires=("redis.store", "mysql.store"),
         provides=("proxy.pool",), description="只读读取 RouterProxy 在线目录，自动处理上下线与故障隔离")
 
     def __init__(self):
@@ -510,7 +447,10 @@ class ProxyPoolPlugin:
         self.monitor = None
 
     async def start(self, context):
-        self.pool = ProxyPool(context.get("redis.store").client)
+        redis = context.get("redis.store")
+        keys = CenterKeys(SettingsStore(context.get("mysql.store"), redis.prefix))
+        await keys.load()
+        self.pool = ProxyPool(redis.client, keys=keys)
         await self.pool.refresh()
 
         async def monitor():

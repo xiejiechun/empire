@@ -86,6 +86,8 @@ class Http:
         self.body, self.calls, self.closed = body, [], False
 
     async def request(self, *args, **options):
+        if callback := options.pop("before_send", None):
+            await callback()
         self.calls.append((args, options))
         if isinstance(self.body, BaseException):
             raise self.body

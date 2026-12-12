@@ -183,7 +183,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/tdx-dividend-capacity-fx-scope-2026-11-09.json"
+        "evidence": "docs/evidence/dividend-timeout-capacity-20261203.json"
       },
       "integrity": [
         "完整报告期唯一键/元数据/容量校验",
@@ -396,7 +396,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/preview-listings-capacity-2026-10-30.json",
+        "evidence": "docs/evidence/listings-frozen-scope-capacity-2026-12-03.json",
         "sample": "15000行原分布：2049/105078/262144字节正文；750暂无、750缺日状态；正式查询与全量规范集合审计",
         "growth": "一年/五年每证券一行；最大正文256KiB；15000行5%实测长正文及单条上限容量实验，全部满额理论约3.75GiB",
         "budget": "列表/详情/范围P95<=100ms（统一状态质量提示，原50ms取舍见容量证据）、覆盖<=500ms、审计<=5秒、表索引<=1.5GiB、15000状态单元<=8MiB"
@@ -872,7 +872,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/tdx-performance-capacity-2026-11-05-fx-scope.json",
+        "evidence": "docs/evidence/pbc-schema-performance-capacity.json",
         "sample": "100000行，5000证券×20合成期",
         "growth": "报告每年约2.3万行；户数按每年60统计日预算33.5万",
         "page_limit": 200,
@@ -909,7 +909,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/tdx-performance-capacity-2026-11-05-fx-scope.json",
+        "evidence": "docs/evidence/pbc-schema-performance-capacity.json",
         "sample": "100000行，5000证券×20合成期",
         "growth": "报告每年约2.3万行；户数按每年60统计日预算33.5万",
         "page_limit": 200,
@@ -946,7 +946,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/tdx-performance-capacity-2026-11-05-fx-scope.json",
+        "evidence": "docs/evidence/pbc-schema-performance-capacity.json",
         "sample": "100000行，5000证券×20合成期",
         "growth": "报告每年约2.3万行；户数按每年60统计日预算33.5万",
         "page_limit": 200,
@@ -983,7 +983,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/tdx-performance-capacity-2026-11-05-fx-scope.json",
+        "evidence": "docs/evidence/pbc-schema-performance-capacity.json",
         "sample": "100000行，5000证券×20合成期",
         "growth": "报告每年约2.3万行；户数按每年60统计日预算33.5万",
         "page_limit": 200,
@@ -1020,7 +1020,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/tdx-performance-capacity-2026-11-05-fx-scope.json",
+        "evidence": "docs/evidence/pbc-schema-performance-capacity.json",
         "sample": "100000行，5000证券×20合成期",
         "growth": "报告每年约2.3万行；户数按每年60统计日预算33.5万",
         "page_limit": 200,
@@ -1103,7 +1103,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/tdx-changes-capacity-2026-11-05-fx-scope.json",
+        "evidence": "docs/evidence/pbc-schema-shareholder-changes-capacity.json",
         "sample": "历史真实规范行作为明确fixture，5000证券×20合成月共100000事件；当前有限来源范围另见E6e实采报告",
         "growth": "一年20万、五年100万；来源实际容量另记",
         "page_limit": 200,
@@ -1228,7 +1228,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/ths-optimization-capital-capacity-2026-11-05-fx-scope.json",
+        "evidence": "docs/evidence/ths-capital-link-identity-capacity-20261201.json",
         "sample": "本轮独立SQL合成容量700证券10500事实；真实来源另有30随机加8固定证券5080事实，不混用实采与容量样本",
         "growth": "6000股票每年50新增事实，五年150万事实；按本次分配空间外推，不代表已采覆盖",
         "page_limit": 100,
@@ -1344,7 +1344,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-native-index-unit-capacity-20261116.json",
+        "evidence": "docs/evidence/yuanhang-circulating-zero-capacity-20261203.json",
         "sample": "100万日线/4000年度头/2000事件/30000股本/5578证券状态，独立MySQL",
         "growth": "2092万至3486万日线为线性规划，未实测全池；细节见实测证据和设计正文",
         "page_limit": 500,
@@ -1385,7 +1385,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-native-index-unit-capacity-20261116.json",
+        "evidence": "docs/evidence/yuanhang-circulating-zero-capacity-20261203.json",
         "sample": "100万日线/4000年度头/2000事件/30000股本/5578证券状态，独立MySQL",
         "growth": "2092万至3486万日线为线性规划，未实测全池；细节见实测证据和设计正文",
         "page_limit": 500,
@@ -1427,7 +1427,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-limits-capacity-etf-fundamentals-schema-20261117.json",
+        "evidence": "docs/evidence/optimization-limits-capacity-20261212.json",
         "sample": "250000成员、100000原因、500池头、100000核验状态点；独立MySQL",
         "budget": "200行列表P95≤200ms、500行历史≤300ms、原因点查≤200ms、状态局部更新≤200ms、初始原因计划≤1000ms；非冷缓存或全市场吞吐证明",
         "growth": "250交易日/年，平均五池合计200成员/日时年5万、五年25万；原因按去重证券日单独计量，极端日不使用均值作上限"
@@ -1470,7 +1470,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-limits-capacity-etf-fundamentals-schema-20261117.json",
+        "evidence": "docs/evidence/optimization-limits-capacity-20261212.json",
         "sample": "250000成员、100000原因、500池头、100000核验状态点；独立MySQL",
         "budget": "200行列表P95≤200ms、500行历史≤300ms、原因点查≤200ms、状态局部更新≤200ms、初始原因计划≤1000ms；非冷缓存或全市场吞吐证明",
         "growth": "250交易日/年，平均五池合计200成员/日时年5万、五年25万；原因按去重证券日单独计量，极端日不使用均值作上限"
@@ -1514,7 +1514,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-limits-capacity-etf-fundamentals-schema-20261117.json",
+        "evidence": "docs/evidence/optimization-limits-capacity-20261212.json",
         "sample": "250000成员、100000原因、500池头、100000核验状态点；独立MySQL",
         "budget": "200行列表P95≤200ms、500行历史≤300ms、原因点查≤200ms、状态局部更新≤200ms、初始原因计划≤1000ms；非冷缓存或全市场吞吐证明",
         "growth": "250交易日/年，平均五池合计200成员/日时年5万、五年25万；原因按去重证券日单独计量，极端日不使用均值作上限"
@@ -1557,7 +1557,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-limits-capacity-etf-fundamentals-schema-20261117.json",
+        "evidence": "docs/evidence/optimization-limits-capacity-20261212.json",
         "sample": "250000成员、100000原因、500池头、100000核验状态点；独立MySQL",
         "budget": "200行列表P95≤200ms、500行历史≤300ms、原因点查≤200ms、状态局部更新≤200ms、初始原因计划≤1000ms；非冷缓存或全市场吞吐证明",
         "growth": "250交易日/年，平均五池合计200成员/日时年5万、五年25万；原因按去重证券日单独计量，极端日不使用均值作上限"
@@ -1600,7 +1600,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-limits-capacity-etf-fundamentals-schema-20261117.json",
+        "evidence": "docs/evidence/optimization-limits-capacity-20261212.json",
         "sample": "250000成员、100000原因、500池头、100000核验状态点；独立MySQL",
         "budget": "200行列表P95≤200ms、500行历史≤300ms、原因点查≤200ms、状态局部更新≤200ms、初始原因计划≤1000ms；非冷缓存或全市场吞吐证明",
         "growth": "250交易日/年，平均五池合计200成员/日时年5万、五年25万；原因按去重证券日单独计量，极端日不使用均值作上限"
@@ -1642,7 +1642,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-limits-capacity-etf-fundamentals-schema-20261117.json",
+        "evidence": "docs/evidence/optimization-limits-capacity-20261212.json",
         "sample": "250000成员、100000原因、500池头、100000核验状态点；独立MySQL",
         "budget": "200行列表P95≤200ms、500行历史≤300ms、原因点查≤200ms、状态局部更新≤200ms、初始原因计划≤1000ms；非冷缓存或全市场吞吐证明",
         "growth": "250交易日/年，平均五池合计200成员/日时年5万、五年25万；原因按去重证券日单独计量，极端日不使用均值作上限"
@@ -1714,7 +1714,7 @@
         "margin_security",
         "margin_daily"
       ],
-      "grain": "完整证券响应头与证券交易日七项原始数值，单证券事务",
+      "grain": "归档证券历史摘要与证券交易日七项原始数值，单证券事务",
       "identity": "固定tdx；unified_code/trade_date",
       "dictionary": "docs/tdx-margin.md",
       "queries": [
@@ -1725,11 +1725,11 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/tdx-margin-timeout-capacity-2026-11-12.json",
+        "evidence": "docs/evidence/margin-window-capacity-20261202.json",
         "sample": "21证券20000行，其中一股10000完整历史，独立MySQL",
         "growth": "6000证券250交易日/年；五年750万行",
         "page_limit": 200,
-        "response": "单响应10000行及共享generic上限，规范正文4MiB，队列512KiB",
+        "response": "普通窗口最多30条，完整响应最多10000条，规范正文4MiB，队列512KiB",
         "budget": "完整证券初始化10秒，列表100ms、历史1秒、重复零业务DML"
       },
       "integrity": [
@@ -1740,7 +1740,7 @@
         "旧响应",
         "SQL提交后重放清队"
       ],
-      "lifecycle": "用户指定每股10000条完整历史每日核验；按已入队证券恢复，Redis丢失重新核验，失败不升级全池",
+      "lifecycle": "普通采集逐股更新最近30条，首次、重新采集和日期不衔接时核验10000条；按已入队证券续采，Redis丢失从SQL证券头恢复。",
       "delivery": "共享代理预取/入队/归档/查询；create_margin_schema显式追加两表，发布与桌面另列",
       "tests": [
         "tests/test_tdx_margin.py",
@@ -1764,7 +1764,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/three-current-industry-capacity-20261120.json",
+        "evidence": "docs/evidence/earnings-timeout-industry-capacity-20261128.json",
         "sample": "400日期12226明细，含256行业最大完整单元，独立MySQL",
         "growth": "每年约1.1万行业行，五年约5.5万",
         "page_limit": 200,
@@ -1842,7 +1842,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/eastmoney-graymarket-optimization-capacity-2026-11-05.json",
+        "evidence": "docs/evidence/intraday-split-graymarket-capacity-20261128.json",
         "sample": "20日112163行，含10000行最大完整日；独立13348实例",
         "growth": "约134万行/年，672万行/五年，空间按实测投影",
         "page_limit": 200,
@@ -1880,7 +1880,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/ths-fx-capacity-daily-empty-2026-11-12.json",
+        "evidence": "docs/evidence/fx-chart-dec10-capacity.json",
         "sample": "独立13348五年十二品种21960行及真实USDCNH来源样本",
         "growth": "4392行一年，21960五年，150年658800硬上限",
         "page_limit": 500,
@@ -1913,7 +1913,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-indices-capacity-compute-20261119.json"
+        "evidence": "docs/evidence/fx-chart-indices-capacity-20261128.json"
       },
       "integrity": [
         "完整目录/成分键集合；NULL/暂无语义；按日期版本合并，旧响应不覆盖；同数异集及SQL后重放清队"
@@ -1938,7 +1938,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-indices-capacity-compute-20261119.json"
+        "evidence": "docs/evidence/fx-chart-indices-capacity-20261128.json"
       },
       "integrity": [
         "完整目录/成分键集合；NULL/暂无语义；按日期版本合并，旧响应不覆盖；同数异集及SQL后重放清队"
@@ -1963,7 +1963,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/yuanhang-indices-capacity-compute-20261119.json"
+        "evidence": "docs/evidence/fx-chart-indices-capacity-20261128.json"
       },
       "integrity": [
         "完整目录/成分键集合；NULL/暂无语义；按日期版本合并，旧响应不覆盖；同数异集及SQL后重放清队"
@@ -1987,7 +1987,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/three-current-etf-capacity-20261120.json"
+        "evidence": "docs/evidence/etf-589490-yuanhang_etf-capacity-20261204.json"
       },
       "integrity": [
         "完整动态目录来源总数及身份集合；年度正文/键/区间同事务绑定；重复零DML、修订和旧响应、SQL后重放清队；来源暂无不造空覆盖"
@@ -2012,7 +2012,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/three-current-etf-capacity-20261120.json"
+        "evidence": "docs/evidence/etf-589490-yuanhang_etf-capacity-20261204.json"
       },
       "integrity": [
         "完整动态目录来源总数及身份集合；年度正文/键/区间同事务绑定；重复零DML、修订和旧响应、SQL后重放清队；来源暂无不造空覆盖"
@@ -2037,7 +2037,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/etf-pdf-owned-fundamentals-capacity-20261120.json"
+        "evidence": "docs/evidence/etf-589490-etf_fundamentals-capacity-20261204.json"
       },
       "integrity": [
         "完整日/年度键集合与正文摘要同事务绑定；同数异集、撤回与旧区间防复活；热冷重复零业务DML；SQL失败留队、提交后安全重放；成功清队"
@@ -2064,7 +2064,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/etf-pdf-owned-fundamentals-capacity-20261120.json"
+        "evidence": "docs/evidence/etf-589490-etf_fundamentals-capacity-20261204.json"
       },
       "integrity": [
         "完整日/年度键集合与正文摘要同事务绑定；同数异集、撤回与旧区间防复活；热冷重复零业务DML；SQL失败留队、提交后安全重放；成功清队"
@@ -2092,7 +2092,7 @@
       ],
       "capacity": {
         "status": "measured",
-        "evidence": "docs/evidence/etf-pdf-owned-adjustments-capacity-20261120.json"
+        "evidence": "docs/evidence/etf-589490-etf_adjustments-capacity-20261204.json"
       },
       "integrity": [
         "精确Decimal比例和逐户舍入；正文及键摘要同事务；重复零DML、迟到旧版本、撤回同数异集、SQL失败及提交后重放、整轮清队"
@@ -2103,6 +2103,192 @@
         "tests/test_etf_adjustment_math.py",
         "tests/test_etf_adjustment_source.py",
         "tests/integration/test_etf_adjustment_archive.py"
+      ]
+    },
+    "yuanhang.commodity.daily": {
+      "tables": [
+        "commodity_daily_price",
+        "commodity_price_year"
+      ],
+      "grain": "市场合约×来源交易日，按合约年度维护证明",
+      "identity": "远航市场码加原始代码、交易日",
+      "dictionary": "docs/yuanhang-commodity.md",
+      "queries": [
+        "按合约日期、按日期跨品种分页",
+        "查询年度覆盖及日期集合"
+      ],
+      "capacity": {
+        "status": "measured",
+        "evidence": "docs/evidence/us-ai-release-20261207-commodity.json",
+        "sample": "九品种五年逐日",
+        "growth": "每年最多3294行事实、9行头",
+        "page_limit": 500,
+        "response": "单品种完整日K上限25000日期",
+        "budget": "五年导入30秒，查询300毫秒以内"
+      },
+      "integrity": [
+        "市场身份、日期、数值和必需OHLC",
+        "年度日期集合、来源缺日阻断",
+        "重复零业务DML、版本防倒退"
+      ],
+      "lifecycle": "首次完整历史、近期30自然日和缺段；盘中七天最新快照",
+      "delivery": "独立建表；Redis入队、归档、正式预览",
+      "tests": [
+        "tests/test_commodity.py",
+        "tests/integration/test_commodity_pipeline.py"
+      ]
+    },
+    "yuanhang.world_index.daily": {
+      "tables": [
+        "world_index_daily_price",
+        "world_index_price_year"
+      ],
+      "grain": "市场合约×来源交易日，按合约年度维护证明",
+      "identity": "远航市场码加原始代码、交易日",
+      "dictionary": "docs/yuanhang-world-indices.md",
+      "queries": [
+        "按合约日期、按日期跨品种分页",
+        "查询年度覆盖及日期集合"
+      ],
+      "capacity": {
+        "status": "measured",
+        "sample": "28品种五年逐日",
+        "growth": "每年最多10248行事实、28行头",
+        "page_limit": 500,
+        "response": "单品种完整日K上限60000日期",
+        "budget": "五年导入30秒，查询300毫秒以内",
+        "evidence": "docs/evidence/us-ai-release-20261207-world_index.json"
+      },
+      "integrity": [
+        "市场身份、日期、数值和必需OHLC",
+        "年度日期集合、来源缺日阻断",
+        "重复零业务DML、版本防倒退"
+      ],
+      "lifecycle": "首次完整历史、近期30自然日和缺段；盘中七天最新快照",
+      "delivery": "独立建表；Redis入队、归档、正式预览",
+      "tests": [
+        "tests/test_world_index.py",
+        "tests/integration/test_world_index_pipeline.py"
+      ]
+    },
+    "yuanhang.repo_market.daily": {
+      "tables": [
+        "repo_daily_price",
+        "repo_price_year"
+      ],
+      "grain": "市场合约×来源交易日，按合约年度维护证明",
+      "identity": "六位代码加.SH或.SZ及来源日期",
+      "dictionary": "docs/yuanhang-repo.md",
+      "queries": [
+        "按合约日期、按日期跨品种分页",
+        "查询年度覆盖及日期集合"
+      ],
+      "capacity": {
+        "status": "measured",
+        "sample": "18品种五年逐日",
+        "growth": "每年最多6588行日线、18行年度证明",
+        "page_limit": 500,
+        "response": "单品种完整日K上限60000日期",
+        "budget": "五年导入30秒，查询300毫秒以内",
+        "evidence": "docs/evidence/us-ai-release-20261207-repo_market.json"
+      },
+      "integrity": [
+        "市场身份、来源日期、数值范围及可空利率",
+        "年度日期集合、来源缺日阻断",
+        "重复零业务DML、版本防倒退"
+      ],
+      "lifecycle": "首次完整历史、近期30自然日和缺段；盘中七天最新快照",
+      "delivery": "独立建表；Redis入队、归档、正式预览",
+      "tests": [
+        "tests/test_repo_market.py",
+        "tests/integration/test_repo_market_pipeline.py"
+      ]
+    },
+    "pbc.buyout_tender": {
+      "tables": [
+        "pbc_buyout_tender"
+      ],
+      "grain": "每份公告每个期限一笔",
+      "identity": "公告年份、期号、期限月数",
+      "dictionary": "src/empire/features/pbc_buyout/docs/help/pbc_buyout_tender.md",
+      "queries": [
+        "拟操作日区间预览",
+        "名义到期日区间"
+      ],
+      "capacity": {
+        "status": "measured",
+        "evidence": "docs/evidence/pbc-buyout-capacity.json"
+      },
+      "integrity": [
+        "校验分项合计及日期，归档前重算",
+        "按公告编号、期限月数去重"
+      ],
+      "lifecycle": "每日核对目录和库中编号、轮查历史、恢复断点",
+      "delivery": "显式建表，统一归档，采集管理任务预览",
+      "tests": [
+        "tests/test_pbc_buyout.py",
+        "tests/integration/test_pbc_buyout_pipeline.py"
+      ]
+    },
+    "fx678.calendar_week": {
+      "tables": [
+        "fx678_calendar_event",
+        "fx678_calendar_week"
+      ],
+      "grain": "按真实来源周和原始行序保存三栏，每周独立确认",
+      "identity": "周一和来源行号；保留源端同身份并列行",
+      "dictionary": "src/empire/features/fx678_calendar/docs/help/fx678_calendar_event.md",
+      "queries": [
+        "日期、地区和类别筛选",
+        "最新周与日线区间",
+        "历史缺周及空周确认"
+      ],
+      "capacity": {
+        "status": "measured",
+        "evidence": "docs/evidence/fx678-calendar-capacity.json"
+      },
+      "integrity": [
+        "校验日期、表集合与指标编号",
+        "在有效行数范围内还原来源顺序，校验 SHA-256"
+      ],
+      "lifecycle": "从最近周向历史补缺，每小时维护并轮查历史",
+      "delivery": "显式建两张表；通过统一归档和正式预览",
+      "tests": [
+        "tests/test_fx678_calendar.py",
+        "tests/integration/test_fx678_calendar_pipeline.py"
+      ]
+    },
+    "yuanhang.us_ai.daily": {
+      "tables": [
+        "us_ai_daily_price",
+        "us_ai_price_year"
+      ],
+      "grain": "证券与美东交易日，按证券年度核对覆盖",
+      "identity": "远航原生市场标识加证券原码及来源日期",
+      "dictionary": "docs/yuanhang-us-ai.md",
+      "queries": [
+        "按合约日期、按日期跨品种分页",
+        "查询年度覆盖及日期集合"
+      ],
+      "capacity": {
+        "status": "measured",
+        "sample": "12只证券五年逐日",
+        "growth": "每年约3024条交易日线与12条年度证明",
+        "page_limit": 500,
+        "response": "单品种完整日K上限60000日期",
+        "budget": "五年导入30秒，查询300毫秒以内",
+        "evidence": "docs/evidence/us-ai-ohlc-final-20261207-capacity.json"
+      },
+      "integrity": [
+        "市场与成员身份、来源日期、有效开高低收及非负成交量",
+        "逐年日期集合和内容核对",
+        "重复零业务DML、版本防倒退"
+      ],
+      "lifecycle": "首次完整历史、近期30自然日和缺段；盘中七天最新快照",
+      "delivery": "独立建表；Redis入队、归档、正式预览",
+      "tests": [
+        "tests/test_us_ai.py",
+        "tests/integration/test_us_ai_pipeline.py"
       ]
     }
   },

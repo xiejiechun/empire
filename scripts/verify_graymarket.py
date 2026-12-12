@@ -144,7 +144,7 @@ async def verify_scope(manager, selection, args, report):
             await store.client.xlen(store.stream) == 0, "Archive did not clear whole round"
         )
         if args.intraday:
-            from empire.features.graymarket.intraday import collect_live, session_phase
+            from empire.features.graymarket.intraday import session_phase
 
             now = datetime.now(CHINA)
             verification.require(session_phase(now, 1) == "live", "Intraday acceptance must run in a live session")
@@ -157,10 +157,13 @@ async def verify_scope(manager, selection, args, report):
                     writes.append(sql.split()[0])
             event.listen(q.mysql.engine, "before_cursor_execute", track)
             try:
-                live_result = await collect_live(c, now)
+                await manager.start("collector.eastmoney_graymarket_live")
+                live = manager.registry.get("collector.eastmoney_graymarket_live")
+                live_result = await live.execute()
+                verification.require(live_result["storage"] == "redis_only", "Expected a live trading session")
             finally:
                 event.remove(q.mysql.engine, "before_cursor_execute", track)
-            snapshot = await c.live_store.read(live_date)
+            snapshot = await live.live_store.read(live_date)
             verification.require(snapshot is not None and snapshot["rows"] == expected[live_date].finish(),
                                  "Redis snapshot differs from complete source collection")
             page = await q.browse_live((3, "graymarket", "", live_date, "", ""))

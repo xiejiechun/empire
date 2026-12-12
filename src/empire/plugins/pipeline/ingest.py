@@ -86,20 +86,37 @@ class IngestPlugin:
 
     async def checkpoint(self, job_key: str) -> dict:
         state = await self.redis.client.hgetall(self._checkpoint_key(job_key))
-        return {"revision": int(state.get("revision", 0)),
-                "cursor": json.loads(state.get("cursor", "{}"))}
+        cursor = json.loads(state.get("cursor", "{}"))
+        result = {"revision": int(state.get("revision", 0)), "cursor": cursor}
+        if cursor.get("frozen_scope"):
+            raw = state.get("scope_codes", "")
+            if not raw or len(raw) > 360001:
+                raise ValueError("本轮证券名单缺失或超限")
+            result["scope_codes"] = json.loads(raw)
+        return result
 
-    async def advance_checkpoint(self, *, job_key: str, expected_revision: int, cursor: dict):
+    async def advance_checkpoint(self, *, job_key: str, expected_revision: int, cursor: dict,
+                                 scope_codes: list[str] | None = None):
         """Finalize already durable business data without enqueueing operational records."""
         encoded = json.dumps(cursor, ensure_ascii=False, allow_nan=False)
         if len(encoded.encode()) > 16384:
             raise ValueError("Checkpoint is too large")
+        scope = ""
+        if scope_codes is not None:
+            if (not cursor.get("frozen_scope") or not isinstance(scope_codes, list)
+                    or not 1 <= len(scope_codes) <= 30000
+                    or any(not isinstance(code, str) or not re.fullmatch(r"[0-9]{6}\.(BJ|SH|SZ)", code) for code in scope_codes)
+                    or scope_codes != sorted(set(scope_codes))):
+                raise ValueError("本轮证券名单无效")
+            scope = json.dumps(scope_codes, separators=(",", ":"))
         result = await self.redis.client.eval("""
             local revision = tonumber(redis.call('HGET', KEYS[1], 'revision') or '0')
             if revision ~= tonumber(ARGV[1]) then return {0,revision} end
+            if ARGV[3] ~= '' then redis.call('HSET', KEYS[1], 'scope_codes', ARGV[3])
+            elseif ARGV[4] == 'complete' then redis.call('HDEL', KEYS[1], 'scope_codes') end
             redis.call('HSET', KEYS[1], 'revision', revision+1, 'cursor', ARGV[2])
             return {1,revision+1}
-        """, 1, self._checkpoint_key(job_key), expected_revision, encoded)
+        """, 1, self._checkpoint_key(job_key), expected_revision, encoded, scope, cursor.get("phase", ""))
         if int(result[0]) != 1:
             raise StaleCheckpointError("游标已更新，请重新读取进度")
         return {"revision": int(result[1]), "cursor": cursor}
@@ -119,6 +136,15 @@ class IngestPlugin:
         used = int(memory["used_memory"])
         queued = await self.redis.client.xlen(self.redis.stream)
         return used, maximum, queued
+
+    async def has_buffer_headroom(self):
+        used, maximum, queued = await self._usage()
+        capacity, _ = self._capacity_settings()
+        low = self.settings.get("low_watermark", .5)
+        reserved_bytes = sum(item.remaining_bytes for item in self.reservations.values())
+        reserved_slots = sum(item.remaining_entries for item in self.reservations.values())
+        return (maximum > 0 and not self.paused and used + reserved_bytes < maximum * low
+                and queued + reserved_slots < capacity * low)
 
     async def reserve_batch(self, job_key: str, entries: int) -> BatchReservation:
         if not self.redis:

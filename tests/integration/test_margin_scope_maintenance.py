@@ -34,7 +34,13 @@ async def seed(c, store, worker):
         while await store.client.xlen(store.stream):
             await worker.flush()
             await asyncio.sleep(.01)
-    old = await store.client.hgetall(store.prefix + ':checkpoint:' + JOB)
+    # Build the legacy representation accepted by the explicit offline tool.
+    key = store.prefix + ':checkpoint:' + JOB
+    cursor = json.loads(await store.client.hget(key, 'cursor'))
+    cursor.pop('frozen_scope')
+    await store.client.hset(key, 'cursor', json.dumps(cursor))
+    await store.client.hdel(key, 'scope_codes')
+    old = await store.client.hgetall(key)
     assert json.loads(old['cursor'])['index'] == 1
     return old
 
@@ -43,10 +49,6 @@ async def test_scope_restore_then_raw_pipeline_only_requests_missing_securities(
     manager, c, q, store = pipeline
     old = await seed(c, store, manager.registry.get('archive.worker'))
     c.http.request.reset_mock()
-    with pytest.raises(ValueError, match='显式维护'):
-        await c.execute(codes=NEW, baseline_revision=int(old['revision']))
-    assert c.http.request.call_count == 0
-    assert await store.client.hgetall(store.prefix + ':checkpoint:' + JOB) == old
     assert (await module.migrate(load_config(), arguments(tmp_path, False), NEW))['changed']
     assert not (tmp_path/'backup.json').exists()
     dml = []

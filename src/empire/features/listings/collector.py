@@ -8,6 +8,7 @@ from uuid import uuid4
 from empire.contracts.data import make_envelope
 from empire.contracts.plugin import PluginManifest
 from empire.contracts.request_cost import measured_run
+from empire.contracts.security import split_unified_code
 from empire.core.time import CHINA
 from empire.features.listings.contract import (
     DATASET,
@@ -98,13 +99,34 @@ class ThsListingCollector:
                 self.stats.update(completed_units=cursor['index'], total_units=cursor['units'])
                 return cursor
             if cursor.get('phase') != 'awaiting_archive':
-                stocks, existing, proof = await self.query.plan()
-                keys = [s['market'] + ':' + s['code'] for s in stocks]
-                scope = digest(keys)
                 if (fresh and not progressed) or cursor.get('phase') == 'complete':
                     cursor = {}
+                if cursor.get('frozen_scope'):
+                    identities = [split_unified_code(code) for code in state['scope_codes']]
+                    stocks = [dict(market=market, code=code) for market, code in identities]
+                    keys = [market + ':' + code for market, code in identities]
+                    scope = digest(keys)
+                    if len(keys) != cursor['units'] or scope != cursor['scope_hash']:
+                        raise ValueError('上市本轮证券名单校验失败')
+                    if cursor['full_refresh']:
+                        existing, proof = set(), {}
+                    else:
+                        _, existing, proof = await self.query.plan(state['scope_codes'])
+                else:
+                    stocks, existing, proof = await self.query.plan()
+                    keys = [s['market'] + ':' + s['code'] for s in stocks]
+                    scope = digest(keys)
                 if cursor and cursor.get('scope_hash') != scope:
-                    raise ValueError('上市股票池集合已改变，请重新初始化；不混用旧断点')
+                    if 'batch_id' not in cursor or 'pages' not in cursor:
+                        raise ValueError('上市断点缺少集合归档信息')
+                    if cursor['pages']:
+                        await wait_for_archive(partial(self.confirmation.page_status, 'ths', JOB,
+                            PROJECT, cursor['batch_id'], cursor['pages']), retry_seconds=1)
+                        stocks, existing, proof = await self.query.plan()
+                        keys = [s['market'] + ':' + s['code'] for s in stocks]
+                        scope = digest(keys)
+                    fresh = cursor['full_refresh']
+                    cursor = {}
                 if not cursor:
                     now = datetime.now(UTC)
                     stamp = proof.get('refresh_started_at')
@@ -122,10 +144,16 @@ class ThsListingCollector:
                 if (not selected and not cursor['pages'] and not cursor['full_refresh']
                         and proof.get('scope_hash') == scope and proof.get('units') == len(keys)):
                     cursor = {**cursor, 'phase': 'complete', 'index': len(keys)}
+                    cursor.pop('frozen_scope', None)
                     await self.ingest.advance_checkpoint(job_key=JOB,
                         expected_revision=state['revision'], cursor=cursor)
                     self.stats.update(status='complete', completed_units=len(keys), pages=0, collected=0, error='')
                     return cursor
+                if not cursor.get('frozen_scope'):
+                    cursor = {**cursor, 'frozen_scope': True}
+                    codes = [s['code'] + '.' + s['market'] for s in stocks]
+                    state = await self.ingest.advance_checkpoint(job_key=JOB, expected_revision=state['revision'],
+                                                                cursor=cursor, scope_codes=codes)
                 async def download(item, *, reservation):
                     return await self.fetch(item[1], reservation=reservation, defer=True)
                 async with prefetch_units(self, selected, download,
@@ -154,6 +182,7 @@ class ThsListingCollector:
             await wait_for_archive(partial(self.confirmation.page_status, 'ths', JOB, PROJECT,
                 cursor['batch_id'], cursor['pages']), retry_seconds=1)
             cursor = {**cursor, 'phase': 'complete'}
+            cursor.pop('frozen_scope', None)
             await self.ingest.advance_checkpoint(job_key=JOB, expected_revision=state['revision'], cursor=cursor)
             self.stats.update(status='complete', completed_units=cursor['units'],
                               unavailable=cursor.get('unavailable', 0), incomplete=cursor.get('incomplete', 0), error='')

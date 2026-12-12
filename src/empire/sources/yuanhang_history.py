@@ -195,7 +195,7 @@ def normalize_capital(tables, *, unified_code: str, start: date, end: date,
             for field in sorted(fields & row.keys()):
                 shares = (None if field == 407 and row[field] is None else
                           _financial_number(row[field], field, row[1], unified_code))
-                if shares is not None and shares <= 0:
+                if field != 407 and shares == 0:
                     raise ValueError('Yuanhang capital balance must be positive')
                 result.append(CapitalPoint(unified_code, _date(row[1]), CAPITAL_FIELDS[field], shares))
     return tuple(sorted(result, key=lambda point: (point.kind, point.effective_date)))

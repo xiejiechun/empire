@@ -34,7 +34,7 @@ async def run(args):
         jobs = (json.loads(cached).get('jobs', {}) if cached else {})
         report = dict(applied=args.apply, retention_hours=72, projects={})
         with engine.begin() as conn:
-            for ident in (PROJECT,):
+            for ident in (PROJECT + '-live',):
                 raw = conn.execute(text('SELECT payload FROM app_setting WHERE namespace=:ns '
                     "AND kind='task' AND setting_key=:key FOR UPDATE"), dict(ns=namespace, key=ident)).scalar_one_or_none()
                 old = json.loads(raw) if isinstance(raw, str) else raw

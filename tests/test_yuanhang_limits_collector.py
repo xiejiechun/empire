@@ -163,20 +163,24 @@ async def test_lost_memory_plan_resumes_failed_later_batch_from_durable_cursor()
 
 
 @pytest.mark.parametrize('pool', ['limit_up_pool', 'sprint_limit_up', 'connect_broad_pool', 'open_limit_up_pool', 'limit_down_pool'])
-def test_each_pool_has_one_project_job_and_policy_for_both_scopes(pool):
+def test_each_pool_has_independent_live_and_archive_projects(pool):
     from empire.features.yuanhang_limits.bundle import bundle
     from empire.features.yuanhang_limits.contract import project
     feature = bundle({})
     tasks = {item.value.id: item.value for item in feature.tasks}
-    assert len(tasks) == 6
+    assert len(tasks) == 11
     assert not any(key.endswith('-history') for key in tasks)
     collectors = [item.value for item in feature.plugins if isinstance(item.value, LimitCollector)]
     current = next(c for c in collectors if c.pool == pool)
     assert current.project_id == project(pool)
-    assert current.scope == 'recent' and current.intraday
+    assert current.scope == 'recent' and current.maintenance and not current.live
     assert tasks[current.project_id].default_schedule.interval_seconds == 60
     mapping = next(item.value for item in feature.datasets if item.value.mapping.pool == pool)
-    assert mapping.projects == {current.job_key: current.project_id}
+    live = next(c for c in collectors if c.pool == pool and c.live)
+    assert live.project_id == project(pool) + '-live'
+    assert tasks[live.project_id].capability != tasks[current.project_id].capability
+    assert 'archive.confirmation' not in live.manifest.requires
+    assert mapping.projects == {current.job_key: current.project_id, live.job_key: live.project_id}
 
 
 def test_storage_revalidates_identity_members_and_reason_status():

@@ -1,5 +1,5 @@
 {
-  "schema_sha256": "0498192e13c78c13938522a245a5b7f141e94b752cae27e3d65daa1c9fb71b5e",
+  "schema_sha256": "3e83e03ddd5916d1187650dd86e80caaef3f91ad0a15d76ac5384ccfd12db3b2",
   "tables": {
     "additional_issue": {
       "columns": {
@@ -4084,7 +4084,7 @@
       "indexes": {},
       "checks": {
         "ck_yuanhang_capital_kind": "(capital_kindin('total','circulating','free_float'))",
-        "ck_yuanhang_capital_shares": "(((sharesisnotnull)and(shares>0))or((sharesisnull)and(capital_kind='circulating')))"
+        "ck_yuanhang_capital_shares": "(((sharesisnotnull)and(shares>0))or((capital_kind='circulating')and((sharesisnull)or(shares=0))))"
       }
     },
     "yuanhang_series_proof": {
@@ -6256,6 +6256,701 @@
       "checks": {
         "ck_etf_event_year_code": "regexp_like(unified_code,'^[0-9]{6}[.](sh|sz)$')",
         "ck_etf_event_year_range": "((event_yearbetween2004and2100)and(year(verified_from)=event_year)and(year(verified_through)=event_year)and(verified_from<=verified_through)and(row_count<=1000)and(index_count<=10000)and(unresolved_count<=index_count)and(contract_version=1))"
+      }
+    },
+    "commodity_daily_price": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(20) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "trade_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "open": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "high": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "low": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "close": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "volume": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "amount": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "trade_date"
+      ],
+      "indexes": {
+        "ix_commodity_date": {
+          "columns": [
+            "trade_date",
+            "unified_code"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {}
+    },
+    "commodity_price_year": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(20) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "quote_year": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "origin_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "first_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "last_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "row_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "key_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "content_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "verified_through": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "quote_year"
+      ],
+      "indexes": {},
+      "checks": {
+        "ck_commodity_year": "((row_count<=366)and(year(verified_through)=quote_year))"
+      }
+    },
+    "world_index_daily_price": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(20) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "trade_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "open": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "high": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "low": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "close": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "volume": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "amount": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "trade_date"
+      ],
+      "indexes": {
+        "ix_world_index_date": {
+          "columns": [
+            "trade_date",
+            "unified_code"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {}
+    },
+    "world_index_price_year": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(20) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "quote_year": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "origin_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "first_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "last_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "row_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "key_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "content_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "verified_through": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "quote_year"
+      ],
+      "indexes": {},
+      "checks": {
+        "ck_world_index_year": "((row_count<=366)and(year(verified_through)=quote_year))"
+      }
+    },
+    "repo_daily_price": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(20) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "trade_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "open": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "high": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "low": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "close": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "volume": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "amount": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "trade_date"
+      ],
+      "indexes": {
+        "ix_repo_market_date": {
+          "columns": [
+            "trade_date",
+            "unified_code"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {}
+    },
+    "repo_price_year": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(20) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "quote_year": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "origin_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "first_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "last_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "row_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "key_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "content_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "verified_through": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "quote_year"
+      ],
+      "indexes": {},
+      "checks": {
+        "ck_repo_market_year": "((row_count<=366)and(year(verified_through)=quote_year))"
+      }
+    },
+    "pbc_buyout_tender": {
+      "columns": {
+        "notice_id": {
+          "type": "varchar(24) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "notice_url": {
+          "type": "varchar(512) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "published_on": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "operation_on": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "amount_yi": {
+          "type": "decimal(18, 6)",
+          "nullable": false,
+          "unsigned": false
+        },
+        "term_months": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "term_days": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "nominal_due_on": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "announced_due_on": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "notice_id",
+        "term_months"
+      ],
+      "indexes": {
+        "ix_nominal_due": {
+          "columns": [
+            "nominal_due_on",
+            "notice_id"
+          ],
+          "expressions": null,
+          "unique": false
+        },
+        "ix_operation": {
+          "columns": [
+            "operation_on",
+            "notice_id"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {}
+    },
+    "fx678_calendar_event": {
+      "columns": {
+        "week_start": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "row_no": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": false
+        },
+        "row_hash": {
+          "type": "char(64) collate \"utf8mb4_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "category": {
+          "type": "varchar(8) collate \"utf8mb4_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "event_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "clock": {
+          "type": "varchar(60) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "region": {
+          "type": "varchar(120) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "title": {
+          "type": "text collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "period": {
+          "type": "varchar(255) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "unit": {
+          "type": "varchar(100) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "indicator_id": {
+          "type": "varchar(40) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "importance": {
+          "type": "smallint",
+          "nullable": true,
+          "unsigned": false
+        },
+        "previous": {
+          "type": "varchar(255) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "unrevised": {
+          "type": "varchar(255) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "forecast": {
+          "type": "varchar(255) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "actual": {
+          "type": "varchar(255) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        },
+        "location": {
+          "type": "varchar(512) collate \"utf8mb4_bin\"",
+          "nullable": true,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "week_start",
+        "row_no"
+      ],
+      "indexes": {
+        "ix_fx678_date": {
+          "columns": [
+            "event_date",
+            "region",
+            "indicator_id"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {}
+    },
+    "fx678_calendar_week": {
+      "columns": {
+        "week_start": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "row_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": false
+        },
+        "content_hash": {
+          "type": "char(64) collate \"utf8mb4_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "week_start"
+      ],
+      "indexes": {},
+      "checks": {}
+    },
+    "us_ai_daily_price": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(20) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "trade_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "open": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "high": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "low": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "close": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "volume": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        },
+        "amount": {
+          "type": "decimal(28, 10)",
+          "nullable": true,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "trade_date"
+      ],
+      "indexes": {
+        "ix_us_ai_date": {
+          "columns": [
+            "trade_date",
+            "unified_code"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {}
+    },
+    "us_ai_price_year": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(20) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "quote_year": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "origin_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "first_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "last_date": {
+          "type": "date",
+          "nullable": true,
+          "unsigned": false
+        },
+        "row_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "key_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "content_hash": {
+          "type": "char(64) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "verified_through": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "quote_year"
+      ],
+      "indexes": {},
+      "checks": {
+        "ck_us_ai_year": "((row_count<=366)and(year(verified_through)=quote_year))"
       }
     }
   }

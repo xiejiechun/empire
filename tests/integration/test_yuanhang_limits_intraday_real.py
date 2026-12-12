@@ -35,7 +35,7 @@ async def test_five_pools_redis_replay_without_archive_or_business_dml():
             dml.append(statement.split()[0])
 
     try:
-        await manager.start('collector.yuanhang_limits_limit_up_pool')
+        await manager.start('collector.yuanhang_limits_limit_up_pool_live')
         mysql = manager.registry.get('mysql.store')
         event.listen(mysql.engine, 'before_cursor_execute', track)
         event.listen(mysql.archive_engine, 'before_cursor_execute', track)
@@ -45,8 +45,8 @@ async def test_five_pools_redis_replay_without_archive_or_business_dml():
         day = now.date().isoformat()
         pools, securities = [], set()
         for pool in POOLS:
-            await manager.start('collector.yuanhang_limits_' + pool)
-            c = manager.registry.get('collector.yuanhang_limits_' + pool)
+            await manager.start('collector.yuanhang_limits_' + pool + '_live')
+            c = manager.registry.get('collector.yuanhang_limits_' + pool + '_live')
             original = c.fetch
 
             async def capture(key, *, reservation=None, fetch=original, owner=pool):

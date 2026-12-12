@@ -5,7 +5,7 @@
 
 ## 用途与归属
 
-数据集margin.tdx_security，固定来源tdx，任务tdx-margin。margin_security保存证券完整响应证明，margin_daily保存证券交易日的七项原始数值，无业务JSON或成功原文。
+数据集margin.tdx_security，固定来源tdx，任务tdx-margin。margin_security保存证券已归档集合摘要与日期边界，margin_daily保存证券交易日的七项原始数值，无业务JSON或成功原文。
 
 ## 结构与身份
 
@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | `unified_code` | `VARCHAR(9) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 统一证券身份；无当前股票表级联删除 |
 | `content_hash` | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL` | 完整日期和全部规范数值SHA256 |
-| `row_count` | `INT NOT NULL` | 来源完整记录数，0表示有效空响应 |
+| `row_count` | `INT NOT NULL` | 归档历史记录数，0表示已确认空历史 |
 | `first_date` | `DATE NULL` | 来源最早日期，空响应NULL |
 | `last_date` | `DATE NULL` | 来源最新日期，空响应NULL |
 | `contract_version` | `INT NOT NULL` | 来源规范与集合证明版本 |
@@ -28,7 +28,7 @@ features/margin/dataset为唯一业务写入路径，证券完整历史同事务
 
 ## 保留与恢复
 
-完整来源快照只替换该证券范围，来源退出行按完整快照更新；不因stock退市删历史。迟到旧观测不覆盖新版本，相同业务不刷新时间。Redis丢失保留SQL业务，下一轮重新全历史核验。SQL提交后重放安全；归档成功删除待归档消息，失败留队。
+最近30条只按日期合并，其他历史保留。完整来源快照只替换该证券范围，来源退出行按完整快照更新；不因stock退市删历史。迟到旧观测不覆盖新版本，相同业务不刷新时间。Redis丢失保留SQL业务，下一轮从SQL日期边界恢复普通采集。SQL提交后重放安全；归档成功删除待归档消息，失败留队。
 
 ## 维护与相关说明
 

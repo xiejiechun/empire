@@ -1,6 +1,6 @@
 """Native facts -> shared archive -> one read-only snapshot of adjusted history."""
 import os
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
@@ -10,6 +10,7 @@ from sqlalchemy import event, text
 from empire.bootstrap import build_manager
 from empire.core.config import load_config
 from empire.core.time import CHINA
+from empire.features.adjustment.api import full_forward_history
 from empire.features.calendar.contract import month_dates
 from empire.sources.yuanhang_payload import CONTRACT, digest
 from tests.test_yuanhang_storage import envelope
@@ -77,6 +78,17 @@ async def test_archive_to_readonly_query_no_business_dml_and_original_price(nati
         assert await redis.client.xlen(redis.stream) == 0
     finally:
         event.remove(q.mysql.read_engine, 'before_cursor_execute', capture)
+
+
+async def test_full_history_uses_numeric_prices_across_decimal_digit_boundaries(native_inputs):
+    q, _, publish, prices, _, now, _ = native_inputs
+    payload = prices()
+    payload['rows'][0][1:5] = ['9.9', '10.1', '9.8', '10']
+    await publish(payload, stamp=now + timedelta(minutes=1))
+    with q.mysql.read_engine.connect() as conn:
+        history = full_forward_history(conn, '000001.SZ', date(2026, 9, 30))
+    assert history['anchor'] == '2026-09-02'
+    assert history['bars'] == [['2026-09-01', 8.91, 9.09, 8.82, 9], ['2026-09-02', 9, 9, 9, 9]]
 
 
 async def test_inconsistent_source_ohlc_is_archived_marked_and_blocks_adjustment(native_inputs):

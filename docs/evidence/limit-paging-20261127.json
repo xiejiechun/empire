@@ -1,0 +1,104 @@
+{
+  "records": {
+    "ths-yuanhang-sprint-limit-up": [
+      {
+        "id": "a0dec303c8694107ad4e19e94d4430dc",
+        "created_at": "2026-11-27T05:51:44.681027+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "sprint_limit_up",
+          "page": 3
+        }
+      },
+      {
+        "id": "ca07c099bf144060995d1539ea330515",
+        "created_at": "2026-11-27T05:49:41.619096+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "sprint_limit_up",
+          "page": 4
+        }
+      },
+      {
+        "id": "c69c55531739440583d75b456247aa5d",
+        "created_at": "2026-11-27T05:46:16.061000+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "sprint_limit_up",
+          "page": 3
+        }
+      },
+      {
+        "id": "a21c2f1663ff442b9c5d07bd9eabadf2",
+        "created_at": "2026-11-27T05:45:22.685719+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "sprint_limit_up",
+          "page": 2
+        }
+      },
+      {
+        "id": "7cb0949798604cb69028989ec219070a",
+        "created_at": "2026-11-27T05:21:06.705712+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "sprint_limit_up",
+          "page": 2
+        }
+      }
+    ],
+    "ths-yuanhang-limit-up-pool": [
+      {
+        "id": "9caf37b041b34fecacbf2500fc7dd959",
+        "created_at": "2026-11-27T05:49:46.728478+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "limit_up_pool",
+          "page": 2
+        }
+      },
+      {
+        "id": "684154eadca84ec2a0f899bb4f5411cd",
+        "created_at": "2026-11-27T05:48:43.779294+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "limit_up_pool",
+          "page": 3
+        }
+      },
+      {
+        "id": "5adf645effb34f5ea1498fa4a4b6d8ac",
+        "created_at": "2026-11-27T05:46:31.243717+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "limit_up_pool",
+          "page": 2
+        }
+      },
+      {
+        "id": "9aad5061f18a42bfa4d94207fe3fc636",
+        "created_at": "2026-11-27T05:37:15.503413+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "limit_up_pool",
+          "page": 2
+        }
+      },
+      {
+        "id": "9759b77f73dc42fbb159505e7f956902",
+        "created_at": "2026-11-27T05:20:58.533693+00:00",
+        "metadata": {
+          "trade_date": "2026-11-27",
+          "pool_type": "limit_up_pool",
+          "page": 2
+        }
+      }
+    ]
+  },
+  "removed": {
+    "ths-yuanhang-sprint-limit-up": 5,
+    "ths-yuanhang-limit-up-pool": 5
+  },
+  "repair": "盘中跨页总量变化时整池从首页重采一次；第二次变化保留错误。",
+  "verification": "120项专项通过；两个真实池经代理采样并在隔离Redis完整读回。"
+}

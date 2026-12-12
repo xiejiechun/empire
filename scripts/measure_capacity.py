@@ -120,7 +120,7 @@ class VirtualDirectory:
         code = f"node{index:04}"
         exit_ip = str(ip_address(int(ip_address("198.18.0.1")) + index % distinct_exits))
         raw = json.dumps({"code": code,
-                          "proxy": f"http://virtual:r{revision}@localhost:{31000 + index}",
+                          "centerId": f"center-{revision}", "collector": dict(host=f"node{index}.test", port=18888, protocols=["http"]),
                           "exit_ip": exit_ip}, separators=(",", ":"))
         old = self.mapping.get(code)
         if old is not None:

@@ -335,3 +335,48 @@ async def test_preparation_audit_is_read_only_and_requires_all_markets(stock_dat
     assert checks['fields'].status == 'pass' and checks['keys'].status == 'pass'
     assert checks['coverage'].status == 'fail'  # Fixture has no Beijing securities.
     assert checks['freshness'].status == 'pass'
+
+
+@pytest.mark.parametrize('failure', ['marker', 'delete'])
+async def test_hot_snapshot_replay_repairs_receipt_only_after_drain(stock_database, monkeypatch, failure):
+    from contextlib import AsyncExitStack
+
+    from empire.plugins.pipeline.archive_aggregate import flush_aggregate
+
+    snapshot, publish, query, manager = stock_database
+    get = manager.registry.get
+    archive, store = get('archive.worker'), get('redis.store')
+    confirmation = get('archive.confirmation')
+    first = snapshot()
+    await publish('page', first, page=1, rows=ROWS)
+    await publish('complete', first, pages=1, collected=2, count_after=2, terminal_rows=[])
+    batch = snapshot()
+    ident = batch['snapshot_id']
+
+    async def status():
+        return await confirmation.stock_status('sina', query.job_key, query.project_id, ident)
+
+    async def fail(*args, **kwargs):
+        raise ConnectionError('post-confirmation fault')
+
+    async with archive.lock, AsyncExitStack() as stack:
+        for kind, extra in [('page', dict(page=1, rows=ROWS)),
+                            ('complete', dict(pages=1, collected=2, count_after=2, terminal_rows=[]))]:
+            ev = make_envelope(source='sina', dataset='stock.universe.' + kind,
+                business_key=ident + ':' + kind, job_key=query.job_key, batch_id=ident,
+                run_id=ident, payload={**batch, **extra})
+            ingest = get('ingest.publish')
+            revision = (await ingest.checkpoint(query.job_key))['revision']
+            await ingest.publish_page([ev], job_key=query.job_key, expected_revision=revision, cursor={})
+        await archive._scan()
+        ids = list(archive.queue.batches['sina', query.job_key, ident].ids)
+        records = await archive._load_records(ids, stack, query.project_id)
+        with monkeypatch.context() as patch:
+            patch.setattr(store.client, 'set' if failure == 'marker' else 'xdel', fail)
+            with pytest.raises(ConnectionError):
+                await flush_aggregate(archive, records, query.project_id, {})
+        assert await store.client.xlen(store.stream) == 2
+        assert await status() is None
+        await flush_aggregate(archive, records, query.project_id, {})
+        assert await store.client.xlen(store.stream) == 0
+        assert (await status())['status'] == 'complete'

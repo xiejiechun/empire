@@ -52,9 +52,9 @@ export const dataSources: DataSource[] = [
   {
     key: 'fx', label: '汇率行情', provider: '同花顺公开汇率行情 · 日K线与实时报价',
     description: '十二个既有品种的归档收盘与今日 Redis 盘中报价，包含美元指数与伦敦金。',
-    task: '汇率历史日线', taskId: 'ths-fx-daily',
+    task: '汇率行情（日终）', taskId: 'ths-fx-daily',
     tables: [{ name: 'fx_daily_price', role: '汇率日行情事实表' }],
-    snapshot: { task: '汇率实时行情', taskId: 'ths-fx-live', key: '<namespace>:fx:latest' },
+    snapshot: { task: '汇率行情（盘中）', taskId: 'ths-fx-live', key: '<namespace>:fx:latest' },
     grain: '一个品种 × 一个来源日期', scope: '按 unified_code 及 trade_date 读取，例如 USDCNH.FX；各品种保留自身报价单位。',
     rows: [
       { metric: '各品种收盘', fields: ['close'], method: '读取所选品种的已归档收盘，不使用实时快照补历史。' },

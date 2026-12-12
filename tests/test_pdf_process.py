@@ -268,3 +268,17 @@ async def test_creation_failure_releases_result_mapping(monkeypatch):
         await module.PdfParser().parse('owned.pdf', 'a'*64)
     assert len(names) == 1
     assert_memory_released(names[0])
+
+
+async def test_crashed_worker_records_phase_exit_code_and_limits(monkeypatch):
+    class Crashed(Process):
+        def wait(self, timeout=None):
+            self.returncode = 23
+            return self.returncode
+
+    monkeypatch.setattr(module.subprocess, 'Popen', Crashed)
+    with pytest.raises(ValueError, match='退出码 23') as error:
+        await module.PdfParser().parse('owned.pdf', 'a'*64)
+    diagnostics = error.value.pdf_diagnostics
+    assert diagnostics['phase'] == 'startup' and diagnostics['exit_code'] == 23
+    assert diagnostics['cpu_limit_seconds'] == 20 and diagnostics['memory_limit_bytes'] == 256 * 1024**2

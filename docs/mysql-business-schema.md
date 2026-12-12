@@ -1,6 +1,10 @@
 # 采集业务结构与升级
 
+环球指数的日 K 按完整市场代码和来源日期存入 world_index_daily_price，年度覆盖存入 world_index_price_year。盘中完整快照保存在 Redis。[环球指数说明](yuanhang-world-indices.md)
+
 ## 日常操作与结果
+
+环球商品日线 commodity_daily_price 按商品身份与交易日归档，commodity_price_year 按品种和年份保存覆盖证明。任务数据预览提供日期和代码查询。[商品字段与存储说明](yuanhang-commodity.md)
 
 从“数据浏览”按市场或证券代码查询，入口与筛选方式保持不变。SQL 统一证券键为 unified_code（如 000001.SZ），程序解析出市场、六位代码及股票来源符号。固定来源由数据集登记校验，不允许把其他来源写进同一表；新闻仍按来源和新闻 ID 保存。当前股票目录退出的证券不会连带删除历史财报、事件和分时，缺当前名称时查询保留代码。
 
@@ -120,3 +124,11 @@ etf_share_day按来源×日期、etf_nav_year按证券×年度绑定键集合、
 ## ETF折算与计价依据
 
 etf_valuation_basis保存证券有效计价区间，etf_share_adjustment_event保存证券实际事件，etf_share_event_year保存证券年度完整正文、键集合与索引证明；固定来源ttjj。比例及前后份额DECIMAL(38,18)，不以网页四位比例计算；证据摘录最多4096字。复盘一次批量读最多两年度事件及有效依据，不新增每日合计表。完整单元修订和撤回同事务，重复不写业务DML；现有库显式scripts/create_etf_adjustment_schema.py仅建三表，停机清队持锁核对，启动不迁移。逐字段见数据库参考三表字典及[存储设计](etf-adjustment-storage-design.md)。
+
+国债逆回购使用 repo_daily_price 和 repo_price_year，证券键为六位代码带沪深后缀。见[业务设计](yuanhang-repo.md)。
+
+汇通财经三栏以一周为校验与归档边界。有效明细由 fx678_calendar_event 联接 fx678_calendar_week 确定，周内源行顺序保留；没有日期的假期保存空日期。见[汇通财经周历](fx678-calendar.md)。
+
+央行逐笔招标计划存入 pbc_buyout_tender，以公告编号和期限月数为主键。公告日、拟操作日、名义到期日和公告明示到期日分别保存。见[买断式逆回购](pbc-buyout.md)。
+
+美股 AI 日线使用 us_ai_daily_price 和 us_ai_price_year，证券键按原生市场及证券代码，日期为美东交易日。见[远航美股 AI 行情](yuanhang-us-ai.md)。

@@ -224,4 +224,4 @@ async def test_pdf_parse_failure_records_security_notice_and_hash(tmp_path):
     assert "raw_body" not in fields
     assert not path.exists() and reader.http.buffer_budget.used == 0
     reader.http.request.assert_awaited_once()
-    assert module.CPU_SECONDS == 10 and module.WALL_SECONDS == 60
+    assert module.CPU_SECONDS == 20 and module.WALL_SECONDS == 60

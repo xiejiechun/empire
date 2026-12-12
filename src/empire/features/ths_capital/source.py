@@ -253,13 +253,21 @@ def encumbrances(box, unit, section, rows):
     return 'available'
 
 
+def page_url(code):
+    return f"https://basic.10jqka.com.cn/{code}/capital.html"
+
+
 def parse(body, stock, today=None):
     source = body.decode('gb18030')
     if not re.search(r'</html\s*>\s*$', source, re.I) or 'F10 Content End' not in source:
         raise ValueError('资本运作响应不完整')
     root = Document(source).root
-    codes = [n.attrs.get('value') for n in root.find('input') if n.attrs.get('id') == 'stockCode']
-    if codes != [stock['code']]:
+    inputs = root.find('input')
+    codes = [n.attrs.get('value') for n in inputs if n.attrs.get('id') == 'stockCode']
+    names = [n.attrs.get('value') for n in inputs if n.attrs.get('id') == 'stockName']
+    link_identity = (codes == [''] and names == ['']
+                     and stock.get('response_url') == page_url(stock['code']))
+    if codes != [stock['code']] and not link_identity:
         raise ValueError('资本运作页面证券身份不符')
     boxes = root.find(css='m_box')
     unknown = [b.attrs.get('id') for b in boxes if b.find('h2') and b.attrs.get('id') not in {'raise', 'progress', 'asset', 'invest', 'ipo', 'transfer', 'connect', 'freeze'}]

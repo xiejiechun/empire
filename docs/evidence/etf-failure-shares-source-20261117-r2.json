@@ -1,0 +1,186 @@
+{
+  "run_id": "1ea1ff63bd1a415298ca3a8c1ea4b9e0",
+  "subject": "indices",
+  "started_at": "2026-11-17T13:56:55.696051+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "bindings": {
+    "src/empire/features/etf_fundamentals/adjustment_browse.py": "4c6b86d64d44f9df57f83112c412964149442b13b0ab42d668b5169e9b44a770",
+    "src/empire/features/etf_fundamentals/adjustment_cache.py": "c75a9f94868a1f444a2a6cf4f536e6bf790fab5d5932b876cac5fb499cc2ad23",
+    "src/empire/features/etf_fundamentals/adjustment_collector.py": "ea1f67abb293204e1ff129a15ff9b17575a2081e132266ae45770aaeac000ce3",
+    "src/empire/features/etf_fundamentals/adjustment_contract.py": "fd6b52920ac946c629cf42e5ecc0969c3adc79a2a9c394491e38b39f74151394",
+    "src/empire/features/etf_fundamentals/adjustment_dataset.py": "1ce24e49c5a90fd47a86fe9e5c4ecb1379054aa71a677a24472868e0e7af19e8",
+    "src/empire/features/etf_fundamentals/adjustment_download.py": "eac3bb884dae618c935b902400da755b72baf68d4d96ba425a354d69c3a40777",
+    "src/empire/features/etf_fundamentals/adjustment_math.py": "b988720bd06f67c14234f254781922ab92d4eddccbae523428df4cf6952b5d77",
+    "src/empire/features/etf_fundamentals/adjustment_pdf.py": "d513a310a16d87cc6312d1cc9a30608dfa4e4e0744a5f7fdadb322db811562b2",
+    "src/empire/features/etf_fundamentals/adjustment_preparation.py": "f0212fdb1c9c624dc3310d097ed3b0841d7273b2bbd8e9ba947d324cdc4218cd",
+    "src/empire/features/etf_fundamentals/adjustment_presentation.py": "193e9fcecb0ba059d1e9074fe1c01591efcab0b798af9c71f1333cf9dc118db7",
+    "src/empire/features/etf_fundamentals/adjustment_query.py": "596e4e420f6660d79ba5f2392fbf26251ed615dc600d811c360ac27bd527e66d",
+    "src/empire/features/etf_fundamentals/adjustment_read.py": "12f7f5f925eae67437c38097286e7ee46fd1c2c1fcfa94e7007923b5e36f4e71",
+    "src/empire/features/etf_fundamentals/adjustment_source.py": "ef6f9e6d4cf057f5f2289636453a7a0ed3afcee4831085ec575b81dea9465005",
+    "src/empire/features/etf_fundamentals/bundle.py": "6c6c70d862e0b0bbb55a63bb29fd97e6b86973d62e30d1581d65b3ad773c39cf",
+    "src/empire/features/etf_fundamentals/collector.py": "4c44de99646c3c3cf2b7b72e96d921b2d837c737e89228db0b52fa603a4c5567",
+    "src/empire/features/etf_fundamentals/contract.py": "bdfc19de10b80761fcd680d26476cde15155e63c95cb77c7eabbefbdea34daf2",
+    "src/empire/features/etf_fundamentals/download.py": "f14609b298b671e5bf00f2fa163a287f365db606d7390a22a530cea48442298d",
+    "src/empire/features/etf_fundamentals/nav_dataset.py": "0d0ce6e0f539d30dc4d6aae5a65848cbc5cd3b548e9a88b34804fab339749800",
+    "src/empire/features/etf_fundamentals/planning.py": "0bcda9a06fc1712d1b09302911844e374f14b1e591a03f96e7cbf2dad9e5d981",
+    "src/empire/features/etf_fundamentals/preparation.py": "8c7736419f15a4f0d9d4bbc51dd5f97cb09a958f4684e23047e496340696e756",
+    "src/empire/features/etf_fundamentals/query.py": "88b5fd60063849bbd8a2c273c573a6bcc3f7f23043d902186524d970cd361263",
+    "src/empire/features/etf_fundamentals/share_dataset.py": "5271c3dab49d9a57f11b5c2600d96cdf9b2310ca1c480fad03be751c9e14db69",
+    "src/empire/features/etf_fundamentals/source.py": "21baf47bd320d3dc4638291aa3ca73026d8b08e873fcdb338730c93f5f2681fb",
+    "src/empire/features/etf_fundamentals/ui.py": "944e8b554c933168233e1286503e331785fd3fbc5163d3ab059c20317be3a07f",
+    "src/empire/features/etf_fundamentals/xlsx.py": "a4c7e24b3a0c18b58bee81ee27fe3343a5c97fa8f615718d195f71749f83d910",
+    "src/empire/features/etf_fundamentals/__init__.py": "5a12fc72a03c7914f463ac458c2c2de14b2fcc033f712b2b77f4e42d53976126"
+  },
+  "feature": "etf-failure-share-source",
+  "sample": [
+    "2005-01-28",
+    "2026-11-16",
+    "2026-11-17"
+  ],
+  "population": 5313,
+  "selection": "fixed-complete-market-date-regressions",
+  "routes": {
+    "proxy_requests": 12
+  },
+  "units": [
+    {
+      "project": "sse-etf-shares",
+      "status": "source_gap",
+      "pending_dates": [
+        "2026-11-17"
+      ],
+      "proofs": {
+        "2026-11-16": {
+          "count": 948,
+          "hash": "15cf7cf6f578e87ffb53e069bdf480e4983c875513b4af70d7a9a7509be3d61d"
+        },
+        "2005-01-28": {
+          "count": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "2026-11-17": {
+          "count": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "stats": {
+        "status": "source_gap",
+        "network_costs": {
+          "http_attempts": 6,
+          "native_attempts": 0,
+          "native_queries": 0,
+          "authentication_http_attempts": 0,
+          "native_auth_exchanges": 0,
+          "retries": 0,
+          "observed_wire_bytes": 237181,
+          "observed_body_bytes": 237181,
+          "native_decoded_bytes": 0
+        },
+        "requests": 6,
+        "response_bytes": 237181,
+        "wire_bytes": 237181,
+        "collected": 948,
+        "queued_messages": 0,
+        "queued_bytes": 0,
+        "error": "",
+        "notice": "近期ETF份额来源暂无记录：2026-11-17；未写空份额或覆盖证明，有效数据已归档，下轮重查。",
+        "source_gap_units": 1,
+        "total_units": 3,
+        "download_item_name": "ETF完整来源单元",
+        "download_window_limit": 41,
+        "download_buffer_capacity": 655,
+        "download_concurrency": 0,
+        "download_pending_pages": 0,
+        "download_ready_pages": 0,
+        "download_failed_pages": 0,
+        "download_buffer_limited": false,
+        "download_wait_reason": "idle",
+        "completed_units": 2,
+        "pages": 2
+      },
+      "queue": 0,
+      "errors": 0
+    },
+    {
+      "project": "szse-etf-shares",
+      "status": "source_gap",
+      "pending_dates": [
+        "2026-11-17"
+      ],
+      "proofs": {
+        "2005-01-28": {
+          "count": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "2026-11-17": {
+          "count": 0,
+          "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "2026-11-16": {
+          "count": 772,
+          "hash": "adc610fc75dc86e0953ad7692d36a472007797c37ac457ddc1b3322da4d01ec5"
+        }
+      },
+      "stats": {
+        "status": "source_gap",
+        "network_costs": {
+          "http_attempts": 6,
+          "native_attempts": 0,
+          "native_queries": 0,
+          "authentication_http_attempts": 0,
+          "native_auth_exchanges": 0,
+          "retries": 0,
+          "observed_wire_bytes": 42859,
+          "observed_body_bytes": 42859,
+          "native_decoded_bytes": 0
+        },
+        "requests": 6,
+        "response_bytes": 42859,
+        "wire_bytes": 42859,
+        "collected": 772,
+        "queued_messages": 0,
+        "queued_bytes": 0,
+        "error": "",
+        "notice": "近期ETF份额来源暂无记录：2026-11-17；未写空份额或覆盖证明，有效数据已归档，下轮重查。",
+        "source_gap_units": 1,
+        "total_units": 3,
+        "download_item_name": "ETF完整来源单元",
+        "download_window_limit": 41,
+        "download_buffer_capacity": 655,
+        "download_concurrency": 0,
+        "download_pending_pages": 0,
+        "download_ready_pages": 0,
+        "download_failed_pages": 0,
+        "download_buffer_limited": false,
+        "download_wait_reason": "idle",
+        "completed_units": 2,
+        "pages": 2
+      },
+      "queue": 0,
+      "errors": 0
+    }
+  ],
+  "pending": 0,
+  "input_identity_verified": true,
+  "checked_at": "2026-11-17T13:57:10.957868+00:00",
+  "database": "empire_capacity_1ea1ff63bd1a415298ca3a8c1ea4b9e0_test",
+  "measurement_service": {
+    "server_uuid": "e935f57e-e19a-11f1-a2f2-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

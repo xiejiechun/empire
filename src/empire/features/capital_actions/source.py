@@ -7,6 +7,7 @@ from empire.features.capital_actions.parser import parse
 from empire.features.capital_actions.source_protocol import ENTRIES, PAGE_URL
 from empire.plugins.collection.unit_prefetch import DeferredResponse
 from empire.plugins.collectors.support import record_error_safely, wait_for_capacity
+from empire.sources.tdx_timeout import transient_query_timeout
 
 
 async def complete_response(collector, kind, report_date=None, *, reservation=None, defer=False):
@@ -23,7 +24,7 @@ async def complete_response(collector, kind, report_date=None, *, reservation=No
                  'Origin': 'http://page2.tdx.com.cn:7615', 'Referer': PAGE_URL},
         allowed_domains=('tdx.com.cn',), project_id=collector.project_id,
         policy=collector.http.response_policy('generic'), max_retries=collector.request_retries,
-        reservation=reservation)
+        reservation=reservation, retry_response=transient_query_timeout if kind == 'dividends' else None)
     async def consume():
         try:
             rows, _ = parse(kind, response.json(), capacity, report_date)

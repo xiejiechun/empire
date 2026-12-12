@@ -11,6 +11,7 @@ from empire.contracts.business_schema import read_business_schema
 from empire.features.builtin import dataset_contributions
 from empire.plugins.datasets.astock import DatasetPlugin
 from scripts.capacity_display_names import preserved_binding as preserved_display_binding
+from scripts.schema_evidence_scope import preserves_ownership
 from scripts.schema_evidence_scope import verify as verify_schema_objects
 
 LEGACY_BASELINES = frozenset({
@@ -91,7 +92,8 @@ def verify(root):
                 verify_scoped_ddl(evidence, schema.decode(), card['tables'])
             for path, checksum in evidence['bindings'].items():
                 if (hashlib.sha256((root/path).read_bytes()).hexdigest() != checksum
-                        and not preserved_display_binding(root, path, checksum)):
+                        and not preserved_display_binding(root, path, checksum)
+                        and not preserves_ownership(path, checksum, ownership, card["tables"])):
                     raise ValueError(f'{dataset} 容量证据已过期：{path}')
             for key, maximum in evidence['limits'].items():
                 if evidence['measurements'][key] > maximum:

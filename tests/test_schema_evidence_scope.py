@@ -54,3 +54,23 @@ def test_changed_business_fact_invalidates_measurement(evidence, kind):
     with pytest.raises(ValueError, match='remeasurement'):
         verify(root, value, ['theme_daily'])
     assert value == frozen
+
+def test_old_ownership_binding_requires_exact_prior_content():
+    import hashlib
+
+    from scripts.schema_evidence_scope import preserves_ownership
+
+    path = 'sql/business-schema.json'
+    previous = dict(tables=['prices'], fixed_sources={'prices':'demo'}, primary_keys={'prices':['id']},
+        required_columns={'prices':['id']},source_overrides={},primary_key_exemptions=[],
+        dataset_tables={'demo.prices':'prices'}, dataset_table_groups={'demo.prices':['prices']})
+    digest = hashlib.sha256((json.dumps(previous,ensure_ascii=False,indent=2)+'\n').encode()).hexdigest()
+    new = copy.deepcopy(previous)
+    new['tables'].append('calendar')
+    new['primary_keys']['calendar']=['week']
+    new['dataset_tables']['demo.calendar']='calendar'
+    new['dataset_table_groups']['demo.calendar']=['calendar']
+    assert preserves_ownership(path,digest,new,['prices'])
+    assert not preserves_ownership(path,digest,new,['calendar'])
+    new['fixed_sources']['prices']='changed'
+    assert not preserves_ownership(path,digest,new,['prices'])

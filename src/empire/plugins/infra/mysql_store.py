@@ -5,8 +5,10 @@ import asyncio
 from sqlalchemy import URL, create_engine, inspect, text
 
 from empire.contracts.business_schema import FIXED_SOURCES
+from empire.contracts.download_settings import READ_WORKERS
 from empire.contracts.plugin import PluginContext, PluginManifest
 from empire.core.config import resource_root
+from empire.plugins.infra.settings import SettingsStore
 from empire.plugins.infra.sql_lane import SQLLane, settle
 
 
@@ -72,11 +74,13 @@ class MySQLPlugin:
         description="启动仅检查结构；归档事务支持重复投递去重",
     )
 
-    def __init__(self, settings: dict) -> None:
+    def __init__(self, settings: dict, namespace: str = "empire:dev") -> None:
+        self.namespace = namespace
         self.settings = settings
         self.engine = None
         self.read_engine = None
         self.archive_engine = None
+        self.archive_revision = 0
         self.read_lane = self.control_lane = self.archive_lane = None
         self._stopping = None
         self.stats = {"status": "stopped"}
@@ -87,12 +91,14 @@ class MySQLPlugin:
         self._stopping = None
         try:
             self.engine = make_engine(self.settings, pool_size=1)
-            self.read_engine = make_engine(self.settings, pool_size=2)
             self.archive_engine = make_engine(self.settings, pool_size=1)
-            self.read_lane = SQLLane("empire-mysql-read", 2, 16)
             self.control_lane = SQLLane("empire-mysql-control", 1, 32)
             self.archive_lane = SQLLane("empire-mysql-archive", 1, 16)
             version = await self.control(self._validate)
+            settings = await SettingsStore(self, self.namespace).load("download")
+            workers = READ_WORKERS.validate(settings.get("global", {}).get(READ_WORKERS.key, READ_WORKERS.default))
+            self.read_engine = make_engine(self.settings, pool_size=workers)
+            self.read_lane = SQLLane("empire-mysql-read", workers, 16)
         except BaseException:
             await self.stop()
             raise
@@ -132,14 +138,17 @@ class MySQLPlugin:
 
     def _archive(self, records: list[dict]) -> list[dict]:
         with self.archive_engine.begin() as conn:
-            return [record["writer"](conn, record["envelope"], record["normalized"])
-                    for record in records]
+            results = [record["writer"](conn, record["envelope"], record["normalized"])
+                       for record in records]
+        # The single archive worker owns this counter, even if its caller was cancelled.
+        self.archive_revision += 1
+        return results
 
-    async def read(self, operation, *args):
+    async def read(self, operation, *args, stop_event=None):
         """Browsing-only query; callbacks must use the isolated read_engine."""
         if self.read_lane is None:
             raise RuntimeError("MySQL 尚未启动")
-        return await self.read_lane.call(operation, *args)
+        return await self.read_lane.call(operation, *args, stop_event=stop_event)
 
     async def stop(self) -> None:
         if self._stopping is None:

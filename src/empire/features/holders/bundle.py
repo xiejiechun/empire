@@ -23,5 +23,6 @@ def bundle(cfg):
                     fresh_description='重建当前股票池和页面报告窗口；保留历史；待归档阶段先确认原轮次。')),
     ), datasets=(
         OrderedContribution(400, DatasetContribution(HolderDataset(), 'incremental',
-                        {HolderDataset().JOB: HolderDataset().PROJECT}, schema_version=5)),
+                        {HolderDataset().JOB: HolderDataset().PROJECT}, schema_version=5,
+                        batch_independent=True, archive_tables=('holder_report', 'holder_member'))),
     ))

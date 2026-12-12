@@ -25,6 +25,15 @@ class ResourceField:
     default: int
     group: str
 
+    def validate(self, value):
+        if (type(value) is not int or not self.minimum <= value <= self.maximum
+                or value % self.scale):
+            raise ValueError(f"{self.title}须为 {self.minimum // self.scale}～"
+                             f"{self.maximum // self.scale} {self.unit} 的整数")
+        return value
+
+
+READ_WORKERS = ResourceField("mysql_read_workers", "数据库同时读取数", "个", 1, 1, 64, 4, "数据库")
 
 FIELDS = (
     ResourceField("planned_exit_devices", "规划出口设备数", "台", 1,
@@ -33,6 +42,7 @@ FIELDS = (
                   1, MAX_PARALLEL_DOWNLOADS, 128, "出口容量"),
     ResourceField("buffer_budget_bytes", "所有任务共享缓冲预算", "MiB", MiB,
                   MiB, MAX_DOWNLOAD_BUFFER_BYTES, 512 * MiB, "内存响应"),
+    READ_WORKERS,
     ResourceField("stock_response_bytes", "股票单响应上限", "KiB", 1024,
                   1024, 1024 * MiB, STOCK_RESPONSE.max_body_bytes, "内存响应"),
     ResourceField("news_response_bytes", "新闻单响应上限", "KiB", 1024,
@@ -57,15 +67,13 @@ PROFILE_FIELDS = {"stocks": "stock_response_bytes", "news": "news_response_bytes
 
 
 def validate_settings(values):
+    if isinstance(values, dict) and READ_WORKERS.key not in values:
+        values = {**values, READ_WORKERS.key: READ_WORKERS.default}
     if not isinstance(values, dict) or set(values) != set(DEFAULTS):
         raise ValueError("下载资源设置字段不完整或含未知字段；旧配置请先通过 "
                          "scripts/migrate_download_capacity.py 显式迁移")
     for field in FIELDS:
-        value = values[field.key]
-        if (type(value) is not int or not field.minimum <= value <= field.maximum
-                or value % field.scale):
-            raise ValueError(f"{field.title}须为 {field.minimum // field.scale}～"
-                             f"{field.maximum // field.scale} {field.unit} 的整数")
+        field.validate(values[field.key])
     validate_device_count(values["planned_exit_devices"])
     if values["file_response_bytes"] > values["download_quota_bytes"]:
         raise ValueError("下载目录总配额不能小于单文件大小上限")

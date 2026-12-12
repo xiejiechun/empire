@@ -113,7 +113,7 @@ async def test_byte_target_keeps_every_prepared_result_and_splits_only_at_sql_bo
 
     worker.catalog = SimpleNamespace(computed=computed, archive_envelope=type(events[0]).model_validate_json,
         incremental=lambda event: True, project_id=lambda event: 'p',
-        fingerprint_source=lambda event: 'sina', mapping=lambda event: SimpleNamespace(batch_independent=True))
+        fingerprint_source=lambda event: 'sina', mapping=lambda event: SimpleNamespace(batch_independent=True, batch_conflict_field=""))
     pipe = MagicMock()
     pipe.__aenter__ = AsyncMock(return_value=pipe)
     pipe.__aexit__ = AsyncMock()
@@ -123,9 +123,11 @@ async def test_byte_target_keeps_every_prepared_result_and_splits_only_at_sql_bo
         records = await worker._load_records([str(i) for i in range(16)], computation, 'p')
     assert [record['id'] for record in records] == [str(i) for i in range(16)]
     worker._flush_units = AsyncMock()
+    worker.metrics.reset(['p'])
     await worker._flush_incremental(records, 'p')
     groups = [call.args[0] for call in worker._flush_units.await_args_list]
     assert [len(group) for group in groups] == [2] * 8
+    assert worker.metrics.snapshot('p')['batch_end_reasons'] == {'byte_limit': 8}
     assert [record['id'] for group in groups for record in group] == [str(i) for i in range(16)]
 
 
@@ -162,3 +164,49 @@ async def test_slow_archive_cannot_block_control_saves_and_shutdown_retains_work
         release.set()
         await asyncio.gather(task, return_exceptions=True)
         await mysql.stop()
+
+
+@pytest.mark.parametrize(('source', 'dataset', 'job', 'tables'), [
+    ('tdx', 'hot_list.tdx_unit', 'tdx-hot-list-v1',
+     {'hot_list_day', 'hot_list_reason', 'hot_list_seat'}),
+    ('tdx', 'margin.tdx_security', 'tdx-margin-v1', {'margin_security', 'margin_daily'}),
+    ('ths', 'holders.reports', 'ths-holders-v1', {'holder_report', 'holder_member'}),
+    ('ths_yuanhang', 'yuanhang.price.year', 'ths-yuanhang-prices-v1',
+     {'yuanhang_daily_price', 'yuanhang_price_year', 'yuanhang_capital',
+      'yuanhang_corporate_action', 'yuanhang_series_proof'}),
+    ('ths_yuanhang', 'yuanhang.financial', 'ths-yuanhang-financial-v1',
+     {'yuanhang_daily_price', 'yuanhang_price_year', 'yuanhang_capital',
+      'yuanhang_corporate_action', 'yuanhang_series_proof'}),
+])
+def test_observed_backlog_projects_use_reviewed_archive_domains(source, dataset, job, tables):
+    catalog = builtin_catalog()
+    contribution = catalog.datasets[dataset]
+    envelope = make_envelope(source=source, dataset=dataset, job_key=job, run_id='r',
+                             batch_id='b', business_key='k', payload={},
+                             schema_version=contribution.schema_version)
+    assert contribution.batch_independent
+    domains = catalog.archive_domains(envelope)
+    assert ('project', catalog.project_id(envelope)) in domains
+    assert ('fingerprint', contribution.namespace, catalog.fingerprint_source(envelope)) in domains
+    assert {domain[1] for domain in domains if domain[0] == 'table'} == tables
+
+
+async def test_finished_slot_admits_disjoint_project_before_slow_project_finishes():
+    worker = ArchivePlugin({'work_max_units': 8, 'work_time_ms': 5000})
+    slow = asyncio.Event()
+    observed = []
+    for i in range(5):
+        e = SimpleNamespace(source='s', job_key=str(i), batch_id='b', dataset='d')
+        worker.queue.add(f'1-{i}', e, True, str(i), domains={('table', str(i))})
+
+    async def process(batch, current):
+        if batch.project == '0':
+            await asyncio.wait_for(slow.wait(), 2)
+        if batch.project == '4':
+            slow.set()
+        observed.append(batch.project)
+        worker.queue.forget(list(batch.ids))
+
+    worker._process_batch = process
+    failures, count, _ = await worker._run_ready()
+    assert failures == [] and count == 5 and observed.index('4') < observed.index('0')

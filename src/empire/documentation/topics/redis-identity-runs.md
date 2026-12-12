@@ -14,12 +14,14 @@
 | 字段 | 含义 |
 | --- | --- |
 | id / code | 操作唯一ID与固定节点编号；同ID完成时原子替换 |
-| operation | application首次申请或login复用登录 |
+| operation | application 首次申请或用户确认的一次恢复申请，login 复用登录或申请后的登录验证 |
 | status | running、success、failed、interrupted；旧running无活跃所有者在查询时标未确认 |
 | started_at / finished_at | UTC带时区时间，未结束为null；页面转北京时间 |
 | stage / error_code / message | 白名单阶段、整数错误码和安全说明；不记录原始异常凭据 |
 
 ## 读写与关联
+
+本机游客使用 @local 标记独立的申请和登录记录。
 
 操作前写running，结束写结果；空闲扫描不写。每平台最近100条，无TTL，超限裁掉最旧；每条仅白名单元数据，上限8KiB。共享Lua按ID替换、裁剪并递增identity-runs-revision。没有成功响应正文、密码、账号或会话。配置在MySQL，运行记录不归档SQL。
 
