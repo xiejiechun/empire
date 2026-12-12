@@ -245,11 +245,15 @@ async def test_source_exception_and_exhaustion_release_only_owned_bytes():
         await catalog.stop()
 
 
+def capital_response(method, url, **kwargs):
+    return httpx.Response(200, request=httpx.Request(method, url), content=complete_body())
+
+
 async def test_deferred_source_keeps_budget_until_ordered_publication_finishes():
     collector = configured()
     catalog, budget = await started_catalog(collector.http.buffer_budget)
     collector.catalog = catalog
-    collector.http.request.side_effect = lambda *a, **kw: httpx.Response(200, content=complete_body())
+    collector.http.request.side_effect = capital_response
     original = collector.ingest.publish_page
     seen = []
 
@@ -271,7 +275,7 @@ async def test_cancel_waiting_for_source_slot_reclaims_lease_without_publication
     collector = configured()
     catalog, budget = await started_catalog(collector.http.buffer_budget)
     collector.catalog = catalog
-    collector.http.request.side_effect = lambda *a, **kw: httpx.Response(200, content=complete_body())
+    collector.http.request.side_effect = capital_response
     for _ in range(catalog.compute_lane.workers):
         await catalog.compute_lane.slots.acquire()
     task = asyncio.create_task(collector.execute())

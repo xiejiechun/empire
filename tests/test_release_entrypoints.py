@@ -68,7 +68,7 @@ def test_both_public_entrypoints_dispatch_once_and_propagate_failure(tmp_path, e
     command = ['powershell.exe', '-NoProfile', '-NonInteractive', '-File', str(tmp_path / entry)]
     if recover:
         command.append('-Recover')
-    result = subprocess.run(command, cwd=tmp_path.parent, capture_output=True, text=True)
+    result = subprocess.run(command, cwd=tmp_path.parent, capture_output=True)
     assert result.returncode != 0
     calls = (tmp_path / 'invocations.txt').read_text().splitlines()
     assert calls == ["['--recover']" if recover else '[]']
