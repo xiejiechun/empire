@@ -38,12 +38,12 @@ def read_snapshot_marker(raw, status):
         FINGERPRINT_VERSION.key([
             mysql_time(finished).isoformat(timespec="microseconds"), value["snapshot_id"]
         ])
-        if status == "complete":
+        if status in ("complete", "superseded"):
             version = _snapshot_marker_version(value)
             FINGERPRINT_VERSION.key(version)
             if not count or value["error_text"] or datetime.fromisoformat(version[0]) > mysql_time(finished):
                 return None
-        elif count or not value["error_text"] or value.get("started_at") is not None:
+        elif status != "invalid" or count or not value["error_text"] or value.get("started_at") is not None:
             return None
         return value
     except (ValueError, TypeError, KeyError, OverflowError, RecursionError):

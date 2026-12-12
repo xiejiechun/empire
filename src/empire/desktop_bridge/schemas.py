@@ -141,6 +141,7 @@ class VolumeComparison(ReviewMarket):
 
 
 class StockScreen(ReviewMarket):
+    ranking_id: str | None = Field(default=None, pattern=r'^[0-9a-f]{64}$')
     requested_only: bool = False
     return_window: ReturnWindow = 'intraday'
     market: Literal['all', 'SH', 'SZ', 'BJ'] = 'all'

@@ -380,3 +380,61 @@ async def test_hot_snapshot_replay_repairs_receipt_only_after_drain(stock_databa
         await flush_aggregate(archive, records, query.project_id, {})
         assert await store.client.xlen(store.stream) == 0
         assert (await status())['status'] == 'complete'
+
+
+@pytest.mark.parametrize('hot', [True, False])
+async def test_obsolete_active_batch_waits_for_drain_without_publishing_or_replacing_newer_list(
+        stock_database, monkeypatch, hot):
+    from contextlib import AsyncExitStack
+
+    from empire.plugins.pipeline.archive_aggregate import flush_aggregate
+
+    snapshot, publish, query, manager = stock_database
+    get = manager.registry.get
+    archive, store = get('archive.worker'), get('redis.store')
+    ingest, confirmation = get('ingest.publish'), get('archive.confirmation')
+    older, newer = snapshot(), snapshot()
+    await store.client.set(f'{store.prefix}:stocks:result:sina', '[')
+    await publish('page', newer, page=1, rows=ROWS)
+    await publish('complete', newer, pages=1, collected=2, count_after=2, terminal_rows=[])
+    receipt = await store.client.get(f'{store.prefix}:stocks:committed:sina')
+    assert receipt and await store.client.xlen(store.stream) == 0
+    if not hot:
+        await archive.fingerprints.invalidate('stocks', 'current')
+    job, project, batch = 'ths-universe-v1', 'ths-stocks', older['snapshot_id']
+    key = f'{store.prefix}:stocks:result:ths'
+    await store.client.set(key, '{"status":"invalid","snapshot_id":"' + batch + '"}')
+
+    async def read():
+        return await confirmation.stock_status('ths', job, project, batch)
+
+    async def fail(*args, **kwargs):
+        raise ConnectionError('ack failure')
+
+    async with archive.lock, AsyncExitStack() as stack:
+        for kind, extra in [('page', dict(page=1, rows=[{**ROWS[0], 'name': '过时名称'}, ROWS[1]])),
+                            ('complete', dict(pages=1, collected=2, count_after=2, terminal_rows=[]))]:
+            event = make_envelope(source='ths', dataset='stock.universe.' + kind, job_key=job,
+                business_key=batch + ':' + kind, batch_id=batch, run_id=batch, payload={**older, **extra})
+            revision = (await ingest.checkpoint(job))['revision']
+            await ingest.publish_page([event], job_key=job, expected_revision=revision,
+                                      cursor={**older, 'phase': kind, 'collected': 2})
+        await archive._scan()
+        ids = list(archive.queue.batches['ths', job, batch].ids)
+        records = await archive._load_records(ids, stack, project)
+        with monkeypatch.context() as patch:
+            patch.setattr(store.client, 'xdel', fail)
+            with pytest.raises(ConnectionError, match='ack failure'):
+                await flush_aggregate(archive, records, project, {})
+        assert await read() is None
+        assert await store.client.xlen(store.stream) == 2
+        await flush_aggregate(archive, records, project, {})
+        status = await asyncio.wait_for(wait_for_archive(read, retry_seconds=.01), timeout=2)
+        assert status['status'] == 'superseded'
+        assert await store.client.xlen(store.stream) == 0
+        assert not await store.client.get(f'{store.prefix}:stocks:committed:ths')
+        assert await store.client.get(f'{store.prefix}:stocks:committed:sina') == receipt
+        revision = (await ingest.checkpoint(job))['revision']
+        await ingest.advance_checkpoint(job_key=job, expected_revision=revision, cursor={})
+        assert await read() is None
+    assert {row['name'] for row in (await query.list_stocks())['rows']} == {row['name'] for row in ROWS}

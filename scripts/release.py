@@ -13,6 +13,7 @@ if __package__ in {None, ''}:
 from scripts.release_identity import (
     assert_inputs,
     input_inventory,
+    input_paths,
     input_stats,
     owned,
     sha256,
@@ -125,8 +126,15 @@ class Runner:
         return subprocess.check_output(['git', '-C', str(self.root), *args], text=True,
                                        **self.lock.child_options()).strip()
 
-    def check(self):
-        assert_inputs(self.root, self.inputs)
+    def check(self, *, reuse_verified_bytes=False):
+        # A preceding full check may supply the hashes only while the exact
+        # path set and NTFS file identities still match. Never reuse evidence.
+        if reuse_verified_bytes and os.name == 'nt':
+            changed = input_paths(self.root).keys() ^ self.inputs['files'].keys()
+            if changed:
+                raise RuntimeError('Release inputs changed; rerun the gate: ' + ', '.join(sorted(changed)[:12]))
+        else:
+            assert_inputs(self.root, self.inputs)
         stats = input_stats(self.root, self.inputs)
         if stats != self.input_stats:
             changed = [name for name in stats if stats[name] != self.input_stats[name]]
@@ -138,7 +146,7 @@ class Runner:
                 raise RuntimeError('Generated release evidence changed: ' + name)
 
     def command(self, args, *, cwd=None, env=None, expected=0):
-        self.check()
+        self.check(reuse_verified_bytes=self.step_number > 0)
         print('Release step: ' + ' '.join(str(v) for v in args), flush=True)
         self.step_number += 1
         folder = owned(self.run_directory, self.run_directory / 'steps')

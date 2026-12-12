@@ -18,6 +18,7 @@ class CompiledFormula:
     windows: set[tuple[str, int]]
     parameterized: bool
     previous_margin: bool
+    capital: bool
 
     @property
     def lookback(self):
@@ -92,4 +93,5 @@ def compile_formula(source, period):
     sql = translate(root.body)
     if names & {'O', 'H', 'L', 'C'}:
         sql = f"CASE WHEN {valid_price('q')} THEN {sql} END"
-    return CompiledFormula(sql, windows, 'N' in names, bool(names & PREVIOUS_MARGIN.keys()))
+    return CompiledFormula(sql, windows, 'N' in names, bool(names & PREVIOUS_MARGIN.keys()),
+                           bool(names & CAPITAL.keys()))

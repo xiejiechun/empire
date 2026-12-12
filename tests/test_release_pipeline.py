@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from scripts import release
+from scripts.release_diff import check_diff
 from scripts.release_identity import (
     assert_inputs,
     input_inventory,
@@ -41,6 +42,7 @@ def test_input_manifest_detects_all_declared_input_classes(tmp_path, name):
 def test_new_input_detected_but_private_config_generated_outputs_are_excluded(tmp_path):
     baseline = input_inventory(tmp_path)
     for name in ('config.toml', 'config/local.toml', 'build/generated/evidence.json',
+                 'docs/evidence/shareholder-return-p3-release-2026-10-22/help-sync/sync.log',
                  'dist/Empire/config.toml', '.build.lock'):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -50,6 +52,32 @@ def test_new_input_detected_but_private_config_generated_outputs_are_excluded(tm
     (tmp_path / 'src/new.py').write_text('new', encoding='utf-8')
     with pytest.raises(RuntimeError, match='src/new.py'):
         assert_inputs(tmp_path, baseline)
+
+
+def test_difference_check_covers_staged_and_untracked_inputs_without_mutating_index(tmp_path):
+    def git(*args):
+        return subprocess.check_output(['git', '-C', tmp_path, *args])
+
+    git('init', '-q')
+    tracked = tmp_path / 'source.py'
+    tracked.write_bytes(b'original\n')
+    git('add', 'source.py')
+    git('-c', 'user.name=Test', '-c', 'user.email=test@example.org',
+        'commit', '--no-gpg-sign', '-qm', 'baseline')
+    tracked.write_bytes(b'staged  \n')
+    git('add', 'source.py')
+    with pytest.raises(subprocess.CalledProcessError):
+        check_diff(tmp_path)
+    tracked.write_bytes(b'updated\n')
+    git('add', 'source.py')
+    new = tmp_path / 'new file.py'
+    new.write_bytes(b'new\n\n')
+    before = git('ls-files', '--stage')
+    with pytest.raises(subprocess.CalledProcessError):
+        check_diff(tmp_path)
+    new.write_bytes(b'new\n')
+    check_diff(tmp_path)
+    assert git('ls-files', '--stage') == before
 
 
 def test_second_owner_rejected_and_cancel_releases_only_own_handle(tmp_path):

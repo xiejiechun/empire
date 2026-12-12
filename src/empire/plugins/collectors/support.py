@@ -81,10 +81,10 @@ async def publish_with_capacity(
 async def wait_for_archive(
     read_status: ArchiveStatusCall, *, retry_seconds: float,
 ) -> ArchiveStatus:
-    """Wait for the common complete/invalid archive contract."""
+    """Return when the batch was applied or confirmed obsolete and cleared."""
     while True:
         status = await read_status()
-        if status and status.get("status") == "complete":
+        if status and status.get("status") in ("complete", "superseded"):
             return status
         if status and status.get("status") == "invalid":
             raise ValueError(status.get("error_text") or "归档数据无效")

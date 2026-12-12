@@ -207,6 +207,9 @@ class DatasetPlugin:
         contribution = self.mapping(envelope)
         return contribution.mapping.aggregate_result_keys(prefix, envelope.source)
 
+    def aggregate_invalid_result(self, envelope, raw):
+        return self.mapping(envelope).mapping.read_snapshot_marker(raw, "invalid")
+
     def aggregate_current(self, connection, envelope, namespace):
         reader = getattr(self.mapping(envelope).mapping, 'current_directory', None)
         return reader(connection, namespace) if reader else None

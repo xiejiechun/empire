@@ -65,7 +65,7 @@ def test_verification_requires_all_checks_and_stops_on_failure(tmp_path, failed)
         assert all('documentation_build.py generate' not in command for command in calls)
         for step in ('verify_release_environment.py', 'release_test_preflight.py', 'audit_dependencies.py', 'documentation_build.py', 'verify_documentation.py',
                      'verify_database_design.py', 'architecture_contract.py', 'assembly_contract.py',
-                     '-m ruff check', '-m mypy', '-m pip check', 'diff --check', '-m pytest',
+                     '-m ruff check', '-m mypy', '-m pip check', 'release_diff.py', '-m pytest',
                      'measure_capacity.py'):
             assert any(step in call for call in calls), step
         assert not any('npm.cmd' in call for call in calls)  # The launcher owns these steps.

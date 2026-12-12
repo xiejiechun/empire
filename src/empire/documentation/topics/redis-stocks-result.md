@@ -13,11 +13,13 @@
 
 类型：**String / JSON**。
 
-snapshot_id、status、row_count、expected_count、error_text、finished_at、started_at；最近 complete/invalid 等归档结果，可能覆盖此前成功结果。
+snapshot_id、status、row_count、expected_count、error_text、finished_at、started_at。complete 表示已核验，invalid 表示批次无效，superseded 表示已被较新目录替代。替代回执的数量取原批次声明数，实际写入为零。
 
 ## 读写与关联
 
 回执写入失败时，统一归档器对同版本的已确认整份快照补写结果，再按消息 ID 清队。
+
+仅在本任务的完成断点仍指向该批时写入替代回执。确认端核对批次、开始时间、数量以及本轮已清队。回执损坏时，归档器按统一摘要或 SQL 版本重新判断，未完成的分页继续保留。
 
 确认股票整轮状态时与 committed、SQL 状态和待归档消息共同判断。这个结果不是授权跳过 SQL 或清队的内容证明。
 

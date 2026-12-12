@@ -13,6 +13,7 @@ from empire.plugins.datasets.astock import DatasetPlugin
 from scripts.capacity_display_names import preserved_binding as preserved_display_binding
 from scripts.schema_evidence_scope import preserves_ownership
 from scripts.schema_evidence_scope import verify as verify_schema_objects
+from scripts.source_text import matches_measurement, text_bytes
 
 LEGACY_BASELINES = frozenset({
     'stock.universe.start', 'stock.universe.page', 'stock.universe.complete', 'industry.snapshot',
@@ -54,7 +55,7 @@ def verify_ownership(root, shapes, active_datasets):
 
 
 def verify(root):
-    schema = (root/'sql/schema.sql').read_bytes()
+    schema = text_bytes(root/'sql/schema.sql')
     manifest = json.loads((root/'sql/schema-contract.json').read_text('utf-8'))
     if manifest['schema_sha256'] != hashlib.sha256(schema).hexdigest():
         raise ValueError('DDL已变化，须显式审阅并更新类型/索引/约束契约')
@@ -91,7 +92,7 @@ def verify(root):
                 # prove every table used by this dataset unchanged in current SQL.
                 verify_scoped_ddl(evidence, schema.decode(), card['tables'])
             for path, checksum in evidence['bindings'].items():
-                if (hashlib.sha256((root/path).read_bytes()).hexdigest() != checksum
+                if (not matches_measurement(root/path, checksum)
                         and not preserved_display_binding(root, path, checksum)
                         and not preserves_ownership(path, checksum, ownership, card["tables"])):
                     raise ValueError(f'{dataset} 容量证据已过期：{path}')

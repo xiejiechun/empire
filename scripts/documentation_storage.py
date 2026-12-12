@@ -6,6 +6,11 @@ import re
 
 from empire.contracts.business_schema import read_business_schema
 
+if __package__:
+    from .source_text import text_bytes
+else:
+    from source_text import text_bytes
+
 SECTIONS = ("用途与归属", "结构与身份", "读写与关联", "保留与恢复", "维护与相关说明")
 
 
@@ -115,7 +120,7 @@ def storage_snapshots(root, storage, articles, reachable_sources):
     for kind in ('mysql', 'redis'):
         for ident, entry in storage[kind].items():
             article = articles[entry['topic']]
-            sources = {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+            sources = {name: hashlib.sha256(text_bytes(root / name)).hexdigest()
                        for name in entry['sources']}
             modules = [name.removeprefix('src/').removesuffix('.py').replace('/', '.')
                        for name in entry['sources']]

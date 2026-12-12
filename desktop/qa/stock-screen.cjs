@@ -35,6 +35,7 @@ async function run() {
         return {days:[day],paired:1,leading:1,average:day.average,spread:day.spread};
       };
       globalThis.screenFixture = p => {
+        if (p.ranking_id && globalThis.changedRanking) return {ranking_changed: true};
         const factors = [
           ["momentum", "N 日价格动量", "%", 20], ["volume_ratio", "相对成交量", "倍", 5], ["amount", "成交额", "万元", 5],
           ["clv","收盘位置值","",5], ["ma_deviation","距前 N 日收盘均线","%",20],
@@ -48,7 +49,8 @@ async function run() {
           return value != null && (rule.low == null || value >= rule.low) && (rule.high == null || value <= rule.high);
         })}));
         const selected = empty ? [] : rows.filter(r => !r.checks.length || (p.match === "any" ? r.checks.some(Boolean) : r.checks.every(Boolean)));
-        return {date: p.date || "2026-11-23", sample: empty ? 0 : 2, total: selected.length, rows: selected, factors,
+        return {date: p.date || "2026-11-23", ranking_id: "a".repeat(64), sample: empty ? 0 : 2,
+          total: globalThis.largeRanking ? 51 : selected.length, rows: selected, factors,
           coverage: {previous:"2026-11-20",reference:3,retained:empty ? 0 : 2,extra:0,percent:empty ? 0 : 200/3,invalid:1},
           thresholds: rules.map((r,i) => ({...r, hits: empty ? 0 : rows.filter(row => row.checks[i]).length})),
           outcome: p.outcome ? {date: "2026-11-24", average: 2, baseline: 1, positive: 100, valid: selected.length, baseline_valid: 2} : null};
@@ -150,6 +152,20 @@ async function run() {
     await b("查看个股走势").click(); await field("图表因子").waitFor();
     await b("核对后续表现").click(); await p.locator(".screen-outcome .fact-stats").waitFor();
     assert.equal((await lastRead()).date, "2026-11-23"); assert.equal((await lastRead()).outcome, true);
+    assert.equal((await lastRead()).ranking_id, "a".repeat(64));
+    await b("收起后续表现").click();
+    await app.evaluate(() => { globalThis.changedRanking = true; globalThis.largeRanking = true; });
+    await b("核对后续表现").click();
+    await b("刷新并回到首页").press("Enter");
+    await p.locator(".candidate-panel .ant-pagination-next button").click();
+    await b("刷新并回到首页").waitFor();
+    assert.equal((await lastRead()).page, 2);
+    assert.equal((await lastRead()).ranking_id, "a".repeat(64));
+    await app.evaluate(() => { globalThis.changedRanking = false; globalThis.largeRanking = false; });
+    await b("刷新并回到首页").click();
+    await p.locator(".screen-stock").first().waitFor();
+    assert.equal((await lastRead()).page, 1);
+    assert.equal((await lastRead()).ranking_id, undefined);
     await b("保存方案").click(); await field("方案名称").fill("@example"); await b("保存").click();
     await b("观察记录（1）").click(); await p.getByText("已到 0 / 20 个信号日").waitFor();
     assert.deepEqual(await observations(), snapshot);

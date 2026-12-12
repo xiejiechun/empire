@@ -14,6 +14,15 @@ def source(root, module, contents='', *, package=False):
     return path
 
 
+def test_documentation_source_identity_only_normalizes_crlf(tmp_path):
+    path = source(tmp_path, 'empire.features.news.contract', 'VALUE = 1\n')
+    first = contract.reachable_sources(tmp_path, ['empire.features.news.contract'])
+    path.write_bytes(b'VALUE = 1\r\n')
+    assert contract.reachable_sources(tmp_path, ['empire.features.news.contract']) == first
+    path.write_bytes(b'VALUE = 2\r\n')
+    assert contract.reachable_sources(tmp_path, ['empire.features.news.contract']) != first
+
+
 def test_feature_relative_imports_packages_and_reexports_are_all_bound_without_execution(tmp_path):
     marker = tmp_path / 'executed.txt'
     source(tmp_path, 'empire', package=True)

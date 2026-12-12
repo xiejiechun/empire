@@ -13,10 +13,16 @@ type Props = {
   onObserve: (conditions: VolumeConditions) => void;
 };
 
-function LaterPerformance({params, total, window}: {params: Data; total: number; window: ReturnWindow}) {
-  const q = useQuery("stocks.screen", {...params, page: 1, outcome: true}, 300000, true, "market.review.query");
+function ChangedRanking({onRefresh}: {onRefresh: () => void}) {
+  return <Alert type="info" role="status" title="归档数据已更新，请从第一页重新核对名单。"
+    action={<Button onClick={onRefresh}>刷新并回到首页</Button>}/>;
+}
+
+function LaterPerformance({params, window, onRefresh}: {params: Data; window: ReturnWindow; onRefresh: () => void}) {
+  const q = useQuery("stocks.screen", {...params, page: 1, outcome: true}, null, true, "market.review.query");
   const result = q.data?.outcome;
   if (q.error) return <Alert type="error" title={q.error} action={<Button onClick={q.refresh}>重试</Button>}/>;
+  if (q.data?.ranking_changed) return <ChangedRanking onRefresh={onRefresh}/>;
   if (!result) return <Spin size="small"/>;
   return <section className="screen-outcome" aria-label="后续表现核对">
     <strong>{returnWindows[window]}</strong>
@@ -25,13 +31,13 @@ function LaterPerformance({params, total, window}: {params: Data; total: number;
       <span>所选市场平均涨跌 <b>{number(result.baseline)} %</b></span>
       <span>入选组上涨占比 <b>{number(result.positive)} %</b></span></div>
     {!result.valid && <p>入选股票尚无可用的后续报价。可以换一个更早的归档交易日核对。</p>}
-    <small>有效入选 {number(result.valid)} / {number(total)} 只。同期市场有 {number(result.baseline_valid)} 只有效，包含入选股。
+    <small>有效入选 {number(result.valid)} / {number(q.data.total)} 只。同期市场有 {number(result.baseline_valid)} 只有效，包含入选股。
       仅观察这一批股票的不复权价格，未计费用与成交限制。</small>
   </section>;
 }
 
 export default function ScreenResults({title, plan, date, evidence, factors: saved, onEdit, onObserve}: Props) {
-  const [page, setPage] = useState(1), [pinned, setPinned] = useState("");
+  const [pinned, setPinned] = useState<{date: string; ranking_id: string; page: number}>();
   const [selected, setSelected] = useState("");
   const [chart, setChart] = useState(false), [chartKey, setChartKey] = useState(plan.sort);
   const [outcomeDate, setOutcomeDate] = useState("");
@@ -41,9 +47,17 @@ export default function ScreenResults({title, plan, date, evidence, factors: sav
   const needed = new Set([plan.sort, ...plan.rules.map(r => r.key)]);
   const window = evidence?.report.return_window ?? "intraday";
   const params = {...conditions, requested_only: true, custom: saved.filter(f => needed.has(f.key)), research_group: !!evidence,
-    return_window: window, date: date || pinned || undefined};
-  const query = useQuery("stocks.screen", {...params, page}, 300000, true, "market.review.query");
+    return_window: window, date: date || undefined};
+  const page = pinned?.page ?? 1;
+  const query = useQuery("stocks.screen", {...params, page, ...pinned}, null, true, "market.review.query");
   const data = query.data;
+  function refreshList() {
+    setOutcomeDate("");
+    setComparisonDate("");
+    setPinned(undefined);
+    query.refresh();
+  }
+  if (data?.ranking_changed) return <ChangedRanking onRefresh={refreshList}/>;
   if (!data) return query.error
     ? <Alert type="error" title={query.error} action={<Button onClick={query.refresh}>重试</Button>}/>
     : <div className="screen-loading" role="status"><Spin size="small"/> 正在读取归档行情…</div>;
@@ -72,13 +86,7 @@ export default function ScreenResults({title, plan, date, evidence, factors: sav
       <small>{data.date || "暂无归档日期"} · {marketNames[plan.market ?? "all"]}共 {number(data.sample)} 只归档股票
         {columns[0] && " · 按" + screenFactorName(columns[0]) + (plan.descending ? "从高到低" : "从低到高")}</small></div>
       <div className="screen-result-actions">
-        <Button onClick={() => {
-          setOutcomeDate("");
-          setComparisonDate("");
-          setPage(1);
-          setPinned("");
-          query.refresh();
-        }}>刷新名单</Button>
+        <Button onClick={refreshList}>刷新名单</Button>
         {cutoffs && data.date && <Button type={comparison ? "default" : "primary"}
         aria-expanded={comparison} onClick={() => setComparisonDate(comparison ? "" : data.date)}>
         {comparison ? "收起多日对照" : "多日对照放量效果"}</Button>}
@@ -91,7 +99,8 @@ export default function ScreenResults({title, plan, date, evidence, factors: sav
       {environmentLabels[plan.environment]} · 全市场站上 20 日均线的比例 {number(data.breadth?.percent, 1)}%
       （{number(data.breadth?.above)} / {number(data.breadth?.valid)} 只）· {data.environment_ok ? "符合" : "未通过"}</p>}
     {evidence && data.date && data.date <= evidence.report.date_end && <small className="selection-history-note">当前信号日在研究截止日内，属于历史回看。</small>}
-    {outcome && <LaterPerformance params={{...params, date: data.date}} total={data.total} window={window}/>}
+    {outcome && <LaterPerformance key={data.ranking_id} params={{...params, date: data.date, ranking_id: data.ranking_id}}
+      window={window} onRefresh={refreshList}/>}
     {!active && plan.rules.length > 0 && <section className="screen-limits" aria-label="各条件命中数量">
       <strong>{plan.rules.length > 1 ? plan.match === "all" ? "同时满足" : "满足任一" : "入选条件"}</strong>
       {plan.rules.map((r, i) => {
@@ -115,7 +124,7 @@ export default function ScreenResults({title, plan, date, evidence, factors: sav
               <td>{r.invalid_price ? "价格异常" : number(r.close)}</td>{columns.map(f => <td key={f.key}>{number(r[f.column], 4)}</td>)}</tr>)}</tbody>
           </table></div>
           {data.total > 50 && <Pagination size="small" simple current={page} pageSize={50} total={data.total}
-            showSizeChanger={false} onChange={n => {setPinned(data.date); setPage(n);}}/>}
+            showSizeChanger={false} onChange={n => setPinned({date: data.date, ranking_id: data.ranking_id, page: n})}/>}
         </section>
         <section ref={detail} className="sel-panel screen-detail" aria-label="已选股票详情"><header>
           <div><small>当前股票</small><h3>{active.name || active.unified_code} {active.name && <small>{active.unified_code}</small>}</h3></div>

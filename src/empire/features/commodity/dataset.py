@@ -176,4 +176,3 @@ def archive_state(envelope, data, outcome, previous):
     versions = dict(previous.get("versions", {}))
     versions[data["key"]] = envelope.observed_at.astimezone(UTC).isoformat(timespec="microseconds")
     return dict(versions=versions, progress=confirmed_page(envelope, data, previous))
-

@@ -1583,6 +1583,7 @@
         "sources": [
           "src/empire/plugins/pipeline/ingest.py",
           "src/empire/plugins/pipeline/archive_aggregate.py",
+          "src/empire/features/stocks/confirmation.py",
           "src/empire/features/capital_actions/query.py",
           "src/empire/diagnostics/redis_evidence.py",
           "src/empire/features/capital_actions/preparation.py"
@@ -2013,6 +2014,9 @@
         ]
       },
       "src/empire/features/stocks/confirmation.py": {
+        "f'{redis.prefix}:checkpoint:{job_key}'": [
+          "checkpoint"
+        ],
         "f'{redis.prefix}:stocks:committed:{source}'": [
           "stocks-committed"
         ],
@@ -2069,6 +2073,9 @@
         ]
       },
       "src/empire/plugins/pipeline/archive_aggregate.py": {
+        "f'{worker.redis.prefix}:checkpoint:{envelope.job_key}'": [
+          "checkpoint"
+        ],
         "f\"{worker.redis.prefix}:checkpoint:{first['envelope'].job_key}\"": [
           "checkpoint"
         ]

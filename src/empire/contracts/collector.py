@@ -32,7 +32,7 @@ class Checkpoint(TypedDict):
 
 
 class ArchiveStatus(TypedDict, total=False):
-    status: Literal["complete", "invalid"]
+    status: Literal["complete", "superseded", "invalid"]
     error_text: str
     page: int
 

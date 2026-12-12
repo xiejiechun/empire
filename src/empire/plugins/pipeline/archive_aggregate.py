@@ -87,6 +87,21 @@ async def _aggregate_result(worker, envelope, batch: str, status: str,
         "started_at": started_at.isoformat() if started_at else None,
     }, ensure_ascii=False)
     keys = worker.catalog.aggregate_result_keys(envelope, worker.redis.prefix)
+    if status == "superseded":
+        # A late replay must not replace another run's receipt. The producer
+        # advances this cursor atomically with its final stream message.
+        await worker.redis.client.eval("""
+            local raw = redis.call('HGET', KEYS[1], 'cursor')
+            if not raw then return 0 end
+            local ok, cursor = pcall(cjson.decode, raw)
+            if ok and type(cursor) == 'table' and cursor.phase == 'complete'
+                and cursor.snapshot_id == ARGV[1] then
+                redis.call('SET', KEYS[2], ARGV[2])
+                return 1
+            end
+            return 0
+        """, 2, f"{worker.redis.prefix}:checkpoint:{envelope.job_key}", keys["result"], batch, value)
+        return
     if status == "complete" and started_at:
         await worker.redis.client.set(keys["committed"], value)
     await worker.redis.client.set(keys["result"], value)
@@ -100,10 +115,9 @@ async def flush_aggregate(worker, records, project, current):
     invalid = next((record["invalid"] for record in records if "invalid" in record), None)
     keys = worker.catalog.aggregate_result_keys(first["envelope"], worker.redis.prefix)
     saved = await worker.redis.client.get(keys["result"])
-    saved_result = json.loads(saved) if saved else {}
-    if (saved_result.get("snapshot_id") == batch
-            and saved_result.get("status") == "invalid"):
-        invalid = invalid or saved_result.get("error_text") or "已核验为无效批次"
+    saved_result = worker.catalog.aggregate_invalid_result(first["envelope"], saved)
+    if saved_result and saved_result["snapshot_id"] == batch:
+        invalid = invalid or saved_result["error_text"]
     if invalid:
         await _aggregate_result(worker, first["envelope"], batch, "invalid", error=invalid)
         await worker._history(project, batch, "invalid", started, error=invalid, stable=True)
@@ -131,11 +145,12 @@ async def flush_aggregate(worker, records, project, current):
     if previous and worker.catalog.fingerprint_version(namespace).compare(incoming, previous) <= 0:
         # A cache write can succeed before the completion marker is published.
         # Only the exact confirmed version may restore its own lost receipt.
-        if incoming == list(previous) and complete and has_pages:
+        replayed = incoming == list(previous)
+        if complete and (has_pages or not replayed):
             data = first["normalized"]
-            await _aggregate_result(worker, first["envelope"], batch, "complete",
+            await _aggregate_result(worker, first["envelope"], batch, "complete" if replayed else "superseded",
                                     count=data["expected_count"], started_at=data["started_at"])
-        await worker._history(project, batch, "replayed" if batch == previous[1]
+        await worker._history(project, batch, "replayed" if replayed
                               else "superseded", started, stable=True)
         await worker.acknowledge(ids)
         return
@@ -162,9 +177,9 @@ async def flush_aggregate(worker, records, project, current):
     data = worker.catalog.assemble(loaded)
     outcome = await worker._archive_data(first["envelope"], data)
     # Every await after commit may fail: the unchanged stream is safely replayable.
-    if outcome["status"] != "superseded":
-        await _aggregate_result(worker, first["envelope"], batch, "complete",
-                                count=data["expected_count"], started_at=data["started_at"])
+    status = "superseded" if outcome["status"] == "superseded" else "complete"
+    await _aggregate_result(worker, first["envelope"], batch, status,
+                            count=data["expected_count"], started_at=data["started_at"])
     await worker._history(project, batch, outcome["status"], started,
                           processed_count=outcome["row_count"],
                           written_count=outcome.get("written_count"), stable=True)

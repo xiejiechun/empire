@@ -15,6 +15,8 @@
 
 每元素为归档记录：id、project_id、snapshot_id、status、started_at、finished_at、processed_count、written_count、error 等；processed 包括重复确认，不等于新增。
 
+股票记录的 superseded 表示已被新版替代，replayed 表示已确认重放。整轮完成还须核对本批回执与清队情况。
+
 ### 共同字段
 
 | 字段 | 用途 |

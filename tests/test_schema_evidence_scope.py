@@ -1,12 +1,31 @@
 import copy
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
 
 from scripts.schema_evidence_scope import objects, verify
+from scripts.source_text import matches_measurement
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize('name,first_crlf', [('ordinary.py', 1), ('collection_state_unit.py', 106),
+                                             ('measure_trading_rules.py', 120)])
+def test_capacity_binding_reconstructs_only_measured_line_endings(tmp_path, name, first_crlf):
+    path = tmp_path / name
+    source = b'line\n' * 120
+    measured = b'line\n' * (first_crlf - 1) + b'line\r\n' * (121 - first_crlf)
+    checksum = hashlib.sha256(measured).hexdigest()
+    path.write_bytes(source)
+    assert matches_measurement(path, checksum)
+    path.write_bytes(source.replace(b'\n', b'\r\n'))
+    assert matches_measurement(path, checksum)
+    path.write_bytes(source[:-1] + b' \n')
+    assert not matches_measurement(path, checksum)
+    path.write_bytes(source[:-1])
+    assert not matches_measurement(path, checksum)
 
 
 @pytest.fixture

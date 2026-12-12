@@ -11,6 +11,7 @@ DESKTOP_DIRECTORIES = ('src', 'electron', 'launcher', 'qa')
 ROOT_SUFFIXES = {'.md', '.toml', '.lock', '.ps1', '.spec', '.json', '.yml', '.yaml', '.txt', '.py', '.js'}
 EXCLUDED_PARTS = {'__pycache__', '.pytest_cache', '.ruff_cache'}
 PRIVATE_INPUTS = {'config.toml', 'config/local.toml'}
+LOCAL_LOGS = {'docs/evidence/shareholder-return-p3-release-2026-10-22/help-sync/sync.log'}
 
 
 def owned(root, path):
@@ -42,6 +43,8 @@ def owned(root, path):
 
 def files(directory, *, source=True):
     directory = Path(directory)
+    if directory.is_symlink() or directory.is_junction():
+        raise RuntimeError('Release input/output contains a link or junction: ' + directory.name)
     if not directory.exists():
         return
     for path in sorted(directory.iterdir()):
@@ -152,26 +155,37 @@ def mapping_digest(value):
 
 
 def desktop_inputs(root):
-    desktop = root / 'desktop'
-    yield from (p for p in desktop.glob('*') if p.is_file())
+    desktop = owned(root, root / 'desktop')
+    for path in desktop.glob('*'):
+        if path.is_file():
+            owned(root, path)
+            yield path
     for folder in DESKTOP_DIRECTORIES:
         yield from files(desktop / folder)
 
 
-def input_inventory(root):
+def input_paths(root):
     root = Path(root).resolve()
+    # Each source tree starts directly under root. files() checks every
+    # directory and leaf for links as it walks, once per entry.
     paths = [p for folder in INPUT_DIRECTORIES for p in files(root / folder)]
     paths.extend(desktop_inputs(root))
-    paths.extend(p for p in root.iterdir() if p.is_file()
-                 and (p.suffix in ROOT_SUFFIXES or p.name in {'.gitignore', '.gitattributes'})
-                 and p.name not in {'.build.lock', 'config.toml'})
+    for path in root.iterdir():
+        if (path.is_file() and (path.suffix in ROOT_SUFFIXES or path.name in {'.gitignore', '.gitattributes'})
+                and path.name not in {'.build.lock', 'config.toml'}):
+            owned(root, path)
+            paths.append(path)
     entries = {}
     for path in sorted(paths):
         relative = path.relative_to(root).as_posix()
-        if relative in PRIVATE_INPUTS or path.name.startswith('.download-settings-'):
+        if relative in PRIVATE_INPUTS or relative in LOCAL_LOGS or path.name.startswith('.download-settings-'):
             continue
-        owned(root, path)
-        entries[relative] = sha256(path)
+        entries[relative] = path
+    return entries
+
+
+def input_inventory(root):
+    entries = {name: sha256(path) for name, path in input_paths(root).items()}
     return {'sha256': mapping_digest(entries), 'files': entries}
 
 

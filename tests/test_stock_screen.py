@@ -224,6 +224,8 @@ def test_coverage_and_price_quality_are_consistent_across_screens_and_charts():
 
 
 async def test_paged_screen_reuses_pinned_ranking_until_refresh_archive_or_expiry(monkeypatch):
+    from types import SimpleNamespace
+
     from empire.features.market_review import query
     from empire.plugins.infra.mysql_store import MySQLPlugin
 
@@ -231,7 +233,8 @@ async def test_paged_screen_reuses_pinned_ranking_until_refresh_archive_or_expir
     service.mysql = MySQLPlugin({})
     now = [100]
     monkeypatch.setattr(query, 'monotonic', lambda: now[0])
-    with create_engine('sqlite://').begin() as conn:
+    service.mysql.archive_engine = create_engine('sqlite://')
+    with service.mysql.archive_engine.begin() as conn:
         conn.exec_driver_sql('CREATE TABLE trade_calendar(trade_date TEXT, is_trade INT)')
         conn.exec_driver_sql('CREATE TABLE stock(unified_code TEXT, name TEXT)')
         conn.exec_driver_sql('CREATE TABLE yuanhang_daily_price(unified_code TEXT, trade_date TEXT, '
@@ -252,12 +255,60 @@ async def test_paged_screen_reuses_pinned_ranking_until_refresh_archive_or_expir
         assert len(calls) == 1 and second['total'] == first['total'] == 55
         assert [r['unified_code'] for r in second['rows']] == ['59', '58', '57', '56', '55']
         assert first['thresholds'] == second['thresholds']
-        service.mysql.archive_revision += 1
+        def commit(dataset, count):
+            service.mysql._archive([dict(envelope=SimpleNamespace(dataset=dataset), normalized=None,
+                                         writer=lambda *args: {'written_count': count})])
+
+        params.update(ranking_id=first['ranking_id'])
+        commit('news.flash.page', 1)
+        commit('yuanhang.price.year', 0)
+        commit('margin.tdx_security', 1)
+        assert await service.screen(**params) == second
+        assert len(calls) == 1
+        commit('yuanhang.price.year', 1)
         await service.screen(**params)
         now[0] += 31
         await service.screen(**params)
-        await service.screen(**{**params, 'page': 1})
+        await service.screen(**{**params, 'page': 1, 'ranking_id': None})
         await service.screen(**{**params, 'descending': False})
         assert len(calls) == 5
         await service.stop()
         assert service._ranking is None
+
+
+async def test_ranking_rejects_same_size_reshuffle_and_changed_outcome_denominator(monkeypatch):
+    from empire.features.market_review.query import ReviewQuery
+    from empire.plugins.infra.mysql_store import MySQLPlugin
+
+    service = ReviewQuery()
+    service.mysql = MySQLPlugin({})
+    with create_engine('sqlite://').begin() as conn:
+        conn.exec_driver_sql('CREATE TABLE trade_calendar(trade_date TEXT, is_trade INT)')
+        conn.exec_driver_sql("INSERT INTO trade_calendar VALUES ('2026-01-05',1),('2026-01-06',1)")
+        conn.exec_driver_sql('CREATE TABLE stock(unified_code TEXT, name TEXT)')
+        conn.exec_driver_sql('CREATE TABLE yuanhang_daily_price(unified_code TEXT, trade_date TEXT, '
+                             'open REAL, high REAL, low REAL, close REAL, amount_yuan REAL, volume_shares INT)')
+        conn.exec_driver_sql('INSERT INTO yuanhang_daily_price VALUES (?, ?,10,11,9,10,?,100)',
+                             [(str(i), day, i * 10000) for i in range(60) for day in ('2026-01-05', '2026-01-06')])
+
+        async def snapshot(reader):
+            return reader(conn)
+
+        monkeypatch.setattr(service, '_snapshot', snapshot)
+        params = StockScreen(requested_only=True, date='2026-01-05').model_dump()
+        first = await service.screen(**params)
+        params.update(ranking_id=first['ranking_id'])
+        assert (await service.screen(**{**params, 'page': 2}))['rows'][0]['unified_code'] == '9'
+        conn.exec_driver_sql("UPDATE yuanhang_daily_price SET amount_yuan=900000 WHERE unified_code='0'")
+        service.mysql.archive_revisions = {'yuanhang_daily_price': 1}
+        assert await service.screen(**{**params, 'page': 2}) == {'ranking_changed': True}
+        params.update(rules=[dict(key='amount', low=59)], ranking_id=None)
+        old = await service.screen(**params)
+        assert old['total'] == 2
+        params.update(ranking_id=old['ranking_id'], outcome=True)
+        assert (await service.screen(**params))['outcome']['valid'] == 2
+        conn.exec_driver_sql("UPDATE yuanhang_daily_price SET amount_yuan=900000 WHERE unified_code='1'")
+        service.mysql.archive_revisions = {'yuanhang_daily_price': 2}
+        assert await service.screen(**params) == {'ranking_changed': True}
+        fresh = await service.screen(**{**params, 'ranking_id': None})
+        assert fresh['total'] == fresh['outcome']['valid'] == 3

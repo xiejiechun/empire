@@ -1,5 +1,8 @@
 """Point-in-time screening; forward observations are attached after selection."""
+import hashlib
+import json
 from bisect import bisect_left, bisect_right
+from dataclasses import dataclass
 from datetime import date as Date
 from decimal import Decimal
 from statistics import mean
@@ -129,12 +132,24 @@ def coverage(conn, previous, universe, invalid, market_clause, params):
                 percent=100 * retained / len(prior) if prior else None)
 
 
-def page_of(ranked, page):
-    return {**ranked, 'rows': ranked['rows'][(page-1)*50:page*50]}
+@dataclass
+class Ranking:
+    data: dict
+    universe: set[str]
+    tables: set[str]
+
+    def page(self, page, ranking_id=None):
+        if ranking_id and self.data.get('ranking_id') != ranking_id:
+            return {'ranking_changed': True}
+        return {**self.data, 'rows': self.data['rows'][(page-1)*50:page*50]}
+
+    def performance(self, conn, window):
+        cohort = {row['unified_code'] for row in self.data['rows']}
+        return forward_summary(conn, self.data['date'], cohort, self.universe, window)
 
 
-def screen(conn, date, sort, descending, page, **params):
-    return page_of(rank_screen(conn, date, sort, descending, **params), page)
+def screen(conn, date, sort, descending, page, ranking_id=None, **params):
+    return rank_screen(conn, date, sort, descending, **params).page(page, ranking_id)
 
 
 def rank_screen(conn, date, sort, descending, *, rules, match, custom, outcome, market='all', research_group=False,
@@ -148,7 +163,7 @@ def rank_screen(conn, date, sort, descending, *, rules, match, custom, outcome, 
         raise ValueError('因子引用无效或重复，请重新选择')
     needed = {sort, *(rule['key'] for rule in rules)}
     measured, projections, windows = [], [], set()
-    previous_margin = False
+    tables = {'trade_calendar', 'stock', 'yuanhang_daily_price'}
     for index, factor in enumerate(catalog):
         compiled = compile_formula(factor['formula'], factor['period'])
         factor.update(parameterized=compiled.parameterized, rolling=bool(compiled.lookback),
@@ -157,12 +172,15 @@ def rank_screen(conn, date, sort, descending, *, rules, match, custom, outcome, 
             continue
         measured.append(factor)
         windows.update(compiled.windows)
-        previous_margin |= compiled.previous_margin
+        if compiled.previous_margin:
+            tables.add('margin_daily')
+        if compiled.capital:
+            tables.add('yuanhang_capital')
         factor['valid'] = 0
         projections.append(f'{compiled.sql} AS value_{index}')
     depth = 19 if environment != 'all' or show_environment else 1
     dates = sessions(conn, day, max(depth, max((n for _, n in windows), default=0)))
-    join = historical_join(windows, dates, params, previous_margin=previous_margin)
+    join = historical_join(windows, dates, params, previous_margin='margin_daily' in tables)
     market_clause = ''
     if market != 'all':
         market_clause = ' AND q.unified_code LIKE :market'
@@ -208,7 +226,15 @@ def rank_screen(conn, date, sort, descending, *, rules, match, custom, outcome, 
     column = 'f_' + sort
     ranked = sorted((r for r in selected if r[column] is not None), key=lambda r: r[column], reverse=descending)
     ranked.extend(r for r in selected if r[column] is None)
-    study = forward_summary(conn, day, {r['unified_code'] for r in selected}, universe, return_window) if outcome else None
-    return dict(date=day, sample=len(universe), eligible=eligible, breadth=breadth, environment_ok=environment_ok,
-                total=len(selected), factors=catalog, rows=ranked, coverage=quality, outcome=study,
+    data = dict(date=day, sample=len(universe), eligible=eligible, breadth=breadth, environment_ok=environment_ok,
+                total=len(selected), factors=catalog, rows=ranked, coverage=quality, outcome=None,
                 thresholds=resolved, distribution=distribution)
+    result = Ranking(data, universe, tables)
+    if requested_only:
+        # Recompute the same identity after eviction. Equal counts alone do not
+        # identify either the ordered cohort or the market used as its baseline.
+        identity = json.dumps([data, sorted(universe)], default=str, sort_keys=True, separators=(',', ':'))
+        data['ranking_id'] = hashlib.sha256(identity.encode()).hexdigest()
+    if outcome:
+        data['outcome'] = result.performance(conn, return_window)
+    return result

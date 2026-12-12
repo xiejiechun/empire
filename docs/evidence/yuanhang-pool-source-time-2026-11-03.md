@@ -40,7 +40,7 @@
 
 ## 最终共同门禁与本机部署
 
-最终正式入口为`verify-release.ps1 -TestPlan build/graymarket-release-test-plan-20261103.json`。发布报告为[本机发布a926](../../build/releases/a926c37baadc4b24b623f19f21941e6d/report.json)，`passed=true`，源码输入摘要`a49295d454626b7c556145d84b9bebece5b78a2c14ce40b4e429ef2c13e9c579`。这是依赖仓库的Electron本机启动器，`portable=false`，不是独立分发验收。
+最终正式入口为`verify-release.ps1 -TestPlan build/graymarket-release-test-plan-20261103.json`。发布报告为本机发布a926（本机路径 `build/releases/a926c37baadc4b24b623f19f21941e6d/report.json`），`passed=true`，源码输入摘要`a49295d454626b7c556145d84b9bebece5b78a2c14ce40b4e429ef2c13e9c579`。这是依赖仓库的Electron本机启动器，`portable=false`，不是独立分发验收。
 
 最终45个完整测试文件包含本次17文件，778项通过、0失败、0错误、0跳过；总测试4758项，3980项本轮未执行，不称全量通过。静态检查、文档聚合与逐功能审阅、适用公共安全、真实隔离Redis/MySQL集成、容量、Electron和本机启动器构建均通过。本次代码、测试和两篇权威说明共9个冻结路径字节未变，摘要在`build/yuanhang-source-time-frozen-inputs-20261103.json`。
 

@@ -66,5 +66,3 @@ def bundle(cfg):
             ),
         ),
     )
-
-

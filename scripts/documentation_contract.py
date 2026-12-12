@@ -10,9 +10,11 @@ from pathlib import Path
 if __package__:
     from .documentation_build import check_generated, compile_help
     from .documentation_storage import storage_snapshots, verify_storage
+    from .source_text import text_bytes
 else:
     from documentation_build import check_generated, compile_help
     from documentation_storage import storage_snapshots, verify_storage
+    from source_text import text_bytes
 
 INDEX = "docs/documentation-coverage.json"
 REVIEW = "docs/documentation-review.json"
@@ -27,7 +29,7 @@ def product_sources(root: Path) -> dict[str, str]:
     files.update((root / "sql").rglob("*.sql"))
     files.update((root / "sql").rglob("*.json"))
     files.update(root / item for item in ("config/app.example.toml", "desktop/package.json"))
-    return {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+    return {path.relative_to(root).as_posix(): hashlib.sha256(text_bytes(path)).hexdigest()
             for path in sorted(files)}
 
 
@@ -36,7 +38,7 @@ def content_digest(root: Path, coverage: dict) -> str:
     authority = compile_help(root).inputs
     for name in sorted({*authority, INDEX, RULES, *coverage["guides"]}):
         digest.update(name.encode())
-        digest.update((root / name).read_bytes())
+        digest.update(text_bytes(root / name))
     return digest.hexdigest()
 
 
@@ -84,11 +86,11 @@ def reachable_sources(root: Path, modules: list[str]) -> dict[str, str]:
         path = candidates[0]
         package = parts if path.name == '__init__.py' else parts[:-1]
         name = path.relative_to(root).as_posix()
-        contents = path.read_bytes()
+        contents = text_bytes(path)
         result[name] = hashlib.sha256(contents).hexdigest()
         if module == 'empire.contracts.business_schema':
             resource = 'sql/business-schema.json'
-            result[resource] = hashlib.sha256((root / resource).read_bytes()).hexdigest()
+            result[resource] = hashlib.sha256(text_bytes(root / resource)).hexdigest()
         # Importing a child executes each available parent initializer. Include
         # them even when the original import named only the deepest module.
         for count in range(1, len(parts)):
@@ -224,7 +226,7 @@ def record_review(root: Path, note: str, unchanged_reason: str = "", *, exceptio
     value = {"schema": 3, "reviewed_at": datetime.now(UTC).isoformat(), "note": note,
              "unchanged_reason": unchanged_reason, "exceptions": exceptions,
              "sources": current, "content_sha256": digest, "features": features}
-    target.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    target.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

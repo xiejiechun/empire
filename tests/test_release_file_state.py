@@ -30,7 +30,10 @@ def test_same_stat_edit_restore_still_invalidates_runner(tmp_path, monkeypatch):
             path.write_bytes(b'before')
             assert identity.input_inventory(tmp_path) == runner.inputs
             with pytest.raises(RuntimeError, match='restored bytes'):
-                runner.check()
+                runner.check(reuse_verified_bytes=True)
+        (tmp_path / 'new.py').touch()
+        with pytest.raises(RuntimeError, match='inputs changed'):
+            runner.check(reuse_verified_bytes=True)
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Real Windows file sharing semantics')

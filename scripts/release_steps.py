@@ -27,7 +27,7 @@ def verify(runner):
     runner.command([py, '-m', 'ruff', 'check', 'src', 'tests', 'scripts'])
     runner.command([py, '-m', 'mypy'])
     runner.command([py, '-m', 'pip', 'check'])
-    runner.command(['git', '-C', root, '-c', 'core.whitespace=cr-at-eol', 'diff', '--check'])
+    runner.command([py, root / 'scripts/release_diff.py'])
     test_files, scope_args = [], []
     if getattr(runner, 'test_plan', None):
         plan = Path(runner.test_plan).resolve()

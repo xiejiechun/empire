@@ -7,7 +7,7 @@
 
 当前股票目录，一证券一行；同花顺主目录与新浪备用发布同一份表。
 
-统一归档器调用 `datasets/stocks.py` 写入；`data/stocks.py` 提供正式查询。业务页面不直接写表。
+统一归档器调用 `features/stocks/dataset.py` 写入，`features/stocks/query.py` 提供正式查询。两个来源按快照版本共用一份目录。被新版替代的批次清队后结束，保留现有证券和发布时间。
 
 ## 结构与身份
 

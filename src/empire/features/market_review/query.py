@@ -55,22 +55,31 @@ class ReviewQuery:
         return await self._snapshot(lambda conn: calculation(conn, **params, stopped=stopped.is_set),
                                     stop_event=stopped)
 
-    async def screen(self, page=1, **params):
-        from .screener import page_of, rank_screen
+    async def screen(self, page=1, ranking_id=None, **params):
+        from .screener import rank_screen
 
-        # Retain one bounded ranking. A fresh first page always takes a new snapshot.
+        # Only an explicit refresh starts a new unpinned first page.
         mysql = self.mysql
-        revision = mysql.archive_revision
-        cacheable = params.get('requested_only') and not params.get('outcome')
-        if cacheable and page > 1 and self._ranking:
-            previous, generation, expires, ranked = self._ranking
-            if revision == generation and monotonic() < expires and previous == params:
-                return page_of(ranked, page)
+        revisions = mysql.archive_revisions
+        criteria = {**params, 'outcome': False}
+        if (page > 1 or ranking_id) and self._ranking:
+            previous, versions, expires, ranked = self._ranking
+            if previous == criteria and monotonic() < expires and versions == _versions(revisions, ranked):
+                result = ranked.page(page, ranking_id)
+                if params.get('outcome') and not result.get('ranking_changed'):
+                    result['outcome'] = await self._snapshot(
+                        lambda conn: ranked.performance(conn, params.get('return_window', 'intraday')))
+                    if self.mysql is not mysql or versions != _versions(mysql.archive_revisions, ranked):
+                        return {'ranking_changed': True}
+                return result
         ranked = await self._snapshot(lambda conn: rank_screen(conn, **params))
-        if cacheable and self.mysql is mysql and revision == mysql.archive_revision:
-            pinned = {**params, 'date': str(ranked['date'] or '')}
-            self._ranking = (pinned, revision, monotonic() + 30, ranked) if 50 < ranked['total'] <= 10000 else None
-        return page_of(ranked, page)
+        result = ranked.page(page, ranking_id)
+        versions = _versions(revisions, ranked)
+        if (params.get('requested_only') and not params.get('outcome') and not result.get('ranking_changed')
+                and self.mysql is mysql and versions == _versions(mysql.archive_revisions, ranked)):
+            pinned = {**criteria, 'date': str(ranked.data['date'] or '')}
+            self._ranking = (pinned, versions, monotonic() + 30, ranked) if ranked.data['sample'] <= 10000 else None
+        return result
 
     async def _snapshot(self, reader, *, stop_event=None):
         mysql = self.mysql
@@ -86,3 +95,7 @@ class ReviewQuery:
         if stop_event is not None:
             return await mysql.read(operation, stop_event=stop_event)
         return await mysql.read(operation)
+
+
+def _versions(revisions, ranked):
+    return {table: revisions.get(table, 0) for table in ranked.tables}

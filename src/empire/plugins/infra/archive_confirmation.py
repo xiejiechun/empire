@@ -33,7 +33,7 @@ class ArchiveConfirmationPlugin:
         if handler is None:
             raise RuntimeError('股票归档确认处理器未通过业务贡献注入')
         value = await handler(self.mysql, self.redis, source, job_key, project_id, snapshot_id)
-        if value and value.get("status") == "complete":
+        if value and value.get("status") in ("complete", "superseded"):
             if await self._state().pending_batch(self.redis, source, job_key, snapshot_id):
                 return None
         return value

@@ -13,6 +13,7 @@ from empire.features.stocks.contract import normalize_sina_stock
 from empire.features.stocks.publication import FINGERPRINT_NAMESPACE
 from empire.features.stocks.publication import FINGERPRINT_SOURCE as FINGERPRINT_SOURCE
 from empire.features.stocks.publication import FINGERPRINT_VERSION as FINGERPRINT_VERSION
+from empire.features.stocks.publication import read_snapshot_marker as read_snapshot_marker
 
 DATASETS = {"stock.universe.start", "stock.universe.page", "stock.universe.complete"}
 

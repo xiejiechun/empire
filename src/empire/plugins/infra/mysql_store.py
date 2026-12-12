@@ -4,7 +4,7 @@ import asyncio
 
 from sqlalchemy import URL, create_engine, inspect, text
 
-from empire.contracts.business_schema import FIXED_SOURCES
+from empire.contracts.business_schema import DATASET_TABLE_GROUPS, FIXED_SOURCES
 from empire.contracts.download_settings import READ_WORKERS
 from empire.contracts.plugin import PluginContext, PluginManifest
 from empire.core.config import resource_root
@@ -80,7 +80,7 @@ class MySQLPlugin:
         self.engine = None
         self.read_engine = None
         self.archive_engine = None
-        self.archive_revision = 0
+        self.archive_revisions: dict[str, int] = {}
         self.read_lane = self.control_lane = self.archive_lane = None
         self._stopping = None
         self.stats = {"status": "stopped"}
@@ -140,8 +140,15 @@ class MySQLPlugin:
         with self.archive_engine.begin() as conn:
             results = [record["writer"](conn, record["envelope"], record["normalized"])
                        for record in records]
-        # The single archive worker owns this counter, even if its caller was cancelled.
-        self.archive_revision += 1
+            changed = set()
+            for record, outcome in zip(records, results, strict=True):
+                envelope = record["envelope"]
+                if envelope is not None and outcome.get("written_count", 0):
+                    changed.update(DATASET_TABLE_GROUPS[envelope.dataset])
+        # Publish one immutable view after commit, even if the caller was cancelled.
+        if changed:
+            previous = self.archive_revisions
+            self.archive_revisions = previous | {table: previous.get(table, 0) + 1 for table in changed}
         return results
 
     async def read(self, operation, *args, stop_event=None):

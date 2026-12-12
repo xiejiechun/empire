@@ -157,7 +157,6 @@ function EventPlot({quotes, buyouts, macro, layers, indexName, start, end, outlo
           }
         }}>
         {outlook.length>0 && <g className="ie-future-band">
-          
           <rect x={outlookX} y={17} width={outlookWidth} height={416}/>
           <line x1={outlookX} x2={outlookX} y1={17} y2={433}/>
           {outlookWidth>=42 && <text x={outlookX+outlookWidth/2} y={14} textAnchor="middle">展望</text>}

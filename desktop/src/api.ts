@@ -122,6 +122,8 @@ export const labels: Record<string, string> = {
   running: "采集中",
   awaiting_archive: "等待归档",
   complete: "已完成",
+  superseded: "已被新版替代",
+  replayed: "已确认重放",
   completed: "已完成",
   error: "失败",
   failed: "失败",
