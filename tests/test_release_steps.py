@@ -66,9 +66,9 @@ def test_verification_requires_all_checks_and_stops_on_failure(tmp_path, failed)
         for step in ('verify_release_environment.py', 'release_test_preflight.py', 'audit_dependencies.py', 'documentation_build.py', 'verify_documentation.py',
                      'verify_database_design.py', 'architecture_contract.py', 'assembly_contract.py',
                      '-m ruff check', '-m mypy', '-m pip check', 'diff --check', '-m pytest',
-                     'measure_capacity.py', 'run build', 'test:transport'):
+                     'measure_capacity.py'):
             assert any(step in call for call in calls), step
-        assert calls[-1].endswith('test:transport')
+        assert not any('npm.cmd' in call for call in calls)  # The launcher owns these steps.
         assert not any('verify_foundation_ui.py' in call for call in calls)
 
 
@@ -84,3 +84,27 @@ def test_retained_outputs_survive_later_generated_file_replacement(tmp_path):
     artifact = result['build/evidence.json']
     assert sha256(artifact['path']) == artifact['sha256']
     assert json.loads(Path(artifact['path']).read_text())['passed'] is True
+
+
+def test_release_build_runs_and_records_frontend_only_once(tmp_path, monkeypatch):
+    from scripts import build_desktop_launcher as launcher
+
+    monkeypatch.setattr(launcher, 'require_stopped', lambda *_: None)
+    monkeypatch.setenv('SystemRoot', str(tmp_path))
+    for name in ['desktop/package-lock.json', 'desktop/electron/main.cjs', 'desktop/electron/launch-options.cjs',
+                 'desktop/launcher/EmpireLauncher.cs', 'desktop/qa/transport.test.cjs',
+                 'src/empire/desktop/assets/empire.ico', 'config.toml']:
+        target = tmp_path / name
+        target.parent.mkdir(exist_ok=True, parents=True)
+        target.write_text('fixture')
+    calls = []
+
+    def command(args):
+        calls.append(args)
+        if '/target:winexe' in args:
+            binary = next(a for a in args if a.startswith('/out:'))
+            Path(binary[5:]).write_bytes(b'launcher')
+
+    launcher.build(tmp_path, tmp_path / 'config.toml', lock=object(), runner=SimpleNamespace(command=command))
+    assert [a[-1] for a in calls if a[0] == 'npm.cmd'] == ['build', 'test:transport']
+    assert len(calls) == 3

@@ -50,8 +50,6 @@ def verify(runner):
     if not json.loads(capacity.read_text(encoding='utf-8'))['passed']:
         raise RuntimeError('Isolated capacity evidence did not pass')
     runner.evidence[capacity.relative_to(root).as_posix()] = sha256(capacity)
-    runner.command(['npm.cmd', '--prefix', str(root / 'desktop'), 'run', 'build'])
-    runner.command(['npm.cmd', '--prefix', str(root / 'desktop'), 'run', 'test:transport'])
     return dependency, capacity
 
 

@@ -20,6 +20,7 @@ from scripts.release_lock import ReleaseLock
                                 'tests/test_x.py', 'scripts/build.py', 'sql/schema.sql',
                                 'docs/guide.md', 'docs/documentation-coverage.json',
                                 'config/app.example.toml', 'requirements.lock', 'desktop/package.json',
+                                'desktop/qa/transport.test.cjs',
                                 'verify-release.ps1', '.gitattributes',
                                 'src/empire/documentation/help-index.json',
                                 'src/empire/features/news/docs/help/overview.md',

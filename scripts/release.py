@@ -189,7 +189,7 @@ def release(root, *, recover_only=False, test_plan=None):
         try:
             dependency, capacity = verify(runner)
             runner.check()
-            build(root, root / 'dist/EmpireDesktop/config.toml', lock=lock)
+            build(root, root / 'dist/EmpireDesktop/config.toml', lock=lock, runner=runner)
             runner.check()
             outputs = retain_evidence(runner)
             write_json(run / 'report.json', dict(generated_outputs=outputs, passed=True, kind='local-development-launcher',

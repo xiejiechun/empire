@@ -12,11 +12,11 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.release import require_stopped
-from scripts.release_identity import owned, sha256, write_json
+from scripts.release_identity import desktop_inputs, owned, sha256, write_json
 from scripts.release_lock import ReleaseLock
 
 
-def build(root, source, *, lock=None):
+def build(root, source, *, lock=None, runner=None):
     with (ReleaseLock(root) if lock is None else nullcontext(lock)) as lock:
         require_stopped(lock, root)
         destination = owned(root, root / 'dist/EmpireDesktop')
@@ -29,21 +29,27 @@ def build(root, source, *, lock=None):
         stage = owned(root, root / 'build/desktop-launcher' / uuid.uuid4().hex)
         stage.mkdir(parents=True)
         compiler = Path(os.environ['SystemRoot']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-        inputs = [root / 'desktop/launcher/EmpireLauncher.cs', root / 'desktop/electron/main.cjs',
-                  root / 'desktop/electron/launch-options.cjs', root / 'desktop/package-lock.json']
-        inputs.extend(p for folder in ('src', 'electron') for p in (root / 'desktop' / folder).rglob('*') if p.is_file())
-        inputs = list(dict.fromkeys(inputs))
-        before = {str(p.relative_to(root)): sha256(p) for p in inputs}
+        launcher = root / 'desktop/launcher/EmpireLauncher.cs'
+        icon = root / 'src/empire/desktop/assets/empire.ico'
+
+        def inventory():
+            paths = [*desktop_inputs(root), icon]
+            return {str(p.relative_to(root)): sha256(p) for p in paths}
+
+        before = inventory()
         commands = [
             ['npm.cmd', '--prefix', str(root / 'desktop'), 'run', 'build'],
             ['npm.cmd', '--prefix', str(root / 'desktop'), 'run', 'test:transport'],
             [str(compiler), '/nologo', '/target:winexe', '/platform:x64', '/optimize+',
              '/reference:System.Windows.Forms.dll', '/out:' + str(stage / 'Empire.exe'),
-             '/win32icon:' + str(root / 'src/empire/desktop/assets/empire.ico'), str(inputs[0])],
+             '/win32icon:' + str(icon), str(launcher)],
         ]
         for command in commands:
-            subprocess.run(command, cwd=root, check=True, **lock.child_options())
-        if before != {str(p.relative_to(root)): sha256(p) for p in inputs}:
+            if runner is None:
+                subprocess.run(command, cwd=root, check=True, **lock.child_options())
+            else:
+                runner.command(command)
+        if before != inventory():
             raise RuntimeError('Launcher inputs changed during build')
         if not config.exists():
             # Preserve byte-for-byte; never emit configuration content or credentials.

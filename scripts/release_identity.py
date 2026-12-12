@@ -6,7 +6,8 @@ import struct
 from functools import lru_cache
 from pathlib import Path
 
-INPUT_DIRECTORIES = ('src', 'tests', 'scripts', 'sql', 'config', 'docs', 'desktop/src', 'desktop/electron', 'desktop/launcher')
+INPUT_DIRECTORIES = ('src', 'tests', 'scripts', 'sql', 'config', 'docs')
+DESKTOP_DIRECTORIES = ('src', 'electron', 'launcher', 'qa')
 ROOT_SUFFIXES = {'.md', '.toml', '.lock', '.ps1', '.spec', '.json', '.yml', '.yaml', '.txt', '.py', '.js'}
 EXCLUDED_PARTS = {'__pycache__', '.pytest_cache', '.ruff_cache'}
 PRIVATE_INPUTS = {'config.toml', 'config/local.toml'}
@@ -150,10 +151,17 @@ def mapping_digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
+def desktop_inputs(root):
+    desktop = root / 'desktop'
+    yield from (p for p in desktop.glob('*') if p.is_file())
+    for folder in DESKTOP_DIRECTORIES:
+        yield from files(desktop / folder)
+
+
 def input_inventory(root):
     root = Path(root).resolve()
     paths = [p for folder in INPUT_DIRECTORIES for p in files(root / folder)]
-    paths.extend(p for p in (root / 'desktop').glob('*') if p.is_file())
+    paths.extend(desktop_inputs(root))
     paths.extend(p for p in root.iterdir() if p.is_file()
                  and (p.suffix in ROOT_SUFFIXES or p.name in {'.gitignore', '.gitattributes'})
                  and p.name not in {'.build.lock', 'config.toml'})

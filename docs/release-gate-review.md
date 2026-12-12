@@ -30,7 +30,7 @@
 2. 验证运行及依赖环境，执行 `release_test_preflight.py`，核对独立 13348 测试实例的端口、身份、建库/读写/清理权限、Redis 连通及日期夹具。不要使用生产账号尝试全套建库。
 3. 执行依赖审计、文档聚合只读检查、文档/数据库设计/架构/装配契约、Ruff、Mypy、pip check 与差异检查。
 4. 运行选定测试文件（未传计划则全量），采用私有测试数据库、Redis 命名空间和本轮 pytest 目录；记录 JUnit 及 preparation 证据。失败、跳过或源码过期不得伪装成通过。
-5. 执行隔离容量验证、Electron 前端构建及传输测试；调用本机启动器构建，继续使用同一锁、核对该构建的输入并保留程序目录 config.toml。
+5. 执行隔离容量验证后，在同一锁内调用本机启动器构建。由启动器统一执行一次前端构建、一次传输测试和一次启动器编译，逐步记录退出码和输出。桌面根文件、源码、Electron、启动器及 desktop/qa 脚本均纳入输入摘要，保留程序目录 config.toml。
 6. 保存 `build/releases/<标识>/report.json` 及对应 evidence；失败写入 failure.json。报告成功限于本轮实际完成的当前门禁。
 
 仅需重建本机启动器时，`python scripts/build_desktop_launcher.py` 是现有构建入口，默认保留 dist/EmpireDesktop/config.toml；首次复制才显式指定 --config-source，不同配置拒绝覆盖。它有自身的前端构建、传输测试和输入校验，**不等同于完整 verify-release 门禁**，不能替代功能交付所需检查。
