@@ -1,5 +1,5 @@
 {
-  "schema_sha256": "3e83e03ddd5916d1187650dd86e80caaef3f91ad0a15d76ac5384ccfd12db3b2",
+  "schema_sha256": "9f02a88643ab016c1bac12dcffd51e3063ee1374dd80b951b0c9e992e86719e5",
   "tables": {
     "additional_issue": {
       "columns": {
@@ -6952,6 +6952,126 @@
       "checks": {
         "ck_us_ai_year": "((row_count<=366)and(year(verified_through)=quote_year))"
       }
+    },
+    "yuanhang_level1_day": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(9) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "trade_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "frame_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "opening_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "closing_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "first_second": {
+          "type": "integer",
+          "nullable": false,
+          "unsigned": true
+        },
+        "last_second": {
+          "type": "integer",
+          "nullable": false,
+          "unsigned": true
+        },
+        "content_hash": {
+          "type": "binary(32)",
+          "nullable": false,
+          "unsigned": false
+        },
+        "frames": {
+          "type": "mediumblob",
+          "nullable": false,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "trade_date"
+      ],
+      "indexes": {
+        "ix_yuanhang_level1_date": {
+          "columns": [
+            "trade_date",
+            "unified_code"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {
+        "ck_yuanhang_level1": "((frame_count<10000)and((opening_count+closing_count)<frame_count)and(first_second<=last_second)and(last_second<86400))"
+      }
+    },
+    "us_ai_minute_day": {
+      "columns": {
+        "unified_code": {
+          "type": "varchar(20) collate \"ascii_bin\"",
+          "nullable": false,
+          "unsigned": false
+        },
+        "trade_date": {
+          "type": "date",
+          "nullable": false,
+          "unsigned": false
+        },
+        "frame_count": {
+          "type": "smallint",
+          "nullable": false,
+          "unsigned": true
+        },
+        "content_hash": {
+          "type": "binary(32)",
+          "nullable": false,
+          "unsigned": false
+        },
+        "frames": {
+          "type": "mediumblob",
+          "nullable": false,
+          "unsigned": false
+        },
+        "version_observed_at": {
+          "type": "datetime",
+          "nullable": false,
+          "unsigned": false
+        }
+      },
+      "primary": [
+        "unified_code",
+        "trade_date"
+      ],
+      "indexes": {
+        "ix_us_ai_minute_date": {
+          "columns": [
+            "trade_date",
+            "unified_code"
+          ],
+          "expressions": null,
+          "unique": false
+        }
+      },
+      "checks": {}
     }
   }
 }

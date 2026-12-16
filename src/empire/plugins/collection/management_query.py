@@ -37,7 +37,7 @@ def task_page(control, *, offset=0, limit=50, query='', source='', category='', 
             service = control.context.optional(control.definitions[row['id']].capability)
             progress = service.health() if service else {}
             row['progress'] = {key: progress.get(key) for key in (
-                'status', 'completed_units', 'processed_units', 'total_units', 'unit_name')}
+                'status', 'completed_units', 'processed_units', 'total_units', 'unit_name', 'scanned_days')}
     return dict(rows=page, total=total, offset=offset, limit=limit,
                 sources=sorted({(s.rate_group, s.source_name or s.rate_group) for s in control.definitions.values()}),
                 categories=sorted({s.category for s in control.definitions.values()}))

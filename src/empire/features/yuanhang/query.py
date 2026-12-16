@@ -197,6 +197,13 @@ class YuanhangDataPlugin:
             f'SELECT EXISTS(SELECT 1 FROM {table} WHERE unified_code=:code)'), dict(code=code)).scalar_one()
             for table in tables))
 
+    async def removed_from_pool(self, code):
+        security_identity(code)
+        # A single consistent read distinguishes a removal from an empty catalogue.
+        return await self._read(lambda conn: bool(conn.execute(text(
+            'SELECT EXISTS(SELECT 1 FROM stock) AND NOT EXISTS('
+            'SELECT 1 FROM stock WHERE unified_code=:code)'), dict(code=code)).scalar_one()))
+
     async def collection_scope(self, codes=None):
         if codes is not None:
             if not isinstance(codes, (list, tuple)) or not 1 <= len(codes) <= 15000 or len(set(codes)) != len(codes):

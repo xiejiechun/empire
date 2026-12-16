@@ -113,6 +113,15 @@
 .od-board .od-chosen button {padding:4px 8px;border-radius:4px;background:var(--oc-tint);font-size:.8rem}
 .od-empty {display:grid;justify-items:center;align-content:center;min-height:160px;gap:16px;padding:16px;color:var(--muted)}
 
+.od-minute,.od-minute-empty {
+  margin:12px 0;padding:10px 12px;border:1px solid var(--oc-line);border-radius:8px;
+  background:var(--surface);color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums;
+}
+.od-minute :is(figcaption,div) {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.od-minute figcaption b {color:var(--oc-accent)}
+.od-minute svg {display:block;width:100%;height:90px;margin:6px 0;color:var(--oc-accent);cursor:crosshair}
+.od-minute svg:focus-visible {outline:2px solid var(--blue)}
+.od-minute div:last-child {margin-top:6px}
 .od-study {padding:0 var(--pad);overflow-wrap:anywhere}
 .od-stock-head {padding:13px 0 8px}
 .od-stock-head h3 code {margin-left:5px}

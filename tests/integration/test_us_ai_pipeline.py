@@ -15,6 +15,11 @@ pytestmark = [
 
 
 async def test_daily_archive_recovery_revision_and_complete_live_snapshot(monkeypatch):
+    from datetime import datetime
+
+    from empire.features.us_ai import minutes
+
+    monkeypatch.setattr(minutes, "local_time", lambda instant: datetime(2026, 12, 13, 10))
     m = build_manager(load_config())
     value = "6.12"
     calls = []

@@ -80,7 +80,7 @@ function PreviewWorkspace({ project, catalog }: { project: string; catalog: Data
         {Object.entries(current.filters).filter(([k,v]) => v && !["record_key", "plan_id"].includes(k)).map(([k,v]) => <span className="preview-applied" key={k}>{spec.filter_specs?.find((f: Data) => f.key === k)?.label || "筛选条件"}：{spec.filter_specs?.find((f: Data) => f.key === k)?.options?.find((o: Data) => o.value === v)?.label || String(v)}</span>)}
         {pendingDraft && <Tag color="gold">筛选已修改，查询后生效</Tag>}
       </div>
-      <span className="muted">{query.loading ? "正在读取…" : query.stamp ? `读取于 ${new Date(query.stamp).toLocaleTimeString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" })}` : "等待查询"}</span>
+      <span className="muted">{query.loading ? "正在读取…" : query.error ? "查询失败" : query.stamp ? `读取于 ${new Date(query.stamp).toLocaleTimeString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" })}` : "等待查询"}</span>
     </div>
     {query.error && <Alert showIcon type="error" title="本次查询未成功" description={query.error} action={<Button onClick={() => setCurrent(s => ({ ...s, revision: s.revision + 1 }))}>重试</Button>} />}
     {query.data?.message && !query.data?.required && <Alert showIcon type="info" title={query.data.message} />}

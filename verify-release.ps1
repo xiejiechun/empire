@@ -9,4 +9,4 @@ $arguments = @((Join-Path $projectRoot 'scripts\release.py'))
 if ($Recover) { $arguments += '--recover' }
 if ($TestPlan) { $arguments += @('--test-plan', $TestPlan) }
 & $python @arguments
-if ($LASTEXITCODE -ne 0) { throw 'Release gate failed; the publication journal describes any required recovery.' }
+if ($LASTEXITCODE -ne 0) { throw 'Release gate failed. Check the error above and any run logs under build/releases.' }

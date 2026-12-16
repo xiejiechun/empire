@@ -70,11 +70,21 @@ class UnitRead:
 
 @asynccontextmanager
 async def prefetch_units(collector, units, fetch, *, url, domains, profile='generic',
-                         first=0, independent=True, item_name='单元', retained_bytes=0):
-    """fetch(unit, reservation=...) may defer validation or return a bounded unit."""
+                         first=0, independent=True, item_name='单元', retained_bytes=0,
+                         completed_size=None):
+    """Only independent, fully materialized results may declare completed_size in bytes."""
     policy = collector.http.response_policy(profile)
     if type(retained_bytes) is not int or not 0 <= retained_bytes <= 16 * 1024 * 1024:
         raise ValueError('完整单元保留预算须为0～16MiB')
+    budget = collector.http.buffer_budget
+    workspace = policy.reservation_bytes
+    request_bytes = workspace
+    if completed_size is not None:
+        if not independent or not retained_bytes:
+            raise ValueError('滚动预取需要独立单元和明确的结果上限')
+        # Reserve wire and decoded workspaces before speculative results can
+        # displace them. A single small-budget request can still grow elastically.
+        request_bytes += min(6 * retained_bytes, max(0, budget.limit - workspace - 3 * retained_bytes))
     collector.stats['download_item_name'] = item_name
     if first < len(units):
         collector.stats['status'] = 'collecting'
@@ -83,12 +93,22 @@ async def prefetch_units(collector, units, fetch, *, url, domains, profile='gene
         return await collector.http.parallelism(url, domains) if independent else 1
 
     async def download(index, lease):
+        read = UnitRead()
         try:
-            return UnitRead(await fetch(units[index], reservation=BorrowedReservation(lease, policy.reservation_bytes)))
+            read.value = await fetch(units[index], reservation=BorrowedReservation(lease, request_bytes))
+            if completed_size is not None:
+                if isinstance(read.value, DeferredResponse):
+                    raise ValueError('滚动预取须先处理并关闭响应')
+                size = completed_size(read.value)
+                if type(size) is not int or not 0 <= size <= retained_bytes:
+                    raise ValueError('预取结果超出单元保留预算')
+                lease.shrink_to(workspace + 3 * size)
         except Exception as exc:
-            return UnitRead(error=exc)
+            read.close()
+            read.error = exc
+        return read
 
     async with ordered_prefetch(first, len(units) - 1, download, width,
-            budget=collector.http.buffer_budget, reservation_bytes=policy.reservation_bytes + 3 * retained_bytes,
+            budget=budget, reservation_bytes=request_bytes + 3 * retained_bytes, refill=completed_size is not None,
             on_state=collector.stats.update) as reads:
         yield reads

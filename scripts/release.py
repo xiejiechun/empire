@@ -1,4 +1,4 @@
-"""One release owner verifies, stages, smokes and safely publishes Empire."""
+"""Run the release checks and build the local Empire Electron launcher."""
 import argparse
 import codecs
 import os
@@ -178,7 +178,7 @@ def require_stopped(lock, root):
     result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script],
                             cwd=root, **lock.child_options())
     if result.returncode != 0:
-        raise RuntimeError('Close Empire normally before release or recovery; no process was killed')
+        raise RuntimeError('Close Empire normally before running the release gate')
 
 
 def release(root, *, recover_only=False, test_plan=None):
@@ -212,8 +212,10 @@ def release(root, *, recover_only=False, test_plan=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--recover', action='store_true', help='Restore an interrupted directory switch only')
-    parser.add_argument('--test-plan', help='Explicit user-authorized JSON list of complete test files')
+    parser.add_argument('--recover', action='store_true',
+                        help='Retired Qt option, rejected by this gate')
+    parser.add_argument('--test-plan', metavar='PATH',
+                        help='Path to a JSON list of complete test files selected by change impact')
     args = parser.parse_args()
     try:
         release(Path(__file__).resolve().parents[1], recover_only=args.recover, test_plan=args.test_plan)

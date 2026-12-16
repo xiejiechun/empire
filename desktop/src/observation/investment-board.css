@@ -1,35 +1,119 @@
+.investment-view {container-type:inline-size; --inset:clamp(12px,1.6vw,20px)}
+.investment-view h2 {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 26px;color:var(--analog-line)}
+.investment-view h2 span {font-size:15px;font-weight:500}
+.investment-view h2 b {font-size:24px;margin-inline-start:4px}
+.investment-view h2 span+span {color:var(--text)}
+.investment-view h2 span+span b {font-size:18px}
+.investment-date b {display:block;color:var(--text);font-size:14px}
+.investment-view .climate-headline {padding:6px var(--inset);font-size:13px;background:var(--wash)}
+.investment-view :is(button,summary,[tabindex],input):focus-visible {outline:2px solid var(--analog-line);outline-offset:-2px}
+.investment-view :is(summary,button):enabled:hover,.investment-view summary:hover {text-decoration:underline}
 .opportunity-lines,.opportunity-filters,.opportunity-peer {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.opportunity-lines {padding:9px 18px;border-bottom:1px solid var(--border)}
-.opportunity-lines button,.opportunity-chart,.opportunity-peer button {
-  color:var(--text);font:inherit;background:transparent;border:1px solid var(--border);border-radius:5px;padding:5px 10px;cursor:pointer
+.investment-view .opportunity-lines {padding:12px var(--inset) 6px;gap:5px}
+.opportunity-filters {padding:2px var(--inset) 10px}
+.opportunity-lines button,.opportunity-chart,.opportunity-peer button,.opportunity-filters button {
+  color:var(--text);font:inherit;font-size:13px;background:transparent;border:1px solid var(--border);
+  border-radius:5px;padding:5px 10px;cursor:pointer
 }
-.opportunity-lines button[aria-pressed=true],.investment-list .opportunity-filters button[aria-pressed=true] {
-  background:var(--analog-line);border-color:var(--analog-line);color:var(--surface)
-}
-.opportunity-status,.opportunity-reason {font-size:13px;line-height:1.6;margin:6px 0;color:var(--muted)}
-.opportunity-status {margin:10px 20px}
-.investment-list .opportunity-filters button {width:auto;font-size:12px;gap:6px;padding:4px 7px}
+.opportunity-lines button {border-color:transparent}
+.opportunity-lines button[aria-pressed=true] {color:var(--analog-line);background:var(--wash);font-weight:bold}
+.opportunity-filters button[aria-pressed=true] {background:var(--analog-line);border-color:var(--analog-line);color:var(--surface)}
+.opportunity-filters b {margin-inline-start:3px}
 .opportunity-filters button:disabled {opacity:.55;cursor:default}
-.investment-list input[type=search] {width:100%;padding:6px 9px;border-radius:4px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
-.opportunity-roster {max-height:440px;overflow-y:auto;scrollbar-gutter:stable;display:grid;gap:4px}
-.opportunity-roster button[aria-pressed=true] {border-inline-start:3px solid var(--analog-line);background:var(--wash)}
-.opportunity-roster button>div:last-child {text-align:right}
-.opportunity-roster small,.remaining-numbers span {display:block;font-size:12px;color:var(--muted)}
-.investment-company .investment-stock h3 {font-size:23px}
-.investment-stock small {font-size:12px;color:var(--muted);font-weight:normal}
-.opportunity-chart,.opportunity-peer button {color:var(--analog-line);font-size:12px}
-.remaining-window {border-block:1px solid var(--border);background:var(--wash);padding:10px 14px;margin:10px 0}
-.remaining-window h4 {font-size:15px;margin:0}
-.remaining-window>small,.remaining-window p {font-size:12px;color:var(--muted)}
-.remaining-numbers {display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin:10px 0 6px}
-.remaining-numbers strong {font-size:26px;color:var(--analog-line)}
+.opportunity-lines input,.price-trial input {max-width:100%;padding:6px 9px;border-radius:4px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13px}
+.opportunity-lines input {margin-inline-start:auto}
+.investment-view .scenario-note {padding:0 var(--inset) 9px;color:var(--muted);font-size:12px}
+.quote-strip {display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 var(--inset) 6px;font-size:13px;color:var(--muted)}
+.quote-strip[data-active=true] b {color:var(--analog-line)}
+.quote-cell strong span {display:block;font-size:13px;margin-top:2px}
+.opportunity-roster,.interval-table {overflow:auto;max-inline-size:100%}
+.opportunity-roster {max-block-size:clamp(258px,39vh,430px);border-block:1px solid var(--border);scroll-padding-top:60px}
+.opportunity-roster table {border-collapse:separate;border-spacing:0;width:100%;font-size:14px;text-align:right}
+.opportunity-roster :is(td,th) {padding:9px 10px}
+.opportunity-roster thead {position:sticky;inset-block-start:0;z-index:2;background:var(--canvas);font-size:13px}
+.opportunity-roster tr > :first-child {position:sticky;inset-inline-start:0;z-index:1;padding-inline-start:var(--inset);text-align:left;background:inherit}
+.opportunity-roster tr > :nth-child(3) {text-align:left;min-inline-size:158px}
+.opportunity-roster thead th,.quote-cell,.scenario-band {white-space:nowrap}
+.opportunity-roster .scenario-band strong {font-size:14px}
+.opportunity-rank {color:var(--muted);font-size:13px;margin-inline-end:8px}
+.opportunity-roster tr > :last-child {padding-inline-end:var(--inset)}
+.opportunity-roster tr > :nth-child(6) {border-inline-start:1px solid var(--border)}
+.opportunity-roster small {display:block;font-size:12px;font-weight:400;margin-top:3px}
+.opportunity-roster strong,.opportunity-roster button b {font-size:16px;white-space:nowrap}
+.opportunity-roster thead tr {background:var(--canvas)}
+.opportunity-roster tbody tr {background:var(--surface);position:relative}
+.opportunity-roster tbody tr+tr > * {border-block-start:1px solid var(--border)}
+.opportunity-roster tbody th {padding-block:0;box-shadow:1px 0 var(--border)}
+.opportunity-roster button {font:inherit;color:var(--text);text-align:left;background:transparent;border:0;width:100%;padding:9px 0;cursor:pointer}
+.opportunity-roster button small {white-space:nowrap}
+.opportunity-roster button:hover b {text-decoration:underline}
+.opportunity-roster .is-selected {background:var(--wash)}
+.opportunity-roster .is-selected th {box-shadow:inset 4px 0 var(--analog-line)}
+.opportunity-roster .candidate,.opportunity-roster .is-selected button b,.opportunity-reason b {color:var(--analog-line)}
+.scenario-alert {display:inline-block;margin-inline-start:10px;color:#8a5304;font-size:12px}
+.dark .scenario-alert {color:#f4c26f}
+.investment-rules {padding:7px var(--inset);border-bottom:1px solid var(--border)}
+.investment-rules summary {cursor:pointer}
+.investment-rules p {padding-block-start:6px}
+.investment-view .opportunity-empty {padding:12px var(--inset)}
+.investment-company .investment-stock h3 {font-size:22px}
+.investment-stock small {font-size:13px;color:var(--muted);font-weight:normal}
+.price-review {margin-block:10px 14px;border-block:1px solid var(--border);font-size:13px}
+.price-conclusion,.price-trial {display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:9px 12px;background:var(--wash)}
+.price-conclusion strong {font-size:16px;color:var(--analog-line)}
+.position-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:16px;padding:14px 12px}
+.position-grid h4,.position-grid p,.price-extremes {color:var(--muted);font-size:13px;line-height:1.6}
+.position-grid h4 {font-weight:500}
+.position-grid strong {display:block;margin-block:3px;font-size:18px}
+.price-track {margin:10px 5px 5px;background:var(--border);height:5px;border-radius:4px;position:relative}
+.price-track i {width:12px;height:12px;background:var(--analog-line);border-radius:50%;position:absolute;top:50%;translate:-50% -50%;outline:2px solid var(--surface)}
+.position-cell,.opportunity-roster thead th:nth-child(4) {text-align:center;min-inline-size:90px;font-size:13px}
+.position-cell .price-track {margin-top:7px;height:4px;background:color-mix(in srgb,var(--muted) 25%,transparent)}
+.position-cell .price-track i {width:9px;height:9px}
+.price-extremes {display:flex;justify-content:space-between;font-size:12px}
+.price-trial label {display:flex;align-items:center;gap:8px}
+.price-trial input {width:96px}
+.price-trial span {color:var(--muted)}
+.price-trial button {color:var(--analog-line);background:none;border:0;cursor:pointer;padding:5px 8px}
+.investment-view .position-warning {border-inline-start:3px solid var(--gold);padding:8px 12px}
+.company-columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:16px;margin-block:12px}
+.company-columns>div {min-width:0}
+.investment-view .opportunity-reason {font-size:14px;margin:0 0 8px}
+.opportunity-chart,.opportunity-peer button {color:var(--analog-line)}
+.remaining-window {min-width:0;background:var(--wash);padding:12px 14px;border-radius:6px}
+.remaining-window h4 {font-size:15px}
+.remaining-window small,.remaining-window p,.remaining-numbers span {display:block;font-size:12px;color:var(--muted)}
+.remaining-numbers {display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin:10px 0}
+.remaining-numbers strong {font-size:24px;color:var(--analog-line)}
 .remaining-numbers b {font-size:19px}
-.remaining-window table {border-collapse:collapse;width:100%;font-size:12px}
+.remaining-window .scenario-conflict {color:var(--text);font-size:13px;border-left:3px solid var(--gold);padding-inline-start:8px;margin-bottom:6px}
+.comparable-episodes {background:var(--surface);padding:7px 10px;margin-block:10px;font-size:13px}
+.comparable-episodes p {font-size:13px;color:var(--text)}
+.episode-match {margin-inline-start:4px;color:var(--analog-line)}
+.remaining-window table {border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+.interval-table tbody th {position:sticky;inset-inline-start:0;background:var(--wash)}
 .remaining-window th,.remaining-window td {padding:4px;border-bottom:1px solid var(--border);text-align:left}
 .opportunity-peer {background:var(--wash);padding:8px 10px;font-size:12px;margin:8px 0}
 .opportunity-peer button {margin-left:auto}
-@media(max-width:830px) {
-  .investment-view .investment-body {grid-template-columns:1fr}
-  .opportunity-roster {max-height:170px}
-  .remaining-numbers {grid-template-columns:repeat(3,minmax(0,1fr))}
+@container (width < 1100px) {
+  .opportunity-roster :is(th,td) {padding-inline:8px}
+  .opportunity-roster tr > :nth-child(3) {max-width:180px}
+  .opportunity-roster strong {font-size:14px}
+  .opportunity-roster .scenario-band strong {font-size:13px}
+}
+@container (width < 980px) {
+  .opportunity-roster {max-block-size:clamp(290px,42vh,430px)}
+  .opportunity-roster :is(th,td) {padding-inline:5px}
+  .opportunity-roster tr > :nth-child(3) {min-inline-size:127px}
+  .opportunity-roster tr > :nth-child(3) small span {white-space:nowrap}
+  .opportunity-roster tr > :nth-child(4) {min-inline-size:66px}
+  .opportunity-roster tr > :first-child {padding-inline-start:9px}
+  .opportunity-roster tr > :last-child {padding-inline-end:9px}
+  .opportunity-roster .scenario-band {font-size:11px}
+  .opportunity-roster .scenario-band strong {font-size:12px}
+  .opportunity-roster .scenario-alert {margin-inline-start:4px}
+}
+@container (width < 740px) {
+  .opportunity-roster table {min-width:790px}
+  .opportunity-lines input {margin-inline-start:0}
 }

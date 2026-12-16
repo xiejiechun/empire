@@ -38,6 +38,8 @@ async def execute(runtime, operation, params):
             return wire(await service.stock_cycles(**params))
         if operation == 'observation.remainingReturns':
             return wire(await service.remaining_returns(**params))
+        if operation == 'observation.themeLive':
+            return wire(await service.theme_live())
         if operation == 'observation.climate':
             return wire(await service.climate())
         if operation in ('observation.themeDirectory', 'observation.theme'):

@@ -123,6 +123,10 @@
 
 沪深国债逆回购日线使用 `repo_daily_price` 和 `repo_price_year`。正常停机清队后运行 `scripts/create_repo_schema.py` 建表。盘中快照保存在 Redis。
 
+远航 A 股五档回放使用 `yuanhang_level1_day`。正常停机、待归档清零后运行 `scripts/create_yuanhang_level1_schema.py --apply`。盘中最新盘口保留在 Redis。
+
+美股分时日终写入 `us_ai_minute_day`。正常停机、待归档清零后运行 `scripts/create_us_ai_minute_schema.py --apply`；盘中按美东日期保存于 Redis 七天。
+
 美股AI核心股日线写入 `us_ai_daily_price`，年度证明写入 `us_ai_price_year`；从已有部署升级时显式运行 `scripts/create_us_ai_schema.py`，盘中最新采样保存在 Redis。
 
 环球指数日线使用 `world_index_daily_price` 和 `world_index_price_year`。正常停机清队后运行 `scripts/create_world_index_schema.py` 建表；盘中使用独立 Redis 最新快照。

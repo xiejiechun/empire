@@ -45,3 +45,13 @@ test("explains the pending volume hurdle and identifies a failed response",()=>{
   const missing={...failed,link:{...event,status:"missing",stage:"quality",trigger:"权息日"}};
   assert.equal(nextStep(missing,b),"权息日");
 });
+
+test("late strength requires a qualifying catalyst on the same link and a verified minute block",()=>{
+  const drivers={AMD:{minute:null},NVDA:{minute:{tail:2}},AVGO:{minute:{tail:3}}};
+  const choose=()=>ideaList({...data,board:{...data.board,drivers}},"尾盘走强",[]).map(r=>r.code);
+  assert.deepEqual(choose(),[]);
+  drivers.AMD.minute={tail:0.49};
+  assert.deepEqual(choose(),[]);
+  drivers.AMD.minute.tail=0.5;
+  assert.deepEqual(choose(),["A"]);
+});

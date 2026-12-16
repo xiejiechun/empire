@@ -6,20 +6,39 @@ from empire.contracts.download_settings import MAX_PARALLEL_DOWNLOADS
 
 
 @asynccontextmanager
-async def ordered_prefetch(first, last, fetch, capacity, *, budget, reservation_bytes, on_state=None):
+async def ordered_prefetch(first, last, fetch, capacity, *, budget, reservation_bytes, on_state=None,
+                           refill=False):
     pending = {}
     next_submit = first
     width, phase, current = 1, "idle", first
+    completed = asyncio.Event()
 
-    def successful(task):
-        return (task.done() and not task.cancelled() and task.exception() is None
-                and getattr(task.result(), "error", None) is None)
+    def slots(ready, failed):
+        if not refill:
+            return width - len(pending)
+        if failed:
+            return 0
+        # Completed results still own their leases, but no longer use a downloader.
+        # Bound speculative work even if the first response stalls for minutes.
+        extra = min(8 * width, 384) if width > 1 else 0
+        return width + min(ready, extra) - len(pending)
 
-    def publish_state(_task=None):
+    def counts():
+        ready = failed = 0
+        for task, _ in pending.values():
+            if not task.done():
+                continue
+            if task.cancelled() or task.exception() is not None or getattr(task.result(), "error", None) is not None:
+                failed += 1
+            else:
+                ready += 1
+        return ready, failed
+
+    def publish_state(finished=None):
+        if finished is not None and refill:
+            completed.set()
         if on_state is not None:
-            ready = sum(successful(task) for task, _ in pending.values())
-            failed = sum(task.done() and not task.cancelled() and not successful(task)
-                         for task, _ in pending.values())
+            ready, failed = counts()
             reason = phase
             if phase == "network" and ready:
                 reason = "ordered"
@@ -30,17 +49,18 @@ async def ordered_prefetch(first, last, fetch, capacity, *, budget, reservation_
                 "download_pending_pages": len(pending),
                 "download_ready_pages": ready,
                 "download_failed_pages": failed,
-                "download_buffer_limited": (next_submit <= last and len(pending) < width
+                "download_buffer_limited": (next_submit <= last and slots(ready, failed) > 0
                     and budget.limit - budget.used < reservation_bytes),
                 "download_wait_reason": reason})
 
-    async def results():
-        nonlocal next_submit, width, phase, current
-        for number in range(first, last + 1):
-            current = number
+    async def fill_until_ready(number):
+        nonlocal next_submit, width, phase
+        while True:
             width = max(1, min(MAX_PARALLEL_DOWNLOADS, await capacity()))
             phase = "network"
-            while next_submit <= last and len(pending) < width:
+            completed.clear()
+            available = slots(*counts()) if refill else width - len(pending)
+            for _ in range(min(available, last - next_submit + 1)):
                 lease = budget.try_reserve(reservation_bytes)
                 if lease is None:
                     if pending:
@@ -54,6 +74,16 @@ async def ordered_prefetch(first, last, fetch, capacity, *, budget, reservation_
                 task.add_done_callback(publish_state)
                 next_submit += 1
             publish_state()
+            if not refill or next_submit > last or pending[number][0].done():
+                return
+            # The consumer owns submission. No background producer can race drain.
+            await completed.wait()
+
+    async def results():
+        nonlocal phase, current
+        for number in range(first, last + 1):
+            current = number
+            await fill_until_ready(number)
             task, lease = pending[number]
             # The owner cancels all child tasks exactly once in the drain path.
             # A second cancel of the consumer must not interrupt transport cleanup.

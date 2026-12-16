@@ -24,6 +24,7 @@ def test_reference_uses_one_session_and_keeps_missing_quotes():
                           "(1,'中粮糖业：产量增加','2026-12-02','sina','旧'),"
                           "(2,'中粮糖业：产销情况','2026-12-04 19:15','sina','本期'),"
                           "(3,'中粮糖业：产量预计回升','2026-12-05','sina','未来'),"
+                          "(5,'中粮糖业：回购计划','2026-12-04 20:15','sina','回购'),"
                           "(4,'其他公司：中粮糖业产销','2026-12-04 22:00','sina','误匹配')")
         c.exec_driver_sql("INSERT INTO yuanhang_daily_price VALUES ('600737.SH','2026-12-03',10),"
                           "('600737.SH','2026-12-04',11),('000833.SZ','2026-12-03',20)")
@@ -48,6 +49,7 @@ def test_reference_uses_one_session_and_keeps_missing_quotes():
         assert result['investment']['benchmark'] == [100, None]
         assert first['earnings']['net_profit'] == 20 and second['earnings'] is None
         assert first['operating_update']['excerpt'] == '本期' and second['operating_update'] is None
+        assert first['capital_update']['excerpt'] == '回购' and second['capital_update'] is None
         assert all(len(row['checks']) == 2 for row in result['rows'])
 def test_enso_status_uses_confirmations_and_separates_forecasts():
     from empire.features.observation_calendar.theme_history import status_evidence

@@ -30,6 +30,21 @@ def crash_compute():
     os._exit(7)
 
 
+@pytest.mark.parametrize('cpus,mib,expected', [
+    (None, 10240, 4), (8, 10240, 4), (32, 512, 4), (24, 1024, 6), (64, 10240, 8),
+])
+async def test_catalog_scales_pure_compute_with_cpu_and_budget(monkeypatch, cpus, mib, expected):
+    monkeypatch.setattr(os, 'cpu_count', lambda: cpus)
+    catalog = builtin_catalog()
+    budget = ByteBudget(mib * 1024 * 1024)
+    await catalog.start(SimpleNamespace(get=lambda name: SimpleNamespace(buffer_budget=budget)))
+    try:
+        assert catalog.compute_lane.workers == expected
+        assert not catalog.compute_lane.health()['started']
+    finally:
+        await catalog.stop()
+
+
 @pytest.mark.parametrize('damage', ['body-list', 'body-null', 'body-string', 'extra',
                                     'missing-body', 'timezone', 'schema', 'identity'])
 def test_metadata_projection_preserves_envelope_rejections(damage):

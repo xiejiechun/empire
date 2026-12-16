@@ -27,9 +27,10 @@ def investment_evidence(conn, rows, day, days):
     """), dict(first=days[0], last=day)).all())
     evidence['benchmark'] = [prices.get(session) for session in days]
     fill_financials(conn, rows, day)
-    updates = operating_updates(conn, [r['name'] for r in rows if r.get('name')], date.fromisoformat(str(day)))
+    updates = issuer_updates(conn, [r['name'] for r in rows if r.get('name')], date.fromisoformat(str(day)))
     for row in rows:
-        row['operating_update'] = updates.get(row.get('name'))
+        row['operating_update'] = updates.get((row.get('name'), 'operations'))
+        row['capital_update'] = updates.get((row.get('name'), 'capital'))
     return evidence
 
 
@@ -95,23 +96,27 @@ def valuation(quotes, reports, asof):
                 samples=len(historical))
 
 
-def operating_updates(conn, names, asof):
+def issuer_updates(conn, names, asof):
     if not names:
         return {}
-    # Rank headlines only. Fetch the excerpt by news identity after picking one per issuer.
+    # Rank only matching headlines. A buyback should not displace production data.
     query = text("""
-        WITH matches AS (
+        WITH headlines AS (
             SELECT news_id, SUBSTRING_INDEX(title,'：',1) AS issuer,
-                   ROW_NUMBER() OVER (PARTITION BY SUBSTRING_INDEX(title,'：',1)
-                                      ORDER BY published_at DESC,news_id DESC) AS position_in_issuer
+                   published_at, CASE WHEN title REGEXP '回购|注销股份|减持|增持|定增'
+                                     THEN 'capital' ELSE 'operations' END AS kind
             FROM finance_news WHERE source='sina' AND published_at>=:since AND published_at<:until
               AND SUBSTRING_INDEX(title,'：',1) IN :names
-              AND title REGEXP '发电量|上网电量|上网电价|产销|产量|销量|销售均价|毛利率|产能利用率'
+              AND title REGEXP '发电量|上网电量|上网电价|产销|产量|销量|销售均价|毛利率|产能利用率|回购|注销股份|减持|增持|定增'
+        ), matches AS (
+            SELECT news_id,issuer,kind,ROW_NUMBER() OVER (
+                PARTITION BY issuer,kind ORDER BY published_at DESC,news_id DESC) AS position_in_issuer
+            FROM headlines
         )
-        SELECT m.issuer,n.title,n.published_at,SUBSTR(n.content,1,600) AS excerpt
+        SELECT m.issuer,m.kind,n.title,n.published_at,SUBSTR(n.content,1,600) AS excerpt
         FROM matches m JOIN finance_news n ON n.source='sina' AND n.news_id=m.news_id
         WHERE m.position_in_issuer=1
     """).bindparams(bindparam('names', expanding=True))
     records = conn.execute(query, dict(names=names, since=asof-timedelta(days=119),
                                        until=asof+timedelta(days=1))).mappings()
-    return {record['issuer']: dict(record) for record in records}
+    return {(r['issuer'], r['kind']): dict(r) for r in records}

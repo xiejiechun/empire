@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRightOutlined, StarFilled, StarOutlined } from "@ant-design/icons";
 import { Button, Modal } from "antd";
+import { MinuteChart } from "./MinuteChart";
 import { number } from "./OverseasCandidate";
 import type { PairSelection } from "./OverseasMapping";
 import { financeLabel, label, nextStep, pct, relative, tone, type Board, type DeskData, type Idea, type Metric } from "./overseas-research";
@@ -92,6 +93,7 @@ export function StudyDetail({idea:r,data,watch,onInspect,onSelectLink}:DetailPro
           <span>5 日 <b className={tone(link.study.five.median)}>{pct(link.study.five.median)}</b></span>
           <span>最差 5 日 <b>{pct(link.study.five.worst)}</b></span></p>}
     </div>
+    <MinuteChart board={b} symbol={link.symbol}/>
     <div className="od-inspect"><Button type="primary" onClick={()=>onInspect({code:r.code,symbol:link.symbol,path:link.path})}>
       对照日 K 与原文 <ArrowRightOutlined/></Button>
       <details><summary>关联依据</summary>
@@ -109,7 +111,10 @@ export function StudyDetail({idea:r,data,watch,onInspect,onSelectLink}:DetailPro
 
 export function CompareIdeas({ideas,board,domesticDay,open,onClose}:{ideas:Idea[];board:Board;domesticDay:string|null;open:boolean;onClose:()=>void}) {
   const lines:[string,(r:Idea)=>string][]=[
-    ["研究判断",label],["美东 "+(board.us_day??"—"),r=>r.link.symbol+" "+pct(r.link.us_change)],["业务关系",r=>r.link.kind+" · "+r.link.role],
+    ["研究判断",label],["美东 "+(board.us_day??"—"),r=>r.link.symbol+" "+pct(r.link.us_change)],["尾盘 30 分 / 距分时高点",r=>{
+      const minute=board.drivers[r.link.symbol]?.minute;
+      return pct(minute?.tail)+" / "+pct(minute?.drawdown);
+    }],["业务关系",r=>r.link.kind+" · "+r.link.role],
     [(board.target && domesticDay && board.target>domesticDay?"前收 ":"A 股 ")+(domesticDay??"—"),r=>number(r.stock.price)+"  "+pct(r.cn.change)],
     ["美股涨 ≥ "+board.limits.us_gain+"% 后当日 / 5 日中位",r=>pct(r.link.study.session.median)+" / "+pct(r.link.study.five.median)],
     ["5 日上涨次数",r=>r.link.study.five.count?r.link.study.five.positive+" / "+r.link.study.five.count:"—"],

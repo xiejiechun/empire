@@ -1,7 +1,7 @@
 import { Alert, Empty } from "antd";
-import { PreviewProps } from "./presentation";
+import { PreviewProps, RecordTable } from "./presentation";
 import { StatementView } from "./StatementView";
-import { CalendarView, PriceView } from "./MarketViews";
+import { CalendarView, IntradayView, PriceView } from "./MarketViews";
 import { EventView, HoldingsView, HotListView, NewsView } from "./ReportViews";
 import { DirectoryView, PoolView, ReasonView, RulesView, ThemesView } from "./CatalogueViews";
 import "./renderers.css";
@@ -9,7 +9,8 @@ import { FundFlowView } from "./FundFlowView";
 
 export default function PreviewContent(props: PreviewProps) {
   const renderers: Record<string, React.ComponentType<PreviewProps>> = {
-    statement: StatementView, prices: PriceView, calendar: CalendarView, news: NewsView,
+    statement: StatementView, prices: PriceView, intraday: IntradayView, table: RecordTable,
+    calendar: CalendarView, news: NewsView,
     holdings: HoldingsView, hotlist: HotListView, events: EventView, capital: EventView,
     directory: DirectoryView, themes: ThemesView, pool: PoolView, rules: RulesView, reason: ReasonView, fundflow: FundFlowView,
   };

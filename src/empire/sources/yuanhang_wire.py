@@ -3,6 +3,7 @@ import math
 import struct
 from datetime import datetime
 from decimal import Decimal
+from functools import lru_cache
 
 
 class EmptyHistoryResponse(ValueError):
@@ -127,14 +128,23 @@ def decode_table(data: bytes, limit: int, reserve=None, *, text_encodings=None):
             or sum(width for _, _, _, width in descriptors) != row_size
             or header_size != start or start + rows * row_size + stamp != len(data)):
         raise ValueError('Invalid HX fields or row extent')
+    # Unpack the whole stride in C. HX prices and lots often repeat across thousands
+    # of ticks. Share their immutable Decimals only within this bounded table.
+    row_struct = struct.Struct('<' + ''.join(
+        f'I{width - 4}x' if kind == 2 else f'{width}s'
+        for _, kind, _, width in descriptors))
+    decimal_value = lru_cache(maxsize=4096)(hxlong)
+    encodings = text_encodings or {}
     result = []
     for row in range(rows):
-        point, offset = {}, start + row * row_size
-        for field, kind, flags, width in descriptors:
-            cell = data[offset:offset + width]
-            offset += width
+        point = {}
+        cells = row_struct.unpack_from(data, start + row * row_size)
+        for (field, kind, _, _), cell in zip(descriptors, cells, strict=True):
+            if kind == 2:
+                point[field] = decimal_value(cell)
+                continue
             try:
-                encoding = (text_encodings or {}).get(field)
+                encoding = encodings.get(field)
                 point[field] = (None if cell[:1] == b'\xff' else cell.split(b'\0', 1)[0].decode(encoding)) if encoding and kind == 1 else scalar(cell, kind)
             except ValueError as exc:
                 raise ValueError(f'{exc}; field={field}, row={row}, date={point.get(1)}, '

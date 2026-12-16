@@ -2,7 +2,7 @@
 from calendar import monthrange
 from collections import defaultdict
 from datetime import date, datetime
-from statistics import median
+from statistics import median, quantiles
 
 from sqlalchemy import bindparam, text
 
@@ -48,9 +48,49 @@ def trading_sessions(conn, start, end):
     return [date.fromisoformat(str(day)) for day, flag in rows if flag]
 
 
-def read_remaining(conn, code):
-    if code not in observation_codes():
-        raise ValueError('请选择专题观察股')
+def rolling_scenarios(conn, code, day, holding):
+    """Compare like holding periods without compressing suspensions out of the calendar."""
+    if not holding:
+        return dict(issue='剩余交易日历不完整')
+    start = day.replace(year=day.year-5, day=min(day.day, monthrange(day.year-5, day.month)[1]))
+    try:
+        history = full_forward_history(conn, code, day, lower=start)
+    except ValueError as exc:
+        return dict(issue=str(exc))
+    if history['anchor'] != day.isoformat():
+        return dict(issue='缺少本次收盘价')
+    prices = [bar[4] if len(bar) == 5 else None for bar in history['bars']]
+    changes = [(end / begin - 1) * 100 for begin, end in zip(prices, prices[holding:]) if begin and end]
+    if len(changes) < 252:
+        return dict(issue=f'仅有 {len(changes)} 个有效窗口，至少需要 252 个')
+    # Every band shares the same population, holding period and adjustment anchor.
+    cuts = quantiles(changes, n=20, method='inclusive')
+    recent = [p for p in prices[-252:] if p is not None and p > 0]
+    return dict(count=len(changes), low=cuts[1], lower_quartile=cuts[4],
+                base_low=cuts[7], middle=cuts[9], base_high=cuts[11],
+                upper_quartile=cuts[14], high=cuts[17],
+                recent_low=min(recent), recent_high=max(recent), recent_count=len(recent))
+
+
+def remaining_stock(conn, code, periods, windows, current):
+    returns = window_returns(conn, code, windows)
+    rows = []
+    for period in periods:
+        interval = period['entry'], period['end']
+        value, reason = returns.get(interval, (None, '日历缺失或没有剩余交易日'))
+        prior, prior_reason = returns.get((period['anchor'], period['entry']), (None, '缺少对齐日'))
+        rows.append(dict(period, value=value, reason=reason, prior=prior, prior_reason=prior_reason))
+    values = [r['value'] for r in rows if r['value'] is not None]
+    paired = [r['prior'] for r in rows if r['prior'] is not None and r['value'] is not None]
+    progress, progress_reason = returns[current]
+    return dict(rows=rows, count=len(values), up=sum(v > 0 for v in values),
+                progress=progress, progress_reason=progress_reason, paired_count=len(paired),
+                prior_median=median(paired) if len(paired) >= 3 else None,
+                typical=median(values) if len(values) >= 3 else None, worst=min(values, default=None))
+
+
+def read_remaining(conn):
+    """Align all members to one snapshot so that the shortlist and drilldown agree."""
     catalog = inventory()
     current = next((e for e in catalog['events'] if e['open']), None)
     if not current:
@@ -63,6 +103,8 @@ def read_remaining(conn, code):
     if day is None:
         return dict(issue='缺少已收盘行情')
     day = date.fromisoformat(str(day))
+    if day != cutoff.date():
+        return dict(issue='等待最新收盘行情')
     season = len(current['months'])
     periods = [(e, *event_window(e, season, 6)) for e in catalog['events'] if len(e['months']) >= season]
     ends = month_ends(conn, {m for _, start, end in periods for m in (start, end)})
@@ -79,24 +121,27 @@ def read_remaining(conn, code):
     if not sessions or sessions[-1] != day:
         return dict(result, issue='本轮交易日历不完整')
     offset = len(sessions)-1
-    rows, windows = [], set()
+    rows, windows = [], {(anchor, day)}
     for event, first, last in periods:
         if event['open'] or first not in ends or last not in ends:
             continue
         finish = ends[last]
         history = trading_sessions(conn, ends[first], finish)
         entry = history[offset] if history and len(history) > offset else None
-        row = dict(event=event['start'], entry=entry, end=finish)
+        row = dict(event=event['start'], anchor=ends[first], entry=entry, end=finish)
+        if entry:
+            windows.add((ends[first], entry))
         if entry and entry < finish:
             windows.add((entry, finish))
         rows.append(row)
-    returns = window_returns(conn, code, windows)
-    for row in rows:
-        value, reason = returns.get((row['entry'], row['end']), (None, '日历缺失或没有剩余交易日'))
-        row.update(value=value, reason=reason)
-    values = [r['value'] for r in rows if r['value'] is not None]
-    return dict(result, elapsed=offset, rows=rows, count=len(values), up=sum(v > 0 for v in values),
-                typical=median(values) if len(values) >= 3 else None, worst=min(values, default=None))
+    future = trading_sessions(conn, day, horizon) if horizon else []
+    holding = len(future)-1 if future and future[0] == day and future[-1] == horizon else None
+    stocks = {}
+    for code in sorted(observation_codes()):
+        stock = remaining_stock(conn, code, rows, windows, (anchor, day))
+        stock['scenarios'] = rolling_scenarios(conn, code, day, holding)
+        stocks[code] = stock
+    return dict(result, elapsed=offset, holding=holding, stocks=stocks)
 
 
 def read_stock_cycles(conn, code):

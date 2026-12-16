@@ -1,6 +1,7 @@
 """Bounded pure process execution; cancellation retains actual work ownership."""
 import asyncio
 import multiprocessing
+import os
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
@@ -9,6 +10,13 @@ from empire.plugins.infra.sql_lane import settle
 MAX_INPUT = 2 * 1024 * 1024
 MAX_RESULT = 4 * 1024 * 1024
 ITEM_BUDGET = 2 * MAX_INPUT + 2 * MAX_RESULT
+
+
+def compute_workers(buffer_bytes):
+    """Keep the four-worker baseline; scale only with both CPU and buffer headroom."""
+    cpu_slots = (os.cpu_count() or 1) // 4
+    buffer_slots = buffer_bytes // (128 * 1024 * 1024)
+    return max(4, min(8, cpu_slots, buffer_slots))
 
 
 class ComputeLane:

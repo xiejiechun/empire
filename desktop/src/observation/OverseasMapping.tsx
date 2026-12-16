@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Alert, Button, Checkbox, Empty, Select } from "antd";
 import { ArrowRightOutlined, RightOutlined, StarOutlined } from "@ant-design/icons";
 import { CandidateDetail, number, type Candidate, type Evidence } from "./OverseasCandidate";
+import { MinuteChart } from "./MinuteChart";
+import type { Board } from "./overseas-research";
 import { PairCandles } from "./PairCandles";
 import type { Watch } from "./OverseasStudy";
 import "./overseas-pair.css";
@@ -12,7 +14,7 @@ interface Path {
 }
 export interface Mapping {paths:Path[]; stocks:Record<string,Omit<Candidate,"evidence">>; domestic_day:string|null; names:Record<string,string>}
 export interface PairSelection {path:string; symbol:string; code:string}
-export function OverseasMapping({refresh,activeView,data,initial,watch,forecast}:{forecast:boolean;watch:Watch;refresh:number;activeView:boolean;data:Mapping;initial?:PairSelection}) {
+export function OverseasMapping({refresh,activeView,data,initial,watch,forecast}:{forecast:boolean;watch:Watch;refresh:number;activeView:boolean;data:Mapping & {board:Board; upcoming:Board|null};initial?:PairSelection}) {
   const [selected,setSelected]=useState(initial?.path ?? "CPU 与封测"), [code,setCode]=useState(initial?.code ?? "");
   const [us,setUs]=useState(initial?.symbol ?? "");
   const [onlyWatch,setOnlyWatch]=useState(false);
@@ -51,6 +53,7 @@ export function OverseasMapping({refresh,activeView,data,initial,watch,forecast}
     {!path ? <Empty description={onlyWatch?"暂无跟踪标的，可从候选详情加入跟踪。":"暂无传导路径"}/> : <>
       {symbol && path.pending[symbol]>0 && <Alert type="warning" title={path.pending[symbol]+" 条关联原文缺失或有修订，等待复核"}/>}
       {current && <div className="op-thesis"><strong>{current.evidence[0].kind} · {current.evidence[0].role}</strong><span>{path.logic}</span></div>}
+      {symbol && <MinuteChart board={forecast && data.upcoming ? data.upcoming : data.board} symbol={symbol}/>}
       {current && symbol && <PairCandles forecast={forecast} symbol={symbol} code={current.unified_code} name={current.name} refresh={refresh}/>}
       <div className="oc-workspace"><div className="oc-panel oc-analysis">
         <section className="oc-candidates"><header className="oc-section-title"><h3>{symbol} 对应 A 股 · {rows.length} 只</h3>

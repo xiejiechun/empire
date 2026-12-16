@@ -323,7 +323,7 @@ READS = {
     'observation.episodes': Empty, 'observation.climate': Empty, 'observation.themeDirectory': Empty, 'observation.theme': ThemeObservation,
     'observation.overseasPair': OverseasPair,
     'observation.episodeReturns': EpisodeReturns,
-    'observation.stockCycles': StockCycles, 'observation.remainingReturns': StockCycles,
+    'observation.stockCycles': StockCycles, 'observation.remainingReturns': Empty, 'observation.themeLive': Empty,
     'observation.events': IndexEvents, 'observation.cycles': Empty, 'observation.viewpoint': Empty,
     'preview.catalog': Task, 'preview.read': Preview,
     'session.handshake': Empty, 'health.read': Empty, 'tasks.list': Tasks, 'run.events': Events,

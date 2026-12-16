@@ -53,6 +53,9 @@ class LiveCollector(Collector):
     def __init__(self):
         super().__init__(self.market.LIVE)
 
+    async def publish_live(self, rows, observed):
+        await self.ingest.publish_volatile(self.project_id, partial(self.query.save, rows, observed))
+
     async def checkpoint_revision(self):
         return 0
 
@@ -85,9 +88,7 @@ class LiveCollector(Collector):
                 async for _, read in reads:
                     rows.update(await read.resolve())
                     self.stats["completed_units"] = len(rows)
-            await self.ingest.publish_volatile(
-                self.project_id, partial(self.query.save, rows, observed)
-            )
+            await self.publish_live(rows, observed)
             self.stats.update(status="complete", collected=len(rows))
             return dict(
                 phase="complete", collected=len(rows), storage="redis_only", queued_messages=0

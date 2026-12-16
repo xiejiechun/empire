@@ -9,7 +9,7 @@ def test_current_documentation_contracts() -> None:
     result = verify(root)
     assert result["documents"] > 20
     assert result["links"] > 50
-    assert result["schema_tables"] == 94
+    assert result["schema_tables"] == 96
     assert {"repo_daily_price", "repo_price_year", "pbc_buyout_tender", "fx678_calendar_event", "fx678_calendar_week"} <= schema_tables(root)
 
 

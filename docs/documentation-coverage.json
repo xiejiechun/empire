@@ -736,6 +736,15 @@
     ],
     "ths-us-ai-live": [
       "远航美股AI核心股行情"
+    ],
+    "ths-yuanhang-level1-daily": [
+      "远航A股五档回放"
+    ],
+    "ths-yuanhang-level1-live": [
+      "远航A股五档回放"
+    ],
+    "ths-us-ai-minutes": [
+      "远航美股AI核心股行情"
     ]
   },
   "storage": {
@@ -1556,6 +1565,26 @@
           "src/empire/features/us_ai/dataset.py",
           "src/empire/features/us_ai/tasks.py"
         ]
+      },
+      "yuanhang_level1_day": {
+        "topic": "MySQL yuanhang_level1_day",
+        "sources": [
+          "src/empire/features/yuanhang_level1/codec.py",
+          "src/empire/features/yuanhang_level1/dataset.py",
+          "src/empire/features/yuanhang_level1/tasks.py",
+          "src/empire/features/yuanhang_level1/query.py",
+          "src/empire/sources/yuanhang_level1.py"
+        ]
+      },
+      "us_ai_minute_day": {
+        "topic": "MySQL us_ai_minute_day",
+        "sources": [
+          "src/empire/features/us_ai/minutes.py",
+          "src/empire/features/us_ai/minute_query.py",
+          "src/empire/features/us_ai/minute_tasks.py",
+          "src/empire/features/us_ai/minute_dataset.py",
+          "src/empire/features/us_ai/api.py"
+        ]
       }
     },
     "redis": {
@@ -1898,7 +1927,34 @@
         "sources": [
           "src/empire/features/us_ai/tasks.py",
           "src/empire/features/commodity/latest.py",
-          "src/empire/features/commodity/collector.py"
+          "src/empire/features/commodity/collector.py",
+          "src/empire/features/us_ai/minute_query.py",
+          "src/empire/features/us_ai/minute_tasks.py"
+        ]
+      },
+      "yuanhang-level1-latest": {
+        "topic": "Redis yuanhang-level1-latest",
+        "patterns": [
+            "<namespace>:yuanhang:level1:latest",
+            "<namespace>:yuanhang:level1:watch"
+        ],
+        "sources": [
+          "src/empire/features/yuanhang_level1/codec.py",
+          "src/empire/features/yuanhang_level1/dataset.py",
+          "src/empire/features/yuanhang_level1/tasks.py",
+          "src/empire/features/yuanhang_level1/query.py",
+          "src/empire/sources/yuanhang_level1.py"
+        ]
+      },
+      "us_ai-minutes": {
+        "topic": "Redis us_ai-minutes",
+        "patterns": [
+          "<namespace>:us_ai:minutes:<day>"
+        ],
+        "sources": [
+          "src/empire/features/us_ai/minutes.py",
+          "src/empire/features/us_ai/minute_query.py",
+          "src/empire/features/us_ai/minute_tasks.py"
         ]
       }
     },
@@ -2078,6 +2134,19 @@
         ],
         "f\"{worker.redis.prefix}:checkpoint:{first['envelope'].job_key}\"": [
           "checkpoint"
+        ]
+      },
+      "src/empire/features/yuanhang_level1/query.py": {
+        "f'{self.store.prefix}:yuanhang:level1:latest'": [
+          "yuanhang-level1-latest"
+          ],
+          "f'{self.store.prefix}:yuanhang:level1:watch'": [
+            "yuanhang-level1-latest"
+        ]
+      },
+      "src/empire/features/us_ai/minute_query.py": {
+        "f'{self.store.prefix}:us_ai:minutes:{day}'": [
+          "us_ai-minutes"
         ]
       }
     }

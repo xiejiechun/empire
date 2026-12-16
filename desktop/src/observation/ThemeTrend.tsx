@@ -1,10 +1,5 @@
 type Price=string|number|null;
 export type History={days:string[];baseline:string|null};
-export function windowReturn(closes: Price[], length: number) {
-  if (closes.length < length) return null;
-  const first = Number(closes.at(-length)), last = Number(closes.at(-1));
-  return first > 0 && last > 0 ? (last / first - 1) * 100 : null;
-}
 export function performance(first:Price|undefined,last:Price|undefined){
   if(first==null || last==null || Number(first)<=0)return "—";
   const pct=100*(Number(last)/Number(first)-1);

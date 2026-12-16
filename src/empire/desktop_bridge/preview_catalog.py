@@ -17,18 +17,25 @@ class View:
 
 
 def _views(task):
+    if task == 'ths-yuanhang-level1-daily':
+        return [View('records', '证券日五档回放', 'yuanhang.level1.query', 'browse')]
+    if task == 'ths-yuanhang-level1-live':
+        return [View('latest', '五档最新采样', 'yuanhang.level1.latest', 'browse', filters=('code',))]
     if task == "fx678-calendar":
         return [View(kind, title, "fx678_calendar.query", "browse",
                      fixed={"category":kind}, filters=("start","end"))
                 for kind,title in (("data","财经数据"),("event","财经大事"),("holiday","假期预告"))]
     if task == "pbc-buyout-tenders":
         return [View("records", "买断式逆回购招标公告", "pbc_buyout.query", "browse", filters=("start", "end"))]
+    if task == 'ths-us-ai-minutes':
+        return [View('minutes', '美股历史分时', 'us_ai.minutes.query', 'browse')]
     if task == 'ths-us-ai-daily':
         return [View('records','美股AI核心股历史日K','us_ai.daily.query','browse')]
     if task == 'ths-repo-daily':
         return [View('records','逆回购历史日K','repo_market.daily.query','browse')]
     if task == 'ths-us-ai-live':
-        return [View('latest','美股AI核心股最新行情','us_ai.latest.query','browse',mode='snapshot',filters=('code',))]
+        return [View('latest','美股AI核心股最新行情','us_ai.latest.query','browse',mode='snapshot',filters=('code',)),
+                View('minutes', '美东当日分时', 'us_ai.latest.query', 'intraday', mode='snapshot', filters=('code',))]
     if task == 'ths-repo-live':
         return [View('latest','逆回购最新行情','repo_market.latest.query','browse',mode='snapshot',filters=('code',))]
     if task == 'ths-world-index-daily':
@@ -154,7 +161,7 @@ def _views(task):
     if task == "ths-yuanhang-indices":
         return [View('indices', 'A股指数', 'yuanhang.indices.query', 'browse', filters=('search', 'selected_index')),
                 View('members', '对应成分', 'indices.query', 'browse', fixed={'mode': 'members'},
-                     filters=('search', 'selected_index'), hidden=True, parent='indices')]
+                     filters=('selected_index',), hidden=True, parent='indices')]
     if task == "ths-yuanhang-index-members":
         return [
             View(mode, title, "indices.query", "browse", fixed={"mode": mode}, filters=("search", "selected_index"))
@@ -305,7 +312,11 @@ def views(task):
                                "directory", filters=("search",)))
     for entry in tuple(entries):
         method, mode, filters, fixed = "", "detail", (), {}
-        if task == 'ttjj-etf-adjustments':
+        if task in ('ths-us-ai-minutes', 'ths-us-ai-live') and entry.id == 'minutes':
+            method, mode, filters = 'ticks', 'cursor', ('code', 'day')
+        elif task == 'ths-yuanhang-level1-daily':
+            method, mode, filters = 'ticks', 'cursor', ('security', 'day')
+        elif task == 'ttjj-etf-adjustments':
             method, filters, fixed = 'detail', ('record_key',), {'kind': entry.fixed['kind']}
         elif task == "tdx-hot-list":
             method, filters = "detail", ("security", "day")

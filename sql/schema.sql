@@ -1677,3 +1677,30 @@ CREATE TABLE IF NOT EXISTS us_ai_price_year (
     PRIMARY KEY (unified_code,quote_year),
     CONSTRAINT ck_us_ai_year CHECK (row_count<=366 AND YEAR(verified_through)=quote_year)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS yuanhang_level1_day (
+    unified_code VARCHAR(9) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    trade_date DATE NOT NULL,
+    frame_count SMALLINT UNSIGNED NOT NULL,
+    opening_count SMALLINT UNSIGNED NOT NULL,
+    closing_count SMALLINT UNSIGNED NOT NULL,
+    first_second INT UNSIGNED NOT NULL,
+    last_second INT UNSIGNED NOT NULL,
+    content_hash BINARY(32) NOT NULL,
+    frames MEDIUMBLOB NOT NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (unified_code,trade_date),
+    KEY ix_yuanhang_level1_date (trade_date,unified_code),
+    CONSTRAINT ck_yuanhang_level1 CHECK (frame_count<10000 AND opening_count+closing_count<frame_count AND first_second<=last_second AND last_second<86400)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS us_ai_minute_day (
+    unified_code VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    trade_date DATE NOT NULL,
+    frame_count SMALLINT UNSIGNED NOT NULL,
+    content_hash BINARY(32) NOT NULL,
+    frames MEDIUMBLOB NOT NULL,
+    version_observed_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (unified_code,trade_date),
+    KEY ix_us_ai_minute_date (trade_date,unified_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

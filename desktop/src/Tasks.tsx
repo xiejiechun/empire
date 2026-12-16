@@ -21,6 +21,31 @@ import DataPreview from "./DataPreview";
 import RunJournal from "./RunJournal";
 import CollectionRules from "./CollectionRules";
 import { progressPercent } from "./progress";
+
+function TaskState({ task }: { task: Data }) {
+  const { progress, state } = task;
+  if (progress?.status === "waiting_replay") {
+    return <small className="compact-task-progress">{label(progress.status)}</small>;
+  }
+  if (state !== "running") {
+    const status = state === "error" ? "error" : state === "complete" ? "success" : "default";
+    return <Badge status={status} title={label(state)} />;
+  }
+  const percent = progressPercent(progress);
+  const unit = progress?.unit_name || "完整单元";
+  const fallback = progress?.status === "awaiting_archive" ? "待归档" : "采集中";
+  const scanning = progress?.scanned_days != null;
+  const title = scanning ? "交易日扫描进度" : `采集进度 · ${unit}`;
+  return (
+    <>
+      <Badge status="processing" title={label(state)} />
+      <small className="compact-task-progress" title={`${title}，仍须等待本轮完成确认`}>
+        {percent == null ? fallback : `${scanning ? "扫描 " : unit.includes("当前批") ? "本批 " : ""}${percent}%`}
+      </small>
+    </>
+  );
+}
+
 export default function Tasks({
   active,
   archived,
@@ -141,19 +166,7 @@ export default function Tasks({
                 const hint = proxy ? "代理采集中" : "本机直连采集中";
                 return <small key={route} className="task-route-badge" title={hint} aria-label={hint}>{proxy ? "代" : "直"}</small>;
               })}
-              <Badge
-                status={
-                  r.state === "running"
-                    ? "processing"
-                    : r.state === "error"
-                      ? "error"
-                      : r.state === "complete"
-                        ? "success"
-                        : "default"
-                }
-                title={label(r.state)}
-              />
-              {r.state === "running" && <small className="compact-task-progress" title={`采集进度 · ${r.progress?.unit_name || "完整单元"}；仍须等待本轮完成确认`}>{progressPercent(r.progress) == null ? (r.progress?.status === "awaiting_archive" ? "待归档" : "采集中") : `${r.progress?.unit_name?.includes("当前批") ? "本批 " : ""}${progressPercent(r.progress)}%`}</small>}
+              <TaskState task={r} />
             </span>
           ),
         })),

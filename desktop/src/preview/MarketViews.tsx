@@ -3,6 +3,55 @@ import { Select, Tag } from "antd";
 import { Data } from "../api";
 import { display, Metric, PreviewProps, RecordTable } from "./presentation";
 
+type PricePoint = { label: string; title: string; value: number | null };
+
+function price(value: unknown) {
+  if (value == null || String(value).trim() === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function PricePlot({ points, label }: { points: PricePoint[]; label: string }) {
+  const prices = points.map(point => point.value).filter((value): value is number => value !== null);
+  if (!prices.length) return <p className="pv-note">本页没有可绘制的价格。</p>;
+  const min = Math.min(...prices), max = Math.max(...prices);
+  const ticks = min === max ? [min] : [min, (min + max) / 2, max];
+  const x = (index: number) => points.length === 1 ? 496 : 72 + index * 848 / (points.length - 1);
+  const y = (value: number) => min === max ? 108 : 178 - (value - min) / (max - min) * 140;
+  const path = points.map(({ value }, index) => {
+    if (value === null) return "";
+    return `${points[index - 1]?.value == null ? "M" : "L"}${x(index)},${y(value)}`;
+  }).join(" ");
+  return <svg className="pv-price-chart" viewBox="0 0 960 230" role="img" aria-label={label}>
+    {ticks.map(value => <g key={value}>
+      <line x1="72" y1={y(value)} x2="920" y2={y(value)} stroke="#e8eef3" />
+      <text x="62" y={y(value) + 4} textAnchor="end">{value.toLocaleString("zh-CN", { maximumFractionDigits: 4 })}</text>
+    </g>)}
+    <path d={path} fill="none" stroke="#237c91" strokeWidth="2.5" />
+    {points.map(({ title, value }, index) => value !== null &&
+      <circle key={index} cx={x(index)} cy={y(value)} r="3" fill="#237c91"><title>{title}</title></circle>)}
+    <text x="72" y="213">{points[0].label}</text>
+    {points.length > 1 && <text x="920" y="213" textAnchor="end">{points.at(-1)?.label}</text>}
+  </svg>;
+}
+
+export function IntradayView({ spec, rows }: PreviewProps) {
+  const range = rows.length === 1 ? rows[0].sequence : `${rows[0].sequence}–${rows.at(-1)?.sequence}`;
+  const points = rows.map(row => ({
+    label: row.clock,
+    title: `${row.clock} · 序号 ${row.sequence} · ${row.latest}`,
+    value: price(row.latest),
+  }));
+  return <div className="pv-prices">
+    <div className="pv-section-heading">
+      <h3>本页分时价格走势</h3>
+      <span className="pv-subtle">按来源顺序 · 序号 {range}</span>
+    </div>
+    <PricePlot points={points} label="本页分时价格走势" />
+    <RecordTable spec={spec} rows={rows} />
+  </div>;
+}
+
 export function PriceView({ spec, rows, context, onNavigate }: PreviewProps) {
   const [selected, setSelected] = useState("");
   const code = (row: Data) => row.unified_code || row.index_code || row.code || context?.security || context?.filters?.security || "当前证券";
@@ -10,17 +59,11 @@ export function PriceView({ spec, rows, context, onNavigate }: PreviewProps) {
   const selectedCode = securities.includes(selected) ? selected : securities.length === 1 ? securities[0] : "";
   const chosen = rows.filter(row => code(row) === selectedCode).sort((a, b) => String(a.trade_date).localeCompare(String(b.trade_date)));
   const validDates = chosen.every(row => /^\d{4}-\d{2}-\d{2}$/.test(row.trade_date)) && new Set(chosen.map(row => row.trade_date)).size === chosen.length;
-  const close = chosen.map(row => row.close == null || String(row.close).trim() === "" ? null : Number(row.close));
-  const finite = close.filter((v): v is number => v != null && Number.isFinite(v));
-  const min = Math.min(...finite), max = Math.max(...finite), span = max - min || Math.abs(max) * .02 || 1;
-  const x = (i: number) => 72 + i * 848 / Math.max(chosen.length - 1, 1);
-  const y = (v: number) => 178 - (v - min) / span * 140;
-  const paths: string[] = []; let path = "";
-  close.forEach((value, index) => {
-    if (value == null || !Number.isFinite(value)) { if (path) paths.push(path); path = ""; }
-    else path += `${path ? " L" : "M"}${x(index)},${y(value)}`;
-  });
-  if (path) paths.push(path);
+  const points = chosen.map(row => ({
+    label: row.trade_date,
+    title: `${row.trade_date} · 收盘 ${row.close}`,
+    value: price(row.close),
+  }));
   const last = chosen.at(-1);
   return <div className="pv-prices">
     <div className="pv-section-heading"><div><h3>收盘价走势</h3><span className="pv-subtle">当前页 · 按交易日期升序展示，缺值断开</span></div>
@@ -28,14 +71,9 @@ export function PriceView({ spec, rows, context, onNavigate }: PreviewProps) {
         options={securities.map(value => ({ value, label: value }))} />}
       {securities.length === 1 && <Tag>{selectedCode}</Tag>}
     </div>
-    {selectedCode && validDates && finite.length ? <>
+    {selectedCode && validDates && points.some(point => point.value !== null) ? <>
       <div className="pv-metrics"><Metric label={`本页末日 ${last?.trade_date}`} value={last?.close} unit="收盘" /><Metric label="开盘" value={last?.open} /><Metric label="最高" value={last?.high} /><Metric label="最低" value={last?.low} /></div>
-      <svg className="pv-price-chart" viewBox="0 0 960 230" role="img" aria-label="本页收盘价走势">
-        {[min, min + span / 2, min + span].map((v, i) => <g key={i}><line x1="72" y1={y(v)} x2="920" y2={y(v)} stroke="#e8eef3" /><text x="62" y={y(v) + 4} textAnchor="end">{v.toLocaleString("zh-CN", { maximumFractionDigits: 4 })}</text></g>)}
-        {paths.map((d, i) => <path key={i} d={d} fill="none" stroke="#237c91" strokeWidth="2.5" />)}
-        {chosen.map((row, i) => close[i] != null && Number.isFinite(close[i]) && <circle key={row.trade_date} cx={x(i)} cy={y(close[i]!)} r="3" fill="#237c91"><title>{row.trade_date} · 收盘 {row.close}</title></circle>)}
-        <text x="72" y="213">{chosen[0]?.trade_date}</text><text x="920" y="213" textAnchor="end">{last?.trade_date}</text>
-      </svg>
+      <PricePlot points={points} label="本页收盘价走势" />
     </> : <div className="pv-chart-prompt">{!selectedCode ? "本页包含多只证券，请先选择一只查看走势。" : "缺少有效、唯一的日期及收盘价，暂不绘制走势。"}</div>}
     <h3 className="pv-section-title">每日价格与成交</h3><RecordTable spec={spec} rows={rows} onNavigate={onNavigate} />
   </div>;

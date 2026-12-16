@@ -35,6 +35,68 @@ def assert_released(budget, responses, leases):
     assert all(lease.released for lease in leases)
 
 
+@pytest.mark.parametrize("end", ["success", "failure", "cancel"])
+async def test_rolling_prefetch_reuses_idle_slots_but_bounds_unpublished_work(end):
+    budget = ByteBudget(1000)
+    release = asyncio.Event()
+    responses, leases, starts, seen = [], [], [], []
+    state = {}
+    active = 0
+
+    async def capacity():
+        return 2
+
+    async def fetch(page, lease):
+        nonlocal active
+        starts.append(page)
+        leases.append(lease)
+        active += 1
+        try:
+            assert active <= 2
+            if page == 1:
+                await release.wait()
+                if end == "failure":
+                    raise ValueError("first failed")
+            response = Response(page, lease)
+            responses.append(response)
+            return response
+        finally:
+            active -= 1
+
+    async def consume():
+        async with ordered_prefetch(1, 30, fetch, capacity, budget=budget, reservation_bytes=10,
+                                    on_state=state.update, refill=True) as reads:
+            async for page, _ in reads:
+                seen.append(page)
+
+    task = asyncio.create_task(consume())
+    try:
+        await wait_until(lambda: state.get("download_ready_pages") == 17 or task.done())
+        if task.done():
+            await task
+        assert starts == list(range(1, 19)) and not seen
+        assert state["download_wait_reason"] == "ordered"
+        assert state["download_concurrency"] == 2 and budget.used == 180
+        if end == "cancel":
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        else:
+            release.set()
+            if end == "failure":
+                with pytest.raises(ValueError, match="first failed"):
+                    await task
+            else:
+                await asyncio.wait_for(task, 2)
+                assert starts == seen == list(range(1, 31))
+        if end != "success":
+            assert len(starts) == 18 and not seen
+        assert_released(budget, responses, leases)
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+
 async def test_slow_first_page_holds_fast_following_body_inside_budget_without_fill_deadlock():
     budget = ByteBudget(20)
     first = asyncio.Event()

@@ -88,7 +88,9 @@
     "fx678_calendar_event": "fx678",
     "fx678_calendar_week": "fx678",
     "us_ai_daily_price": "ths_yuanhang",
-    "us_ai_price_year": "ths_yuanhang"
+    "us_ai_price_year": "ths_yuanhang",
+    "yuanhang_level1_day": "ths_yuanhang",
+    "us_ai_minute_day": "ths_yuanhang"
   },
   "tables": [
     "capital_funding",
@@ -183,7 +185,9 @@
     "fx678_calendar_event",
     "fx678_calendar_week",
     "us_ai_daily_price",
-    "us_ai_price_year"
+    "us_ai_price_year",
+    "yuanhang_level1_day",
+    "us_ai_minute_day"
   ],
   "dataset_tables": {
     "ths.capital.security": "capital_funding",
@@ -253,7 +257,9 @@
     "yuanhang.repo_market.daily": "repo_daily_price",
     "pbc.buyout_tender": "pbc_buyout_tender",
     "fx678.calendar_week": "fx678_calendar_event",
-    "yuanhang.us_ai.daily": "us_ai_daily_price"
+    "yuanhang.us_ai.daily": "us_ai_daily_price",
+    "yuanhang.level1.day": "yuanhang_level1_day",
+    "yuanhang.us_ai.minutes": "us_ai_minute_day"
   },
   "dataset_table_groups": {
     "ths.capital.security": [
@@ -507,6 +513,12 @@
     "yuanhang.us_ai.daily": [
       "us_ai_daily_price",
       "us_ai_price_year"
+    ],
+    "yuanhang.level1.day": [
+      "yuanhang_level1_day"
+    ],
+    "yuanhang.us_ai.minutes": [
+      "us_ai_minute_day"
     ]
   },
   "primary_keys": {
@@ -851,6 +863,14 @@
     "us_ai_price_year": [
       "unified_code",
       "quote_year"
+    ],
+    "yuanhang_level1_day": [
+      "unified_code",
+      "trade_date"
+    ],
+    "us_ai_minute_day": [
+      "unified_code",
+      "trade_date"
     ]
   },
   "source_overrides": {
@@ -1176,6 +1196,26 @@
       "row_count",
       "unified_code",
       "verified_through",
+      "version_observed_at"
+    ],
+    "yuanhang_level1_day": [
+      "unified_code",
+      "trade_date",
+      "frame_count",
+      "opening_count",
+      "closing_count",
+      "first_second",
+      "last_second",
+      "content_hash",
+      "frames",
+      "version_observed_at"
+    ],
+    "us_ai_minute_day": [
+      "unified_code",
+      "trade_date",
+      "frame_count",
+      "content_hash",
+      "frames",
       "version_observed_at"
     ]
   },

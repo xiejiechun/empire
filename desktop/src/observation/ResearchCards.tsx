@@ -25,15 +25,21 @@ function History({refresh}:{refresh:number}) {
     <Drawer title="历史事件对照" open={!!compare} onClose={()=>setCompare("")} size="large" styles={{wrapper:{width:"min(1040px,95vw)"}}}>
       {catalog && compare && <div className="theme-observe rc-detail"><EpisodeComparison catalog={catalog} key={compare} initialRight={compare}/></div>}</Drawer></div>;
 }
-function Current({report,refresh,articles,code,onSelect,onChart}:{report:Report;refresh:number;articles:ReactNode;code:string;onSelect:(s:string)=>void;onChart:(s:string)=>void}) {
+type ResearchProps = {report:Report; refresh:number; articles:ReactNode; remaining:ReturnType<typeof useQuery>};
+function Current({report,refresh,articles,remaining,code,onSelect,onChart}:ResearchProps & {
+  code:string; onSelect:(s:string)=>void; onChart:(s:string)=>void;
+}) {
   const q=useQuery("observation.climate",{},3600000,true,"observation.query",refresh);
   const bulletin=q.data as ClimateResult|undefined;
-  return <div className="historical-reader"><InvestmentView report={report} refresh={refresh} code={code} onSelect={onSelect} onChart={onChart} climate={q.error?"读取失败":bulletin?.state}/>
+  const evidence = q.error ? null : bulletin?.evidence;
+  return <div className="historical-reader"><InvestmentView report={report} query={remaining} code={code} refresh={refresh}
+    onSelect={onSelect} onChart={onChart} climate={q.error?"读取失败":bulletin?.state}
+    bulletin={evidence ? evidence.published_at.slice(0,10)+"　"+evidence.title : undefined}/>
     {q.error?<Alert type="error" title={q.error} action={<Button onClick={q.refresh}>重读通报</Button>}/>:bulletin?<ClimateMonitor report={bulletin}/>:<Spin/>}
     <section className="theme-chapter"><h3>近期相关新闻</h3>{articles}</section></div>;
 }
 
-export function ResearchCards({report,refresh,articles}:{report:Report;refresh:number;articles:ReactNode}) {
+export function ResearchCards({report,refresh,articles,remaining}:ResearchProps) {
   const groups=new Map<string,Stock[]>();
   report.rows.forEach(s=>{const name=s.category??"其他";if(!groups.has(name))groups.set(name,[]);groups.get(name)!.push(s);});
   const [section,setSection]=useState<Section>("投资机会");
@@ -61,6 +67,6 @@ export function ResearchCards({report,refresh,articles}:{report:Report;refresh:n
     <section><h3>五条主线与关联标的</h3><div className="map-groups">{[...groups].map(([group,rows])=><article key={group}><h4>{group}</h4><p>{rows[0].logic}</p>
       <div>{rows.map(s=><button type="button" key={s.unified_code} onClick={()=>select(s.unified_code)}>{s.name??s.unified_code}{s.peer && " · "+s.role} ↗</button>)}</div></article>)}</div></section></div>}
   {section==="历史研究" && <History refresh={refresh}/>}
-  {section==="投资机会" && <Current code={code} onSelect={setCode} onChart={select} report={report} refresh={refresh} articles={articles}/>}
+  {section==="投资机会" && <Current code={code} onSelect={setCode} onChart={select} report={report} refresh={refresh} articles={articles} remaining={remaining}/>}
   </div>;
 }

@@ -24,6 +24,15 @@ export default function RunJournal({ job }: { job: Data }) {
   if (!current && snapshot && !previous.some((r: Data) => r.run_id === snapshot.run_id)) previous.unshift(snapshot);
   const unit = progress.unit_name || job.unit_name || "完整单元";
   const running = current && !!job.active;
+  const waiting = status === "waiting_replay";
+  const scanning = progress.scanned_days != null;
+  const legacyDaily = !scanning && job.id === "ths-yuanhang-level1-daily";
+  const progressLabel = scanning ? "交易日扫描进度" : legacyDaily ? "无缺口日占比"
+    : unit.includes("当前批") ? "当前批进度" : unit.includes("核验") ? "核验阶段进度" : "采集进度";
+  const coverage = progress.coverage_day && progress.expected_count > 0 && progress.archived_count != null
+    ? Math.floor(progress.archived_count * 10000 / progress.expected_count) / 100 : undefined;
+  const caption = scanning ? `已扫完 ${progress.scanned_days} / ${progress.total_units} 个交易日`
+    : `${done} / ${progress.total_units} ${unit}`;
   return (
     <div className="run-journal journal-redesign">
       <QueryNotice query={history} />
@@ -39,16 +48,31 @@ export default function RunJournal({ job }: { job: Data }) {
       {!current && <div className="history-context"><span>正在查看历史轮次，当前任务仍按原计划运行。</span><Button size="small" onClick={() => setRound("current")}>返回当前</Button></div>}
       <section className="run-overview">
         <div className="run-overview-top">
-          <div><Status value={status} /><h3>{progress.message || (current && (job.error || job.notice)) || (record ? (running ? "正在采集数据" : "本轮运行已结束") : "尚未运行")}</h3></div>
-          <div className="run-percent"><strong>{percent == null ? "—" : `${percent}%`}</strong><span>{unit.includes("当前批") ? "当前批进度" : unit.includes("核验") ? "核验阶段进度" : "采集进度"}</span></div>
+          <div><Status value={status} /><h3 aria-live="polite">{progress.message || (current && (job.error || job.notice)) || (record ? (running ? "正在采集数据" : "本轮运行已结束") : "尚未运行")}</h3></div>
+          <div className="run-percent"><strong>{percent == null ? "—" : `${percent}%`}</strong><span>{progressLabel}</span></div>
         </div>
         {record?.network && <p className="muted">本轮请求：代理 {record.network.proxy_requests ?? 0} 次，直连 {record.network.direct_requests ?? 0} 次（含回退 {record.network.fallback_requests ?? 0} 次）</p>}
-        <Progress percent={percent ?? 0} showInfo={false} status={status === "error" || status === "failed" ? "exception" : running ? "active" : "normal"} />
-        <div className="run-progress-caption"><span>{percent == null ? (progress.total_units === 0 ? "本轮没有待处理单元" : "总量尚未确认，暂不计算百分比") : `${done} / ${progress.total_units} ${unit}`}</span><span>{status === "awaiting_archive" ? "采集已入队 · 等待本轮归档确认" : running ? "进度随任务自动更新" : "按本轮实际结果展示"}</span></div>
+        {percent != null && <Progress aria-label={progressLabel} percent={percent} showInfo={false} status={status === "error" || status === "failed" ? "exception" : running && !waiting ? "active" : "normal"} />}
+        <div className="run-progress-caption">
+          <span>{percent == null ? (progress.total_units === 0 && !scanning ? "本轮没有待处理单元" : "总量尚未确认，暂不计算百分比") : caption}</span>
+          <span>{scanning || legacyDaily
+            ? `无缺口 ${done ?? "—"} 天 · 缺口 ${progress.source_gap_units ?? "—"} 个证券日`
+            : status === "awaiting_archive" ? "采集已入队 · 等待本轮归档确认" : running ? "进度随任务自动更新" : "按本轮实际结果展示"}</span>
+        </div>
+        {scanning && <div className="run-progress-caption">
+          <span>{status === "awaiting_archive" ? "采集已入队 · 等待本轮归档确认"
+            : progress.scan_total > 0 && `第 ${progress.scan_day} 日清单已处理 ${progress.scan_processed} / ${progress.scan_total} 只`}</span>
+          {coverage != null && <span title="以该日有成交的日线为基准，含已归档的开盘零帧记录">
+            {progress.coverage_day} 归档覆盖 {coverage}%（{progress.archived_count} / {progress.expected_count} 只，{progress.coverage_time} 核对）
+          </span>}
+        </div>}
         <div className="run-facts">
           <div><span>开始时间</span><strong>{record?.started_at ? time(record.started_at) : "—"}</strong></div>
           <div><span>{running ? "当前处理" : "结束时间"}</span><strong>{running ? progress.current_unit || progress.current_security || progress.current_month || progress.current_date || "等待任务更新" : record?.finished_at ? time(record.finished_at) : "—"}</strong></div>
-          <div title="本轮累计入队，不是当前待归档数量"><span>本轮入队记录</span><strong>{progress.queued_records ?? "—"}</strong></div>
+          <div title="本轮累计成功入队的记录数"><span>本轮入队记录</span><strong>
+            {progress.queued_records ?? "—"}
+            {running && progress.queued_last_10s != null && ` · 近 10 秒入队 ${progress.queued_last_10s} 条`}
+          </strong></div>
         </div>
         {progress.storage === "redis_only" && <Tag>盘中快照 · 仅保存 Redis</Tag>}
       </section>

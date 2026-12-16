@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from statistics import median
 
 from sqlalchemy import bindparam, text
@@ -9,7 +10,7 @@ from sqlalchemy import bindparam, text
 from empire.core.time import CHINA
 from empire.features.calendar.api import read_trade_day_cutoff
 from empire.features.us_ai.api import cutoff as us_cutoff
-from empire.features.us_ai.api import identity
+from empire.features.us_ai.api import identity, read_session_minutes
 
 from .overseas import read_overseas
 from .overseas_mapping import read_mapping
@@ -290,7 +291,22 @@ def screen(mapping, metrics, expected, us_day, target, crowded, moves):
     )
 
 
-def session_board(session, mapping, cn, expected, calendar, outcomes):
+def minute_profile(rows, previous):
+    if not rows or not previous or any(row[1] is None for row in rows):
+        return None
+    start_volume, end_volume = rows[-31][2], rows[-1][2]
+    if not start_volume or not end_volume or Decimal(end_volume) <= Decimal(start_volume):
+        return None
+    previous = float(previous)
+    prices = [float(row[1]) for row in rows]
+    return dict(
+        tail=growth(prices[-1], prices[-31]),
+        drawdown=growth(prices[-1], max(prices)),
+        curve=[round(growth(price, previous), 4) for price in prices],
+    )
+
+
+def session_board(conn, session, mapping, cn, expected, calendar, outcomes):
     us_day, target, crowded, moves, _, drivers, days = session
     responses = response_days(days, calendar, mapping["domestic_day"])
     board = screen(mapping, cn, expected, us_day, target, crowded, moves)
@@ -300,9 +316,14 @@ def session_board(session, mapping, cn, expected, calendar, outcomes):
             link["study"] = event_study(
                 series, responses, outcomes.get(row["code"], {}), LIMITS["us_gain"]
             )
+    verified = [symbol for symbol, move in moves.items() if move is not None]
+    minutes = read_session_minutes(conn, us_day, verified)
     for symbol, driver in drivers.items():
         driver.pop("history")
         driver["change"] = moves.get(symbol)
+        driver["minute"] = (
+            minute_profile(minutes[symbol], driver["closes"][-2]) if symbol in minutes else None
+        )
     board.update(
         drivers=drivers, days=days[-21:], study_start=days[1:][-252:][0] if len(days) > 1 else None
     )
@@ -334,7 +355,7 @@ def read_board(conn, now=None):
     latest = review
     if current_cutoff > review_cutoff:
         latest = overseas_session(conn, current_cutoff, calendar, prices)
-    mapping["board"] = session_board(review, mapping, cn, expected, calendar, outcomes)
+    mapping["board"] = session_board(conn, review, mapping, cn, expected, calendar, outcomes)
     mapping["upcoming"] = None
     us_day, target, _, moves, closes, _, _ = latest
     # A newer close is an input to the next session, never evidence of today's response.
@@ -347,7 +368,7 @@ def read_board(conn, now=None):
         and target > day
         and any(v is not None for v in moves.values())
     ):
-        mapping["upcoming"] = session_board(latest, mapping, cn, expected, calendar, outcomes)
+        mapping["upcoming"] = session_board(conn, latest, mapping, cn, expected, calendar, outcomes)
     mapping["live_context"] = dict(
         archive_day=us_day,
         closes=closes,

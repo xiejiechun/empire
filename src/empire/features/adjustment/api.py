@@ -49,12 +49,12 @@ def forward_series(prices, actions, sessions):
     return dict(bars=bars, anchor=days[-1], verified_from=days[first], missing_actions=missing)
 
 
-def full_forward_history(conn, code, cutoff):
+def full_forward_history(conn, code, cutoff, *, lower=date(1900, 1, 1)):
     last = conn.scalar(text('SELECT MAX(trade_date) FROM yuanhang_daily_price '
                             'WHERE unified_code=:code AND trade_date<=:cutoff'), dict(code=code, cutoff=cutoff))
     if last is None:
         raise ValueError('此证券尚无归档收盘日线')
     market, ticker = code[-2:], code[:6]
-    prices, _, sessions = verified_sessions(conn, market, ticker, date(1900,1,1), last)
+    prices, _, sessions = verified_sessions(conn, market, ticker, lower, last)
     actions, _ = events(conn, market, ticker)
     return forward_series(prices, actions, sessions)

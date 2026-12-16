@@ -94,6 +94,60 @@ async def test_dependent_page_contract_never_asks_for_parallel_width():
         await http.close()
 
 
+@pytest.mark.parametrize("fail_second", [False, True])
+async def test_rolling_units_charge_finished_bytes_and_pause_on_error(fail_second):
+    http, workspace = service()
+    http.parallelism = AsyncMock(return_value=2)
+    limit = 1024
+    active_bytes = workspace + 9 * limit
+    ready_bytes = workspace + 3 * 50
+    budget = http.buffer_budget = ByteBudget(2 * active_bytes + ready_bytes)
+    collector = SimpleNamespace(http=http, stats={})
+    gate = asyncio.Event()
+    starts, consumed = [], []
+
+    async def fetch(index, *, reservation):
+        starts.append(index)
+        assert reservation.owner.size == active_bytes
+        if index == 0:
+            await gate.wait()
+        if index == 1 and fail_second:
+            raise ValueError("bad data")
+        return bytes(50)
+
+    async def consume():
+        async with prefetch_units(collector, range(6), fetch, url='https://example.com/',
+                                  domains=('example.com',), retained_bytes=limit, completed_size=len) as reads:
+            async for index, read in reads:
+                assert len(await read.resolve()) == 50
+                consumed.append(index)
+
+    task = asyncio.create_task(consume())
+    try:
+        field = 'download_failed_pages' if fail_second else 'download_ready_pages'
+        async with asyncio.timeout(2):
+            while collector.stats.get(field) != (1 if fail_second else 2):
+                await asyncio.sleep(0)
+        assert not consumed
+        if fail_second:
+            assert starts == [0, 1] and budget.used == 2 * active_bytes
+            gate.set()
+            with pytest.raises(ValueError, match="bad data"):
+                await task
+            assert consumed == [0] and starts == [0, 1]
+        else:
+            assert starts == [0, 1, 2] and budget.used == active_bytes + 2 * ready_bytes
+            assert collector.stats['download_buffer_limited']
+            gate.set()
+            await asyncio.wait_for(task, 2)
+            assert consumed == starts == list(range(6))
+        assert budget.used == budget.waiting == 0
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+        await http.close()
+
+
 @pytest.mark.parametrize('cancel', [False, True])
 async def test_retained_result_budget_is_owned_until_consumption_or_cancellation(cancel):
     http, size = service()

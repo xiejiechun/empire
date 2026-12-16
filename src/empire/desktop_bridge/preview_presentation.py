@@ -46,10 +46,15 @@ TITLES = {
 
 def presentation(task, view):
     renderer, title, description, definitions = _content(task, view)
+    if view.hidden and task in ('ths-yuanhang-level1-daily', 'ths-yuanhang-indices'):
+        sort_scope = 'sequence'
+    elif view.hidden or view.mode in ('month', 'reason'):
+        sort_scope = 'complete'
+    else:
+        sort_scope = 'filtered'
     result = dict(renderer=renderer, title=title, description=description,
                   columns=columns(definitions), identity=_identity(task, view),
-                  sort_scope='complete' if view.hidden or view.mode in ('month', 'reason') else 'filtered',
-                  hidden=view.hidden, parent=view.parent,
+                  sort_scope=sort_scope, hidden=view.hidden, parent=view.parent,
                   notes=["空白表示来源未提供，不按零处理。无记录不代表该范围已采集完整。"],
                   filter_specs=[_filter(task, view, key) for key in view.filters])
     if task in ("ths-income", "ths-balance", "ths-cashflow"):
@@ -97,6 +102,8 @@ def _filter(task, view, key):
         label, placeholder = "汇率品种", "例如USDCNH"
     if task in ("eastmoney-graymarket", "eastmoney-graymarket-live") and key == "code":
         placeholder = "代码前缀或完整代码，如000001.SZ"
+    if key == "code" and task.startswith("ths-us-ai-"):
+        placeholder = "例如 NVDA 或 UNQQNVDA"
     if key == "search" and task == "tdx-industry-margin":
         label, placeholder = "行业名称", "填写完整行业名称"
     if key == "code" and task == "ths-yuanhang-etf-prices":
@@ -108,11 +115,13 @@ def _filter(task, view, key):
             "tdx-suspensions": "来源日历日", "ths-holders": "报告期", "tdx-unlocks": "解禁日",
             "tdx-unlock-industries": "解禁月份", "eastmoney-repurchases": "方案日期",
             "tdx-holder-count": "统计日期", "tdx-shareholder-changes": "变动结束日",
+            "ths-us-ai-minutes": "美东交易日", "ths-us-ai-daily": "美东交易日",
             "ths-fx-daily": "来源日线日期", "ths-listings": "上市日期", "ths-yuanhang-index-prices": "交易日期", "ths-yuanhang-prices": "交易日期",
             "sina-news": "发布日期", "tdx-hot-list": "上榜日期", "tdx-margin": "交易日期", "tdx-industry-margin": "统计日期", "ths-capital": "公告日/报告期",
             "tdx-dividends": "事件日期（除权日优先）", "tdx-additional-issues": "事件日期（发行日优先）",
             "tdx-rights-issues": "除权日",
             "eastmoney-graymarket": "交易日期",
+            "ths-yuanhang-level1-daily": "交易日期",
         }.get(task, "报告期" if task.startswith("tdx-earnings-") else "事件日期")
         if task == "ths-yuanhang-financial":
             basis = "除权日期" if view.id == "actions" else "股本生效日期"
@@ -134,7 +143,11 @@ def _filter(task, view, key):
 
 def _navigation(task, view, result):
     target, mapping = "", {}
-    if task == 'ttjj-etf-adjustments':
+    if task in ('ths-us-ai-minutes', 'ths-us-ai-live') and view.id == 'minutes':
+        target, mapping = view.id + ':detail', dict(code='unified_code', day='trade_date')
+    elif task == 'ths-yuanhang-level1-daily':
+        target, mapping = view.id + ':detail', dict(security='unified_code', day='trade_date')
+    elif task == 'ttjj-etf-adjustments':
         target, mapping = view.id + ':detail', dict(record_key='record_key')
     elif task == "tdx-hot-list":
         target, mapping = view.id + ":detail", dict(security="unified_code", day="list_date")
@@ -161,6 +174,10 @@ def _navigation(task, view, result):
 
 
 def _identity(task, view):
+    if task in ('ths-us-ai-minutes', 'ths-us-ai-live') and view.id.startswith('minutes'):
+        return ['sequence'] if view.hidden else ['unified_code', 'trade_date']
+    if task == 'ths-yuanhang-level1-daily' and view.hidden:
+        return ['sequence']
     if task == "fx678-calendar":
         return ["week_start","row_no"]
     if task == "pbc-buyout-tenders":
@@ -172,9 +189,9 @@ def _identity(task, view):
         return ['unified_code', 'nav_date' if task == 'ttjj-etf-nav' else 'share_date']
     if task in ('ths-yuanhang-etfs', 'ths-yuanhang-etf-latest'):
         return ['unified_code']
-    if task in ("ths-fx-live", "ths-commodity-live", "ths-us-ai-live", "ths-repo-live", "ths-world-index-live"):
+    if task in ("ths-yuanhang-level1-live", "ths-fx-live", "ths-commodity-live", "ths-us-ai-live", "ths-repo-live", "ths-world-index-live"):
         return ["unified_code"]
-    if task in ("ths-commodity-daily", "ths-us-ai-daily", "ths-repo-daily", "ths-world-index-daily"):
+    if task in ("ths-yuanhang-level1-daily", "ths-commodity-daily", "ths-us-ai-daily", "ths-repo-daily", "ths-world-index-daily"):
         return ["unified_code", "trade_date"]
 
     if task == "ths-market-margin":
@@ -244,19 +261,41 @@ def _content(task, view):
     if task == 'ths-yuanhang-etf-latest':
         return 'directory', 'ETF行情（盘中）', '仅Redis最新完整采样；来源报价时间及净值日期未知，净值不代表实时估值。', SECURITY + '|latest:现价:decimal:元|change:涨跌额（计算）:decimal:元|change_percent:涨幅（计算）:decimal:%|amplitude:振幅（计算）:decimal:%|previous_close:昨收:decimal:元|open:开盘:decimal:元|high:最高:decimal:元|low:最低:decimal:元|volume:成交量:decimal:份|amount:成交额:decimal:元|net_value:来源净值:decimal:元|quote_at:来源报价时间|net_value_date:净值日期:date|observed_at:采样时间|sampling_stale:采样过期:boolean|availability:报价状态'
     if task == "ths-world-index-live":
-        return 'prices', '环球指数盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:原生代码|name:名称|region:地区|latest:最新:decimal|change:涨跌:decimal|change_percent:涨幅:decimal:%|reference_price:来源前值:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
+        return 'table', '环球指数盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:原生代码|name:名称|region:地区|latest:最新:decimal|change:涨跌:decimal|change_percent:涨幅:decimal:%|reference_price:来源前值:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
     if task == "ths-world-index-daily":
         return 'prices', '环球指数日K', '收盘取原生日K；成交量和成交额保留来源单位与空值。', 'unified_code:原生代码|name:名称|trade_date:来源日期:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘:decimal|volume:成交量:decimal|amount:成交额:decimal'
+    if task in ('ths-us-ai-minutes', 'ths-us-ai-live') and view.id.startswith('minutes'):
+        if view.hidden:
+            return ('intraday', '美股分钟明细', '美东时刻，量额为累计值，空白表示来源缺值。提前收市后可能静态延续。',
+                    'sequence:序号|clock:美东时刻|latest:分时价:decimal|volume:累计成交量:decimal|amount:累计成交额:decimal')
+        extra = 'latest:最近分时价:decimal' if task == 'ths-us-ai-live' else 'version_observed_at:采集时间'
+        return ('table', view.title, '选择证券日查看分钟价格与累计量额。正式收盘取日K。',
+                'unified_code:证券代码|trade_date:美东日期:date|frame_count:分时点数:integer|' + extra)
     if task == "ths-us-ai-live":
-        return 'prices', '美股AI核心股盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:证券代码|name:名称|latest:最新价:decimal|reference_price:来源前收:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
+        return 'table', '美股AI核心股盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:证券代码|name:名称|latest:最新价:decimal|reference_price:来源前收:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
+    if task == 'ths-yuanhang-level1-daily' and view.hidden:
+        fields = ''.join(f'|{key}{i}:{side}{i}价:decimal|{key}{i}_size:{side}{i}量:decimal'
+                         for key, side in [('bids', '买'), ('asks', '卖')] for i in range(1, 6))
+        return ('intraday', '逐帧五档', '保留来源顺序及竞价原值，时间为北京时间。',
+                'sequence:序号|clock:时刻|latest:最新价:decimal|volume:累计成交量:decimal|amount:累计成交额:decimal' + fields)
+    if task == 'ths-yuanhang-level1-daily':
+        return ('table', '五档回放归档', '开收盘竞价帧计入总数，首末时刻为北京时间零点起秒数。',
+                'unified_code:证券代码|trade_date:交易日:date|frame_count:总帧数|opening_count:开盘竞价帧|'
+                'closing_count:收盘竞价帧|first_second:首帧秒数|last_second:末帧秒数|version_observed_at:采集时间')
+    if task == 'ths-yuanhang-level1-live':
+        book = ''.join(f'|{key}{i}:{side}{i}价:decimal|{key}{i}_size:{side}{i}量:decimal'
+                       for key, side in [('bids', '买'), ('asks', '卖')] for i in range(1, 6))
+        return ('table', '五档最新采样', '采样时间为全池请求起点，竞价汇总按来源提供。',
+                'unified_code:证券代码|observed_at:采样时间|latest:最新价:decimal|volume:成交量:decimal|amount:成交额:decimal'
+                '|open_volume:开盘竞价量:decimal|open_amount:开盘竞价额:decimal|close_volume:收盘竞价量:decimal|close_amount:收盘竞价额:decimal' + book)
     if task == "ths-repo-live":
-        return 'prices', '国债逆回购盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:证券代码|name:名称|latest:最新利率(%):decimal|reference_price:前值利率(%):decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
+        return 'table', '国债逆回购盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:证券代码|name:名称|latest:最新利率(%):decimal|reference_price:前值利率(%):decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
     if task == 'ths-us-ai-daily':
         return 'prices', '美股AI核心股日线', '美东交易日，量额保留来源单位。', 'unified_code:原生代码|name:名称|trade_date:交易日:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘:decimal|volume:成交量:decimal|amount:成交额:decimal'
     if task == "ths-repo-daily":
         return 'prices', '国债逆回购日K（利率%）', '收盘取原生日K（利率%）；成交量和成交额保留来源单位与空值。', 'unified_code:证券代码|name:名称|trade_date:来源日期:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘利率(%):decimal|volume:成交量:decimal|amount:成交额:decimal'
     if task == "ths-commodity-live":
-        return 'prices', '环球商品盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:原生代码|name:名称|latest:最新:decimal|reference_price:来源前值:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
+        return 'table', '环球商品盘中行情', '按原生市场读取，采样时间为北京时间显示的本次观察时间。', 'unified_code:原生代码|name:名称|latest:最新:decimal|reference_price:来源前值:decimal|open:开盘:decimal|high:最高:decimal|low:最低:decimal|volume:成交量:decimal|amount:成交额:decimal|observed_at:采样时间'
     if task == "ths-commodity-daily":
         return 'prices', '环球商品日K', '收盘取原生日K；成交量和成交额保留来源单位与空值。', 'unified_code:原生代码|name:名称|trade_date:来源日期:date|open:开盘:decimal|high:最高:decimal|low:最低:decimal|close:收盘:decimal|volume:成交量:decimal|amount:成交额:decimal'
     if task == "ths-fx-live":
@@ -291,7 +330,8 @@ def _content(task, view):
         defs = "index_code:指数代码|index_name:指数名称|native_market:原生市场|members_available:来源提供成员:boolean|member_count:成员数:integer" if view.id == "indices" else "index_code:指数代码|index_name:指数名称|source_code:来源证券代码|unified_code:统一证券代码|name:证券名称|members_available:来源提供成员:boolean"
         if task == 'ths-yuanhang-indices' and view.id == 'indices':
             defs = 'index_code:指数代码|index_name:指数名称|native_market:原生市场'
-        return "directory", "指数目录" if view.id == "indices" else "指数成分证券", "从指数进入成分；来源暂无成员不能解释为零成员，当前目录不提供历史调样。", defs
+        renderer = "directory" if view.id == "indices" else "table"
+        return renderer, "指数目录" if view.id == "indices" else "指数成分证券", "从指数进入成分；来源暂无成员不能解释为零成员，当前目录不提供历史调样。", defs
     if task in ("ths-income", "ths-balance", "ths-cashflow"):
         name = {"ths-income": "利润表", "ths-balance": "资产负债表", "ths-cashflow": "现金流量表"}[task]
         basis = "期末时点" if task == "ths-balance" else "年初至报告期累计"

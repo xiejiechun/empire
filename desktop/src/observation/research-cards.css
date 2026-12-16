@@ -19,21 +19,11 @@
 .investment-view header {padding: 15px 20px; border-bottom: 1px solid var(--border)}
 .investment-view h2 {font-size: clamp(22px, 2.1vw, 32px); line-height: 1.5}
 .investment-view h3 {font-size: 17px}
-.investment-date, .investment-view details, .investment-list p, .investment-list label {
+.investment-date, .investment-view details {
   font-size: 12px; line-height: 1.65; color: var(--muted);
 }
-.investment-body {display: grid; grid-template-columns: minmax(235px, 32%) minmax(0, 1fr)}
-.investment-list, .investment-company {padding: 14px 20px; min-width: 0}
-.investment-list {background: var(--wash); display: grid; align-content: start; gap: 7px}
-.investment-list button {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px;
-  width: 100%; text-align: left; cursor: pointer; background: var(--surface); color: var(--text);
-  font: inherit; border: 1px solid var(--border); border-radius: 4px; padding: 7px 9px;
-}
-.investment-list button[aria-pressed=true] {border-color: var(--analog-line)}
-.investment-list button span {font-size: 12px; color: var(--analog-line)}
-.investment-list label {display: grid; gap: 3px; margin-top: 2px}
-.investment-metrics {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 10px 0 12px}
+.investment-company {padding: 14px 20px; min-width: 0}
+.investment-metrics {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,155px),1fr)); gap:12px; margin: 16px 0}
 .investment-metrics div {border-left: 2px solid var(--border); padding-left: 10px}
 .investment-metrics strong,.investment-metrics span {display: block}
 .investment-metrics strong {font-size: clamp(18px,1.7vw,25px)}
@@ -43,8 +33,7 @@
 .investment-company .investment-disclosure,.investment-missing {padding: 7px 10px; background: var(--wash); margin-bottom: 8px; font-size: 12px}
 .investment-company .investment-disclosure summary {margin: 0; font-weight: 600; color: var(--analog-line)}
 @media(max-width:830px) {
-  .investment-body {grid-template-columns: 1fr}
-  .investment-list,.investment-company,.investment-view header {padding: 12px}
+  .investment-company,.investment-view header {padding: 12px}
 }
 .analog-study{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
 .analog-lead{background:#123e47;color:#f4f5f1;padding:20px clamp(15px,2vw,34px);display:flex;align-items:center;justify-content:space-between;gap:20px}

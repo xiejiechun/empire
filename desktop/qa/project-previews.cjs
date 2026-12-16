@@ -57,6 +57,14 @@ function fixtureRows(spec, params) {
     { ...base(1), trade_date: "2026-10-27", open: "8", high: "9", low: "7.5", close: "8.5", volume_shares: "200000", amount_yuan: "1700000" },
   ];
   if (renderer === "prices" && params.filters?.security === "000002.SZ") rows[0].close = "";
+  if (renderer === "intraday") {
+    const after = JSON.parse(params.cursor || "null") ?? 0;
+    if (after) return [{ ...base(0), sequence: after + 1, clock: "09:30:03", latest: "9.51" }];
+    return [
+      { ...base(0), sequence: 1, clock: "09:30:00", latest: "9.50" },
+      { ...base(1), sequence: 2, clock: "09:30:00", latest: "9.49" },
+    ];
+  }
   if (renderer === "calendar") rows = [{ trade_date: "2026-10-01", is_trade: false }, { trade_date: "2026-10-09", is_trade: true }];
   if (renderer === "calendar" && params.filters?.month === "2026-11") rows = [
     { trade_date: "2026-11-01", is_trade: true }, { trade_date: "2026-11-01", is_trade: false },
@@ -113,7 +121,10 @@ async function mockMain() {
       await new Promise((resolve) => setTimeout(resolve, filters.code === "600000" ? 900 : 35));
       if (filters.code === "999999") throw Error("隔离查询失败反例");
       if (filters.code === "888888") return { rows: [], next: null, message: "没有归档记录；不代表已采齐" };
-      return { rows: fixtureRows(spec, params), next: JSON.parse(params.cursor || "null") === null && !spec.hidden && spec.renderer !== "calendar" ? "fixture-next" : null,
+      const first = JSON.parse(params.cursor || "null") === null;
+      let next = first && !spec.hidden && spec.renderer !== "calendar" ? "fixture-next" : null;
+      if (first && spec.renderer === "intraday" && params.ident === "ths-yuanhang-level1-daily") next = 2;
+      return { rows: fixtureRows(spec, params), next,
         message: "隔离样本，不是实采证据", storage: spec.id === "live" ? "Redis 盘中快照" : "已归档数据",
         context: { month: filters.month || "2026-10", ...(spec.renderer === "pool" || spec.id === "details" ? {
           head: { theme_id: "1", name: "测试题材", brief: "完整题材摘要", introduction: longText, source_total: 2 },
@@ -208,6 +219,7 @@ async function main() {
         await content.waitFor();
         const body = await preview.innerText();
         assert.ok(!body.includes("[object Object]"), "Object leaked: " + task.id + "/" + spec.id);
+        if (spec.renderer === "table") assert.ok(!body.includes("收盘价走势"));
         if (!live && spec.sort_scope === "filtered") {
           const sorters = content.locator(".ant-table-header .ant-table-column-sorters");
           if (await sorters.count()) {
@@ -288,6 +300,19 @@ async function main() {
           await open.click();
           await p.locator(`[data-testid="project-preview"][data-view="${detailSpec.id}"]`).waitFor();
           await preview.locator(`[data-preview-kind="${detailSpec.renderer}"]`).waitFor();
+          if (!live && task.id === "ths-yuanhang-level1-daily") {
+            const chart = preview.getByRole("img", { name: "本页分时价格走势" });
+            const labels = chart.locator("circle title");
+            assert.deepEqual(await labels.allTextContents(), ["09:30:00 · 序号 1 · 9.50", "09:30:00 · 序号 2 · 9.49"]);
+            assert.equal(await preview.getByLabel("查找完整明细").count(), 0);
+            await preview.getByRole("button", { name: "preview-next" }).click();
+            await preview.getByText("按来源顺序 · 序号 3", { exact: true }).waitFor();
+            assert.deepEqual(await labels.allTextContents(), ["09:30:03 · 序号 3 · 9.51"]);
+            assert.ok(await preview.getByRole("button", { name: "preview-next" }).isDisabled());
+            await preview.getByRole("button", { name: "preview-previous" }).click();
+            await preview.getByText("按来源顺序 · 序号 1–2", { exact: true }).waitFor();
+            report.interactions.push("level1 tick order, repeated times, page changes and end of replay");
+          }
           if (!live && detailSpec.renderer === "holdings") {
             await preview.getByText("测试当期持有人", { exact: true }).first().waitFor();
             const beforeCalls = await app.evaluate(() => globalThis.previewQaCalls.length);
@@ -330,7 +355,7 @@ async function main() {
     if (!live) {
       const funds = catalog.find(t => t.id === "eastmoney-graymarket-live");
       const preview = await selectTask(funds);
-      await preview.getByRole("tab", { name: "盘中资金榜", exact: true }).click();
+      await preview.getByRole("heading", { name: "盘中资金榜", exact: true }).waitFor();
       await preview.getByRole("button", { name: "查看今天", exact: true }).click();
       await preview.getByLabel("资金榜采样信息").waitFor();
       assert.ok((await preview.getByLabel("资金榜采样信息").innerText()).includes("5,377"));

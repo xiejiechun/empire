@@ -73,6 +73,8 @@ def test_remaining_aligns_market_sessions_and_rejects_missing_calendar_or_short_
         assert code == '600025.SH'
         return {w: ((None, '端点缺价') if w[0].year == 2023 else (10*(w[0].year-2021), None)) for w in windows}
     monkeypatch.setattr(study, 'window_returns', returns)
+    monkeypatch.setattr(study, 'observation_codes', lambda: {'600025.SH'})
+    monkeypatch.setattr(study, 'full_forward_history', lambda *args, **kwargs: dict(anchor='2024-03-05'))
     with create_engine('sqlite://').connect() as c:
         c.exec_driver_sql('CREATE TABLE trade_calendar(trade_date TEXT PRIMARY KEY,is_trade INT)')
         c.exec_driver_sql('CREATE TABLE yuanhang_daily_price(trade_date TEXT)')
@@ -81,16 +83,70 @@ def test_remaining_aligns_market_sessions_and_rejects_missing_calendar_or_short_
             start = date(year, 2, 1)
             dates = [start+timedelta(days=i) for i in range((date(year, 8, 31)-start).days+1)]
             c.exec_driver_sql('INSERT INTO trade_calendar VALUES (?,?)', [(d.isoformat(), int(d.weekday()<5)) for d in dates])
-        r = study.read_remaining(c, '600025.SH')
-        assert (r['elapsed'], r['count'], r['up'], r['typical'], r['worst']) == (4, 3, 1, 0, -10)
+        result = study.read_remaining(c)
+        r = result['stocks']['600025.SH']
+        assert result['holding'] == 127
+        assert r['scenarios']['issue'] == '缺少本次收盘价'
+        assert (result['elapsed'], r['count'], r['up'], r['typical'], r['worst']) == (4, 3, 1, 0, -10)
+        assert (r['progress'], r['paired_count'], r['prior_median']) == (30, 3, 0)
+        assert (r['rows'][0]['anchor'], r['rows'][0]['prior']) == (date(2020, 2, 28), -10)
         assert r['rows'][0]['entry'] == date(2020, 3, 5) and r['rows'][-1]['reason'] == '端点缺价'
         c.exec_driver_sql("DELETE FROM trade_calendar WHERE trade_date='2020-03-01'")
-        short = study.read_remaining(c, '600025.SH')
+        short = study.read_remaining(c)['stocks']['600025.SH']
         assert short['count'] == 2 and short['typical'] is None
+        assert short['paired_count'] == 2 and short['prior_median'] is None
         c.exec_driver_sql("DELETE FROM trade_calendar WHERE trade_date='2024-03-03'")
-        assert study.read_remaining(c, '600025.SH')['issue'] == '本轮交易日历不完整'
-        with pytest.raises(ValueError, match='观察股'):
-            study.read_remaining(c, '000001.SZ')
+        assert study.read_remaining(c)['issue'] == '本轮交易日历不完整'
+        c.exec_driver_sql("UPDATE yuanhang_daily_price SET trade_date='2024-03-05'")
+        assert study.read_remaining(c)['issue'] == '等待最新收盘行情'
+
+
+def test_scenarios_keep_session_gaps_and_reject_short_windows(monkeypatch):
+    day = date(2024, 2, 29)
+    bars = [[str(i), 0, 0, 0, 100 if i % 2 else 110] for i in range(256)]
+    bars[4] = ['4', '无归档报价']
+
+    def history(conn, code, cutoff, *, lower):
+        assert cutoff == day and lower == date(2019, 2, 28)
+        return dict(anchor=day.isoformat(), bars=bars)
+
+    monkeypatch.setattr(study, 'full_forward_history', history)
+    result = study.rolling_scenarios(None, '600025.SH', day, 2)
+    assert result == dict(count=252, low=0, lower_quartile=0, base_low=0, middle=0, base_high=0,
+                          upper_quartile=0, high=0, recent_low=100, recent_high=110, recent_count=251)
+    bars.pop()
+    assert '251' in study.rolling_scenarios(None, '600025.SH', day, 2)['issue']
+    assert '日历' in study.rolling_scenarios(None, '600025.SH', day, None)['issue']
+
+
+def test_price_bands_share_the_same_adjusted_windows_and_recent_range(monkeypatch):
+    day = date(2026, 12, 11)
+    prices = [100.] * 253 + list(range(20, 273))
+    bars = [[str(i), p, p, p, p] for i, p in enumerate(prices)]
+    monkeypatch.setattr(study, 'full_forward_history', lambda *args, **kw: dict(anchor=day.isoformat(), bars=bars))
+    result = study.rolling_scenarios(None, '000792.SZ', day, 253)
+    for key, percentile in [('low', .10), ('lower_quartile', .25), ('base_low', .40), ('middle', .50),
+                             ('base_high', .60), ('upper_quartile', .75), ('high', .90)]:
+        assert result[key] == pytest.approx(-80 + 252 * percentile)
+    assert (result['recent_low'], result['recent_high'], result['recent_count']) == (21, 272, 252)
+
+
+def test_missing_early_price_keeps_subsequent_sample_but_excludes_progress_pair(monkeypatch):
+    periods = [dict(event=str(year), anchor=date(year, 2, 28), entry=date(year, 3, 1), end=date(year, 8, 31))
+               for year in (2020, 2021, 2022)]
+    current = date(2026, 2, 27), date(2026, 3, 2)
+    windows = {current}
+    for row in periods:
+        windows.update([(row['anchor'], row['entry']), (row['entry'], row['end'])])
+    values = dict.fromkeys(windows, (8, None))
+    values[periods[1]['anchor'], periods[1]['entry']] = None, '起算缺价'
+    values[current] = None, '本轮起算缺价'
+    monkeypatch.setattr(study, 'window_returns', lambda *args: values)
+    result = study.remaining_stock(None, '000792.SZ', periods, windows, current)
+    assert result['count'] == 3 and result['typical'] == 8
+    assert result['paired_count'] == 2 and result['prior_median'] is None
+    assert result['rows'][1]['prior_reason'] == '起算缺价'
+    assert result['progress'] is None and result['progress_reason'] == '本轮起算缺价'
 
 
 def test_historical_aggregation_ignores_open_episodes_single_stock_and_missing_benchmark(monkeypatch):

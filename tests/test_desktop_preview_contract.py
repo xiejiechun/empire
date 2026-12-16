@@ -28,12 +28,15 @@ def test_every_installed_project_has_business_presentation_and_resolvable_naviga
             if spec.get("detailView"):
                 target = specs[spec["detailView"]]
                 assert set(spec["detailFilters"]) <= set(target["filters"])
+                if target["hidden"]:
+                    assert set(spec["detailFilters"]) == set(target["filters"]), project
             if spec["hidden"]:
                 assert spec["parent"] in specs
                 assert all(f["required"] for f in spec["filter_specs"])
-    assert len(projects) == 79
+    assert len(projects) == 82
+    assert {"ths-yuanhang-level1-live", "ths-yuanhang-level1-daily"} <= projects.keys()
     assert catalog("pbc-buyout-tenders")[0]["identity"] == ["notice_id", "term_months"]
-    assert {"ths-repo-live", "ths-repo-daily", "ths-us-ai-live", "ths-us-ai-daily"} <= projects.keys()
+    assert {"ths-repo-live", "ths-repo-daily", "ths-us-ai-live", "ths-us-ai-daily", "ths-us-ai-minutes"} <= projects.keys()
     assert {"sse-etf-shares", "szse-etf-shares", "ttjj-etf-nav", "ttjj-etf-adjustments"} <= projects.keys()
     assert {"ths-yuanhang-etfs", "ths-yuanhang-etf-prices", "ths-yuanhang-etf-latest"} <= projects.keys()
     assert {'ths-fx-live', 'ths-fx-daily', 'ths-commodity-live', 'ths-commodity-daily', 'ths-world-index-live', 'ths-world-index-daily'} <= projects.keys()
@@ -107,6 +110,31 @@ async def test_hidden_detail_requires_selected_identity_and_rejects_cursor():
     with pytest.raises(ValueError, match="不接受分页"):
         await read(registry, "tdx-hot-list", "records:detail", {"security": "000001.SZ", "day": "2026-10-29"}, "next")
     method.assert_not_awaited()
+
+
+async def test_level1_detail_pages_retain_identity_and_frame_order():
+    from empire.features.yuanhang_level1.query import Query
+    from empire.sources.yuanhang_level1 import QUOTE
+
+    project = "ths-yuanhang-level1-daily"
+    filters = dict(security="000001.SZ", day="2023-12-07")
+    values = [{1: 1701911700 + i, **dict.fromkeys(QUOTE, i)} for i in range(51)]
+    query = Query()
+    query.replay = AsyncMock(side_effect=lambda code, day, start, stop: values[start:stop])
+    registry = SimpleNamespace(get=lambda _: query)
+    summary, detail = catalog(project)
+    first = await read(registry, project, summary["detailView"], filters)
+    tail = await read(registry, project, detail["id"], filters, first["next"])
+    assert first["next"] == 50 and tail["next"] is None
+    assert [row["sequence"] for row in first["rows"] + tail["rows"]] == list(range(1, 52))
+    assert tail["rows"][0]["bids5_size"] == tail["rows"][0]["asks5"] == 50
+    query.replay.assert_awaited_with("000001.SZ", date(2023, 12, 7), 50, 101)
+    assert summary["renderer"] == catalog("ths-yuanhang-level1-live")[0]["renderer"] == "table"
+    assert detail["renderer"] == "intraday" and detail["sort_scope"] == "sequence"
+    with pytest.raises(ValueError, match="分页范围"):
+        await read(registry, project, detail["id"], filters, -1)
+    with pytest.raises(ValueError, match="排序"):
+        await read(registry, project, detail["id"], filters, order=dict(field="clock", direction="asc"))
 
 
 def test_suspension_source_dates_use_paged_identity_and_not_effective_day():

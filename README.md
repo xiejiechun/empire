@@ -14,6 +14,38 @@ Windows 环境直接连接本机运行或已有的 Redis / MySQL 服务，不使
 
 ## 当前状态
 
+[多档冲高与低开风险](docs/overnight-thresholds.md) 检验 2% 到 8% 各档的选股日门槛、次晨冲高预测、逐帧买一触发和动态退出。见[三段扣费回放与分档图](docs/evidence/overnight-thresholds-20261216.md)。
+
+[次晨冲高与量价对照](docs/overnight-contrast.md) 回查 14:50 涨幅相近股票的前二十日走势和分时量能，检验同日换股、买一涨到 3% 后的卖点及 09:35 放量后的等待收益。见[三段回放及配对图](docs/evidence/overnight-contrast-20261216.md)。
+
+[隔夜买入排序和动态卖出](docs/overnight-joint.md) 对比 14:50 涨幅第一、神经网络和组合排序，核对次日开盘十分钟的涨幅、量能与扣费结果。见[两段回放和换股实例](docs/evidence/overnight-joint-20261216.md)。
+
+[隔夜持仓的神经网络卖点研究](docs/overnight-neural.md) 用竞价、日 K 和开盘后量价判断提前卖出的净回款与未来三分钟买一变化，核对手动反应时间和同日其他股票。见[同时间对照与分时图](docs/evidence/overnight-neural-20261216.md)。
+
+[隔夜持仓动态卖出](docs/overnight-adaptive.md) 从次日开盘竞价开始，按历史日 K、盘中量价和买盘变化判断是否提前卖出，模拟成交截止到 09:55:00。见[卖点对照和分时案例](docs/evidence/overnight-adaptive-20261215.md)。
+
+[隔夜分时近邻与日 K](docs/overnight-forward.md) 逐日匹配历史相似股，核对次日量价、同日换股、收盘撮合与不同卖点，单列末日待结算持仓。见[回放图表与结果](docs/evidence/overnight-forward-20261215.md)。
+
+[早盘回落与午后修复](docs/overnight-reclaim.md) 在成交额前 600 名中分三池核对午后收复幅度、上涨区间成交量与次日冲高，逐日列出自然名单和一个手动目标。见[账户结果、每日清单说明与复跑入口](docs/evidence/overnight-reclaim-20261215.md)。
+
+[隔夜选股与市场环境](docs/overnight-climate.md) 在成交额第 121 至 840 名分三池检验昨日强股溢价、上涨家数占比和早盘放量后的走势。见[逐日回放和次日量价结果](docs/evidence/overnight-climate-20261215.md)。
+
+[隔夜局部量价形态](docs/overnight-shape-transfer.md) 在成交额前 120 名和第 121 至 360 名逐日核对缩量后放量、午后价量与早盘冲高回落，导出自然名单和单一手动目标。见[回放结果与复跑命令](docs/evidence/overnight-shape-transfer-20261215.md)。
+
+[前五日分时与日 K 匹配](docs/overnight-multiday.md) 从历史次日开盘十分钟冲高的股票反查量价路径，按天统计自然过关数、唯一目标和模拟成交。见[图形比较与回测](docs/evidence/overnight-multiday-20261214.md)。
+
+[隔夜形态与放量时段](docs/overnight-setups.md) 固定早盘及尾盘涨幅门槛，比较回调、横盘收窄、价格位置和不同时段的成交量，在成交额第 361 至 600 名复核。见[跨池与跨时期结果](docs/evidence/overnight-setups-20261214.md)。
+
+[日 K 与次日早盘研究](docs/overnight-candles.md) 按 14:50 涨幅分组，把此前 20 日的形态、趋势、量能与当天分时配对，比较次日冲高和每五分钟量价，模拟跨池每天手动申报一只。见[图表与扣费结果](docs/evidence/overnight-candles-20261214.md)。
+
+[隔夜选股跨股票验证](docs/overnight-transfer.md) 用成交额前 120 只观察涨停数量，在第 121 至 240 名及[第 241 至 360 名](docs/overnight-cohorts.md)检验历史联动、量能、手动申报名额和早盘卖点。见[数据采集清单](docs/evidence/overnight-data-needs-20261213.md)。
+
+[涨幅与次日分时研究](docs/overnight-paths.md) 用 `python -m scripts.overnight --paths --gain 3` 研究 14:50 上涨至少 3% 的股票，匹配历史价格形状和五分钟成交量分布，比较次日分时、冲高概率及模拟交易净收益。涨幅门槛可调。
+
+[14:50 隔夜选股研究](docs/overnight-1450.md) 用 `python -m scripts.overnight --auction` 读取已归档的沪深北五档，模拟 14:58 手动限价、15:00 收盘撮合及次日 10:00 前卖出。`--similarity` 可单独回看早盘十分钟涨幅达到 3% 股票的前日分时和历史近邻。[低开风险研究](docs/overnight-risk.md) 用 `--risk` 比较过去 60 日开盘表现、当日量价、弱市空仓、限价折让与缩量回落卖出。
+
+[联动与仓位研究](docs/overnight-peers.md) 用 `--peers` 加入过去 40 日走势相关股和前三日资金榜，检查各因子的早盘触及率、低开率与扣费收益，并在同一份名单上比较等权、低风险加权与反向分配。
+
 已接入数据的详细内容、来源、历史范围和使用限制见[查看结果与数据清单](src/empire/documentation/topics/desktop-results.md)；逐任务及逐表的实际数量、日期与未核实范围见[2026-11-02 数据存量盘点](docs/evidence/data-inventory-2026-11-02.md)。能力清单与实际采集存量分开，盘点不是实时覆盖承诺。
 
 新增[ETF份额与历史净值](docs/etf-fundamentals.md)：两所精确份额、天天基金完整历史净值明细，与独立[折算与计价依据](docs/etf-adjustment-storage-design.md)任务共用下载、入队和归档。复盘对合格样本作比例与逐户舍入校正，按需查两日底稿及排除原因；缺失不填零，实际归档与发布进度另记证据。

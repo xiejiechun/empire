@@ -5,7 +5,7 @@ import { ArrowDownOutlined, ArrowUpOutlined, CloseOutlined, ColumnHeightOutlined
 import { LiveMonitor } from "./OverseasLive";
 import { CompareIdeas, StudyDetail, type Watch } from "./OverseasStudy";
 import { Trend } from "./ThemeTrend";
-import { filters, ideaList, label, ordered, pct, tone,
+import { filters, ideaList, label, ordered, pct, tone, tailThreshold,
   type DeskData, type Filter, type Idea, type Sort } from "./overseas-research";
 import type { PairSelection } from "./OverseasMapping";
 import type { Snapshot } from "./overseas-live";
@@ -48,6 +48,7 @@ function MarketBrief({data,ticker,pick,forecast}:{data:DeskData;ticker:string;fo
           <span><b>{symbol}</b><strong className={tone(d.change)}>{pct(d.change)}</strong></span>
           <div><small>{count?count+" 家商业关联":related.length?related.length+" 家仅供对照":"暂无映射"}</small>
             <Trend days={b.days} closes={d.closes} length={21}/></div>
+          <div><small>尾盘 30 分</small><b className={tone(d.minute?.tail)}>{pct(d.minute?.tail)}</b></div>
         </button>;
       })}
       {drivers.length>5 && <button className="od-expand" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded}>{expanded?"收起":"全部 "+drivers.length}</button>}
@@ -60,6 +61,7 @@ function Rules({data}:{data:DeskData}) {
   return <details className="od-rules"><summary>研究顺序、筛选条件与样本口径</summary>
     <p>复盘按最近已归档 A 股交易日北京时间 14:59:59 前最近的美股常规收盘对齐。周末沿用周五复盘，后续美股收盘进入下一交易日前瞻。盘中采样只提示异动。美股休市时沿用的旧收盘仅作参考。</p>
     <p>先看量价已确认、业绩与隔夜催化重合的双重线索，再看单项线索、回款和风险。每只 A 股列一次，同档按估值折价从高到低排列。点击美股可查看该公司的全部配对。原文只提认证、适配、分销、上游或同业时，单独展示关系类型。</p>
+    <p>尾盘走强从隔夜催化中筛出美东 15:30 至 16:00 分时价上涨至少 {tailThreshold}% 的关联。缺价或尾盘累计量未增加时显示 —。日涨幅独立取正式日 K，历史样本仍按日涨幅统计。</p>
     <p>隔夜催化要求原文有订单、供货、客户、产品应用、封测合作或间接供应等商业关联，且美股收涨至少 {t.us_gain}%。随后首个 A 股交易日要收涨、跑赢映射池中位至少 {t.excess} 个百分点、成交量达到前 20 个交易日中位的 {t.volume} 倍，才算量价确认。至少半数池内股票有可比行情才计算中位。长假多对一、缺价、已知权息日或过期时暂停确认。</p>
     <p>业绩支撑要求有商业关联，营收和归母利润均在正基数上同比增长，正滚动市盈率较自身近三年历史中位折价至少 {t.discount}%（至少 252 个历史有效值），经营现金流至少达到同期归母利润的 {t.cash} 倍。仅现金流不足列为回款待核。公司业绩涵盖全部业务。</p>
     <p>美股走势线展示最近 20 日收盘走势。历史检验自 {b.study_start??"可用起点"} 起，最多取近 252 个美股交易日。按当前配对，比较美股涨幅达到 {t.us_gain}% 与其余交易日之后的 A 股表现，按响应日开盘至当日或第 5 个交易日收盘计算。开盘跳空另按前收统计。排除一字开盘且全天无波动、跨假期多对一、已知权息、缺价及未走完的窗口。A 股不复权，美股复权口径待确认。样本可重叠，未计交易成本，结果仅供历史对照。</p>
@@ -148,7 +150,7 @@ export function OpportunityBoard({active,data,onInspect,liveRows,liveError,onQuo
                 {r.stock.name}{watch.codes.includes(r.code) && <StarFilled aria-label="跟踪中"/>}</button><code>{r.code}</code></th>
               <td><span className="od-tag" data-stage={link.stage}>{label(r)}</span>
                 {link.commercial && <small>{link.kind}</small>}</td>
-              <td><b className={tone(link.us_change)}>{pct(link.us_change)}</b><small>{link.symbol}</small></td>
+              <td>{link.symbol} <b className={tone(link.us_change)}>{pct(link.us_change)}</b><small>尾盘 {pct(b.drivers[link.symbol]?.minute?.tail)}</small></td>
               <td className={tone(r.cn.change)}>{pct(r.cn.change)}</td>
               <td>{r.accounts.discount==null?"—":r.accounts.discount.toFixed(1)+"%"}</td>
               <td><b className={tone(link.study.five.median)}>{pct(link.study.five.median)}</b><small>{link.study.five.count<10?"仅 ":""}{link.study.five.count} 次</small></td>

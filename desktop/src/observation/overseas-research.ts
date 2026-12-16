@@ -6,7 +6,7 @@ export const stageNames = {
   cash:"回款待核", risk:"海外转弱", missed:"响应不足", related:"关联待核",
   outside:"暂未入选", missing:"资料不足",
 };
-export const filters = ["研究重点","隔夜催化","业绩支撑","风险复核","我的跟踪","全池"] as const;
+export const filters = ["研究重点","隔夜催化","尾盘走强","业绩支撑","风险复核","我的跟踪","全池"] as const;
 export type Filter = typeof filters[number];
 type Status = "priority" | "watch" | "outside" | "missing";
 type Stage = keyof typeof stageNames;
@@ -27,11 +27,15 @@ export interface Issuer {
   accounts:{sales:Metric; profit:Metric; discount:Metric; cash:Metric};
   cn:{change?:Metric; volume?:Metric; next_volume?:Metric; ex_date?:boolean; valid?:boolean};
 }
+export const tailThreshold = 0.5;
+export interface MinuteProfile {
+  tail:number; drawdown:number; curve:number[];
+}
 export interface Board {
   rows:Issuer[]; stages:Stage[]; expected:string|null; us_day:string|null; target:string|null;
   state:"closed"|"pending"|"stale"|"overlap"|"carried"; benchmark:Metric; quotes:number; rising:number;
   limits:{us_gain:number; excess:number; volume:number; discount:number; cash:number};
-  drivers:Record<string,{change:Metric; five:Metric; twenty:Metric; closes:(string|null)[]}>;
+  drivers:Record<string,{change:Metric; five:Metric; twenty:Metric; minute:MinuteProfile|null; closes:(string|null)[]}>;
   days:string[]; study_start:string|null;
 }
 export type DeskData = Mapping & {board:Board; live_context:LiveContext};
@@ -61,6 +65,7 @@ export function ideaList(data:DeskData,filter:Filter,watch:string[],ticker="",qu
       switch(filter) {
         case "研究重点": return ["dual","event","confirmed","quality","cash","risk","missed"].includes(l.stage);
         case "隔夜催化": return isEvent(l);
+        case "尾盘走强": return isEvent(l) && (board.drivers[l.symbol]?.minute?.tail ?? -Infinity)>=tailThreshold;
         case "业绩支撑": return row.financial==="priority" && l.commercial;
         case "风险复核": return hasRisk(l) || row.financial==="watch" && l.commercial;
         case "我的跟踪": return watch.includes(row.code);

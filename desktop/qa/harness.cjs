@@ -10,6 +10,12 @@ let policy = {
   proxy_fallback: true,
 };
 let active = process.env.EMPIRE_QA_PROGRESS ? {run_id:'fixture-current',started_at:1793232000} : null;
+const replay = process.env.EMPIRE_QA_PROGRESS === "replay" ? {
+  completed_units: 315, scanned_days: 853, scan_day: 854, total_units: 1442, source_gap_units: 195169,
+  scan_processed: 240, scan_total: 613, coverage_day: "2023-06-08", coverage_time: "09:43:00",
+  archived_count: 4436, expected_count: 5050, queued_last_10s: 121, queued_records: 234,
+  current_unit: "2023-06-08 · 688379.SH",
+} : null;
 const row = {
   id: "ths-income",
   name: "利润表",
@@ -25,7 +31,7 @@ ipcMain.handle("read", (_e, op, p) => {
   if (op === "tasks.list")
     return {
       rows: process.env.EMPIRE_QA_PROGRESS ? [
-        {...row,state:'running',routes:['proxy'],progress:{completed_units:29,total_units:100}},
+        {...row,state:'running',routes:['proxy'],progress:replay || {completed_units:29,total_units:100}},
         {...row,id:'ths-holders',name:'前十大股东',state:'running',routes:['direct'],progress:{completed_units:54,total_units:100}},
       ] : [{ ...row, enabled: policy.enabled }],
       total: 1,
@@ -44,7 +50,7 @@ ipcMain.handle("read", (_e, op, p) => {
       } : null,
       last_status: active ? "running" : "complete",
       unit_name: "只证券",
-      progress: { completed_units: process.env.EMPIRE_QA_PROGRESS ? 29 : 2, total_units: process.env.EMPIRE_QA_PROGRESS ? 100 : 10 },
+      progress: replay || { completed_units: process.env.EMPIRE_QA_PROGRESS ? 29 : 2, total_units: process.env.EMPIRE_QA_PROGRESS ? 100 : 10 },
       latest_run: process.env.EMPIRE_QA_LONG_RUN ? {
         run_id: "scroll-fixture", status: "complete", started_at: 1793232000,
         ...Object.fromEntries(Array.from({length: 60}, (_, i) => [`diagnostic_${i}`, `运行信息 ${i}`])),

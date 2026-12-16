@@ -1,0 +1,351 @@
+{
+  "run_id": "29c0b4ae0961459093604a6e58e21bd4",
+  "subject": "preview",
+  "started_at": "2026-12-13T16:22:46.212751+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "dataset": "yuanhang.us_ai.daily",
+  "measurements": {
+    "import_seconds": 1.6762507000239566,
+    "repeated_business_dml": 0,
+    "revision_dml": 2,
+    "page_max_ms": 13.019800011534244,
+    "coverage_max_ms": 1.7012000316753983,
+    "annual_max_ms": 7.4777000118047,
+    "allocated_bytes": 3194880,
+    "peak_python_bytes": 488292,
+    "page_bytes": 45737,
+    "annual_rows": 366
+  },
+  "limits": {
+    "import_seconds": 30,
+    "repeated_business_dml": 0,
+    "revision_dml": 2,
+    "page_max_ms": 300,
+    "coverage_max_ms": 300,
+    "annual_max_ms": 300,
+    "allocated_bytes": 16777216,
+    "peak_python_bytes": 33554432,
+    "page_bytes": 262144,
+    "annual_rows": 366
+  },
+  "bindings": {
+    "src/empire/features/commodity/contract.py": "5c3be239dbf85cc5dfa98af402998c167c434ecabc49c7289ce80ed76c02c332",
+    "src/empire/features/commodity/native.py": "b16ddb01697aced6b4b73497c48484a3337e1f5595b803756df4ad2a7f7239f3",
+    "src/empire/features/commodity/dataset.py": "4e658637f74236bfbd549b0f3ebc0c7f3cc35122f77d53b28686331a55dfebbe",
+    "src/empire/features/commodity/query.py": "d95221e7c8f65e5b45b768cedd9381b222204a4ae4248bf19ff79df4884560c2",
+    "scripts/measure_commodity.py": "5e6762de049fd70ce8c63a3159693f7bc400997d36545fe7dba49ae9f36353f8",
+    "src/empire/features/us_ai/contract.py": "eb70a35d0be05f6ae962c79c4ef5ce9b2b18e055a991fec44bf3e70d14202bad",
+    "src/empire/features/us_ai/dataset.py": "8a7f52c7d69a427b5c0d383a05eebcedf4dcd242421e01dc461cc56fa362bd46",
+    "src/empire/features/us_ai/tasks.py": "335063bec244e33dac36828f19d4dd9dd4ded695b62ea3e4a80960d5c79af936"
+  },
+  "ddl_scopes": {
+    "us_ai_daily_price": "ca7ebca3f1827399772905cda9f613ca3a153e04167de11b1b9aa3ba9d6dabbf",
+    "us_ai_price_year": "d53ed2e9a8853ff6799dbb14bf5466e61c9a5a3a2c8dd7e78b2dddce5206d2f3"
+  },
+  "schema_objects": {
+    "us_ai_daily_price": {
+      "ddl_sha256": "ca7ebca3f1827399772905cda9f613ca3a153e04167de11b1b9aa3ba9d6dabbf",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(20) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "trade_date": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "open": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "high": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "low": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "close": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "volume": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          },
+          "amount": {
+            "type": "decimal(28, 10)",
+            "nullable": true,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code",
+          "trade_date"
+        ],
+        "indexes": {
+          "ix_us_ai_date": {
+            "columns": [
+              "trade_date",
+              "unified_code"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {}
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "unified_code",
+          "trade_date"
+        ],
+        "source_overrides": null,
+        "required_columns": [
+          "amount",
+          "close",
+          "high",
+          "low",
+          "open",
+          "trade_date",
+          "unified_code",
+          "volume"
+        ],
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.us_ai.daily": {
+            "tables": [
+              "us_ai_daily_price",
+              "us_ai_price_year"
+            ],
+            "primary": "us_ai_daily_price"
+          }
+        }
+      }
+    },
+    "us_ai_price_year": {
+      "ddl_sha256": "d53ed2e9a8853ff6799dbb14bf5466e61c9a5a3a2c8dd7e78b2dddce5206d2f3",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(20) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "quote_year": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "origin_date": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "first_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "last_date": {
+            "type": "date",
+            "nullable": true,
+            "unsigned": false
+          },
+          "row_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "key_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "content_hash": {
+            "type": "char(64) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "verified_through": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code",
+          "quote_year"
+        ],
+        "indexes": {},
+        "checks": {
+          "ck_us_ai_year": "((row_count<=366)and(year(verified_through)=quote_year))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "unified_code",
+          "quote_year"
+        ],
+        "source_overrides": null,
+        "required_columns": [
+          "content_hash",
+          "first_date",
+          "key_hash",
+          "last_date",
+          "origin_date",
+          "quote_year",
+          "row_count",
+          "unified_code",
+          "verified_through",
+          "version_observed_at"
+        ],
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.us_ai.daily": {
+            "tables": [
+              "us_ai_daily_price",
+              "us_ai_price_year"
+            ],
+            "primary": "us_ai_daily_price"
+          }
+        }
+      }
+    }
+  },
+  "explain": {
+    "page": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "us_ai_daily_price",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "ix_us_ai_date",
+        "key": "ix_us_ai_date",
+        "key_len": "3",
+        "ref": null,
+        "rows": 4392,
+        "filtered": 100.0,
+        "Extra": "Using index condition; Using filesort"
+      }
+    ],
+    "page_actual": [
+      "-> Limit: 200 row(s)  (cost=1977 rows=200) (actual time=6.98..7.01 rows=200 loops=1)\n    -> Sort: us_ai_daily_price.trade_date DESC, us_ai_daily_price.unified_code, limit input to 200 row(s) per chunk  (cost=1977 rows=4392) (actual time=6.98..7 rows=200 loops=1)\n        -> Index range scan on us_ai_daily_price using ix_us_ai_date over ('2024-01-01' <= trade_date <= '2024-12-31'), with index condition: (us_ai_daily_price.trade_date between '2024-01-01' and '2024-12-31')  (cost=1977 rows=4392) (actual time=0.517..5.76 rows=4392 loops=1)\n"
+    ],
+    "page_returned": 200,
+    "security": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "us_ai_daily_price",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY,ix_us_ai_date",
+        "key": "PRIMARY",
+        "key_len": "25",
+        "ref": null,
+        "rows": 366,
+        "filtered": 100.0,
+        "Extra": "Using where"
+      }
+    ],
+    "security_actual": [
+      "-> Limit: 366 row(s)  (cost=73.5 rows=366) (actual time=0.0265..0.303 rows=366 loops=1)\n    -> Filter: ((us_ai_daily_price.unified_code = 'UNQQNVDA') and (us_ai_daily_price.trade_date between '2024-01-01' and '2024-12-31'))  (cost=73.5 rows=366) (actual time=0.0255..0.269 rows=366 loops=1)\n        -> Index range scan on us_ai_daily_price using PRIMARY over (unified_code = 'UNQQNVDA' AND '2024-01-01' <= trade_date <= '2024-12-31')  (cost=73.5 rows=366) (actual time=0.0227..0.137 rows=366 loops=1)\n"
+    ],
+    "security_returned": 366,
+    "analysis": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "us_ai_daily_price",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "PRIMARY,ix_us_ai_date",
+        "key": "ix_us_ai_date",
+        "key_len": "3",
+        "ref": null,
+        "rows": 4392,
+        "filtered": 100.0,
+        "Extra": "Using index condition"
+      }
+    ],
+    "analysis_actual": [
+      "-> Group aggregate: avg(us_ai_daily_price.`close`)  (cost=2416 rows=4392) (actual time=0.653..6.08 rows=366 loops=1)\n    -> Index range scan on us_ai_daily_price using ix_us_ai_date over ('2024-01-01' <= trade_date <= '2024-12-31'), with index condition: (us_ai_daily_price.trade_date between '2024-01-01' and '2024-12-31')  (cost=1977 rows=4392) (actual time=0.644..5.79 rows=4392 loops=1)\n"
+    ],
+    "analysis_returned": 366
+  },
+  "conditions": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "mysql": {
+      "server_uuid": "dbe9f91a-f641-11f1-bcb1-380525361d4e",
+      "server_port": 13348,
+      "version": "8.4.9",
+      "innodb_flush_log_at_trx_commit": 1,
+      "sync_binlog": 1,
+      "log_bin": 0,
+      "client_port": 13348
+    },
+    "synthetic": true,
+    "unit_count": 60,
+    "rows": 21924,
+    "allocation": [
+      {
+        "TABLE_NAME": "us_ai_daily_price",
+        "DATA_LENGTH": 2637824,
+        "INDEX_LENGTH": 540672
+      },
+      {
+        "TABLE_NAME": "us_ai_price_year",
+        "DATA_LENGTH": 16384,
+        "INDEX_LENGTH": 0
+      }
+    ],
+    "cache": "First query not forced cold; nine warm; reported maximum of ten",
+    "peak": "tracemalloc, excludes fixtures and driver/native RSS",
+    "real_sample": "NVDA checked separately"
+  },
+  "reviewed_tradeoffs": "Typed OHLC with range indexes; one annual proof per symbol/year; no minute storage; five-year synthetic calendar is capacity stress, not market calendar.",
+  "input_identity_verified": true,
+  "checked_at": "2026-12-13T16:22:49.445417+00:00",
+  "database": "empire_capacity_29c0b4ae0961459093604a6e58e21bd4_test",
+  "measurement_service": {
+    "server_uuid": "dbe9f91a-f641-11f1-bcb1-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

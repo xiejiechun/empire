@@ -2442,6 +2442,12 @@
       "collector.us_ai_daily",
       "collector.us_ai_live",
       "ui.us_ai",
+      "data.us_ai_minutes",
+      "collector.us_ai_minutes",
+      "data.yuanhang_level1",
+      "data.yuanhang_level1_live",
+      "collector.yuanhang_level1_daily",
+      "collector.yuanhang_level1_live",
       "data.preparation",
       "ui.preparation"
     ],
@@ -8388,7 +8394,9 @@
     "design": "docs/yuanhang-us-ai.md",
     "tests": [
       "tests/test_us_ai.py",
-      "tests/integration/test_us_ai_pipeline.py"
+      "tests/integration/test_us_ai_pipeline.py",
+      "tests/test_us_ai_minutes.py",
+      "tests/integration/test_us_ai_minutes_pipeline.py"
     ],
     "after": {
       "semantic": {
@@ -8424,7 +8432,26 @@
               "ingest.publish",
               "yuanhang.identity",
               "collection.records",
-              "us_ai.latest.query"
+              "us_ai.latest.query",
+              "dataset.catalog"
+            ]
+          },
+          "collector.us_ai_minutes": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.us_ai_minutes",
+            "name": "美股AI核心股分时日终",
+            "provides": [
+              "collector.us_ai_minutes"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "us_ai.minutes.query",
+              "dataset.catalog",
+              "archive.confirmation"
             ]
           },
           "data.us_ai_daily": {
@@ -8449,6 +8476,18 @@
             ],
             "requires": [
               "redis.store"
+            ]
+          },
+          "data.us_ai_minutes": {
+            "autostart": true,
+            "description": "",
+            "id": "data.us_ai_minutes",
+            "name": "美股分时查询",
+            "provides": [
+              "us_ai.minutes.query"
+            ],
+            "requires": [
+              "mysql.store"
             ]
           },
           "ui.us_ai": {
@@ -8481,6 +8520,24 @@
             },
             "schema_version": 1,
             "stale_outcome": "complete"
+          },
+          "yuanhang_us_ai_minutes_v1": {
+            "datasets": [
+              "yuanhang.us_ai.minutes"
+            ],
+            "fingerprint_version": {
+              "observed_index": 0,
+              "parts": [
+                "utc"
+              ],
+              "source_indices": []
+            },
+            "mode": "incremental",
+            "projects": {
+              "ths-us-ai-minutes-v1": "ths-us-ai-minutes"
+            },
+            "schema_version": 1,
+            "stale_outcome": "complete"
           }
         },
         "tasks": {
@@ -8510,7 +8567,7 @@
             "default_enabled": true,
             "default_schedule": {
               "daily_time": "18:00",
-              "description": "每轮结束60秒后采样，Redis只留最新值。",
+              "description": "每轮结束60秒后采样，纽约当日分时在Redis保留七天。",
               "interval_seconds": 60,
               "mode": "interval"
             },
@@ -8523,6 +8580,26 @@
             "rate_group": "ths_yuanhang",
             "source_name": "同花顺远航版",
             "unit_name": "只股票"
+          },
+          "ths-us-ai-minutes": {
+            "capability": "collector.us_ai_minutes",
+            "category": "股票数据",
+            "default_enabled": true,
+            "default_schedule": {
+              "daily_time": "07:15",
+              "description": "北京时间07:15复核最近两日并补缺。",
+              "interval_seconds": 86400,
+              "mode": "daily"
+            },
+            "description": "从2021年起按美股日K补齐每分钟价格、累计量额",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-us-ai-minutes",
+            "interval_seconds": 86400,
+            "name": "美股AI核心股分时（日终）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "个证券日"
           }
         },
         "pages": {
@@ -8532,9 +8609,10 @@
             "category": "股票数据",
             "database_tables": [
               "us_ai_daily_price",
-              "us_ai_price_year"
+              "us_ai_price_year",
+              "us_ai_minute_day"
             ],
-            "description": "美股12只核心股的日K与盘中最新报价",
+            "description": "美股12只核心股的日K、分钟分时与盘中最新报价",
             "group": "数据浏览",
             "id": "us_ai",
             "management": {
@@ -8564,16 +8642,24 @@
             "qualname": "DailyCollector"
           },
           "collector.us_ai_live": {
-            "module": "empire.features.us_ai.tasks",
+            "module": "empire.features.us_ai.minute_tasks",
             "qualname": "LiveCollector"
+          },
+          "collector.us_ai_minutes": {
+            "module": "empire.features.us_ai.minute_tasks",
+            "qualname": "MinuteCollector"
           },
           "data.us_ai_daily": {
             "module": "empire.features.us_ai.tasks",
             "qualname": "PriceQuery"
           },
           "data.us_ai_latest": {
-            "module": "empire.features.us_ai.tasks",
+            "module": "empire.features.us_ai.minute_query",
             "qualname": "LatestQuery"
+          },
+          "data.us_ai_minutes": {
+            "module": "empire.features.us_ai.minute_query",
+            "qualname": "MinuteQuery"
           },
           "ui.us_ai": {
             "module": "empire.features.us_ai.ui",
@@ -8583,6 +8669,10 @@
         "datasets": {
           "yuanhang_us_ai_daily_v1": {
             "module": "empire.features.us_ai.dataset",
+            "qualname": ""
+          },
+          "yuanhang_us_ai_minutes_v1": {
+            "module": "empire.features.us_ai.minute_dataset",
             "qualname": ""
           }
         },
@@ -8599,25 +8689,219 @@
           "data.us_ai_latest",
           "collector.us_ai_daily",
           "collector.us_ai_live",
-          "ui.us_ai"
+          "ui.us_ai",
+          "data.us_ai_minutes",
+          "collector.us_ai_minutes"
         ],
         "startup": [
           "data.us_ai_daily",
           "data.us_ai_latest",
           "collector.us_ai_daily",
           "collector.us_ai_live",
-          "ui.us_ai"
+          "ui.us_ai",
+          "data.us_ai_minutes",
+          "collector.us_ai_minutes"
         ],
         "tasks": [
           "ths-us-ai-daily",
-          "ths-us-ai-live"
+          "ths-us-ai-live",
+          "ths-us-ai-minutes"
         ],
         "datasets": [
-          "yuanhang_us_ai_daily_v1"
+          "yuanhang_us_ai_daily_v1",
+          "yuanhang_us_ai_minutes_v1"
         ],
         "pages": [
           "us_ai"
         ]
+      }
+    }
+  },
+  {
+    "path": "additive.yuanhang_level1",
+    "before": null,
+    "design": "docs/yuanhang-level1.md",
+    "tests": [
+      "tests/test_yuanhang_level1.py",
+      "tests/integration/test_yuanhang_level1_pipeline.py"
+    ],
+    "after": {
+      "semantic": {
+        "plugins": {
+          "collector.yuanhang_level1_daily": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.yuanhang_level1_daily",
+            "name": "A股五档日终",
+            "provides": [
+              "collector.yuanhang_level1_daily"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "dataset.catalog",
+              "yuanhang.level1.query",
+              "archive.confirmation"
+            ]
+          },
+          "collector.yuanhang_level1_live": {
+            "autostart": true,
+            "description": "",
+            "id": "collector.yuanhang_level1_live",
+            "name": "A股五档盘中",
+            "provides": [
+              "collector.yuanhang_level1_live"
+            ],
+            "requires": [
+              "http.fetch",
+              "ingest.publish",
+              "yuanhang.identity",
+              "collection.records",
+              "dataset.catalog",
+              "yuanhang.level1.query",
+              "yuanhang.level1.latest"
+            ]
+          },
+          "data.yuanhang_level1": {
+            "autostart": true,
+            "description": "",
+            "id": "data.yuanhang_level1",
+            "name": "五档回放查询",
+            "provides": [
+              "yuanhang.level1.query"
+            ],
+            "requires": [
+              "mysql.store"
+            ]
+          },
+          "data.yuanhang_level1_live": {
+            "autostart": true,
+            "description": "",
+            "id": "data.yuanhang_level1_live",
+            "name": "五档最新采样",
+            "provides": [
+              "yuanhang.level1.latest"
+            ],
+            "requires": [
+              "redis.store"
+            ]
+          }
+        },
+        "datasets": {
+          "yuanhang_level1_day_v1": {
+            "datasets": [
+              "yuanhang.level1.day"
+            ],
+            "fingerprint_version": {
+              "observed_index": 0,
+              "parts": [
+                "utc"
+              ],
+              "source_indices": []
+            },
+            "mode": "incremental",
+            "projects": {
+              "ths-yuanhang-level1-daily-v1": "ths-yuanhang-level1-daily",
+              "ths-yuanhang-level1-live-v1": "ths-yuanhang-level1-live"
+            },
+            "schema_version": 1,
+            "stale_outcome": "complete"
+          }
+        },
+        "tasks": {
+          "ths-yuanhang-level1-daily": {
+            "capability": "collector.yuanhang_level1_daily",
+            "category": "股票数据",
+            "default_enabled": false,
+            "default_schedule": {
+              "daily_time": "15:35",
+              "description": "15:35 核对最近两日并从日线补可用历史五档和竞价。",
+              "interval_seconds": 86400,
+              "mode": "daily"
+            },
+            "description": "15:35 核对最近两日并从日线补可用历史五档和竞价。",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-yuanhang-level1-daily",
+            "interval_seconds": 86400,
+            "name": "A股五档 Tick（日终）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "个交易日"
+          },
+          "ths-yuanhang-level1-live": {
+            "capability": "collector.yuanhang_level1_live",
+            "category": "股票数据",
+            "default_enabled": false,
+            "default_schedule": {
+              "daily_time": "18:00",
+              "description": "交易时段含开收竞价，每轮结束三秒后更新最新盘口。",
+              "interval_seconds": 3,
+              "mode": "interval"
+            },
+            "description": "交易时段含开收竞价，每轮结束三秒后更新最新盘口。",
+            "fresh_description": "创建新批次；已归档数据按对应业务规则保留。",
+            "id": "ths-yuanhang-level1-live",
+            "interval_seconds": 86400,
+            "name": "A股五档 Tick（盘中）",
+            "parallel_downloads": true,
+            "rate_group": "ths_yuanhang",
+            "source_name": "同花顺远航版",
+            "unit_name": "只证券"
+          }
+        },
+        "pages": {}
+      },
+      "bindings": {
+        "plugins": {
+          "collector.yuanhang_level1_daily": {
+            "module": "empire.features.yuanhang_level1.tasks",
+            "qualname": "Daily"
+          },
+          "collector.yuanhang_level1_live": {
+            "module": "empire.features.yuanhang_level1.tasks",
+            "qualname": "Live"
+          },
+          "data.yuanhang_level1": {
+            "module": "empire.features.yuanhang_level1.query",
+            "qualname": "Query"
+          },
+          "data.yuanhang_level1_live": {
+            "module": "empire.features.yuanhang_level1.query",
+            "qualname": "Latest"
+          }
+        },
+        "datasets": {
+          "yuanhang_level1_day_v1": {
+            "module": "empire.features.yuanhang_level1.dataset",
+            "qualname": ""
+          }
+        },
+        "pages": {}
+      },
+      "order": {
+        "plugins": [
+          "data.yuanhang_level1",
+          "data.yuanhang_level1_live",
+          "collector.yuanhang_level1_daily",
+          "collector.yuanhang_level1_live"
+        ],
+        "startup": [
+          "data.yuanhang_level1",
+          "data.yuanhang_level1_live",
+          "collector.yuanhang_level1_daily",
+          "collector.yuanhang_level1_live"
+        ],
+        "tasks": [
+          "ths-yuanhang-level1-daily",
+          "ths-yuanhang-level1-live"
+        ],
+        "datasets": [
+          "yuanhang_level1_day_v1"
+        ],
+        "pages": []
       }
     }
   }

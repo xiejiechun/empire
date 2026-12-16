@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 EXPECTED_TABLES = {
+    'yuanhang_level1_day', 'us_ai_minute_day',
     'etf_daily_share', 'etf_share_day', 'etf_daily_nav', 'etf_nav_year',
     'etf_valuation_basis', 'etf_share_adjustment_event', 'etf_share_event_year',
     'fx_daily_price', 'fx_price_year', 'commodity_daily_price', 'commodity_price_year', 'world_index_daily_price', 'world_index_price_year', 'repo_daily_price', 'repo_price_year', 'us_ai_daily_price', 'us_ai_price_year', 'pbc_buyout_tender', 'fx678_calendar_event', 'fx678_calendar_week',

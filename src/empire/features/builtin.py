@@ -42,9 +42,10 @@ from empire.features.world_index.bundle import bundle as world_index_bundle
 from empire.features.yuanhang.bundle import bundle as yuanhang_bundle
 from empire.features.yuanhang_etf.bundle import bundle as yuanhang_etf_bundle
 from empire.features.yuanhang_indices.bundle import bundle as yuanhang_indices_bundle
+from empire.features.yuanhang_level1.bundle import bundle as yuanhang_level1_bundle
 from empire.features.yuanhang_limits.bundle import bundle as yuanhang_limits_bundle
 
-FACTORIES = (fx678_calendar_bundle, pbc_buyout_bundle, world_index_bundle, repo_market_bundle, us_ai_bundle, commodity_bundle, etf_fundamentals_bundle, fx_bundle, graymarket_bundle, news_bundle, holders_bundle, financial_statements_bundle, industries_bundle, stocks_bundle, calendar_bundle, suspensions_bundle, data_browser_bundle, capital_actions_bundle, adjustment_bundle, ths_capital_bundle, listings_bundle, listing_status_bundle, security_aliases_bundle, name_changes_bundle, st_events_bundle, unlocks_bundle, unlock_industries_bundle, performance_bundle, repurchases_bundle, trading_rules_bundle, themes_bundle, yuanhang_bundle, yuanhang_indices_bundle, yuanhang_etf_bundle, yuanhang_limits_bundle, hot_list_bundle, market_margin_bundle, industry_margin_bundle, market_review_bundle, margin_bundle, observation_calendar_bundle)
+FACTORIES = (fx678_calendar_bundle, pbc_buyout_bundle, world_index_bundle, repo_market_bundle, us_ai_bundle, commodity_bundle, etf_fundamentals_bundle, fx_bundle, graymarket_bundle, news_bundle, holders_bundle, financial_statements_bundle, industries_bundle, stocks_bundle, calendar_bundle, suspensions_bundle, data_browser_bundle, capital_actions_bundle, adjustment_bundle, ths_capital_bundle, listings_bundle, listing_status_bundle, security_aliases_bundle, name_changes_bundle, st_events_bundle, unlocks_bundle, unlock_industries_bundle, performance_bundle, repurchases_bundle, trading_rules_bundle, themes_bundle, yuanhang_bundle, yuanhang_indices_bundle, yuanhang_etf_bundle, yuanhang_limits_bundle, hot_list_bundle, market_margin_bundle, industry_margin_bundle, market_review_bundle, margin_bundle, observation_calendar_bundle, yuanhang_level1_bundle)
 
 
 def builtin_bundles(cfg) -> tuple[FeatureBundle, ...]:

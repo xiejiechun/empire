@@ -6,6 +6,7 @@ import httpx
 import pytest
 
 from empire.features.yuanhang import node_selection as module
+from empire.plugins.infra.proxy_endpoint import Endpoint
 from empire.sources.yuanhang_service import IdentityService
 
 
@@ -91,7 +92,7 @@ async def test_concurrent_unpinned_requests_rotate_only_across_eligible_nodes(ti
     monkeypatch.setattr(yuanhang_service, 'monotonic', lambda: timer[0])
     profiles = {code: SimpleNamespace(provisioned=code != 'unready')
                 for code in ('a', 'b', 'c', 'cooling', 'offline', 'unready')}
-    entries = {code: SimpleNamespace(code=code, expires=1000, cooldown=0)
+    entries = {code: Endpoint(code, '', '', 1000)
                for code in profiles if code != 'offline'}
     entries['cooling'].cooldown = 2
     service = IdentityService(None, SimpleNamespace(entries=entries), None)
@@ -102,6 +103,30 @@ async def test_concurrent_unpinned_requests_rotate_only_across_eligible_nodes(ti
     assert await module.select_node(service, None, {'a': 1}) == 'b'
     assert await module.select_node(service, None, {}, required_node='c') == 'c'
     assert await module.select_node(service, None, {}) == 'a'
+
+
+def test_initial_choices_share_one_turn_per_exit_and_prefer_available_ths_routes(timer, monkeypatch):
+    from empire.sources import yuanhang_service
+    monkeypatch.setattr(yuanhang_service, 'monotonic', lambda: timer[0])
+    entries = {code: Endpoint(code, '', '', 1000, exit_ip=ip)
+               for code, ip in [('a', '192.0.2.1'), ('b', '192.0.2.1'), ('c', '192.0.2.2')]}
+    service = IdentityService(None, SimpleNamespace(entries=entries), None)
+    choose = service.next_collection_node
+    assert [choose(set(entries)) for _ in range(6)] == ['a', 'c', 'b', 'c', 'a', 'c']
+    entries['a'].active_sites.add('ths')
+    assert choose(set(entries)) == 'c'
+    entries['a'].active_sites.clear()
+    entries['c'].ready_at['ths'] = 1
+    assert choose(set(entries)) == 'b'
+    assert choose(set(entries)) == 'a'
+    timer[0] = 2
+    entries['c'].active_sites.add('sina')
+    assert choose(set(entries)) == 'c'
+    entries['b'].exit_ip = '192.0.2.3'
+    assert {choose(set(entries)) for _ in range(3)} == set(entries)
+    choose = IdentityService(None, service.pool, None).next_collection_node
+    entries['a'].ready_at['ths'] = entries['b'].ready_at['ths'] = 3
+    assert [choose(set(entries)) for _ in range(3)] == ['c', 'a', 'b']
 
 
 async def test_failure_evidence_keeps_states_binding_and_safe_cause(timer, monkeypatch):

@@ -145,6 +145,7 @@ async def test_empty_removed_security_requires_matching_exit(monkeypatch, financ
     c = collector(monkeypatch)
     code = '688121.SH'
     c.financial = financial
+    c.query = SimpleNamespace(removed_from_pool=AsyncMock(return_value=False))
     c.plans[code] = {'mode': 'financial' if financial else 'range'}
     if candidate:
         c.exit_candidates.add(code)
@@ -160,3 +161,28 @@ async def test_empty_removed_security_requires_matching_exit(monkeypatch, financ
     else:
         with pytest.raises(ValueError):
             await c.fetch((code, 'node001', '2026-12-04'))
+
+
+@pytest.mark.parametrize('financial', [False, True])
+@pytest.mark.parametrize('partial', [False, True])
+async def test_live_pool_removal_never_discards_partial_history(monkeypatch, financial, partial):
+    c = collector(monkeypatch)
+    c.financial = financial
+    code = '002717.SZ'
+    c.plans[code] = dict(mode='financial' if financial else 'range')
+    c.partial_code = code if partial else None
+    c.query = SimpleNamespace(removed_from_pool=AsyncMock(return_value=True))
+    monkeypatch.setattr(module, 'fetch_history', AsyncMock(side_effect=EmptyHistoryResponse(1, 211 if financial else 210)))
+    confirm = AsyncMock(return_value=availability.ExitedSecurity(code))
+    monkeypatch.setattr(module, 'confirm_exit', confirm)
+    monkeypatch.setattr(module, 'resolve_empty', AsyncMock(side_effect=ValueError('missing')))
+    unit = (code, 'node001', '2026-12-14')
+    if partial:
+        with pytest.raises(ValueError):
+            await c.fetch(unit)
+        c.query.removed_from_pool.assert_not_awaited()
+        confirm.assert_not_awaited()
+    else:
+        assert await c.fetch(unit) == availability.ExitedSecurity(code)
+        confirm.assert_awaited_once_with(c, code, None)
+        assert c.exit_candidates == {code}

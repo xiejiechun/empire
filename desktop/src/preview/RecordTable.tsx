@@ -12,7 +12,7 @@ export function RecordTable({ rows, spec, onSelect, onNavigate, columns }: Previ
   const declared = columns || fields(spec);
   const remote = useContext(PreviewOrder);
   const controlled = !!remote && remote.view === spec.id && !spec.hidden;
-  const complete = !spec.id || spec.hidden || spec.sort_scope === "complete";
+  const complete = !spec.id || spec.sort_scope === "complete";
   const sortable = controlled || complete;
   const [localOrder, setLocalOrder] = useState<TableOrder>();
   const [search, setSearch] = useState("");

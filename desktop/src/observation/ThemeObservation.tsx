@@ -10,12 +10,17 @@ import "./thematic.css";
 
 interface Topic { id: string; name: string }
 interface Entry { theme_id: string; parent_id: string | null; name: string }
+interface IssuerNews { title:string; published_at:string; excerpt:string }
 interface Stock {
   unified_code: string; category?: string; category_id?: string; parent?: string; name?: string;
-  earnings?: { report_date:string; announcement_date:string; net_profit:string|null; previous_profit:string|null } | null;
+  earnings?: {
+    report_date:string; announcement_date:string; net_profit:string|null; previous_profit:string|null;
+    revenue:string|null; previous_revenue:string|null; operating_cashflow:string|null;
+  } | null;
   checks?: [string, string];
   role?: "原图标的" | "同业观察" | "成本对照"; peer?: string | null;
-  operating_update?: {title:string; published_at:string; excerpt:string} | null;
+  operating_update?: IssuerNews | null;
+  capital_update?: IssuerNews | null;
   valuation?: {current:number|null; eps:number|null; median:number|null; samples:number};
   closes:(string|null)[]; base_close?:string|null; price?: string; change_pct?: string; limit_up?: boolean; reason: string; logic?: string;
 }
@@ -65,6 +70,7 @@ function TopicReport({topic,refresh}:{topic:Topic;refresh:number}) {
 }
 function ReportPage({topic,page,setPage,refresh}:{refresh:number;topic:Topic; page:number; setPage:(n:number)=>void}) {
   const q=useQuery("observation.theme",{theme_id:topic.id,page},null,true,"observation.query",refresh);
+  const remaining=useQuery("observation.remainingReturns",{},3600000,topic.id==="el-nino","observation.query",refresh);
   if(q.error) return <Alert type="error" title={q.error}/>;
   if(q.data===undefined) return <Spin/>;
   if(!q.data) return <p>此题材的详情尚未归档。</p>;
@@ -75,7 +81,7 @@ function ReportPage({topic,page,setPage,refresh}:{refresh:number;topic:Topic; pa
       {total>50 && <Pagination current={page} pageSize={50} total={total} showSizeChanger={false} onChange={setPage}/>}</ReportSection>;
   const articles=<>{news.map((n,i)=><div key={i} className="to-anchor"><small>新浪财经 · {stamp(n.published_at)}</small><div>{n.title}</div></div>)}
       {!news.length && <small>本地最近 1,000 条新浪财经新闻中，暂无标题含“{head.name}”的记录。</small>}</>;
-  if(head.chain) return <ResearchCards report={q.data as Report} refresh={refresh} articles={articles}/>;
+  if(head.chain) return <ResearchCards report={q.data as Report} refresh={refresh} articles={articles} remaining={remaining}/>;
   return <><header className="to-head"><div><h2>{topic.id==="ai-overseas"?"境内供货关联":head.name}</h2><p>{head.brief || "来源未提供题材简介"}</p>
     <small>{head.source} · 资料日期 {stamp(head.source_date)}　{head.observed_at && "归档观测 "+stamp(head.observed_at)}　行情交易日 {date || "暂无"}</small></div></header>
     <ReportSection id="theme-events" title="事件锚点">{articles}</ReportSection>{equityPanel}</>;

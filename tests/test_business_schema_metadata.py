@@ -36,8 +36,10 @@ def test_maintenance_inventory_and_child_table_keep_distinct_meaning():
     assert schema.dataset_tables('suspensions.period') == ('suspension_event', 'suspension_source_date')
     assert schema.PRIMARY_KEYS['suspension_source_date'] == [
         'source_date', 'unified_code', 'suspended_at', 'resume_key', 'record_key']
-    assert schema.TABLES[-2:] == schema.dataset_tables('yuanhang.us_ai.daily') == ('us_ai_daily_price', 'us_ai_price_year')
-    previous_tables = schema.TABLES[:-2]
+    assert schema.TABLES[-1:] == schema.dataset_tables('yuanhang.us_ai.minutes') == ('us_ai_minute_day',)
+    assert schema.TABLES[-2:-1] == schema.dataset_tables('yuanhang.level1.day') == ('yuanhang_level1_day',)
+    assert schema.TABLES[-4:-2] == schema.dataset_tables('yuanhang.us_ai.daily') == ('us_ai_daily_price', 'us_ai_price_year')
+    previous_tables = schema.TABLES[:-4]
     assert previous_tables[-2:] == schema.dataset_tables('fx678.calendar_week') == ('fx678_calendar_event', 'fx678_calendar_week')
     assert previous_tables[-3:-2] == schema.dataset_tables('pbc.buyout_tender') == ('pbc_buyout_tender',)
     earlier = previous_tables[:-3]
@@ -193,7 +195,7 @@ def test_design_gate_uses_explicit_root_and_keeps_full_physical_table_set(tmp_pa
     value = metadata()
     write_metadata(tmp_path, value)
     shapes = json.loads((ROOT / 'sql/schema-contract.json').read_text(encoding='utf-8'))['tables']
-    assert len(shapes) == 94 and len(value['tables']) == 93
+    assert len(shapes) == 96 and len(value['tables']) == 95
     assert verify_ownership(tmp_path, shapes, value['dataset_table_groups']) == value
 
 

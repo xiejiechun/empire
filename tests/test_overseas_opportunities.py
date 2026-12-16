@@ -6,6 +6,7 @@ from sqlalchemy import create_engine
 
 from empire.core.time import CHINA
 from empire.features.observation_calendar import overseas_opportunities as ideas
+from empire.features.us_ai.minutes import pack
 
 DAY = date(2026, 12, 8)
 NEXT = DAY + timedelta(days=1)
@@ -278,6 +279,16 @@ def test_a_share_review_holds_friday_through_weekend_and_monday_open(monkeypatch
         c.exec_driver_sql(
             "CREATE TABLE us_ai_price_year(unified_code,verified_through DATE,quote_year)"
         )
+        c.exec_driver_sql(
+            "CREATE TABLE us_ai_minute_day(unified_code,trade_date DATE,frame_count,frames,content_hash)"
+        )
+        for session, last in [(thursday, "93"), (friday, "99")]:
+            frames = [[m, "100", str(m), None] for m in range(570, 961)]
+            frames[-1][1] = last
+            c.exec_driver_sql(
+                "INSERT INTO us_ai_minute_day VALUES ('UNQQAMD', ?, 391, ?, ?)",
+                (session.isoformat(), *pack(frames)),
+            )
         for i in range(-2, 5):
             day = friday + i * ideas.DAY
             c.exec_driver_sql(
@@ -291,6 +302,8 @@ def test_a_share_review_holds_friday_through_weekend_and_monday_open(monkeypatch
         assert original["state"] == "closed"
         assert original["us_day"] == thursday and original["target"] == friday
         assert original["drivers"]["AMD"]["change"] == -6
+        assert original["drivers"]["AMD"]["minute"]["tail"] == -7
+        assert original["drivers"]["NVDA"]["minute"] is None
         assert original["rows"][0]["links"][0]["stage"] == "risk"
         assert read(friday, 23)["upcoming"] is None
         for day in (friday + ideas.DAY, friday + 2 * ideas.DAY, monday):
@@ -298,6 +311,8 @@ def test_a_share_review_holds_friday_through_weekend_and_monday_open(monkeypatch
             assert result["board"] == original
             assert result["live_context"]["archive_day"] == friday
             preview = result["upcoming"]
+            assert preview["drivers"]["AMD"]["minute"]["tail"] == -1
+            assert preview["drivers"]["AMD"]["minute"]["curve"][-1] == 5.3191
             assert (preview["us_day"], preview["target"], preview["state"]) == (
                 friday,
                 monday,
@@ -327,3 +342,11 @@ def test_review_keeps_previous_close_as_reference_only_during_us_holiday():
         for r in b["rows"]
         for link in r["links"]
     )
+
+
+def test_minute_profile_requires_prices_and_late_volume():
+    rows = [[m, "10", "300", None] for m in range(570, 961)]
+    assert ideas.minute_profile(rows, 10) is None
+    rows[-1][2] = "400"
+    rows[40][1] = None
+    assert ideas.minute_profile(rows, 10) is None

@@ -128,7 +128,10 @@ async def read(registry, ident, view, filters, cursor=None, order=None):
         )
         if "code" in spec.filters:
             kwargs["code"] = q.get("code", "")
-    if spec.hidden and cursor is not None:
+    if spec.hidden and ident in ("ths-us-ai-minutes", "ths-us-ai-live"):
+        kwargs["security"] = kwargs.pop("code")
+        kwargs["limit"] = 500
+    if spec.hidden and mode != "cursor" and cursor is not None:
         raise ValueError("单条详情不接受分页游标")
     if order is not None:
         kwargs['order'] = order
@@ -171,6 +174,6 @@ async def read(registry, ident, view, filters, cursor=None, order=None):
             total=data.get("total"),
             message=data.get("message", ""),
             notice="无记录不代表已完成该范围采集。",
-            storage="Redis 最新行情" if ident in {"ths-fx-live", "ths-yuanhang-etf-latest", "ths-commodity-live", "ths-us-ai-live", "ths-repo-live", "ths-world-index-live"} else "Redis 盘中快照" if mode == "live" else "已归档数据",
+            storage="Redis 最新行情" if ident in {"ths-yuanhang-level1-live", "ths-fx-live", "ths-yuanhang-etf-latest", "ths-commodity-live", "ths-us-ai-live", "ths-repo-live", "ths-world-index-live"} else "Redis 盘中快照" if mode == "live" else "已归档数据",
         )
     )

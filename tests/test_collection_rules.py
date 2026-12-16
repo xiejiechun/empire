@@ -71,6 +71,7 @@ def test_rule_storage_addresses_follow_config_without_leaking_credentials():
         value = rule_details(ident, cfg)
         s = value['storage']
         latest_keys = {'ths-fx-live': 'fx:latest', 'ths-yuanhang-etf-latest': 'yuanhang:etf:latest',
+                       'ths-yuanhang-level1-live': 'yuanhang:level1:latest',
                        'ths-commodity-live': 'commodity:latest', 'ths-world-index-live': 'world_index:latest', 'ths-repo-live': 'repo_market:latest', 'ths-us-ai-live': 'us_ai:latest'}
         if ident in latest_keys:
             assert s['latest'] == 'custom:test:' + latest_keys[ident]

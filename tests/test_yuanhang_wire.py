@@ -42,6 +42,20 @@ def test_decimal_prices_are_not_binary_float_and_null_is_not_zero():
     assert scalar(struct.pack('<i', 20261023) + b'\x00' * 4, 4) == 20261023
 
 
+def test_repeated_padded_hx_prices_preserve_null_precision_and_mixed_columns():
+    from empire.sources.yuanhang_wire import decode_table
+    fields = [(1, 4, 8), (10, 2, 8), (13, 2, 4), (5, 1, 4), (6, 3, 8)]
+    descriptors = b''.join(struct.pack('<IBBH', f, kind, 0, width) for f, kind, width in fields)
+    samples = [0xC000A21C, 0x80000000, 0xFFFFFFFF, 0, 0xC000A21C, 0x08000001]
+    table = b'hx1.0\0' + struct.pack('<iIHHI', len(samples), 62, 32, len(fields), 0) + descriptors
+    table += b''.join(struct.pack('<iIIiI4sd', 20261211, 1, v, -1, i, b'abc', 1.5)
+                      for i, v in enumerate(samples))
+    rows = decode_table(table, 1024)['rows']
+    for i, (value, row) in enumerate(zip(samples, rows, strict=True)):
+        assert row == {1: 20261211, 10: hxlong(value), 13: i, 5: 'abc', 6: 1.5}
+    assert str(rows[4][10]) == '4.1500'
+
+
 def test_response_identity_and_declared_set_extent():
     decoded = decode_response(packet(), instance=7, request_id=210)
     assert decoded[0]['rows'] == [{1: 20261023}]

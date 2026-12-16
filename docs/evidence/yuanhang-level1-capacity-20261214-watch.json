@@ -1,0 +1,177 @@
+{
+  "run_id": "d9bfc57f5df142599fd5c129ad4e47ad",
+  "subject": "preview",
+  "started_at": "2026-12-14T03:01:45.407728+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "measurements": {
+    "import_seconds": 2.2115845000371337,
+    "page_seconds": 0.00043710001045838,
+    "replay_seconds": 0.03544539998983964,
+    "repeated_dml": 0,
+    "block_bytes": 411703
+  },
+  "limits": {
+    "import_seconds": 30,
+    "page_seconds": 0.3,
+    "replay_seconds": 1,
+    "repeated_dml": 0,
+    "block_bytes": 1048576
+  },
+  "bindings": {
+    "src/empire/features/yuanhang_level1/codec.py": "833fe8977a81bfb6c810b5d232af946b6c7896724bdf4a0336a441dfadb38e17",
+    "src/empire/features/yuanhang_level1/dataset.py": "48686e00cb01f146935e3a5a926a03691f49e49935644983c2fccb34c43c507a",
+    "src/empire/features/yuanhang_level1/query.py": "3a7e0aa74e0becb70c5008fabcc92e83f248dfaa3e1b46f185197737d6c5a9c5",
+    "scripts/measure_yuanhang_level1.py": "759fe323ffc109238107769c5b2f985726ee919d5f7c2d023c73ec4de1bc06a7",
+    "src/empire/sources/yuanhang_level1.py": "e094a87b2cf20d79002fb222d88292425ba00d035413f70faa14b4ec94fc2b37"
+  },
+  "conditions": {
+    "synthetic": true,
+    "securities": 100,
+    "snapshots_per_stock": 5001,
+    "mysql": {
+      "server_uuid": "2083c1eb-f177-11f1-a891-380525361d4e",
+      "server_port": 13348,
+      "version": "8.4.9",
+      "innodb_flush_log_at_trx_commit": 1,
+      "sync_binlog": 1,
+      "log_bin": 0,
+      "client_port": 13348
+    }
+  },
+  "reviewed_tradeoffs": "One day decompressed for replay. Indexed summaries omit all BLOBs.",
+  "explain": [
+    "-> Limit: 50 row(s)  (cost=50.3 rows=50) (actual time=0.0387..0.0428 rows=50 loops=1)\n    -> Index scan on yuanhang_level1_day using ix_yuanhang_level1_date  (cost=50.3 rows=50) (actual time=0.0353..0.0375 rows=50 loops=1)\n"
+  ],
+  "ddl_scopes": {
+    "yuanhang_level1_day": "9ac827a7a3d4a5d90bb57aedce6a83088acd529bfa08e6eca255e08b71ba28c1"
+  },
+  "schema_objects": {
+    "yuanhang_level1_day": {
+      "ddl_sha256": "9ac827a7a3d4a5d90bb57aedce6a83088acd529bfa08e6eca255e08b71ba28c1",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(9) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "trade_date": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "frame_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "opening_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "closing_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "first_second": {
+            "type": "integer",
+            "nullable": false,
+            "unsigned": true
+          },
+          "last_second": {
+            "type": "integer",
+            "nullable": false,
+            "unsigned": true
+          },
+          "content_hash": {
+            "type": "binary(32)",
+            "nullable": false,
+            "unsigned": false
+          },
+          "frames": {
+            "type": "mediumblob",
+            "nullable": false,
+            "unsigned": false
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code",
+          "trade_date"
+        ],
+        "indexes": {
+          "ix_yuanhang_level1_date": {
+            "columns": [
+              "trade_date",
+              "unified_code"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {
+          "ck_yuanhang_level1": "((frame_count<10000)and((opening_count+closing_count)<frame_count)and(first_second<=last_second)and(last_second<86400))"
+        }
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "unified_code",
+          "trade_date"
+        ],
+        "source_overrides": null,
+        "required_columns": [
+          "unified_code",
+          "trade_date",
+          "frame_count",
+          "opening_count",
+          "closing_count",
+          "first_second",
+          "last_second",
+          "content_hash",
+          "frames",
+          "version_observed_at"
+        ],
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.level1.day": {
+            "tables": [
+              "yuanhang_level1_day"
+            ],
+            "primary": "yuanhang_level1_day"
+          }
+        }
+      }
+    }
+  },
+  "input_identity_verified": true,
+  "checked_at": "2026-12-14T03:01:47.894175+00:00",
+  "database": "empire_capacity_d9bfc57f5df142599fd5c129ad4e47ad_test",
+  "measurement_service": {
+    "server_uuid": "2083c1eb-f177-11f1-a891-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

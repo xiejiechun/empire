@@ -7,6 +7,7 @@ DISPLAY_FIELDS = (
     'source_pages', 'current_security', 'current_date', 'current_month',
     'continuous_collected', 'failed_units', 'details_unavailable', 'unavailable',
     'unlisted_without_date', 'source_gap_units', 'source_identity_gaps', 'storage',
+    'scan_day', 'scanned_days', 'scan_processed', 'scan_total', 'coverage_day', 'coverage_time', 'archived_count',
 )
 
 

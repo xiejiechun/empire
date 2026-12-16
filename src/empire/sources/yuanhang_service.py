@@ -31,7 +31,8 @@ class IdentityService:
         self.inflight = set()
         self.runs = IdentityRuns(records, PROJECT)
         self.sessions = NodeSessions()
-        self.last_collection_node = ""
+        self.selected_exits = set()
+        self.last_node_by_exit = {}
 
     def online_codes(self):
         # Consume the existing discovery cache; never scan RouterProxy again.
@@ -40,9 +41,35 @@ class IdentityService:
                 if e.expires > now and e.cooldown <= now}
 
     def next_collection_node(self, candidates):
-        """Rotate unpinned work across the current eligible identity nodes."""
-        node = min(candidates, key=lambda code: (code <= self.last_collection_node, code))
-        self.last_collection_node = node
+        """Give each eligible exit one turn, then rotate its bound identities."""
+        now = monotonic()
+        groups = {}
+        busy, deferred = set(), set()
+        for code in candidates:
+            entry = self.pool.entries[code]
+            exit_id = entry.egress_identity
+            groups.setdefault(exit_id, []).append(code)
+            if 'ths' in entry.active_sites:
+                busy.add(exit_id)
+            if entry.ready_at.get('ths', 0) > now:
+                deferred.add(exit_id)
+
+        # Several tasks can choose an identity before the first reaches the pool.
+        # Give that exit only one turn even when its permit still looks ready.
+        idle = groups.keys() - busy or set(groups)
+        self.selected_exits.intersection_update(groups)
+        choices = idle - self.selected_exits
+        if not choices:
+            self.selected_exits.clear()
+            choices = idle
+        selected = min(choices - deferred or choices)
+        self.selected_exits.add(selected)
+        if len(self.last_node_by_exit) > len(groups):
+            self.last_node_by_exit = {key: value for key, value in self.last_node_by_exit.items()
+                                      if key in groups}
+        previous = self.last_node_by_exit.get(selected, "")
+        node = min(groups[selected], key=lambda code: (code <= previous, code))
+        self.last_node_by_exit[selected] = node
         return node
 
     async def reload(self, *, if_expired=False):

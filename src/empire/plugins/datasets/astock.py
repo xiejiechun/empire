@@ -17,7 +17,7 @@ from empire.contracts.data import (
 from empire.contracts.dataset import DatasetContribution
 from empire.contracts.plugin import PluginContext, PluginManifest
 from empire.plugins.datasets.source_compute import compute_source
-from empire.plugins.infra.compute_lane import MAX_INPUT, MAX_RESULT, ComputeLane
+from empire.plugins.infra.compute_lane import MAX_INPUT, MAX_RESULT, ComputeLane, compute_workers
 from empire.plugins.infra.sql_lane import settle
 
 
@@ -46,7 +46,7 @@ class DatasetPlugin:
 
     async def start(self, context: PluginContext) -> dict:
         self.compute_budget = context.get('http.fetch').buffer_budget
-        self.compute_lane = ComputeLane(4)
+        self.compute_lane = ComputeLane(compute_workers(self.compute_budget.limit))
         return {"dataset.catalog": self}
 
     async def stop(self) -> None:

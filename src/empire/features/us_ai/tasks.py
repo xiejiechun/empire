@@ -2,7 +2,7 @@
 
 
 from empire.contracts.plugin import PluginManifest
-from empire.features.commodity import collector, latest, query
+from empire.features.commodity import collector, query
 from empire.features.us_ai import contract
 
 
@@ -35,16 +35,6 @@ class PriceQuery(query.PriceQuery):
         return page
 
 
-class LatestQuery(latest.LatestQuery):
-    market = contract
-    manifest = PluginManifest(
-        "data.us_ai_latest",
-        "美股AI核心股盘中查询",
-        requires=("redis.store",),
-        provides=("us_ai.latest.query",),
-    )
-
-
 class DailyCollector(collector.DailyCollector):
     market = contract
     query_capability = "us_ai.daily.query"
@@ -53,15 +43,4 @@ class DailyCollector(collector.DailyCollector):
         "美股AI核心股日终",
         requires=(*collector.COMMON, query_capability, "archive.confirmation", "dataset.catalog"),
         provides=("collector.us_ai_daily",),
-    )
-
-
-class LiveCollector(collector.LiveCollector):
-    market = contract
-    query_capability = "us_ai.latest.query"
-    manifest = PluginManifest(
-        "collector.us_ai_live",
-        "美股AI核心股盘中",
-        requires=(*collector.COMMON, query_capability),
-        provides=("collector.us_ai_live",),
     )

@@ -955,6 +955,7 @@
       "reason": "无I/O的原生历史规范化、消息校验与内容证明；不执行认证、下载或采集",
       "modules": [
         "empire.sources.yuanhang_history",
+        "empire.sources.yuanhang_level1",
         "empire.sources.yuanhang_payload",
         "empire.sources.yuanhang_coverage"
       ]
@@ -1937,6 +1938,20 @@
       }
     },
     {
+      "prefix": "empire.features.yuanhang_level1",
+      "owner": "yuanhang",
+      "reason": "远航五档盘中采样与日终回放",
+      "roles": {
+        "__init__": "contract",
+        "bundle": "composition",
+        "codec": "parser",
+        "dataset": "dataset",
+        "query": "query",
+        "replay": "collector",
+        "tasks": "collector"
+      }
+    },
+    {
       "prefix": "empire.features.repo_market",
       "owner": "commodity",
       "reason": "远航原生市场行情采集及归档共享业务",
@@ -1987,6 +2002,10 @@
         "bundle": "composition",
         "ui": "ui",
         "dataset": "dataset",
+        "minutes": "parser",
+        "minute_dataset": "dataset",
+        "minute_query": "query",
+        "minute_tasks": "collector",
         "tasks": "collector"
       }
     }

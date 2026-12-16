@@ -127,8 +127,10 @@ etf_valuation_basis保存证券有效计价区间，etf_share_adjustment_event�
 
 国债逆回购使用 repo_daily_price 和 repo_price_year，证券键为六位代码带沪深后缀。见[业务设计](yuanhang-repo.md)。
 
+远航 A 股五档回放按证券日写入 yuanhang_level1_day，开收盘集合竞价单独计数。[存储与来源限制](yuanhang-level1.md)
+
 汇通财经三栏以一周为校验与归档边界。有效明细由 fx678_calendar_event 联接 fx678_calendar_week 确定，周内源行顺序保留；没有日期的假期保存空日期。见[汇通财经周历](fx678-calendar.md)。
 
 央行逐笔招标计划存入 pbc_buyout_tender，以公告编号和期限月数为主键。公告日、拟操作日、名义到期日和公告明示到期日分别保存。见[买断式逆回购](pbc-buyout.md)。
 
-美股 AI 日线使用 us_ai_daily_price 和 us_ai_price_year，证券键按原生市场及证券代码，日期为美东交易日。见[远航美股 AI 行情](yuanhang-us-ai.md)。
+美股分时按证券日独立归档到 us_ai_minute_day，按美东日期索引查询概览和分钟明细。美股 AI 日线使用 us_ai_daily_price 和 us_ai_price_year，证券键按原生市场及证券代码，日期为美东交易日。见[远航美股 AI 行情](yuanhang-us-ai.md)。

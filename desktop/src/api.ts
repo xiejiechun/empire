@@ -120,6 +120,8 @@ export const time = (value: any) =>
       );
 export const labels: Record<string, string> = {
   running: "采集中",
+  collecting: "采集中",
+  waiting_replay: "等待回放",
   awaiting_archive: "等待归档",
   complete: "已完成",
   superseded: "已被新版替代",

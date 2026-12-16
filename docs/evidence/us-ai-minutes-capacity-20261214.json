@@ -1,0 +1,150 @@
+{
+  "run_id": "bae9db1ea2784b06b0b8b8647e6e7223",
+  "subject": "preview",
+  "started_at": "2026-12-13T16:54:37.595354+00:00",
+  "passed": true,
+  "measurements_complete": true,
+  "errors": [],
+  "cleanup": {
+    "business_engine": true,
+    "sql": true,
+    "sql_lock": true,
+    "admin_connection": true,
+    "admin_engine": true,
+    "source_engine": true
+  },
+  "measurements": {
+    "import_seconds": 0.3610780999879353,
+    "page_seconds": 0.0004629000322893262,
+    "replay_seconds": 0.0017396999755874276,
+    "repeated_dml": 0,
+    "block_bytes": 6083
+  },
+  "limits": {
+    "import_seconds": 30,
+    "page_seconds": 0.3,
+    "replay_seconds": 1,
+    "repeated_dml": 0,
+    "block_bytes": 49152
+  },
+  "bindings": {
+    "src/empire/features/us_ai/minutes.py": "ae945db4f1bdd08756375d1d0127d24a447f262add2644de889e5190c15746be",
+    "src/empire/features/us_ai/minute_dataset.py": "bb5072abf62676c8fc82e9b70ccd6723ba262ef942fdedad2e735baed3d2f053",
+    "src/empire/features/us_ai/minute_query.py": "4c51d2efc923f94e584901e8f5fa2b80591d8513b752b015de8581ac709250dc",
+    "scripts/measure_us_ai_minutes.py": "d9e93f23fdf7dc1a3b7343e46fba2cc9fdceb9eeec43abe3bef16ad57a9c47f9"
+  },
+  "conditions": {
+    "synthetic": true,
+    "security_days": 100,
+    "minutes_per_day": 391,
+    "mysql": {
+      "server_uuid": "dbe9f91a-f641-11f1-bcb1-380525361d4e",
+      "server_port": 13348,
+      "version": "8.4.9",
+      "innodb_flush_log_at_trx_commit": 1,
+      "sync_binlog": 1,
+      "log_bin": 0,
+      "client_port": 13348
+    }
+  },
+  "reviewed_tradeoffs": "One day decompressed for replay. Indexed summaries omit all BLOBs.",
+  "explain": [
+    "-> Limit: 50 row(s)  (cost=10.2 rows=50) (actual time=0.119..0.123 rows=50 loops=1)\n    -> Sort: us_ai_minute_day.trade_date, us_ai_minute_day.unified_code, limit input to 50 row(s) per chunk  (cost=10.2 rows=100) (actual time=0.116..0.118 rows=50 loops=1)\n        -> Table scan on us_ai_minute_day  (cost=10.2 rows=100) (actual time=0.0501..0.0587 rows=100 loops=1)\n"
+  ],
+  "ddl_scopes": {
+    "us_ai_minute_day": "77bb4d5f6f636729511531e1de0db61dba8336a6f81c40005275832065144b22"
+  },
+  "schema_objects": {
+    "us_ai_minute_day": {
+      "ddl_sha256": "77bb4d5f6f636729511531e1de0db61dba8336a6f81c40005275832065144b22",
+      "shape": {
+        "columns": {
+          "unified_code": {
+            "type": "varchar(20) collate \"ascii_bin\"",
+            "nullable": false,
+            "unsigned": false
+          },
+          "trade_date": {
+            "type": "date",
+            "nullable": false,
+            "unsigned": false
+          },
+          "frame_count": {
+            "type": "smallint",
+            "nullable": false,
+            "unsigned": true
+          },
+          "content_hash": {
+            "type": "binary(32)",
+            "nullable": false,
+            "unsigned": false
+          },
+          "frames": {
+            "type": "mediumblob",
+            "nullable": false,
+            "unsigned": false
+          },
+          "version_observed_at": {
+            "type": "datetime",
+            "nullable": false,
+            "unsigned": false
+          }
+        },
+        "primary": [
+          "unified_code",
+          "trade_date"
+        ],
+        "indexes": {
+          "ix_us_ai_minute_date": {
+            "columns": [
+              "trade_date",
+              "unified_code"
+            ],
+            "expressions": null,
+            "unique": false
+          }
+        },
+        "checks": {}
+      },
+      "ownership": {
+        "fixed_sources": "ths_yuanhang",
+        "primary_keys": [
+          "unified_code",
+          "trade_date"
+        ],
+        "source_overrides": null,
+        "required_columns": [
+          "unified_code",
+          "trade_date",
+          "frame_count",
+          "content_hash",
+          "frames",
+          "version_observed_at"
+        ],
+        "in_tables": true,
+        "primary_exempt": false,
+        "schema": 1,
+        "datasets": {
+          "yuanhang.us_ai.minutes": {
+            "tables": [
+              "us_ai_minute_day"
+            ],
+            "primary": "us_ai_minute_day"
+          }
+        }
+      }
+    }
+  },
+  "input_identity_verified": true,
+  "checked_at": "2026-12-13T16:54:38.226294+00:00",
+  "database": "empire_capacity_bae9db1ea2784b06b0b8b8647e6e7223_test",
+  "measurement_service": {
+    "server_uuid": "dbe9f91a-f641-11f1-bcb1-380525361d4e",
+    "server_port": 13348,
+    "version": "8.4.9",
+    "innodb_flush_log_at_trx_commit": 1,
+    "sync_binlog": 1,
+    "log_bin": 0,
+    "client_port": 13348
+  }
+}

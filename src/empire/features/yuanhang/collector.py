@@ -68,6 +68,7 @@ class YuanhangCollector:
         self.stats = dict(status='stopped', collected=0)
         self.plans = {}
         self.exit_candidates = set()
+        self.partial_code = None
 
     async def start(self, context):
         self.http, self.ingest = context.get('http.fetch'), context.get('ingest.publish')
@@ -136,6 +137,11 @@ class YuanhangCollector:
                 self.stats['financial_null_retries'] = self.stats.get('financial_null_retries', 0) + 1
                 await asyncio.sleep(retry_delay(attempt + 1))
             except (EmptyHistoryResponse, IncompleteFinancialHistory) as exc:
+                # The stock list can be published after this batch froze its scope.
+                # A partially published security must still finish its original plan.
+                if (plan and code != self.partial_code and code not in self.exit_candidates
+                        and await self.query.removed_from_pool(code)):
+                    self.exit_candidates.add(code)
                 if code in self.exit_candidates:
                     return await confirm_exit(self, code, reservation)
                 if plan.get('mode') == 'range':
@@ -296,11 +302,13 @@ class YuanhangCollector:
             if 'plans' in cursor or 'work_codes' in cursor:
                 raise ValueError('远航旧版整池计划断点需通过显式维护入口转换，保留原断点')
             self.exit_candidates = set()
+            self.partial_code = None
             if cursor:
                 codes = resume_scope(cursor, current_codes)
                 self.exit_candidates = set(codes).difference(current_codes)
                 if cursor.get('current_plan'):
-                    self.exit_candidates.discard(codes[cursor['next_index']])
+                    self.partial_code = codes[cursor['next_index']]
+                    self.exit_candidates.discard(self.partial_code)
                 scope = cursor['scope_hash']
             if not cursor:
                 cursor = dict(phase='collecting', scope_hash=scope, through=through,

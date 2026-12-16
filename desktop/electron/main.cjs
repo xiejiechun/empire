@@ -23,6 +23,7 @@ const reads = new Set([
   "observation.episodeReturns",
   "observation.stockCycles",
   "observation.remainingReturns",
+  "observation.themeLive",
   "observation.climate",
   "observation.themeDirectory",
   "observation.theme",
